@@ -4,8 +4,9 @@
     window.__TAURI_INTERNALS__.invoke(`plugin:${bridge}|pyfunc`, new TextEncoder().encode("null"), {
       headers: { pyfunc: fn },
     });
-  // what the npm package `pytauri-next` calls
-  call("legacy", "pytauri-next");
-  call("blocking");
-  call("start");
+  // what the npm package `pytauri-next` calls; answered before `start`, which ends the app
+  call("legacy", "pytauri-next").catch(console.error).finally(() => {
+    call("blocking");
+    call("start");
+  });
 </script>

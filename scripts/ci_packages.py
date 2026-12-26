@@ -56,6 +56,7 @@ def _native() -> tuple[str, bytes, str]:
         and f"-{system}" in f["filename"]
         and f["filename"].endswith(f"{_platform_tag()}.whl")
     )
+    print("native module of", found["filename"], flush=True)
     with urllib.request.urlopen(found["url"]) as r:
         data = r.read()
     if hashlib.sha256(data).hexdigest() != found["digests"]["sha256"]:
