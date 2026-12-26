@@ -3,7 +3,7 @@
 Pywui lets you build **desktop applications** with a **web frontend** (HTML, CSS,
 TypeScript or JavaScript, any framework) and a **Python backend**. You write Python and
 web code only: the native runtime ships precompiled. The same app also runs on
-[Android](android.md) (experimental) and [iPhones](ios.md) (new).
+[Android](android.md) (beta) and [iPhones](ios.md) (preview): see [Stability](stability.md).
 
 ```text
 ┌──────────────── your app (one process) ─────────────────┐
@@ -32,8 +32,8 @@ web code only: the native runtime ships precompiled. The same app also runs on
 | Dev loop | `pywui dev` (hot reload) | Rust tooling |
 | Custom Rust code / Rust plugins | no | yes |
 | Distribution | `pywui build`: `.app`/`.dmg`, `.deb`/AppImage, `setup.exe` | Rust tooling |
-| Android (experimental) | `pywui android` | Rust tooling |
-| iPhone (new, on a Mac) | `pywui ios` | Rust tooling |
+| Android (beta) | `pywui android` | Rust tooling |
+| iPhone (preview, on a Mac) | `pywui ios` | Rust tooling |
 
 This documentation follows the first path: **Python only**. The
 [Advanced (Rust)](../advanced/rust/index.md) section covers the second one.

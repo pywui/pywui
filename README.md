@@ -70,8 +70,8 @@ const message = await greet({ name: "Ada" });
 - **Any web framework**: React, Vue, Svelte, Solid, Preact, or none.
 - **Plugins**: files, dialogs, SQLite, settings, tray, shortcuts, HTTP, logs, error reports...
 
-Android and iPhone are newer than the computers, and the iPhone was only tested in the simulator:
-see [Android](https://pywui.vercel.app/guide/android) and [iPhone](https://pywui.vercel.app/guide/ios).
+Computers are stable, Android is a beta, and the iPhone a preview: it was only tested in the simulator. See
+[Stability](https://pywui.vercel.app/guide/stability), [Android](https://pywui.vercel.app/guide/android) and [iPhone](https://pywui.vercel.app/guide/ios).
 
 ## Examples
 

@@ -1,0 +1,1 @@
+# the lines of scripts/check-api.sh that are wanted

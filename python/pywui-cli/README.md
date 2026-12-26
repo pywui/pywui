@@ -29,7 +29,7 @@ uv run pywui build         # frontend, wheel, then the bundles (.app, .dmg)
 | `release patch` | Write the next version (`patch`, `minor`, `major` or a number), commit, tag, push. |
 | `signer generate` / `signer sign` | Create the key pair that signs updates; sign a file. |
 | `info` | Show the environment (OS, Python, uv, Node, package managers), the installed packages and the app config. |
-| `android dev` / `run` / `build` | Experimental: the same app on Android, with hot reload; a signed AAB or APK ([guide](https://pywui.vercel.app/guide/android)). |
+| `android dev` / `run` / `build` | The same app on Android, with hot reload; a signed AAB or APK ([guide](https://pywui.vercel.app/guide/android)). |
 | `icon [IMAGE]` | Generate `icons/` (PNG sizes, `.ico`, `.icns`) from a square image (default `app-icon.png`). |
 
 ## Configuration

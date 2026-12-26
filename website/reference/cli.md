@@ -28,7 +28,7 @@ section.
 ## `new`
 
 ```text
-pywui new [NAME] [DIRECTORY] [-m MANAGER] [-t TEMPLATE] [--identifier ID] [--fastapi | --no-fastapi] [--ci {github,gitlab}] [--mobile] [-y] [-f]
+pywui new [NAME] [DIRECTORY] [-m MANAGER] [-t TEMPLATE] [--identifier ID] [--fastapi | --no-fastapi] [--ci {github,gitlab}] [-y] [-f]
 ```
 
 Creates a project: a [create-vite](https://vite.dev/guide/#scaffolding-your-first-vite-project)
@@ -44,7 +44,6 @@ everything not given as an option.
 | `--identifier` | `com.NAME.app` | reverse domain name |
 | `--fastapi`, `--no-fastapi` | asked | add a FastAPI server inside the app |
 | `--ci` | | write the file of [`ci`](#ci) for `github` or `gitlab` |
-| `--mobile` | | an Android app (experimental): a Rust `src-tauri/`, Python on `pywui` only |
 | `-y`, `--yes` | | do not ask, use the defaults |
 | `-f`, `--force` | | overwrite a non-empty directory |
 
@@ -240,7 +239,7 @@ pywui test [PYTEST_ARGS]...
 Runs the app's pytest suite in the project's environment (`uv run --with pytest`); the
 arguments go to pytest. See [Testing](../guide/testing.md).
 
-## `go` (experimental)
+## `go` { #go }
 
 ```text
 pywui go [--usb] [--device SERIAL] [--host ADDRESS] [--cold] [--wheels DIR]
@@ -250,7 +249,7 @@ Runs the app on an Android phone that has Pywui Go ([guide](../guide/android-go.
 code, on the same Wi-Fi. No Android SDK, no build; the changes appear as you save. `--usb`
 goes through the cable and `adb` instead. An app with its own Kotlin code needs `android dev`.
 
-## `android` (experimental) { #android }
+## `android` { #android }
 
 ```text
 pywui android dev      [--device SERIAL] [--cold] [--rebuild] [--wheels DIR]
@@ -268,10 +267,7 @@ that `keystore` made in `~/.pywui`, or with the one of `PYWUI_ANDROID_KEYSTORE`,
 `PYWUI_ANDROID_KEY_PASSWORD`. No command needs Rust, but to build a package from its source. `init` only writes the project (`src-android/`), which the others
 do too. `keystore` creates a signing key; `wheel` builds the Android wheel of a package.
 
-A project with Rust (`new --mobile`) only has `init` and `build --python-root DIR [--apk]`, where `DIR` is a
-cross-compiled CPython (see `scripts/android/build-python.sh`).
-
-## `ios` (new) { #ios }
+## `ios` { #ios }
 
 ```sh
 pywui ios dev     [--device NAME] [--cold] [--rebuild] [--wheels DIR]

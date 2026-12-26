@@ -23,6 +23,7 @@ Key facts:
 - [Tutorial: Release](https://pywui.vercel.app/guide/tutorial): from a new app to a signed, self-updating release
 - [Release from GitHub or GitLab](https://pywui.vercel.app/guide/ci): `pywui ci --github` (or `--gitlab`) writes the workflow that builds macOS, Windows, Linux and Android on a tag and makes the release; `pywui release patch` writes the version, commits, tags, pushes; `pywui ci secrets`
 - [Project Structure](https://pywui.vercel.app/guide/project-structure): `src-python/<pkg>/` with `__init__.py`, `app.toml`, `capabilities/`, `icons/`
+- [Stability](https://pywui.vercel.app/guide/stability): computers stable, Android beta, iPhone preview (never on a real device); renames keep the old name for one minor version
 - [AI Agents](https://pywui.vercel.app/guide/ai-agents): the agent skill and these files
 
 ## Essentials
@@ -34,7 +35,7 @@ Key facts:
 - [Tray & Menus](https://pywui.vercel.app/guide/tray-menu): `TrayIcon`, `Menu`, menu bar, close to tray
 - [Multiple Windows](https://pywui.vercel.app/guide/multi-window): `[[app.windows]]`, `WebviewWindowBuilder.build`, capabilities per window, `emit_to`
 - [Files & Assets](https://pywui.vercel.app/guide/files-assets): frontend assets, data files of the Python package, `convertFileSrc()` with `[app.security.assetProtocol]`
-- [Android](https://pywui.vercel.app/guide/android): experimental; `pywui android dev|run|build`, Android wheels, Kotlin plugins with `AndroidPlugin`
+- [Android](https://pywui.vercel.app/guide/android): beta; `pywui android dev|run|build`, Android wheels, Kotlin plugins with `AndroidPlugin`
 - [Pywui Go](https://pywui.vercel.app/guide/android-go): `pywui go`, a project on an Android phone by a QR code, without Android Studio
 - [Android tools](https://pywui.vercel.app/guide/android-install): Android Studio (SDK and Java), a phone or an emulator, `pywui info`
 - [First Android app](https://pywui.vercel.app/guide/android-first-app): a complete tutorial

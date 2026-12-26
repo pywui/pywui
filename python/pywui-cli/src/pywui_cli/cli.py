@@ -1276,8 +1276,7 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
             "--python-root",
             type=Path,
             metavar="DIR",
-            help="Python root to embed (lib/python3.14), for apps with Rust; the others "
-            "get the official CPython for Android and their dependencies",
+            help=argparse.SUPPRESS,  # Python root to embed (lib/python3.14), for apps with Rust
         )
         p.add_argument(
             "--wheels",

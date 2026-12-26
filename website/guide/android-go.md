@@ -3,7 +3,7 @@
 **Pywui Go** is an app for your Android phone. Install it once, and it opens your projects: you scan a code, and
 your app is there. No Android Studio, no cable, no APK to build.
 
-::: warning Experimental
+::: warning Preview
 Pywui Go is new. It was tested on a Pixel 6 with Android 17, from a Mac.
 :::
 

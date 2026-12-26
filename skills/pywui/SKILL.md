@@ -199,7 +199,7 @@ them and Android on a tag, and `pywui release patch` makes the tag. Code signing
 
 ### 8. Android and iPhone
 
-The same project runs on phones, with Python on the phone: no Rust, no Kotlin for the usual features. **Read
+The same project runs on phones (Android: beta; iPhone: preview, never tested on a real one: say it to the user), with Python on the phone: no Rust, no Kotlin for the usual features. **Read
 `references/android.md` before you write anything for Android**: a service runs in another process, permissions come from
 `app.toml`, and Tauri's own Android API must not be used. **And `references/ios.md` for iPhones** (on a Mac with Xcode).
 

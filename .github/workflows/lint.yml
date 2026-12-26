@@ -15,11 +15,15 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the last release, to compare the API
       - uses: astral-sh/setup-uv@v6
       - run: uvx ruff@0.12.4 check python scripts tests .github
       - name: Real errors only, in the examples
         run: uvx ruff@0.12.4 check . --select E9,F
       - run: uvx ruff@0.12.4 format --check .
+      - name: Nothing public is removed or renamed since the last release
+        run: scripts/check-api.sh
       - run: python3 -m compileall -q python scripts .github/e2e
       - uses: actions/setup-node@v4
         with:

@@ -13,6 +13,7 @@ const guide: DefaultTheme.SidebarItem[] = [
       { text: "Tutorial: A Complete App", link: "/guide/tutorial-app" },
       { text: "Tutorial: Release", link: "/guide/tutorial" },
       { text: "Project Structure", link: "/guide/project-structure" },
+      { text: "Stability", link: "/guide/stability" },
       { text: "AI Agents", link: "/guide/ai-agents" },
       { text: "Pywui and the Others", link: "/guide/compare" },
       { text: "From PyTauri Next", link: "/guide/migrate" },

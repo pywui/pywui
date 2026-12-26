@@ -76,15 +76,17 @@ import { pyInvoke } from "pywui";
 import { check, checkForUpdate } from "pywui/updater";
 
 const report = (text: string) => pyInvoke("report", { text });
-addEventListener("unhandledrejection", (e) => void report(`error: ${e.reason}`));
-await pyInvoke("started");
-const update = await checkForUpdate();
-if (!update) {
-  await check().then((u) => report(u ? "error: hidden update" : "up to date"));
-} else {
+async function main() {
+  await pyInvoke("started");
+  const update = await checkForUpdate();
+  if (!update) {
+    const hidden = await check();
+    return report(hidden ? "error: hidden update" : "up to date");
+  }
   await report(`found ${update.version}`);
   await update.install();
 }
+main().catch((e) => report(`error: ${e}`));
 """
 
 

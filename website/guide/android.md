@@ -42,9 +42,9 @@ Run them in the folder of your project. That is all there is:
 
 And `uv run pywui info` says if something is missing on your computer.
 
-::: warning Experimental
-The Android side is young: names may still change between versions. It was tested on a Pixel 6 with
-Android 17, and on emulators with Android 14. Apps run on Android 7 and later. For iPhones, see [iPhone and iPad](ios.md).
+::: info Beta
+Each version is tested in an emulator with Android 14, and on a Pixel 6 with Android 17. Apps run on Android 7 and later: try yours on
+the phones of your users. What this means: [Stability](stability.md). For iPhones, see [iPhone and iPad](ios.md).
 :::
 
 ## Words you will meet

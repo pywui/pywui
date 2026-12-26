@@ -35,8 +35,8 @@ Run them in the folder of your project:
 
 And `uv run pywui info` says if something is missing on your Mac.
 
-::: warning New
-The iOS side is new. It was tested in the simulator, on iOS 26 and iOS 18. The commands for a real iPhone and for the
+::: warning Preview
+The iOS side was only tested in the simulator, on iOS 26 and iOS 18, never on a [real iPhone](stability.md). The commands for a real iPhone and for the
 App Store are there, but nobody has used them for long: tell us what happens. Apps run on iOS 15 and later.
 :::
 
