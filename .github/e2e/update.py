@@ -142,6 +142,8 @@ def build(project: Path, command: list[str], version: str, out: Path) -> None:
         r'(?m)^version = ".*"', f'version = "{version}"', config.read_text("utf-8")
     )
     config.write_text(text, "utf-8")
+    # those of another version would be there too
+    shutil.rmtree(project / "target" / "bundle", ignore_errors=True)
     subprocess.run([*command, "build", "-b", BUNDLE], cwd=project, check=True)
     shutil.rmtree(out, ignore_errors=True)
     shutil.move(project / "target" / "bundle", out)

@@ -87,6 +87,13 @@ def main() -> None:
     update.build(project, command, "0.1.1", work / "bundle")
     update.install(work / "bundle", where)
 
+    if sys.platform == "win32":
+        assert registered(), "the setup did not write the scheme in the registry"
+    else:
+        ask = ["xdg-mime", "query", "default", f"x-scheme-handler/{SCHEME}"]
+        found = subprocess.run(ask, capture_output=True, text=True, check=False).stdout
+        assert found.strip() == "e2e-app.desktop", f"no app for the scheme: {found!r}"
+
     print("== a link starts the app", flush=True)
     open_link(FIRST)
     pid = int(update.wait(rf"(\d+) link {update.re.escape(FIRST)}", 90)[1])
