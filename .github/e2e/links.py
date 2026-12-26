@@ -22,6 +22,7 @@ SECOND = f"{SCHEME}://deux/42"
 
 BACKEND = """
 import os
+import sys
 from pathlib import Path
 
 from pywui import AppHandle, Commands, links, run
@@ -40,7 +41,7 @@ async def nothing() -> None: ...
 
 
 async def open_links(_: AppHandle) -> None:
-    write("started")
+    write(f"started {sys.executable}")
     async with links.opened() as urls:
         async for url in urls:
             write(f"link {url}")
@@ -102,8 +103,11 @@ def main() -> None:
     open_link(SECOND)
     update.wait(rf"{pid} link {update.re.escape(SECOND)}", 60)
     time.sleep(3)  # a second process, or the same link twice, would come now
-    expected = [f"{pid} started", f"{pid} link {FIRST}", f"{pid} link {SECOND}"]
-    assert update.lines() == expected
+    started, *opened = update.lines()
+    assert opened == [f"{pid} link {FIRST}", f"{pid} link {SECOND}"]
+    # not the one of the project, that `uv run` puts in the PATH
+    place = str(where) if sys.platform == "win32" else "/usr/lib/"
+    assert started.startswith(f"{pid} started {place}"), started
     update.stop(pid)
 
     if sys.platform == "win32":

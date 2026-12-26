@@ -14,6 +14,7 @@
 ### Fixed
 
 - **An app built with Python 3.15 starts** (CLI): it stopped at once, on every system. Build it again with this version.
+- The menu entry of a `.deb` and of a `.rpm` has the full path of the app: another program with its name could start instead (CLI).
 - An app on Windows and Linux starts when the system gives it a link (`coins://...`) or a document, in `sys.argv[1]` (CLI).
 - `checkForUpdate()` (npm) asks for the file that fits the way the app was installed: an app of the `.deb` failed to update, and one of the `.msi` was installed a second time.
 - An update on Windows (CLI): it is installed in the folder that the user chose, waits until the app is closed instead of 2 seconds, removes the files of the old version, and does not make again the deleted shortcuts.

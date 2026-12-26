@@ -715,13 +715,13 @@ def _linux_tree(
     return exe
 
 
-def _desktop_entry(product: str, slug: str, schemes: list[str]) -> str:
+def _desktop_entry(product: str, slug: str, command: str, schemes: list[str]) -> str:
     types = "".join(f"x-scheme-handler/{s};" for s in schemes)
     return (
         "[Desktop Entry]\n"
         "Type=Application\n"
         f"Name={product}\n"
-        f"Exec={slug}{' %u' if types else ''}\n"
+        f"Exec={command}{' %u' if types else ''}\n"
         f"Icon={slug}\n"
         "Terminal=false\n"
         "Categories=Utility;\n" + (f"MimeType={types}\n" if types else "")
@@ -882,7 +882,14 @@ def bundle_linux(  # noqa: PLR0915
             share = data / "usr" / "share"
             (share / "applications").mkdir(parents=True)
             (share / "applications" / f"{slug}.desktop").write_text(
-                _desktop_entry(product, slug, links.schemes(tauri_config)), "utf-8"
+                _desktop_entry(
+                    product,
+                    slug,
+                    # not another program of this name, earlier in the PATH
+                    f"/usr/bin/{slug}",
+                    links.schemes(tauri_config),
+                ),
+                "utf-8",
             )
             if png is not None:
                 icon_dir = share / "icons" / "hicolor" / "512x512" / "apps"
@@ -940,7 +947,8 @@ def bundle_linux(  # noqa: PLR0915
             )
             apprun.chmod(0o755)
             (appdir / f"{slug}.desktop").write_text(
-                _desktop_entry(product, slug, links.schemes(tauri_config)), "utf-8"
+                _desktop_entry(product, slug, slug, links.schemes(tauri_config)),
+                "utf-8",
             )
             if png is None:
                 raise BundleError("an AppImage needs a .png in bundle.icon")
