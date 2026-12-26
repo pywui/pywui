@@ -1,6 +1,7 @@
 export * from "@tauri-apps/plugin-updater";
 
 import { relaunch } from "@tauri-apps/plugin-process";
+import { pyInvoke } from "./ipc.js";
 import { check, type CheckOptions, type DownloadEvent } from "@tauri-apps/plugin-updater";
 
 /** A newer version of the app, ready to install. */
@@ -49,6 +50,9 @@ function progress(onProgress?: (percent: number | null) => void) {
  * Resolves to `null` when the app is up to date, and also when the check fails
  * (offline, no release yet): an update is never worth an error at startup.
  *
+ * It asks for the file that fits the way the app was installed. It is always `null` where
+ * something else updates the app: a phone, the `.rpm`, the `.msi`.
+ *
  * ```ts
  * import { checkForUpdate } from "pywui/updater";
  *
@@ -66,7 +70,13 @@ function progress(onProgress?: (percent: number | null) => void) {
  * `pywui add process`).
  */
 export async function checkForUpdate(options?: CheckOptions): Promise<AppUpdate | null> {
-  const update = await check(options).catch(() => null);
+  // an old `pywui` has no such command: the usual target
+  const installed = await pyInvoke<{ managed: boolean; target: string | null }>(
+    "updater:target",
+  ).catch(() => null);
+  if (installed?.managed) return null;
+  const target = installed?.target ?? undefined;
+  const update = await check({ target, ...options }).catch(() => null);
   if (!update) return null;
   return {
     version: update.version,

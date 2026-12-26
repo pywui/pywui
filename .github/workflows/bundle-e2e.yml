@@ -38,7 +38,7 @@ jobs:
   bundle:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -189,15 +189,32 @@ jobs:
           if ($p.HasExited) { throw "e2e-app.exe exited with $($p.ExitCode)" }
           Stop-Process -Id $p.Id
 
+      # last: it changes the project
+      - name: An installed app updates itself
+        working-directory: ${{ runner.temp }}/e2e-app
+        timeout-minutes: 15
+        run: |
+          update() { uv run --with "$CLI" python "$GITHUB_WORKSPACE/.github/e2e/update.py" "$PWD" -- uv run --with "$CLI" pywui; }
+          mkdir -p "$RUNNER_TEMP/kept" && cp -r target/bundle "$RUNNER_TEMP/kept/"
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get install -y libfuse2 || true
+            sudo apt-get remove -y e2e-app
+            export -f update
+            xvfb-run -a bash -c update
+            UPDATE_BUNDLE=deb xvfb-run -a bash -c update
+          else
+            update
+          fi
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: bundles-${{ matrix.os }}
           path: |
-            ${{ runner.temp }}/e2e-app/target/bundle/deb/*.deb
-            ${{ runner.temp }}/e2e-app/target/bundle/appimage/*.AppImage
-            ${{ runner.temp }}/e2e-app/target/bundle/nsis/*-setup.exe
-            ${{ runner.temp }}/e2e-app/target/bundle/msi/*.msi
-            ${{ runner.temp }}/e2e-app/target/bundle/rpm/*.rpm
-            ${{ runner.temp }}/e2e-app/target/bundle/macos/*.dmg
+            ${{ runner.temp }}/kept/bundle/deb/*.deb
+            ${{ runner.temp }}/kept/bundle/appimage/*.AppImage
+            ${{ runner.temp }}/kept/bundle/nsis/*-setup.exe
+            ${{ runner.temp }}/kept/bundle/msi/*.msi
+            ${{ runner.temp }}/kept/bundle/rpm/*.rpm
+            ${{ runner.temp }}/kept/bundle/macos/*.dmg
           if-no-files-found: ignore

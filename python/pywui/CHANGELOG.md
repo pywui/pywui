@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- `checkForUpdate()` (npm) asks for the file that fits the way the app was installed: an app of the `.deb` failed to update, and one of the `.msi` was installed a second time.
+- An update on Windows (CLI): it is installed in the folder that the user chose, waits until the app is closed instead of 2 seconds, removes the files of the old version, and does not make again the deleted shortcuts.
 - `pywui build` on macOS tries the disk image again when `hdiutil` says "Resource busy", and shows its error (CLI).
 
 ## [0.10.2]

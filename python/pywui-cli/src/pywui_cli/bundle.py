@@ -940,6 +940,8 @@ _NSIS = """Unicode true
 Name "{product}"
 OutFile "{out}"
 InstallDir "$LOCALAPPDATA\\Programs\\{product}"
+; where it is installed already: the folder that the user chose (NSIS keeps the directory)
+InstallDirRegKey HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{identifier}" "UninstallString"
 RequestExecutionLevel user
 {icon}
 !define MUI_FINISHPAGE_RUN "$INSTDIR\\{product}.exe"
@@ -952,8 +954,10 @@ RequestExecutionLevel user
 
 !define UNINSTALL_KEY "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{identifier}"
 
+Var IsUpdate
 ; options passed by the updater: /P passive, /S silent, /R restart, /UPDATE
 Function .onInit
+  StrCpy $IsUpdate 0
   ${{GetParameters}} $R0
   ClearErrors
   ${{GetOptions}} $R0 "/P" $R1
@@ -963,17 +967,51 @@ Function .onInit
   ClearErrors
   ${{GetOptions}} $R0 "/UPDATE" $R1
   ${{IfNot}} ${{Errors}}
-    Sleep 2000 ; let the running app exit and release its files
+    StrCpy $IsUpdate 1
   ${{EndIf}}
 FunctionEnd
 
+; Windows does not replace the files of an app that runs: wait for its end, or change nothing
+Function WaitForApp
+  StrCpy $1 0
+  ${{Do}}
+    ${{IfNot}} ${{FileExists}} "$INSTDIR\\{product}.exe"
+      Return
+    ${{EndIf}}
+    ClearErrors
+    FileOpen $2 "$INSTDIR\\{product}.exe" a
+    ${{IfNot}} ${{Errors}}
+      FileClose $2
+      Return
+    ${{EndIf}}
+    IntOp $1 $1 + 1
+    ${{If}} $IsUpdate = 1
+    ${{AndIf}} $1 < 60
+      Sleep 500
+    ${{Else}}
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "{product} is open. Close it, then try again." /SD IDCANCEL IDRETRY +2
+      Abort "{product} is open: nothing was changed"
+    ${{EndIf}}
+  ${{Loop}}
+FunctionEnd
+
 Section
+  Call WaitForApp
 {webview2}
+  ; the modules that the new version no longer has
+  ${{If}} ${{FileExists}} "$INSTDIR\\{product}.exe"
+    RMDir /r "$INSTDIR\\Lib"
+    RMDir /r "$INSTDIR\\DLLs"
+    Delete "$INSTDIR\\python*.zip"
+    Delete "$INSTDIR\\python*.dll"
+  ${{EndIf}}
   SetOutPath "$INSTDIR"
   File /r "{source}\\*"
   WriteUninstaller "$INSTDIR\\uninstall.exe"
-  CreateShortcut "$SMPROGRAMS\\{product}.lnk" "$INSTDIR\\{product}.exe"
-  CreateShortcut "$DESKTOP\\{product}.lnk" "$INSTDIR\\{product}.exe"
+  ${{If}} $IsUpdate = 0 ; not those that the user deleted
+    CreateShortcut "$SMPROGRAMS\\{product}.lnk" "$INSTDIR\\{product}.exe"
+    CreateShortcut "$DESKTOP\\{product}.lnk" "$INSTDIR\\{product}.exe"
+  ${{EndIf}}
   WriteRegStr HKCU "${{UNINSTALL_KEY}}" "DisplayName" "{product}"
   WriteRegStr HKCU "${{UNINSTALL_KEY}}" "DisplayVersion" "{version}"
   WriteRegStr HKCU "${{UNINSTALL_KEY}}" "DisplayIcon" "$INSTDIR\\{product}.exe"

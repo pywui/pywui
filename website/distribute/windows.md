@@ -101,5 +101,8 @@ or `signCommand = { cmd = "signtool", args = ["sign", "/fd", "sha256", "/a", "%1
 ## Updates
 
 The installer also installs updates: the updater runs it with `/P` (passive, no
-questions), `/R` (restart the app) and `/UPDATE`. See [Updates](updates.md).
+questions), `/R` (restart the app) and `/UPDATE`. It waits until the app is closed, installs in the folder that the user chose the
+first time, and does not make again the shortcuts that the user deleted. See [Updates](updates.md).
+
+An app installed with the `.msi` does not update itself: `checkForUpdate()` gives `null`.
 

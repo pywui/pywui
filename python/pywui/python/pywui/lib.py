@@ -7,8 +7,10 @@ import asyncio
 import json
 import logging
 import os
+import platform
 import signal
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -23,7 +25,7 @@ from pathlib import Path
 from typing import Any, Optional, Union, cast
 
 import anyio
-from anyio import TASK_STATUS_IGNORED, CancelScope, create_task_group
+from anyio import TASK_STATUS_IGNORED, CancelScope, create_task_group, to_thread
 from anyio.abc import TaskStatus
 from anyio.from_thread import BlockingPortal
 from pydantic import BaseModel
@@ -717,8 +719,42 @@ def run(  # noqa: C901, PLR0915
             )
 
 
+class UpdateTarget(BaseModel):
+    """What `checkForUpdate()` asks for: see `_update_target`."""
+
+    managed: bool = False
+    """Something else updates the app: the package manager, IT, a store."""
+    target: Optional[str] = None
+    """The key of `latest.json`, when it is not the usual one."""
+
+
+def _update_target(executable: Path) -> UpdateTarget:
+    """How the app was installed decides which file updates it.
+
+    An app of the `.deb` cannot be replaced by an AppImage, and the setup of Windows would
+    install a second copy next to the one of the `.msi`.
+    """
+    if IS_MOBILE:
+        return UpdateTarget(managed=True)
+    if sys.platform == "win32":
+        bundled = not executable.stem.lower().startswith("python")
+        ours = (executable.parent / "uninstall.exe").is_file()
+        return UpdateTarget(managed=bundled and not ours)
+    if sys.platform.startswith("linux") and executable.is_relative_to("/usr/lib"):
+        owner = ["dpkg-query", "--search", str(executable)]
+        try:
+            deb = (
+                subprocess.run(owner, capture_output=True, check=False).returncode == 0
+            )
+        except OSError:  # Fedora, openSUSE...
+            deb = False
+        machine = platform.machine()
+        return UpdateTarget(managed=not deb, target=f"linux-{machine}-deb")
+    return UpdateTarget()
+
+
 def _built_in_commands() -> _PyCommands:
-    """What `pywui/screen` calls; not in the TypeScript client of the app."""
+    """What `pywui/screen` and `pywui/updater` call; not in the TypeScript client."""
     built_in = _PyCommands()
 
     @built_in.command("screen:set_bars")
@@ -732,6 +768,10 @@ def _built_in_commands() -> _PyCommands:
     @built_in.command("screen:set_orientation")
     async def set_orientation(body: screen.Orientation) -> None:
         await screen.set_orientation(body)
+
+    @built_in.command("updater:target")
+    async def update_target() -> UpdateTarget:
+        return await to_thread.run_sync(_update_target, Path(sys.executable))
 
     return built_in
 

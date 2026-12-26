@@ -106,9 +106,17 @@ Each OS writes its own platform. [`pywui ci`](../guide/ci.md) does all this on G
 each system, and makes a release with the payloads and one `latest.json`. If you build by yourself on several
 machines, `pywui ci collect BUILT OUT` puts together what is in `BUILT/<system>/`.
 
-Apps installed from the `.deb` update with the `.deb`: they check with
-`check({ target: "linux-x86_64-deb" })` (an app knows it runs from the `.deb` when
-`sys.executable` starts with `/usr/lib/`).
+`checkForUpdate()` asks for the file that fits the way the app was installed:
+
+| Installed with | Updated by |
+|---|---|
+| the `.dmg` of macOS, the `-setup.exe` of Windows, the AppImage | itself |
+| the `.deb` | itself, with the `.deb`: Linux asks for the password of the user |
+| the `.rpm`, the `.msi` | not itself (`null`): the package manager, or the IT department |
+| Google Play, the App Store | not itself (`null`): the store |
+
+An update keeps the data of the app, and the folder that the user chose on Windows. An app that a file does not fit, or whose
+signature is wrong, stays as it is.
 
 Apps compare `version` with their own (`version` of `app.toml`) and update when it is
 newer.
