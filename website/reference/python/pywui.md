@@ -30,7 +30,7 @@ These names come from [`pywui.lib`](/reference/python/pywui.lib) and [pywui_core
 - [pywui.background](/reference/python/pywui.background)
 - [pywui.biometric](/reference/python/pywui.biometric)
 - [pywui.camera](/reference/python/pywui.camera)
-- [pywui.vercel.appice](/reference/python/pywui.vercel.appice)
+- [pywui.device](/reference/python/pywui.device)
 - [pywui.ext_mod](/reference/python/pywui.ext_mod)
 - [pywui.image](/reference/python/pywui.image)
 - [pywui.ipc](/reference/python/pywui.ipc)
