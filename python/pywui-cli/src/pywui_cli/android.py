@@ -432,7 +432,7 @@ _ALIAS = f"""
 """
 
 
-def _upgrade(host: Path) -> None:
+def upgrade(host: Path) -> None:
     """Bring a project made by an older version of this CLI up to date."""
     gradle = host / "app" / "build.gradle.kts"
     manifest = host / "app" / "src" / "main" / "AndroidManifest.xml"
@@ -483,7 +483,7 @@ def sync_host(
         )
     if not (host / "settings.gradle").is_file():
         shutil.copytree(TEMPLATE, host, dirs_exist_ok=True)
-    _upgrade(host)
+    upgrade(host)
     ignore_build_outputs(root)
     generated = host / GENERATED
     name = str(config.get("productName", root.name))

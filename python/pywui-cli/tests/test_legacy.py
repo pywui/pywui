@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import pytest
-from pywui_cli import android, legacy
+from pywui_cli import android, ios, legacy
 
 PYPROJECT = """[project]
 name = "my-app"
@@ -112,19 +112,26 @@ def test_the_signing_keys_are_found(
     assert legacy.home_file("new.keystore") == tmp_path / ".pywui" / "new.keystore"
 
 
-def test_an_old_android_project_keeps_its_icon(tmp_path: Path) -> None:
-    template = Path(android.TEMPLATE)
-    host = tmp_path / "src-android"
+def _old_project(template: Path, host: Path) -> None:
     for path in template.rglob("*"):
-        if path.is_file() and path.suffix in {".kts", ".gradle", ".xml", ".kt"}:
-            text = path.read_text("utf-8").replace("pywui", "pytauri")
+        if path.is_file() and path.suffix not in {".png", ".jar"}:
             target = host / path.relative_to(template)
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(text, "utf-8")
+            target.write_text(
+                path.read_text("utf-8").replace("pywui", "pytauri"), "utf-8"
+            )
     (host / ".pytauri").mkdir()
 
+
+@pytest.mark.parametrize("migrate", [False, True])
+def test_an_old_android_project_keeps_its_icon(tmp_path: Path, migrate: bool) -> None:
+    host = tmp_path / "src-android"
+    _old_project(Path(android.TEMPLATE), host)
+
     for _ in range(2):  # idempotent
-        android._upgrade(host)
+        if migrate:
+            assert legacy.migrate(tmp_path, yes=True) == 0
+        android.upgrade(host)
         gradle = (host / "app/build.gradle.kts").read_text("utf-8")
         assert 'namespace = "pywui.host"' in gradle
         assert "pytauri" not in gradle
@@ -132,4 +139,22 @@ def test_an_old_android_project_keeps_its_icon(tmp_path: Path) -> None:
         assert manifest.count("android.intent.category.LAUNCHER") == 1
         assert manifest.index("activity-alias") < manifest.index("category.LAUNCHER")
         assert 'android:name="pytauri.host.MainActivity"' in manifest
+    assert not (host / ".pytauri").exists()
+
+
+@pytest.mark.parametrize("migrate", [False, True])
+def test_an_old_xcode_project_reads_the_new_folder(
+    tmp_path: Path, migrate: bool
+) -> None:
+    host = tmp_path / "src-ios"
+    _old_project(Path(ios.TEMPLATE), host)
+
+    if migrate:
+        assert legacy.migrate(tmp_path, yes=True) == 0
+        assert legacy.migrate(tmp_path, check=True) == 0  # nothing left
+    ios.upgrade(host)
+    project = "App.xcodeproj/project.pbxproj"
+    assert (host / project).read_text("utf-8") == (
+        Path(ios.TEMPLATE) / project
+    ).read_text("utf-8")
     assert not (host / ".pytauri").exists()

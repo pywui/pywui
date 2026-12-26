@@ -30,11 +30,12 @@ _NAMES: tuple[tuple[str, str], ...] = (
     (r"PyTauri Next|PyTauri", "Pywui"),
     (r"pytauri-next|pytauri", "pywui"),
 )
-# what is known elsewhere by its name: the id of an app, the address of its updates
+# what is known elsewhere by its name: the id of an app, the address of its updates, its icon
 _KEPT = re.compile(
     r"""^\s*(?:identifier|applicationId|updater-url|endpoints)\s*=.*$
     |https?://[^\s"'<>)]*pytauri[^\s"'<>)]*
-    |\.pytauri-next/[^\s"']*""",
+    |\.pytauri-next/[^\s"']*
+    |android:name="pytauri\.host\.MainActivity\"""",
     re.MULTILINE | re.VERBOSE,
 )
 _SUFFIXES = {
@@ -148,11 +149,29 @@ def project_files(root: Path) -> list[Path]:
     return found
 
 
+def _write(root: Path, paths: list[Path]) -> None:
+    from pywui_cli import android, ios  # noqa: PLC0415
+
+    # first: they know these projects by their old names
+    if (root / android.HOST_DIR / "settings.gradle").is_file():
+        android.upgrade(root / android.HOST_DIR)
+    if (root / ios.HOST_DIR / "App.xcodeproj").is_dir():
+        ios.upgrade(root / ios.HOST_DIR)
+    for path in paths:
+        if (new := new_content(path)) is not None:
+            path.write_bytes(new.encode("utf-8"))
+
+
 def migrate(root: Path, *, yes: bool = False, check: bool = False) -> int:
     """Rename PyTauri Next in the project `root`; shows the changes, then asks."""
+    from pywui_cli import ios  # noqa: PLC0415
+
     changes = {
         p: new for p in project_files(root) if (new := new_content(p)) is not None
     }
+    xcode = root / ios.HOST_DIR / "App.xcodeproj" / "project.pbxproj"
+    if xcode.is_file() and ".pytauri/" in (text := xcode.read_text("utf-8")):
+        changes[xcode] = text.replace(".pytauri/", ".pywui/")
     if not changes:
         print("nothing to migrate: this project does not use the old names")
         return 0
@@ -169,8 +188,7 @@ def migrate(root: Path, *, yes: bool = False, check: bool = False) -> int:
             return 1
         if input(f"\nWrite these {len(changes)} files? [y/N] ").strip().lower() != "y":
             return 1
-    for path, new in changes.items():
-        path.write_bytes(new.encode("utf-8"))
+    _write(root, list(changes))
     print(
         f"\n{len(changes)} files written. Now: uv lock --upgrade && uv sync, and install the "
         "page's packages again (npm install)."

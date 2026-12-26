@@ -209,6 +209,17 @@ fi
 """
 
 
+def upgrade(host: Path) -> None:
+    """Bring a project made before Pywui 0.10 up to date: it reads `.pytauri/`."""
+    project = host / "App.xcodeproj" / "project.pbxproj"
+    text = project.read_text("utf-8")
+    new = text.replace(".pytauri/", f"{GENERATED}/")
+    if new != text:
+        new = new.replace("pytauri (generated)", "pywui (generated)")
+        android.write(project, new)
+        shutil.rmtree(host / ".pytauri", ignore_errors=True)
+
+
 def sync_host(
     root: Path,
     app_dir: Path,
@@ -227,6 +238,7 @@ def sync_host(
     host = root / HOST_DIR
     if not (host / "App.xcodeproj").is_dir():
         shutil.copytree(TEMPLATE, host, dirs_exist_ok=True)
+    upgrade(host)
     ignore_build_outputs(root)
     generated = host / GENERATED
     keys = {
