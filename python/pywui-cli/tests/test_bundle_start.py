@@ -39,7 +39,7 @@ def run(request: pytest.FixtureRequest, tmp_path: Path):  # noqa: ANN201
     """Run the executable of a bundle, from a folder that somebody else filled."""
     app = tmp_path / "app"
     app.mkdir()
-    (app / "my_app.py").write_text(APP)
+    (app / "my_app.py").write_text(APP, "utf-8")
     (app / "sitecustomize.py").write_text(sitecustomize_source("my_app:main"))
     downloads = tmp_path / "Downloads"
     downloads.mkdir()
@@ -55,10 +55,10 @@ def run(request: pytest.FixtureRequest, tmp_path: Path):  # noqa: ANN201
         return subprocess.run(
             [python, *args],
             cwd=downloads,
-            env={**os.environ, "PYTHONPATH": str(app)},
+            env={**os.environ, "PYTHONPATH": str(app), "PYTHONIOENCODING": "utf-8"},
             input="print('from stdin')",
             capture_output=True,
-            text=True,
+            encoding="utf-8",
             check=False,
             timeout=60,
         )
