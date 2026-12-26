@@ -187,7 +187,7 @@ onBeforeUnmount(() => { gone = true; clearInterval(clock); hero?.stop(); });
         background. Its source is an example of the repository.
       </p>
       <div class="actions">
-        <a class="btn metal" href="https://github.com/tsiresymila1/pytauri/releases/tag/demo/video-downloader/v0.3.0"><Icon name="download" />Download the app</a>
+        <a class="btn metal" href="https://github.com/pywui/pywui/releases/tag/demo/video-downloader/v0.4.0"><Icon name="download" />Download the app</a>
         <a class="btn dark" href="https://github.com/pywui/pywui/tree/main/examples/video-downloader"><Icon name="code" />Read the code</a>
       </div>
     </section>

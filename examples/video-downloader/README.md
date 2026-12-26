@@ -60,7 +60,7 @@ app is started from Finder):
 ## Release
 
 ```bash
-git tag demo/video-downloader/v0.2.0 && git push fork demo/video-downloader/v0.2.0
+git tag demo/video-downloader/v0.2.0 && git push origin demo/video-downloader/v0.2.0
 # CI (demo-release.yml) builds Linux and Windows and publishes the release; then, on a Mac:
 scripts/demo-release-macos.sh demo/video-downloader/v0.2.0
 ```
