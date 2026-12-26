@@ -6,10 +6,10 @@ const steps = [
     tab: "Create",
     file: "zsh",
     lang: "shellsession",
-    code: `$ uvx pywui-cli new my-app -t react-ts -y
+    code: `$ uvx pywui new my-app -t react-ts -y
 created ./my-app (React + TypeScript, Python in src-python/)
 $ cd my-app && npm install && uv sync
-+ pywui  + pywui  + pywui-cli`,
++ pywui  + pywui-cli`,
   },
   {
     tab: "Command",

@@ -11,7 +11,7 @@
 - Release
 - Errors and what they mean
 
-Needs `pywui >= 0.9.19` and `pywui-cli >= 0.9.12`. The user docs, for people who never made an
+Needs `pywui >= 0.10` and `pywui-cli >= 0.10`. The user docs, for people who never made an
 Android app: <https://pywui.vercel.app/guide/android>.
 
 ## Facts to know
@@ -53,7 +53,7 @@ Each needs its table at the end of `app.toml`.
 |---|---|---|
 | `[plugins.notification]` | `notifications` | title and text only |
 | `[plugins.background]` | `background` | runs while the app is open |
-| none | `screen` (wheel 0.9.22): `set_bars("#rrggbb" \| None)`, `set_fullscreen(on)`, `set_orientation("auto" \| "portrait" \| "landscape")`. From the page: `setBars()` (its background), `setFullscreen`, `setOrientation` of `pywui/screen` (npm 0.4.0) | `set_fullscreen` only |
+| none | `screen`: `set_bars("#rrggbb" \| None)`, `set_fullscreen(on)`, `set_orientation("auto" \| "portrait" \| "landscape")`. From the page: `setBars()` (its background), `setFullscreen`, `setOrientation` of `pywui/screen` | `set_fullscreen` only |
 | `[plugins.device]` | `device` | `battery()` is `None`, `vibrate()`... do nothing, `share()` raises `NotImplementedError` |
 | `[plugins.sensors]` | `sensors` | `available()` is `[]`, `watch()` raises |
 | `[plugins.location]` | `location` | raises `AndroidPluginError` |

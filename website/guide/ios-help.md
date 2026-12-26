@@ -32,10 +32,6 @@ index-urls = ["https://pypi.flet.dev"]
 The rest is like on Android: see [Python Packages](android-packages.md#what-cannot-work). A package in C or Rust without a
 version for iOS is built from its source if it can be.
 
-**`the app needs pywui 0.9.20 or later`**
-
-Your project is older: `uv sync --upgrade-package pywui --upgrade-package pywui-cli`.
-
 ## During the build
 
 **`xcodebuild failed`**

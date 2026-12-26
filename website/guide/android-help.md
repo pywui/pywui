@@ -40,10 +40,6 @@ In Android Studio, open **Settings → Languages & Frameworks → Android SDK**,
 
 A package has no Android version. See [Python Packages](android-packages.md).
 
-**`the app needs pywui 0.9.19 or later`**
-
-Your project is older. In `pyproject.toml`, write `"pywui >= 0.9.19"` in `dependencies`, then run `uv sync`.
-
 **`Received status code 429`**, or **`Could not resolve ...`**
 
 The site of the Android libraries is busy, or your connection was cut. Wait some minutes, and try again.

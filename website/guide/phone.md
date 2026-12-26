@@ -58,10 +58,6 @@ reason = "To show the shops around you."
 
 Files, SQL, HTTP, opening a link and the clipboard are the [usual plugins](plugins.md): they work on phones too.
 
-::: tip Needs pywui 0.9.18
-0.9.20 on iPhones.
-:::
-
 ## The same app on a computer
 
 To know where the app runs:

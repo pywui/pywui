@@ -110,14 +110,14 @@ Other parts of `pyproject.toml` that matter:
 
 ```toml
 [project]
-dependencies = ["pywui >= 0.9.20", "pydantic >= 2", "anyio >= 4"]
+dependencies = ["pywui >= 0.10", "pydantic >= 2", "anyio >= 4"]
 # every dependency is embedded in the bundles: keep them lean
 
 [project.gui-scripts]
 my-app = "my_app:main"            # launcher when installed as a wheel (no console on Windows)
 
 [dependency-groups]
-dev = ["pywui-cli >= 0.9.13", "debugpy >= 1.8"]
+dev = ["pywui-cli >= 0.10", "debugpy >= 1.8"]
 
 [tool.hatch.build]
 artifacts = ["src-python/my_app/frontend/"]   # ship the git-ignored built frontend

@@ -34,11 +34,6 @@ csp = "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://
 Avoid `'unsafe-eval'`, and `'unsafe-inline'` for scripts. The CSP applies to the
 built app; in `pywui dev` the page comes from the Vite dev server.
 
-::: warning Needs pywui 0.9.14
-Before it, setting a CSP stopped the app at start (the wheel's file server did not
-support it). Apps made with an older `pywui new` have no CSP: add the block above.
-:::
-
 ## Which window calls which command
 
 Every window with `pywui:default` can call every Python command. When a window

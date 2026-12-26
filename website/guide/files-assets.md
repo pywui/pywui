@@ -55,10 +55,6 @@ file while `enable` is not set. Scopes use the variables of Tauri's path API:
 `$DOWNLOAD`, `$APPDATA`, `$APPCONFIG`, `$APPLOCALDATA`, `$PICTURE`, `$VIDEO`, `$HOME`...
 Keep them as narrow as the app needs.
 
-::: tip Needs pywui 0.9.13
-Older wheels are built without this protocol: the URL fails to load.
-:::
-
 To send a file's content through Python instead (any size, no configuration), return
 `bytes` from a command: the frontend gets an `ArrayBuffer`. See
 [Commands](./commands.md).

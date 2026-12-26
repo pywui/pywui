@@ -96,7 +96,7 @@ table in `app.toml` and returns the `Plugin`.
 ```toml [pyproject.toml of your plugin]
 [project]
 name = "pywui-plugin-greeter"
-dependencies = ["pywui >= 0.9.6"]
+dependencies = ["pywui >= 0.10"]
 
 [project.entry-points."pywui.plugins"]
 greeter = "pywui_plugin_greeter:Greeter"

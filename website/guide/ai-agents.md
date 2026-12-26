@@ -35,7 +35,7 @@ app in Python to rename photos"*, *"put my app on Android and remind me every ho
 project's `AGENTS.md` (or `.cursor/rules`, `.github/copilot-instructions.md`):
 
 ```md
-This is a Pywui app (Python backend, web frontend, Tauri 2).
+This is a Pywui app (Python backend, web frontend).
 Before changing it, read https://pywui.vercel.app/skills/pywui/SKILL.md
 and follow it; the full docs are at https://pywui.vercel.app/llms-full.txt.
 ```

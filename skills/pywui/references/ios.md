@@ -1,8 +1,8 @@
 # iOS
 
 The app without Rust (`app.toml`) runs on iPhones as it is. Same Python, same page, same phone modules as Android: read
-`android.md` for the recipes, and this file for what differs. Needs `pywui >= 0.9.20`,
-`pywui-cli >= 0.9.13`, a Mac with an Apple processor and Xcode ≥ 16.
+`android.md` for the recipes, and this file for what differs. Needs `pywui >= 0.10`,
+`pywui-cli >= 0.10`, a Mac with an Apple processor and Xcode ≥ 16.
 
 ## Facts to know
 

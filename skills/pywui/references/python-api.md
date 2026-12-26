@@ -268,7 +268,7 @@ prefer managed state for anything mutable.
   Python code in the package, read with `Path(__file__).parent / ...`; user files in
   `Manager.path(app_handle).app_data_dir()` (the app is read-only). A disk file in the page:
   `convertFileSrc(path)` from `pywui`, with `[app.security.assetProtocol] enable =
-  true, scope = ["$DOWNLOAD/**"]` in `app.toml` (wheel >= 0.9.13).
+  true, scope = ["$DOWNLOAD/**"]` in `app.toml`.
 - One running app: `[plugins.single-instance]`; launching again focuses the first window
   and emits `second-instance` (`{args, cwd}`, Python: `pywui.lib.SECOND_INSTANCE`).
 

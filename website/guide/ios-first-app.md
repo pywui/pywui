@@ -42,19 +42,6 @@ uv sync
 `com.example.water` is the unique name of your app in the world. For a real app, use a site or a name of yours, like
 `com.ada-lovelace.water`. It can never change once the app is published.
 
-::: details A project made before the version 0.9.13?
-Update Pywui, then add three lines to `pyproject.toml`: they say where the packages for iOS are.
-
-```sh
-uv sync --upgrade-package pywui --upgrade-package pywui-cli
-```
-
-```toml
-[tool.pywui.ios]
-index-urls = ["https://pypi.flet.dev"]
-```
-:::
-
 ## 3. Run it
 
 ```sh

@@ -4,8 +4,7 @@
 your app is there. No Android Studio, no cable, no APK to build.
 
 ::: warning Experimental
-Pywui Go is new, and needs `pywui-cli` 0.9.16 or later (`uv add --dev "pywui-cli>=0.9.16"`). It was
-tested on a Pixel 6 with Android 17, from a Mac.
+Pywui Go is new. It was tested on a Pixel 6 with Android 17, from a Mac.
 :::
 
 ## 1. Install Pywui Go

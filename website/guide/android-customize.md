@@ -124,10 +124,6 @@ change: Android only knows the theme of the phone.
 
 On a computer, `setFullscreen` works too, and the two others do nothing. On an iPhone, none of them does anything yet.
 
-::: tip Versions
-pywui 0.9.22, and `pywui` 0.4.0 for the page.
-:::
-
 ## The Back button
 
 It goes to the previous page if there is one, else to the home screen; your app stays ready. With a page that has several

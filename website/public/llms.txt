@@ -1,6 +1,6 @@
 # Pywui
 
-> Build desktop apps with Python and a web frontend (React, Vue, Svelte, Solid, Preact or vanilla) on Tauri 2, without Rust. The frontend runs in the system webview and calls Python functions ("commands") in the same process with `pyInvoke`; Python pushes data back with events and channels. Packages: `pywui` (runtime, PyPI), `pywui-cli` (the `pywui` command), `pywui` (npm, frontend API).
+> Build desktop apps with Python and a web frontend (React, Vue, Svelte, Solid, Preact or vanilla) for computers and phones, without Rust. The frontend runs in the system webview and calls Python functions ("commands") in the same process with `pyInvoke`; Python pushes data back with events and channels. Packages: `pywui` (runtime, PyPI), `pywui-cli` (the `pywui` command), `pywui` (npm, frontend API).
 
 Everything on one page: https://pywui.vercel.app/llms-full.txt
 
