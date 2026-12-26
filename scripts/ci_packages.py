@@ -41,7 +41,13 @@ def _platform_tag() -> str:
 def _native() -> tuple[str, bytes, str]:
     """The native module of the last release: its name, its content, and its platform."""
     with urllib.request.urlopen("https://pypi.org/pypi/pywui/json") as r:
-        files = json.load(r)["urls"]
+        releases = json.load(r)["releases"]
+    # the newest one that has it: the wheels of macOS are published after the others
+    files = sorted(
+        (f for release in releases.values() for f in release if not f["yanked"]),
+        key=lambda f: f["upload_time"],
+        reverse=True,
+    )
     system = {"linux": "manylinux", "darwin": "macosx"}.get(sys.platform, "win")
     found = next(
         f

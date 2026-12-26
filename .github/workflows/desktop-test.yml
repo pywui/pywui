@@ -51,5 +51,7 @@ jobs:
       - name: Test
         run: |
           run=""
-          [ "$RUNNER_OS" = Linux ] && run="xvfb-run -a"
-          $run "$PY" -m pytest -v python/pywui/tests
+          # WebKitGTK waits 25 s for a bus when there is none
+          [ "$RUNNER_OS" = Linux ] && run="dbus-run-session -- xvfb-run -a"
+          # a slow machine opens a window in more than the 15 s of `pyproject.toml`
+          $run "$PY" -m pytest -v --timeout 120 python/pywui/tests
