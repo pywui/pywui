@@ -43,8 +43,7 @@ class Plugin:
                 f"invalid plugin name {name!r}: use lowercase letters, digits and '-'"
             )
         self.name = name
-        # records input/output types, for the TypeScript client of `pywui gen-ts`
-        self.commands = Commands(experimental_gen_ts=True)
+        self.commands = Commands()
 
     def command(self, command: Optional[str] = None, /) -> Callable[[_F], _F]:
         """Register a command as `<name>:<command or function name>`."""

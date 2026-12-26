@@ -56,7 +56,7 @@ from tauri_app.private import private_algorithm
 PYWUI_GEN_TS = environ.get("PYWUI_GEN_TS") != "0"
 
 
-commands = Commands(experimental_gen_ts=PYWUI_GEN_TS)
+commands = Commands(gen_ts=PYWUI_GEN_TS)
 
 
 Time = RootModel[datetime]
@@ -152,7 +152,7 @@ def main() -> int:
             json2ts_cmd = "pnpm json2ts --format=false"
             portal.start_task_soon(
                 partial(
-                    commands.experimental_gen_ts_background,
+                    commands.gen_ts_background,
                     output_dir,
                     json2ts_cmd,
                 )

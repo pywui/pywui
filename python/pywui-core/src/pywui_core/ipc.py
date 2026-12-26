@@ -208,6 +208,10 @@ def _type_to_model(type_: Any) -> _ModelSerde[_T, RootModel[_T]]:
     return model_serde
 
 
+def _renamed(old: str, new: str) -> None:
+    warn(f"`{old}` is now `{new}`", DeprecationWarning, stacklevel=3)
+
+
 class Commands(UserDict[str, _PyInvokHandleData]):
     """This class provides features similar to [tauri::generate_handler](https://docs.rs/tauri/latest/tauri/macro.generate_handler.html).
 
@@ -216,12 +220,25 @@ class Commands(UserDict[str, _PyInvokHandleData]):
     for use with [BuilderArgs][pywui_core.BuilderArgs].
     """
 
+    # the types of the commands. The versions of `pywui-cli` before 0.10.3 read it by this name
     _experimental_gen_ts: Optional[CommandInputOutput]
 
-    def __init__(self, *, experimental_gen_ts: bool = False) -> None:  # noqa: D107
+    def __init__(
+        self, *, gen_ts: bool = True, experimental_gen_ts: Optional[bool] = None
+    ) -> None:
+        """Create the commands.
+
+        Args:
+            gen_ts: record the types of the commands, for [gen_ts][pywui_core.Commands.gen_ts]
+                and `pywui gen-ts`.
+            experimental_gen_ts: the name of `gen_ts` before 0.10.2, deprecated.
+        """
         super().__init__()
 
-        self._experimental_gen_ts = {} if experimental_gen_ts else None
+        if experimental_gen_ts is not None:
+            _renamed("Commands(experimental_gen_ts=...)", "Commands(gen_ts=...)")
+            gen_ts = experimental_gen_ts
+        self._experimental_gen_ts = {} if gen_ts else None
 
         data = self.data
 
@@ -613,7 +630,7 @@ class Commands(UserDict[str, _PyInvokHandleData]):
         else:
             return partial(self._register, command=command)
 
-    async def experimental_gen_ts(
+    async def gen_ts(
         self,
         output_dir: Union[str, PathLike[str]],
         json2ts_cmd: str,
@@ -622,8 +639,8 @@ class Commands(UserDict[str, _PyInvokHandleData]):
     ) -> None:
         """Generate TypeScript types and API client from the registered commands.
 
-        This method is only available if `experimental_gen_ts` is set to `True`
-        when creating the `Commands` instance.
+        `pywui dev`, `pywui build` and `pywui gen-ts` do it for you: this method is for an
+        app that does not use `pywui-cli`.
 
         Args:
             output_dir: The directory to output the generated TypeScript files.
@@ -633,20 +650,17 @@ class Commands(UserDict[str, _PyInvokHandleData]):
                 By default, it uses [to_camel][pydantic.alias_generators.to_camel].
 
         Raises:
-            RuntimeError: If `experimental_gen_ts` is not enabled when creating the `Commands`
-                instance.
+            RuntimeError: If the `Commands` were created with `gen_ts=False`.
         """
         if self._experimental_gen_ts is None:
             raise RuntimeError(
-                "Experimental TypeScript generation is not enabled. "
-                "Please set `experimental_gen_ts=True` when creating `Commands`."
+                "the types of the commands are not recorded: `Commands(gen_ts=False)`"
             )
-        cmd_in_out = self._experimental_gen_ts
-        del self._experimental_gen_ts  # release memory
+        await gen_ts(
+            self._experimental_gen_ts, output_dir, json2ts_cmd, cmd_alias=cmd_alias
+        )
 
-        await gen_ts(cmd_in_out, output_dir, json2ts_cmd, cmd_alias=cmd_alias)
-
-    async def experimental_gen_ts_background(
+    async def gen_ts_background(
         self,
         output_dir: Union[str, PathLike[str]],
         json2ts_cmd: str,
@@ -655,12 +669,12 @@ class Commands(UserDict[str, _PyInvokHandleData]):
     ) -> None:
         """Generate TypeScript types and API client from the registered commands in the background.
 
-        See [experimental_gen_ts][pywui_core.ipc.Commands.experimental_gen_ts] for more details.
+        See [gen_ts][pywui_core.ipc.Commands.gen_ts] for more details.
         This method is equivalent to:
 
         ```python
         try:
-            await self.experimental_gen_ts(
+            await self.gen_ts(
                 output_dir,
                 json2ts_cmd,
                 cmd_alias=cmd_alias,
@@ -673,7 +687,7 @@ class Commands(UserDict[str, _PyInvokHandleData]):
         start_time = current_time()
         _logger.info("Generating TypeScript types and API client in the background.")
         try:
-            await self.experimental_gen_ts(
+            await self.gen_ts(
                 output_dir,
                 json2ts_cmd,
                 cmd_alias=cmd_alias,
@@ -686,6 +700,18 @@ class Commands(UserDict[str, _PyInvokHandleData]):
         _logger.info(
             f"Finished generating TypeScript types and API client in {elapsed:.2f} seconds."
         )
+
+    async def experimental_gen_ts(self, *args: Any, **kwargs: Any) -> None:
+        """Deprecated: the name of [gen_ts][pywui_core.ipc.Commands.gen_ts] before 0.10.2."""
+        _renamed("Commands.experimental_gen_ts", "Commands.gen_ts")
+        await self.gen_ts(*args, **kwargs)
+
+    async def experimental_gen_ts_background(self, *args: Any, **kwargs: Any) -> None:
+        """Deprecated: `gen_ts_background` before 0.10.2."""
+        _renamed(
+            "Commands.experimental_gen_ts_background", "Commands.gen_ts_background"
+        )
+        await self.gen_ts_background(*args, **kwargs)
 
 
 # see:

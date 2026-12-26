@@ -13,7 +13,7 @@ from typing import (
 
 from typing_extensions import Self, TypeAliasType
 
-from pywui_core.ffi._ext_mod import pywui_mod
+from pywui_core.ffi._ext_mod import computer_module
 from pywui_core.ffi._typing import Pyo3PathFrom
 
 __all__ = [
@@ -26,7 +26,7 @@ __all__ = [
 ]
 
 
-_tray_mod = pywui_mod.tray
+_tray_mod = computer_module("tray")
 
 TrayIconId = TypeAliasType("TrayIconId", str)
 """[tauri::tray::TrayIconId](https://docs.rs/tauri/latest/tauri/tray/struct.TrayIconId.html)"""

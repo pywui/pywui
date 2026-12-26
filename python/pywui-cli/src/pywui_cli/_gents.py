@@ -2,7 +2,7 @@
 
 Runs in the app's environment:
 `python -m pywui_cli._gents APP OUT_DIR JSON2TS [API_MODULE]`.
-It imports the app's package, collects the `Commands(experimental_gen_ts=True)` it
+It imports the app's package, collects the `Commands` it
 defines (with the commands of the Python plugins installed into them) and writes
 `OUT_DIR/apiClient.ts` and `OUT_DIR/_apiTypes.d.ts`, plus `OUT_DIR/events.ts` and
 `OUT_DIR/_eventTypes.d.ts` for the events declared with `@commands.event(name)`.
@@ -160,7 +160,7 @@ def main() -> int:
     count = generate(package, out_dir, json2ts, api_module)
     if not count:
         print(
-            f"no command found: create them with `Commands(experimental_gen_ts=True)` in {package}",
+            f"no command found in {package}: write `commands = Commands()` in one of its modules",
             file=sys.stderr,
         )
         return 1

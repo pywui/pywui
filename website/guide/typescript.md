@@ -48,12 +48,8 @@ ts-client = "src/client"
 json2ts = "npx json2ts"    # optional: found in node_modules/.bin by default
 ```
 
-```python
-commands = Commands(experimental_gen_ts=True)  # records the types of the commands
-```
-
 and `json-schema-to-typescript` in the frontend's `devDependencies`, which converts the
-JSON schemas of your models to TypeScript (new projects have all three).
+JSON schemas of your models to TypeScript (new projects have both).
 
 ## Channels and plugins
 
@@ -62,6 +58,16 @@ JSON schemas of your models to TypeScript (new projects have all three).
 - The commands of [Python plugins](write-a-plugin.md) installed into your `commands`
   are included: `api.storeGet({ path, key })`, `api.sqlSelect({ db, query })`...
 
-Under the hood it uses [`Commands.experimental_gen_ts`](/reference/python/pywui.ipc#pywui-ipc-commands-experimental_gen_ts),
-which you can also call yourself (see the [advanced guide](../advanced/rust/gen-ts.md)).
+## Names
+
+- A command whose name is a word of JavaScript gets a `_`: `delete` → `api.delete_()`.
+- Two commands that would have the same name (`get_it` and `getIt`) are an error: rename one.
+
+An app that does not use `pywui-cli` can call [`Commands.gen_ts`](/reference/python/pywui.ipc#pywui-ipc-commands-gen_ts) itself (see the
+[advanced guide](../advanced/rust/gen-ts.md)).
+
+::: info It is stable
+Until 0.10.1 it was named `experimental_gen_ts`. The old name still works, with a `DeprecationWarning`. With `Commands()` of `pywui`,
+there is nothing to write.
+:::
 

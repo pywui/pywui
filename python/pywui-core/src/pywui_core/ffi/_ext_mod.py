@@ -1,7 +1,7 @@
 import sys
 from os import getenv
 from types import ModuleType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, NoReturn
 
 # See: <https://pypi.org/project/backports.entry-points-selectable/>
 # and: <https://docs.python.org/3/library/importlib.metadata.html#entry-points>
@@ -15,7 +15,7 @@ else:
         entry_points,  # pyright: ignore[reportUnknownVariableType]
     )
 
-__all__ = ["EXT_MOD", "pywui_mod"]
+__all__ = ["EXT_MOD", "computer_module", "pywui_mod"]
 
 _SPECIFIC_DIST = getenv("_PYWUI_DIST")
 """specify the package distribution name of a pywui app to load the extension module."""
@@ -71,6 +71,36 @@ def _load_pywui_mod(ext_mod: ModuleType) -> ModuleType:
 
     assert isinstance(pywui_mod, ModuleType)
     return pywui_mod
+
+
+class _ComputerOnly(type):
+    """Stands for a class that is not on phones: imported anywhere, an error once used."""
+
+    def __getattr__(cls, name: str) -> "_ComputerOnly":
+        if name.startswith("__"):
+            raise AttributeError(name)
+        return _ComputerOnly(f"{cls.__name__}.{name}", (), {})
+
+    def __call__(cls, *_args: object, **_kwargs: object) -> NoReturn:
+        raise RuntimeError(
+            f"`{cls.__name__}` only exists on a computer: use it after `if is_desktop():` "
+            "(`from pywui import is_desktop`)"
+        )
+
+
+class _Missing:
+    def __getattr__(self, name: str) -> _ComputerOnly:
+        return _ComputerOnly(name, (), {})
+
+
+def computer_module(name: str) -> Any:
+    """The module `name` of `pywui_mod`, or what stands for it on a phone.
+
+    So that an app can import `pywui.tray` at the top of a file, on every system.
+    """
+    if (module := getattr(pywui_mod, name, None)) is not None:
+        return module
+    return _Missing()
 
 
 if TYPE_CHECKING:

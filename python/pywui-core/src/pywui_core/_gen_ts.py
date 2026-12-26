@@ -1,4 +1,5 @@
 import sys
+from collections.abc import Iterable
 from inspect import getdoc
 from itertools import chain
 from os import PathLike
@@ -237,14 +238,89 @@ def _gen_client_code(
             'import { pyInvoke } from "pywui";\n'
             f'import type {{ InvokeOptions }} from "{_CORE_MODULE}";'
         )
+    names = _js_names(cmd_in_out, cmd_alias)
     return _CLIENT_PREFIX.replace("{imports}", imports) + "\n".join(
         _INVOKE_CMD_TEMPLATE.substitute(
-            doc=_gen_ts_doc(in_out.cmd_handler) or "",
-            js_cmd=cmd_alias(cmd) if cmd_alias else cmd,
-            py_cmd=cmd,
+            doc=_gen_ts_doc(in_out.cmd_handler) or "", js_cmd=names[cmd], py_cmd=cmd
         )
         for cmd, in_out in cmd_in_out.items()
     )
+
+
+# they cannot name a function, or the client uses them
+_RESERVED = frozenset(
+    [
+        "arguments",
+        "await",
+        "break",
+        "case",
+        "catch",
+        "class",
+        "const",
+        "continue",
+        "debugger",
+        "default",
+        "delete",
+        "do",
+        "else",
+        "enum",
+        "eval",
+        "export",
+        "extends",
+        "false",
+        "finally",
+        "for",
+        "function",
+        "if",
+        "implements",
+        "import",
+        "in",
+        "instanceof",
+        "interface",
+        "let",
+        "new",
+        "null",
+        "package",
+        "private",
+        "protected",
+        "public",
+        "pyInvoke",
+        "return",
+        "static",
+        "super",
+        "switch",
+        "this",
+        "throw",
+        "true",
+        "try",
+        "typeof",
+        "var",
+        "void",
+        "while",
+        "with",
+        "yield",
+    ]
+)
+
+
+def _js_names(
+    commands: Iterable[str], alias: Optional[_AliasGenerator]
+) -> dict[str, str]:
+    """The name of the function of each command: `delete` is `delete_`."""
+    names: dict[str, str] = {}
+    taken: dict[str, str] = {}
+    for command in commands:
+        name = alias(command) if alias else command
+        if name in _RESERVED:
+            name += "_"
+        if name in taken:
+            raise ValueError(
+                f"the commands `{taken[name]}` and `{command}` would both be `{name}` in "
+                "TypeScript: rename one"
+            )
+        taken[name] = command
+        names[command] = name
+    return names
 
 
 async def gen_ts(
@@ -332,6 +408,7 @@ def _gen_ts_doc(obj: object) -> Optional[str]:
     py_doc = getdoc(obj)
     if not py_doc:  # Skip generation for empty docstrings
         return None
+    py_doc = py_doc.replace("*/", "*\\/")  # not the end of the comment
 
     # `indent`, ref: <https://github.com/python/cpython/blob/6d21cc54fffbe56df3372f65227160bf27807158/Lib/textwrap.py#L447-L469>
     js_doc_body_lines: list[str] = []

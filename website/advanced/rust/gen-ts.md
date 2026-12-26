@@ -1,11 +1,5 @@
 # Generate TypeScript Client for IPC
 
-::: info
-This is an experimental feature. You may also encounter some bugs—please report them on GitHub issues!
-:::
-
----
-
 Since `v0.7`, Pywui natively supports generating a TypeScript client for [Commands](/reference/python/pywui#pywui-commands). This makes calling pywui commands in TypeScript very simple and type-safe.
 
 ## Install Dependencies
@@ -24,7 +18,7 @@ pnpm json2ts --help  # check if installed correctly
 
 ## Usage Example
 
-[Commands.experimental_gen_ts_background](/reference/python/pywui.ipc#pywui-ipc-commands-experimental_gen_ts_background)
+[Commands.gen_ts_background](/reference/python/pywui.ipc#pywui-ipc-commands-gen_ts_background)
 
 ```python [src-tauri/python/tauri_app/__init__.py]
 from os import getenv
@@ -43,7 +37,7 @@ from pywui import (
 PYWUI_GEN_TS = getenv("PYWUI_GEN_TS") != "0"
 
 # ⭐ Enable this feature first
-commands = Commands(experimental_gen_ts=PYWUI_GEN_TS)
+commands = Commands(gen_ts=PYWUI_GEN_TS)
 
 
 class _BaseModel(BaseModel):
@@ -92,7 +86,7 @@ def main() -> int:
 
             # ⭐ Start the background task to generate TypeScript types
             portal.start_task_soon(
-                lambda: commands.experimental_gen_ts_background(
+                lambda: commands.gen_ts_background(
                     output_dir, json2ts_cmd, cmd_alias=to_camel
                 )
             )

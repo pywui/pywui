@@ -7,7 +7,7 @@ from anyio.from_thread import start_blocking_portal
 from pywui import builder_factory, context_factory
 from pywui.ipc import Commands
 
-commands = Commands(experimental_gen_ts=False)
+commands = Commands(gen_ts=False)
 
 
 def _log(msg: str) -> None:

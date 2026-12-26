@@ -101,7 +101,7 @@ def test_python_plugins(tmp_path: Path) -> None:
     src = _project(
         tmp_path, f'[plugins.dialog]\n[plugins.store]\nbase_dir = "{data.as_posix()}"\n'
     )
-    commands = Commands(experimental_gen_ts=True)
+    commands = Commands()
     native = lib.plugins(src, commands)
     assert len(native) == 1  # dialog; store installs commands instead
     assert "store:get" in commands
@@ -123,7 +123,7 @@ def test_log_and_keyring_plugins(tmp_path: Path) -> None:
         f'[plugins.log]\ndir = "{logs.as_posix()}"\nlevel = "DEBUG"\n'
         "[plugins.keyring]\n",
     )
-    commands = Commands(experimental_gen_ts=True)
+    commands = Commands()
     lib.plugins(src, commands)
     assert {"log:write", "log:tail", "keyring:get", "keyring:set"} <= set(commands)
 

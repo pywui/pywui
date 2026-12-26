@@ -13,7 +13,7 @@ from typing import (
 
 from typing_extensions import LiteralString, Self, TypeAliasType
 
-from pywui_core.ffi._ext_mod import pywui_mod
+from pywui_core.ffi._ext_mod import computer_module
 
 __all__ = [
     "HELP_SUBMENU_ID",
@@ -33,7 +33,7 @@ __all__ = [
     "Submenu",
 ]
 
-_menu_mod = pywui_mod.menu
+_menu_mod = computer_module("menu")
 
 
 MenuID = TypeAliasType("MenuID", str)

@@ -38,7 +38,7 @@ arguments as [regular commands](commands.md): `body`, `app_handle`,
 from pywui import Commands
 from .counter import counter
 
-commands = Commands(experimental_gen_ts=True)
+commands = Commands()
 counter.install(commands)  # at module level, next to `commands`
 ```
 
