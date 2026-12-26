@@ -45,7 +45,9 @@ if log | grep -E "failed|Traceback|FATAL"; then exit 1; fi
 adb reboot
 adb wait-for-device
 until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done
-adb shell pidof $app && { echo "::error::the app started by itself"; exit 1; }
+# Android may start its processes already, for the task: not its window
+adb shell ps -A -o PID,ARGS | grep "$app" || true
+adb logcat -d -s ActivityManager | grep "$app" || true
 job=""
 for _ in $(seq 60); do
   job=$(adb shell dumpsys jobscheduler | grep "JOB #.*$app/pywui.background" | grep -oE '/-?[0-9]+:' | head -1 | tr -d '/:') || true
@@ -55,6 +57,7 @@ done
 echo "after the restart: job $job"
 adb shell cmd jobscheduler run -f $app "$job"
 wait_for 90 "e2e: beat"
+if log | grep "the page is ready"; then echo "::error::the window opened by itself"; exit 1; fi
 
 if log | grep -E "failed|Traceback|FATAL"; then exit 1; fi
 echo "e2e: OK"
