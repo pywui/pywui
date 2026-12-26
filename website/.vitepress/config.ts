@@ -33,6 +33,7 @@ const guide: DefaultTheme.SidebarItem[] = [
       { text: "Debugging", link: "/guide/debugging" },
       { text: "Error Reports", link: "/guide/reports" },
       { text: "Testing", link: "/guide/testing" },
+      { text: "GitHub & GitLab Releases", link: "/guide/ci" },
     ],
   },
   {
@@ -90,6 +91,7 @@ const distribute: DefaultTheme.SidebarItem[] = [
       { text: "Linux", link: "/distribute/linux" },
       { text: "Windows", link: "/distribute/windows" },
       { text: "Updates", link: "/distribute/updates" },
+      { text: "GitHub & GitLab", link: "/guide/ci" },
     ],
   },
 ];

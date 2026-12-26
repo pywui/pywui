@@ -4,8 +4,8 @@ Pywui ships an **agent skill**: instructions that teach AI coding agents (Claude
 Code, Claude.ai, and any agent that reads `SKILL.md` files) how to create, extend and
 ship a Pywui app, on computers and on Android: the project layout, commands, events, concurrency (long
 commands, background tasks, `lifespan`, a FastAPI server), windows, tray and menus,
-plugins, `app.toml`, tests, the CLI, packaging, and the mistakes to avoid. With it, an agent writes code that matches
-the current API instead of guessing from older pywui or Tauri examples.
+plugins, `app.toml`, tests, the CLI, packaging, releases from GitHub or GitLab, and the mistakes to avoid. With it, an agent writes code that matches
+the current API instead of guessing from older PyTauri or Tauri examples.
 
 ## Install
 
@@ -28,7 +28,7 @@ curl -sL https://pywui.vercel.app/skills/pywui.tar.gz | tar -xz -C ~/.claude/ski
 it in *Settings → Capabilities → Skills*.
 
 The agent then uses it on its own whenever you ask for something like *"make me a desktop
-app in Python to rename photos"*, *"put my app on Android and remind me every hour"*, *"add a settings page saved with the store plugin"* or
+app in Python to rename photos"*, *"release version 1.2 for all the systems"*, *"put my app on Android and remind me every hour"*, *"add a settings page saved with the store plugin"* or
 *"run a FastAPI server inside the app"*.
 
 **Other agents** (Cursor, Copilot, Codex, Windsurf...): point them to the docs in your
@@ -49,7 +49,7 @@ and follow it; the full docs are at https://pywui.vercel.app/llms-full.txt.
 | `references/python-api.md` | commands, channels, events, concurrency (long commands, background tasks, `lifespan`, FastAPI), state, windows, tray and menus, exit and errors, testing |
 | `references/plugins.md` | native plugins, store / sql / log / keyring, writing plugins |
 | `references/config.md` | `app.toml`, capabilities, `[tool.pywui]` |
-| `references/distribute.md` | bundles per OS, icons, signing, updates, CI |
+| `references/distribute.md` | bundles per OS, icons, signing, updates, releases from GitHub and GitLab |
 | `references/android.md` | everything about phones: each feature with its code, the background process, packages, Kotlin plugins, release, errors |
 | `references/ios.md` | iPhone and iPad |
 | `references/dev.md` | how an agent runs `dev`: in the background, with its keys, its log, screenshots; what a hot reload does |

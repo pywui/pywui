@@ -22,7 +22,7 @@ Your users need **nothing else**: no Python, no Node.js. Nothing is compiled on 
 side either: no Rust, no C compiler.
 
 Each OS builds its own bundles: build the Windows installer on Windows, the `.deb` on
-Linux... A CI with one runner per OS does all of them (see below).
+Linux... [`pywui ci`](../guide/ci.md) does all of them, on GitHub or GitLab.
 
 ```bash
 uv run pywui build -b deb          # only some bundles
@@ -58,29 +58,13 @@ The `[project.gui-scripts]` entry of `pyproject.toml` creates the `my-app` launc
 
 ## Build on every OS with GitHub Actions
 
-```yaml [.github/workflows/release.yml]
-on: { push: { tags: ["v*"] } }
-jobs:
-  build:
-    strategy:
-      matrix:
-        os: [macos-latest, ubuntu-22.04, windows-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0
-      - run: npm install && uv sync && uv run pywui build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: bundles-${{ matrix.os }}
-          path: target/bundle/
+```bash
+uv run pywui ci --github      # once (or --gitlab)
+uv run pywui release patch    # then for each version
 ```
 
-NSIS is preinstalled on GitHub's Windows runners.
+GitHub builds the app on macOS, Linux, Windows and for Android, and puts the installers in a draft release. See
+[Release from GitHub or GitLab](../guide/ci.md).
 
 ## Sidecars
 

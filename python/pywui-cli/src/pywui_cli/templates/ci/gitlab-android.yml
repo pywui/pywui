@@ -1,0 +1,26 @@
+
+android:
+  stage: build
+  image: cimg/android:2026.12-node
+  before_script:
+    - sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0
+    - curl -LsSf https://astral.sh/uv/install.sh | sh && export PATH="$HOME/.local/bin:$PATH"
+@@SETUP_JS@@  script:
+    - @@INSTALL@@
+    - uv sync
+    - mkdir -p built/android
+    - |
+      # always the same key, or phones refuse the update: `pywui android keystore`
+      if [ -z "$ANDROID_KEYSTORE" ]; then
+        echo "no variable ANDROID_KEYSTORE: a test APK, that cannot be updated"
+        uv run pywui android build --apk --debug
+      else
+        export PYWUI_ANDROID_KEYSTORE="$PWD/../app.keystore" PYWUI_ANDROID_KEY_ALIAS=upload
+        export PYWUI_ANDROID_KEYSTORE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+        export PYWUI_ANDROID_KEY_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+        echo "$ANDROID_KEYSTORE" | base64 --decode > "$PYWUI_ANDROID_KEYSTORE"
+        uv run pywui android build
+        uv run pywui android build --apk
+      fi
+    - find src-android/app/build/outputs \( -name "*.apk" -o -name "*.aab" \) -exec cp {} built/android/ \;
+  artifacts: *files

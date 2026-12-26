@@ -1,0 +1,95 @@
+# Made by `pywui ci --github`: change what you want, it is yours.
+#
+#   pywui release 0.2.0     # writes the version, commits, tags v0.2.0 and pushes
+#
+# Each system builds the app, then a draft release has all the files: read it, and publish it.
+# "Run workflow" in the Actions tab builds too, without a release.
+#
+# It works without any secret. With them (`pywui ci secrets`), the app updates itself, and the
+# systems open it without a warning: https://pywui.vercel.app/guide/ci
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency: release-${{ github.ref }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  computer:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macos-aarch64, os: macos-15, bundles: "app,dmg" }
+          - { name: macos-x86_64, os: macos-15-intel, bundles: "app,dmg" }
+          - { name: linux-x86_64, os: ubuntu-22.04, bundles: "appimage,deb" }
+          # - { name: linux-aarch64, os: ubuntu-22.04-arm, bundles: "appimage,deb" }
+          - { name: windows-x86_64, os: windows-2022, bundles: nsis }
+          # - { name: windows-aarch64, os: windows-11-arm, bundles: nsis }
+    env:
+      # the updates, signed: https://pywui.vercel.app/distribute/updates
+      PYWUI_SIGNING_PRIVATE_KEY: ${{ secrets.PYWUI_SIGNING_PRIVATE_KEY }}
+      PYWUI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.PYWUI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      # macOS: https://pywui.vercel.app/distribute/macos
+      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      # Windows: https://pywui.vercel.app/distribute/windows
+      WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+      WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+@@SETUP_JS@@
+      - name: The libraries of Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0
+      - run: @@INSTALL@@
+      - run: uv sync
+      - name: The tag is the version of app.toml
+        if: github.ref_type == 'tag'
+        run: uv run pywui ci check-tag "$GITHUB_REF_NAME"
+      - run: uv run pywui build -b "${{ matrix.bundles }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            target/bundle/latest.json
+            target/bundle/*/*.dmg
+            target/bundle/*/*.app.tar.gz*
+            target/bundle/*/*.AppImage*
+            target/bundle/*/*.deb*
+            target/bundle/*/*-setup.exe*
+          if-no-files-found: error
+@@ANDROID@@
+  release:
+    if: github.ref_type == 'tag'
+    needs: [@@NEEDS@@]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/download-artifact@v4
+        with:
+          path: built
+      - name: One name for each file, and one latest.json for all the systems
+        run: uvx "pywui-cli>=@@VERSION@@" ci collect built release
+      - name: The draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # without --draft, the release is public at once
+        run: gh release create "$GITHUB_REF_NAME" release/* --draft --generate-notes --title "@@TITLE@@ ${GITHUB_REF_NAME#v}"

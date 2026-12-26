@@ -51,12 +51,14 @@ from pywui_cli import (
     _lan,
     android,
     capabilities,
+    ci,
     ios,
     legacy,
     sidecar,
     update_check,
 )
 from pywui_cli.android import AndroidError
+from pywui_cli.ci import CiError
 from pywui_cli.go import PACKAGE, GoPhone
 from pywui_cli.plugin import PluginError
 
@@ -1029,6 +1031,11 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
         action="store_true",
         help=argparse.SUPPRESS,  # accepted, for the older commands: every app runs on phones
     )
+    p.add_argument(
+        "--ci",
+        choices=["github", "gitlab"],
+        help="build the app for every system when a version is tagged: see `pywui ci`",
+    )
     p.add_argument("-y", "--yes", action="store_true", help="use defaults, do not ask")
     p.add_argument(
         "-f", "--force", action="store_true", help="overwrite the target directory"
@@ -1406,6 +1413,45 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
         "--no-logs", action="store_true", help="return once started, without its output"
     )
 
+    p = sub.add_parser(
+        "ci",
+        help="build and publish the app for every system from GitHub Actions or GitLab CI",
+        description="Write the file that builds the app for macOS, Windows, Linux and Android "
+        "when a version is tagged, and puts the installers in a release.",
+    )
+    p.add_argument("--github", action="store_true", help="GitHub Actions")
+    p.add_argument("--gitlab", action="store_true", help="GitLab CI")
+    p.add_argument(
+        "--android",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="build the Android app too (default)",
+    )
+    p.add_argument("-f", "--force", action="store_true", help="replace the file")
+    ci_sub = p.add_subparsers(dest="ci_command", metavar="[<command>]")
+    p2 = ci_sub.add_parser(
+        "secrets", help="send the signing keys of this computer to the repository"
+    )
+    p2.add_argument("--gitlab", action="store_true", dest="to_gitlab")
+    p2.add_argument("-y", "--yes", action="store_true", help="do not ask")
+    p2 = ci_sub.add_parser("check-tag", help="in the CI: the tag is the app's version")
+    p2.add_argument("tag")
+    p2 = ci_sub.add_parser(
+        "collect", help="in the CI: the files of all the systems, ready to publish"
+    )
+    p2.add_argument("built", type=Path, help="a directory for each system")
+    p2.add_argument("out", type=Path)
+    p2 = ci_sub.add_parser("gitlab-release", help="in GitLab CI: publish these files")
+    p2.add_argument("directory", type=Path)
+
+    p = sub.add_parser(
+        "release",
+        help="write the new version, commit, tag it and push: the CI publishes it",
+    )
+    p.add_argument("version", help="1.2.0, or patch, minor, major")
+    p.add_argument("--no-push", action="store_true", help="only commit and tag")
+    p.add_argument("-y", "--yes", action="store_true", help="do not ask")
+
     p = sub.add_parser("signer", help="update signing keys and signatures")
     signer_sub = p.add_subparsers(
         dest="signer_command", required=True, metavar="<command>"
@@ -1552,6 +1598,16 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915
                 yes=args.yes,
                 force=args.force,
             )
+            if args.ci:
+                made = load_project(dest)
+                ci.generate(
+                    dest,
+                    made.frontend_dir,
+                    args.ci,
+                    title=dest.name,
+                    android=True,
+                    force=True,
+                )
             _next_steps(dest, manager.install)
             return 0
         if args.command == "init":
@@ -1637,6 +1693,10 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915
             return 0
         if args.command == "gen-ts":
             return gen_ts(project)
+        if args.command == "ci":
+            return _ci(project, args)
+        if args.command == "release":
+            return _release(project, args)
         if args.command == "go":
             return _go(project, args)
         if args.command == "android":
@@ -1670,12 +1730,116 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915
         create.CreateError,
         tools.ToolError,
         AndroidError,
+        CiError,
         PluginError,
     ) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         return 130
+
+
+def _title(project: Project) -> tuple[str, str]:
+    """The name and the version of the app."""
+    config = _read_tauri_config(project.tauri_dir)
+    return (
+        str(config.get("productName") or project.root.name),
+        str(config.get("version", "0.1.0")),
+    )
+
+
+def _ci(project: Project, args: argparse.Namespace) -> int:
+    """`pywui ci`: the file of the CI, and what it runs."""
+    title, version = _title(project)
+    if args.ci_command == "check-tag":
+        ci.check_tag(args.tag, version)
+        return 0
+    if args.ci_command == "collect":
+        for path in ci.collect(args.built, args.out, title=title, version=version):
+            print(f"{path.name}  {path.stat().st_size / 1e6:.1f} MB")
+        return 0
+    if args.ci_command == "gitlab-release":
+        _log(f"published {ci.gitlab_release(args.directory, os.environ, title=title)}")
+        return 0
+    if args.ci_command == "secrets":
+        return _ci_secrets(project, "gitlab" if args.to_gitlab else None, yes=args.yes)
+    names = [n for n in ("github", "gitlab") if getattr(args, n)]
+    names = names or [ci.provider(project.root) or "github"]
+    for name in names:
+        path = ci.generate(
+            project.root,
+            project.frontend_dir,
+            name,
+            title=title,
+            android=args.android,
+            force=args.force,
+        )
+        _log(f"created {path.relative_to(project.root)}")
+    print(
+        "\nCommit it, then publish a version:\n"
+        "  pywui release minor     # or patch, major, 1.0.0\n\n"
+        "To sign the app and its updates, once: `pywui ci secrets`"
+    )
+    return 0
+
+
+def _ci_secrets(project: Project, name: str | None, *, yes: bool) -> int:
+    """`pywui ci secrets`: the signing keys of this computer, for the CI."""
+    import getpass  # noqa: PLC0415
+
+    name = name or ci.provider(project.root) or "github"
+    where = ci.repository(project.root, name)
+    config = _read_tauri_config(project.tauri_dir)
+    app = project.app.partition(":")[0].split(".")[0]
+    found, missing = ci.secrets(
+        app,
+        updates=bool(config.get("bundle", {}).get("createUpdaterArtifacts")),
+        ask=getpass.getpass if ci.interactive() else lambda _: "",
+    )
+    for line in missing:
+        _log(f"not found: {line}")
+    if not found:
+        raise CliError("no key to send")
+    print(f"To {where}:")
+    for secret in found:
+        print(f"  {secret.name}  (from {secret.source})")
+    if not yes and not _confirm("Send them?"):
+        return 1
+    for secret in found:
+        ci.send(project.root, name, secret)
+        _log(f"sent {secret.name}")
+    return 0
+
+
+def _confirm(question: str) -> bool:
+    if not ci.interactive():
+        raise CliError(f"{question} Nobody to answer: use --yes")
+    return input(f"{question} [y/N] ").strip().lower() in ("y", "yes", "o", "oui")
+
+
+def _release(project: Project, args: argparse.Namespace) -> int:
+    """`pywui release`: the version, the commit, the tag."""
+    title, current = _title(project)
+    version = ci.next_version(current, args.version)
+    _log(f"{title}: {current} -> {version}")
+    config = next(
+        path for name in CONFIG_NAMES if (path := project.tauri_dir / name).is_file()
+    )
+    tag = ci.release(
+        project.root,
+        config,
+        project.frontend_dir,
+        version,
+        push=not args.no_push,
+        confirm=(lambda _: True) if args.yes else _confirm,
+    )
+    if tag is None:
+        return 1
+    if args.no_push:
+        _log(f"tagged {tag}: `git push --follow-tags` publishes it")
+    else:
+        _log(f"pushed {tag}: the CI builds it now")
+    return 0
 
 
 def inspect_text(tauri_dir: Path) -> str:

@@ -1,0 +1,75 @@
+# Made by `pywui ci --gitlab`: change what you want, it is yours.
+#
+#   pywui release 0.2.0     # writes the version, commits, tags v0.2.0 and pushes
+#
+# Each system builds the app, then the release of the tag has all the files.
+# "New pipeline" builds too, without a release.
+#
+# It works without any variable. With them (`pywui ci secrets --gitlab`), the app updates
+# itself, and the systems open it without a warning: https://pywui.vercel.app/guide/ci
+
+stages: [build, release]
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v/
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+.files: &files
+  expire_in: 1 week
+  paths:
+    - built/
+
+linux-x86_64:
+  stage: build
+  image: ubuntu:22.04 # an old one: the app runs on the newer ones
+  before_script:
+    - apt-get update && apt-get install -y curl git file libwebkit2gtk-4.1-0 libgtk-3-0
+    - curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y nodejs
+    - curl -LsSf https://astral.sh/uv/install.sh | sh && export PATH="$HOME/.local/bin:$PATH"
+@@SETUP_JS@@  script:
+    - @@INSTALL@@
+    - uv sync
+    - if [ -n "$CI_COMMIT_TAG" ]; then uv run pywui ci check-tag "$CI_COMMIT_TAG"; fi
+    - uv run pywui build -b appimage,deb
+    - mkdir -p built/linux-x86_64 && cp -r target/bundle/. built/linux-x86_64/
+  artifacts: *files
+
+windows-x86_64:
+  stage: build
+  tags: [saas-windows-medium-amd64]
+  before_script:
+    - choco install -y nodejs-lts nsis uv
+    - Import-Module "$env:ChocolateyInstall\helpers\chocolateyProfile.psm1"; refreshenv
+@@SETUP_JS@@  script:
+    - @@INSTALL@@
+    - uv sync
+    - uv run pywui build -b nsis
+    - New-Item -ItemType Directory -Force built/windows-x86_64 | Out-Null
+    - Copy-Item -Recurse target/bundle/* built/windows-x86_64/
+  artifacts: *files
+
+# The Macs of GitLab.com need a paid plan: set the variable PYWUI_MACOS to 1 to use them
+macos-aarch64:
+  stage: build
+  tags: [saas-macos-medium-m1]
+  image: macos-15-xcode-16
+  rules:
+    - if: $PYWUI_MACOS == "1"
+  before_script:
+    - brew install node uv
+@@SETUP_JS@@  script:
+    - @@INSTALL@@
+    - uv sync
+    - uv run pywui build -b app,dmg
+    - mkdir -p built/macos-aarch64 && cp -r target/bundle/. built/macos-aarch64/
+  artifacts: *files
+@@ANDROID@@
+release:
+  stage: release
+  image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - uvx "pywui-cli>=@@VERSION@@" ci collect built release
+    - uvx "pywui-cli>=@@VERSION@@" ci gitlab-release release

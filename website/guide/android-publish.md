@@ -95,39 +95,13 @@ Google then keeps the final key, and yours only proves that you send the file. I
 - [ ] Nothing secret is in the code: anyone can open an APK. A password or an API key belongs on a server.
 - [ ] The key and its password are saved in two places.
 
-## With GitHub Actions
+## With GitHub or GitLab
 
-Put the two files of the key in the secrets of your project: `ANDROID_KEYSTORE`, the text given by
-`base64 -i ~/.pywui/water.keystore`, and `ANDROID_KEY_PASSWORD`, the password written in `water.env`.
-
-```yaml
-# .github/workflows/android.yml
-name: Android
-on:
-  push:
-    tags: ["v*"]
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0
-      - run: npm install && uv sync
-      - run: |
-          echo "${{ secrets.ANDROID_KEYSTORE }}" | base64 -d > "$RUNNER_TEMP/app.keystore"
-          uv run pywui android build
-        env:
-          PYWUI_ANDROID_KEYSTORE: ${{ runner.temp }}/app.keystore
-          PYWUI_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          PYWUI_ANDROID_KEY_ALIAS: upload
-          PYWUI_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: android
-          path: src-android/app/build/outputs/bundle/release/*.aab
+```sh
+uv run pywui ci --github      # once (or --gitlab)
+uv run pywui ci secrets       # once: sends your key to the repository
+uv run pywui release patch    # for each version
 ```
+
+The release then has the `.apk`, to share, and the `.aab`, for Google Play, with the apps of the computers. See
+[Release from GitHub or GitLab](ci.md).

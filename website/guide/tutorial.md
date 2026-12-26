@@ -104,99 +104,34 @@ useEffect(() => {
 
 ## 4. Release from GitHub
 
-Store the secret key and its password as repository secrets (Settings → Secrets and
-variables → Actions):
+Commit the project and push it to GitHub. Then, once:
 
 ```bash
-gh secret set SIGNING_KEY < ~/.pywui/my-app.key
-gh secret set SIGNING_KEY_PASSWORD   # type the password
+uv run pywui ci --github     # writes .github/workflows/release.yml
+uv run pywui ci secrets      # sends the key of the updates, with `gh`
+git add -A && git commit -m "Release from GitHub" && git push
 ```
 
-```yaml [.github/workflows/release.yml]
-name: Release
-on: { push: { tags: ["v*"] } }
-
-jobs:
-  bundle:
-    strategy:
-      matrix:
-        include:
-          - { os: macos-latest, bundles: "app,dmg" }
-          - { os: ubuntu-22.04, bundles: appimage }
-          - { os: windows-latest, bundles: nsis }
-    runs-on: ${{ matrix.os }}
-    env:
-      PYWUI_SIGNING_PRIVATE_KEY: ${{ secrets.SIGNING_KEY }}
-      PYWUI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-    defaults: { run: { shell: bash } }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0
-      - run: npm ci && uv sync && uv run pywui build -b "${{ matrix.bundles }}"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: bundle-${{ matrix.os }}
-          path: |
-            target/bundle/latest.json
-            target/bundle/*/*.dmg
-            target/bundle/*/*.tar.gz*
-            target/bundle/*/*.AppImage*
-            target/bundle/*/*-setup.exe*
-
-  release:
-    needs: bundle
-    runs-on: ubuntu-latest
-    permissions: { contents: write }
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { path: bundles }
-      # one latest.json for every OS; GitHub turns spaces in file names into dots
-      - run: |
-          mkdir release
-          python3 - <<'EOF'
-          import json, pathlib, shutil, urllib.parse
-          merged = {"platforms": {}}
-          for manifest in pathlib.Path("bundles").glob("*/latest.json"):
-              data = json.loads(manifest.read_text())
-              for target, entry in data.pop("platforms").items():
-                  base, name = entry["url"].rsplit("/", 1)
-                  name = urllib.parse.unquote(name).replace(" ", ".")
-                  entry["url"] = f"{base}/{urllib.parse.quote(name)}"
-                  merged["platforms"][target] = entry
-              merged |= data
-          for f in pathlib.Path("bundles").rglob("*"):
-              if f.is_file() and f.name != "latest.json":
-                  shutil.copy(f, pathlib.Path("release", f.name.replace(" ", ".")))
-          pathlib.Path("release/latest.json").write_text(json.dumps(merged))
-          EOF
-      - run: gh release create "$GITHUB_REF_NAME" release/* -R "$GITHUB_REPOSITORY" --latest --generate-notes
-        env: { GH_TOKEN: "${{ github.token }}" }
-```
-
-Ship version 0.1.0 (the `version` of `app.toml`):
+Ship version 0.1.0, the one in `app.toml`:
 
 ```bash
-git add -A && git commit -m "my-app 0.1.0"
-git tag v0.1.0 && git push --follow-tags
+uv run pywui release 0.1.0
 ```
 
-About ten minutes later the release page has the `.dmg`, the `.AppImage` and the
-Windows `-setup.exe`. Install one.
+When the builds have ended (follow them in the *Actions* tab), a draft is in the *Releases* page, with the `.dmg`, the `.AppImage`,
+the `.deb`, the Windows `-setup.exe` and the Android `.apk`. **Publish it**, then install one.
+
+All the details: [Release from GitHub or GitLab](/guide/ci).
 
 ## 5. Ship an update
 
-Change something visible, set `version = "0.2.0"` in `app.toml`, then:
+Change something visible, commit it, then:
 
 ```bash
-git commit -am "my-app 0.2.0"
-git tag v0.2.0 && git push --follow-tags
+uv run pywui release minor    # 0.1.0 → 0.2.0
 ```
 
-Once the release is out, open the installed 0.1.0: it offers 0.2.0, installs it and
+Publish the draft, and open the installed 0.1.0: it offers 0.2.0, installs it and
 restarts on the new version.
 
 ## Next steps

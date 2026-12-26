@@ -19,6 +19,8 @@ section.
 | [`bundle`](#bundle) | the installable app, from the last built wheel |
 | [`add` / `remove`](#add-remove) | enable or disable a built-in plugin |
 | [`info`](#info) | environment, build tools, packages and app config |
+| [`ci`](#ci) | the GitHub or GitLab file that builds and releases the app |
+| [`release`](#release) | the next version: write, commit, tag, push |
 | [`signer`](#signer) | update signing keys and signatures |
 | [`gen-ts`](#gen-ts) | the typed TypeScript client of the commands |
 | [`icon`](#icon) | generate the app icons |
@@ -26,7 +28,7 @@ section.
 ## `new`
 
 ```text
-pywui new [NAME] [DIRECTORY] [-m MANAGER] [-t TEMPLATE] [--identifier ID] [--fastapi | --no-fastapi] [--mobile] [-y] [-f]
+pywui new [NAME] [DIRECTORY] [-m MANAGER] [-t TEMPLATE] [--identifier ID] [--fastapi | --no-fastapi] [--ci {github,gitlab}] [--mobile] [-y] [-f]
 ```
 
 Creates a project: a [create-vite](https://vite.dev/guide/#scaffolding-your-first-vite-project)
@@ -41,6 +43,7 @@ everything not given as an option.
 | `-t`, `--template` | `vanilla-ts` | `vanilla`, `react`, `vue`, `svelte`, `solid`, `preact`; add `-ts` for TypeScript |
 | `--identifier` | `com.NAME.app` | reverse domain name |
 | `--fastapi`, `--no-fastapi` | asked | add a FastAPI server inside the app |
+| `--ci` | | write the file of [`ci`](#ci) for `github` or `gitlab` |
 | `--mobile` | | an Android app (experimental): a Rust `src-tauri/`, Python on `pywui` only |
 | `-y`, `--yes` | | do not ask, use the defaults |
 | `-f`, `--force` | | overwrite a non-empty directory |
@@ -300,6 +303,30 @@ Writes the typed TypeScript client of the commands (`apiClient.ts`, `_apiTypes.d
 into `ts-client`, and of the events declared with `@commands.event(name)` (`events.ts`,
 `_eventTypes.d.ts`). `dev` runs it at start and after every hot reload, `build` before
 `beforeBuildCommand`. See [TypeScript client](../guide/typescript.md).
+
+## `ci`
+
+```text
+pywui ci [--github | --gitlab] [--no-android] [-f]
+pywui ci secrets [--gitlab] [-y]
+```
+
+Writes `.github/workflows/release.yml`, or `.gitlab-ci.yml`: it builds the app on macOS, Windows, Linux and for Android when a version is
+tagged, and puts the installers in a release. Without `--github` or `--gitlab`, the address of the git repository tells which. `-f` replaces
+the file. `secrets` sends the signing keys of this computer to the repository, with `gh` or `glab`. See
+[Release from GitHub or GitLab](../guide/ci.md).
+
+The CI itself runs `ci check-tag TAG` (the tag is the version of `app.toml`), `ci collect BUILT OUT` (the files of all the systems, with
+one `latest.json`) and `ci gitlab-release DIR`.
+
+## `release`
+
+```text
+pywui release {patch,minor,major,X.Y.Z} [--no-push] [-y]
+```
+
+Writes the version in `app.toml`, `pyproject.toml` and `package.json`, commits, tags `vX.Y.Z` and pushes. It refuses to start with changes
+that are not committed, and a version that has its tag.
 
 ## `signer`
 

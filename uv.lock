@@ -1771,7 +1771,7 @@ provides-extras = ["pil", "keyring"]
 
 [[package]]
 name = "pywui-cli"
-version = "0.10.2"
+version = "0.10.3"
 source = { editable = "python/pywui-cli" }
 dependencies = [
     { name = "cryptography" },

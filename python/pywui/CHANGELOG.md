@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`pywui ci`** (CLI 0.10.3): writes the GitHub or GitLab file that builds the app for macOS, Windows, Linux and Android when a version is tagged, and puts the installers in a release. `pywui new --ci github` too.
+- **`pywui release patch`** (CLI 0.10.3): writes the next version, commits, tags and pushes. `pywui ci secrets` sends the signing keys to the repository.
+
+### Changed
+
+- New projects (CLI 0.10.3) look like an app of the phone: grouped lists, large titles and a tab bar on an iPhone, Material 3 on Android.
+
 ## [0.10.1]
 
 ### Added

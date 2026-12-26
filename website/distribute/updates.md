@@ -102,10 +102,9 @@ Besides the bundles, `target/bundle/` then holds the signed update payload and
 }
 ```
 
-Each OS writes its own platform: when you build on several machines (see the
-[GitHub Actions example](index.md#build-on-every-os-with-github-actions)), merge their
-`platforms` into one `latest.json`, then upload it with the payloads (e.g. to a GitHub
-release).
+Each OS writes its own platform. [`pywui ci`](../guide/ci.md) does all this on GitHub or GitLab: it builds on
+each system, and makes a release with the payloads and one `latest.json`. If you build by yourself on several
+machines, `pywui ci collect BUILT OUT` puts together what is in `BUILT/<system>/`.
 
 Apps installed from the `.deb` update with the `.deb`: they check with
 `check({ target: "linux-x86_64-deb" })` (an app knows it runs from the `.deb` when

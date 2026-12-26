@@ -18,13 +18,15 @@ uv run pywui build         # frontend, wheel, then the bundles (.app, .dmg)
 
 | Command | What it does |
 |---|---|
-| `new [NAME] [DIR]` | Create a project. Asks for what is not given: `-m/--manager` (npm, pnpm, yarn, bun), `-t/--template` (`vanilla`, `react`, `vue`, `svelte`, `solid`, `preact`, each with a `-ts` variant), `--identifier`. `-y/--yes` takes the defaults, `-f/--force` overwrites the directory. |
+| `new [NAME] [DIR]` | Create a project. Asks for what is not given: `-m/--manager` (npm, pnpm, yarn, bun), `-t/--template` (`vanilla`, `react`, `vue`, `svelte`, `solid`, `preact`, each with a `-ts` variant), `--identifier`. `--ci github` adds the CI file. `-y/--yes` takes the defaults, `-f/--force` overwrites the directory. |
 | `init` | Add the Python app to an existing frontend project. Asks for the app name, window title, web assets, dev server URL, dev and build commands (`--app-name`, `--window-title`, `--frontend-dist`, `--dev-url`, `--before-dev-command`, `--before-build-command`; `--ci` takes the defaults). |
 | `dev` | Run `beforeDevCommand`, then the app with hot reload. `-c/--config` merges JSON (or a `.json`/`.toml` file) into `app.toml`, `--no-watch`, `--cold`, `--no-dev-server-wait`; arguments after `--` go to the app (`sys.argv`). |
 | `build` | Run `beforeBuildCommand`, build the sdist and wheel into `target/wheels/`, then the bundles into `target/bundle/` (`-b/--bundles app,dmg`, `--no-bundle`). |
 | `bundle` | Make the bundles from the last built wheel (`-b/--bundles`). |
 | `add PLUGIN` / `remove PLUGIN` | Enable or disable a built-in plugin in `app.toml` and install or remove its JavaScript API with the project's package manager. |
 | `gen-ts` | Generate the typed TypeScript client of the commands into `ts-client` (also done by `dev`, after each hot reload, and `build`). |
+| `ci --github` / `--gitlab` | Write the CI file that builds the app for macOS, Windows, Linux and Android on a tag, and makes the release; `ci secrets` sends the signing keys ([guide](https://pywui.vercel.app/guide/ci)). |
+| `release patch` | Write the next version (`patch`, `minor`, `major` or a number), commit, tag, push. |
 | `signer generate` / `signer sign` | Create the key pair that signs updates; sign a file. |
 | `info` | Show the environment (OS, Python, uv, Node, package managers), the installed packages and the app config. |
 | `android dev` / `run` / `build` | Experimental: the same app on Android, with hot reload; a signed AAB or APK ([guide](https://pywui.vercel.app/guide/android)). |
@@ -131,7 +133,7 @@ managed by `uv`; version: `[tool.pywui] python`, default the current one):
 | Windows | `app`, `nsis` | `app/<productName>/<productName>.exe`, `nsis/<productName>_<version>_<arch>-setup.exe` |
 
 Nothing is compiled: no Rust, no C compiler. Like with Tauri, each OS builds its own
-bundles (use CI runners for the others).
+bundles (`pywui ci` for the others).
 
 - **macOS**: the app is ad-hoc signed; sign it with your Developer ID and notarize
   it for distribution.

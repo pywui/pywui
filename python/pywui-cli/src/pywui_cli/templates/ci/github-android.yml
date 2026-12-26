@@ -1,0 +1,40 @@
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      # always the same key, or phones refuse the update: `pywui android keystore`
+      ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+      PYWUI_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      PYWUI_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      PYWUI_ANDROID_KEY_ALIAS: upload
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+@@SETUP_JS@@
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      # the build imports the app, to write its TypeScript client
+      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0
+      - run: @@INSTALL@@
+      - run: uv sync
+      - name: Build
+        run: |
+          mkdir android
+          if [ -z "$ANDROID_KEYSTORE" ]; then
+            echo "::warning::no secret ANDROID_KEYSTORE: a test APK, that cannot be updated"
+            uv run pywui android build --apk --debug
+          else
+            export PYWUI_ANDROID_KEYSTORE="$RUNNER_TEMP/app.keystore"
+            echo "$ANDROID_KEYSTORE" | base64 --decode > "$PYWUI_ANDROID_KEYSTORE"
+            uv run pywui android build        # the .aab, for Google Play
+            uv run pywui android build --apk  # to install it directly
+          fi
+          find src-android/app/build/outputs \( -name "*.apk" -o -name "*.aab" \) -exec cp {} android/ \;
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: android/*
+          if-no-files-found: error
