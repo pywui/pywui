@@ -7,7 +7,7 @@ outline: [2, 3]
 Secrets in the OS keychain for pywui apps.
 
 Keychain (macOS), Credential Manager (Windows) or Secret Service (Linux), through the
-`keyring` package: `pip install "pywui[keyring]"`.
+`keyring` package: `pip install "pywui[keyring]"`. On a phone, `pywui` does it alone.
 
 ```toml
 [plugins.keyring]
@@ -39,6 +39,14 @@ Keyring(
 **Bases:** `Plugin`
 
 Secrets of the app in the OS keychain, under the service `service`.
+
+### last <Badge type="info" text="attribute" /> {#pywui_utils-keyring-keyring-last}
+
+```python
+last: Optional[Keyring] = None
+```
+
+The one of the app, that `pywui.keyring` uses.
 
 ### service <Badge type="info" text="attribute" /> {#pywui_utils-keyring-keyring-service}
 
