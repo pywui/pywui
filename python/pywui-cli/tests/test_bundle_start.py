@@ -1,16 +1,17 @@
-"""How the executable of a bundle starts the app."""
+"""How the executable of a bundle, which is Python itself, starts the app."""
 
 import os
 import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
 from pywui_cli.bundle import sitecustomize_source
 
 APP = """
-import ctypes, sys, threading
+import colorsys, ctypes, sys, threading
 
 def main():
     # a native module needs an initialized Python: not the case in `sitecustomize`, since 3.15
@@ -33,16 +34,28 @@ def _python(version: str) -> str:
     return found.stdout.strip()
 
 
-@pytest.mark.parametrize("version", ["this", "3.14", "3.15"])
-def test_the_app_starts_without_arguments(tmp_path: Path, version: str) -> None:
-    (tmp_path / "my_app.py").write_text(APP)
-    (tmp_path / "sitecustomize.py").write_text(sitecustomize_source("my_app:main"))
-    env = {**os.environ, "PYTHONPATH": str(tmp_path)}
+@pytest.fixture(params=["this", "3.14", "3.15"])
+def run(request: pytest.FixtureRequest, tmp_path: Path):  # noqa: ANN201
+    """Run the executable of a bundle, from a folder that somebody else filled."""
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "my_app.py").write_text(APP)
+    (app / "sitecustomize.py").write_text(sitecustomize_source("my_app:main"))
+    downloads = tmp_path / "Downloads"
+    downloads.mkdir()
+    # the app imports `colorsys`: that of Python, not this one
+    (downloads / "colorsys.py").write_text("raise SystemExit('planted')")
+    (downloads / "notes.txt").write_text("print('the document ran')")
+    (downloads / "script.py").write_text("import sys; print('script', sys.argv[1:])")
+    with zipfile.ZipFile(downloads / "letter.docx", "w") as z:
+        z.writestr("__main__.py", "print('the document ran')")
+    python = _python(request.param)
 
     def run(*args: str) -> "subprocess.CompletedProcess[str]":
         return subprocess.run(
-            [_python(version), *args],
-            env=env,
+            [python, *args],
+            cwd=downloads,
+            env={**os.environ, "PYTHONPATH": str(app)},
             input="print('from stdin')",
             capture_output=True,
             text=True,
@@ -50,10 +63,32 @@ def test_the_app_starts_without_arguments(tmp_path: Path, version: str) -> None:
             timeout=60,
         )
 
-    app = run()
+    return run
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        [],
+        ["coins://chemin?x=1&y=é"],
+        ["com.example.app+v1://a", "second"],
+        ["notes.txt"],
+        ["letter.docx"],
+    ],
+)
+def test_the_app_starts(run, args: list[str]) -> None:  # noqa: ANN001
+    app = run(*args)
     assert app.returncode == 3, app.stderr
-    assert "started ['']" in app.stdout
+    assert f"started {['', *args]}" in app.stdout
     assert "from stdin" not in app.stdout
-    # the workers of `multiprocessing`, and the scripts
-    worker = run("-c", "print('worker')")
-    assert worker.stdout.split() == ["worker"]
+    assert "the document ran" not in app.stdout
+
+
+def test_python_stays_python(run) -> None:  # noqa: ANN001
+    # the workers of `multiprocessing`, then scripts
+    assert run("-c", "print('worker')").stdout.split() == ["worker"]
+    assert run("script.py", "coins://a").stdout.strip() == "script ['coins://a']"
+    assert "usage" in run("-m", "zipfile", "-h").stdout
+    missing = run("missing.txt")
+    assert missing.returncode == 2
+    assert "started" not in missing.stdout

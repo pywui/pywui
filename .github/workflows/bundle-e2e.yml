@@ -143,6 +143,9 @@ jobs:
           # started without arguments (menu entry): the app itself runs and stays open
           code=0; timeout 20 xvfb-run -a e2e-app || code=$?
           test "$code" = 124
+          # opened by a link
+          code=0; timeout 20 xvfb-run -a e2e-app "e2e://open?x=1" || code=$?
+          test "$code" = 124
 
       - name: Install and run the .rpm (Fedora)
         if: runner.os == 'Linux' && runner.arch == 'X64'
@@ -193,6 +196,11 @@ jobs:
           $p = Start-Process -FilePath "$dir\e2e-app.exe" -PassThru
           Start-Sleep 15
           if ($p.HasExited) { throw "e2e-app.exe exited with $($p.ExitCode)" }
+          Stop-Process -Id $p.Id
+          # opened by a link
+          $p = Start-Process -FilePath "$dir\e2e-app.exe" -ArgumentList '"e2e://open?x=1"' -PassThru
+          Start-Sleep 15
+          if ($p.HasExited) { throw "with a link, e2e-app.exe exited with $($p.ExitCode)" }
           Stop-Process -Id $p.Id
 
       # last: it changes the project
