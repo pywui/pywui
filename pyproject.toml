@@ -22,17 +22,7 @@ lint = [
     "typos ==1.34.0",
 ]
 docs = [
-    "mkdocs-material ==9.6.*",
-    "mkdocstrings[python] ==0.29.*",
-    "griffe-inherited-docstrings == 1.1.*",
-    "griffe-pydantic == 1.1.*",
-    "griffe-warnings-deprecated == 1.1.*",
-    "mkdocs-gen-files == 0.5.*",
-    "mkdocs-literate-nav == 0.6.*",
-    "mkdocs-section-index ~= 0.3.10",
-    "mkdocs-git-revision-date-localized-plugin ==1.3.*",
-    "mkdocs-git-committers-plugin-2 ==2.5.*",
-    "mike == 2.1.*",
+    "griffe >= 1.7, <2", # `website/scripts/gen_api.py`
 ]
 test = [
     "pytest ==8.4.*",
@@ -55,7 +45,6 @@ tools = ["pre-commit ==4.2.0"]
 ]
 # NOTE: when adding workspace members,
 # remember to update:
-# - `preload_modules` in `mkdocs.yml`
 # - `[tool.coverage.run.source]` in `pyproject.toml`
 # - `scripts/python-verifytypes.sh`
 # - `[tool.uv.workspace.members]` in `pyproject.toml`
@@ -188,7 +177,6 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"docs_src/**/*.py" = ["D"]
 "examples/**/*.py" = ["D"]
 "tests/**/*.py" = ["D"]
 "python/*/tests/**/*.py" = ["D"]

@@ -1,7 +1,3 @@
-<!-- The content will be also use in `docs/CONTRIBUTING/CONTRIBUTING.md` by `pymdownx.snippets` -->
-<!-- Do not use any **relative link** and  **GitHub-specific syntax** ！-->
-<!-- Do not rename or move the file -->
-
 # Contributing
 
 Contributions are welcome, and they are greatly appreciated! Every little bit helps, and credit will always be given.
@@ -68,35 +64,10 @@ We use [pytest](https://docs.pytest.org/en/stable/) and `cargo test` to test our
 
 ## Documentation
 
-### Python and Toturial
+### Documentation
 
-We use [mkdocs](https://www.mkdocs.org), [mkdocs-material](https://squidfunk.github.io/mkdocs-material), [mkdocstrings](https://mkdocstrings.github.io) and [mike](https://github.com/jimporter/mike) to build our documentation.
-
-The documentation source code is in `docs/`, `docs_src/`, `mkdocs.yml`, and `utils/` (check `mkdocs.yml` to find others).
-
-Live-reloading main docs:
-
-```bash
-mkdocs serve  # --dirty # 👈 optional to speed up hot-reload
-```
-
-Live-reloading versioned docs:
-
-```bash
-mike serve
-```
-
-!!! tip "Docs references"
-    - [mkdocs/getting-started](https://www.mkdocs.org/getting-started/)
-    - [mkdocs-material/getting-started](https://squidfunk.github.io/mkdocs-material/getting-started/)
-    - [mkdocstrings/usage](https://mkdocstrings.github.io/python/usage/)
-
-!!! tip
-    We use `Google` style to write python docstrings, please refer to:
-
-    - [mkdocstrings-python's documentation](https://mkdocstrings.github.io/python/usage/docstrings/google/)
-    - [Napoleon's documentation](https://sphinxcontrib-napoleon.readthedocs.io/en/latest/example_google.html)
-    - [Griffe's documentation](https://mkdocstrings.github.io/griffe/docstrings/)
+The website is in `website/` ([VitePress](https://vitepress.dev)): `npm install`, then `npm run dev`. The reference of the
+Python API comes from the docstrings, in the `Google` style: `npm run api`.
 
 ### Rust
 
