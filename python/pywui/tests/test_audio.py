@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 from pywui import audio
-from pywui.audio import State, Track
+from pywui.audio import Playback, Track
 from pywui.mobile import MobilePluginError
 
 
@@ -37,7 +37,7 @@ def test_what_the_phone_is_told(
     assert (name, args["index"], args["position"]) == ("play", 1, 3)
     assert args["tracks"][0]["source"] == "https://a.b/1.mp3"
     assert args["tracks"][1]["source"] == args["tracks"][1]["artwork"] == song.as_uri()
-    assert asyncio.run(audio.state()) == State(1, True, 2.5, None, False, None)
+    assert asyncio.run(audio.state()) == Playback(1, True, 2.5, None, False, None)
 
     for wrong in (audio.play([]), audio.play(tracks, index=2), audio.set_speed(9)):
         with pytest.raises(ValueError, match="track|speed"):

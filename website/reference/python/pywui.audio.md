@@ -35,10 +35,10 @@ headset work. It stops for a phone call, and when the headset is unplugged.
 
 It only exists on a phone. On a computer, use `<audio>` in the page: the app stays open there.
 
-## State <Badge type="info" text="class" /> {#pywui-audio-state}
+## Playback <Badge type="info" text="class" /> {#pywui-audio-playback}
 
 ```python
-State(
+Playback(
     index: int,
     playing: bool,
     position: float,
@@ -50,7 +50,7 @@ State(
 
 Where the player is.
 
-### index <Badge type="info" text="attribute" /> {#pywui-audio-state-index}
+### index <Badge type="info" text="attribute" /> {#pywui-audio-playback-index}
 
 ```python
 index: int
@@ -58,13 +58,13 @@ index: int
 
 In the tracks given to [play](/reference/python/pywui.audio#pywui-audio-play); -1 without any.
 
-### playing <Badge type="info" text="attribute" /> {#pywui-audio-state-playing}
+### playing <Badge type="info" text="attribute" /> {#pywui-audio-playback-playing}
 
 ```python
 playing: bool
 ```
 
-### position <Badge type="info" text="attribute" /> {#pywui-audio-state-position}
+### position <Badge type="info" text="attribute" /> {#pywui-audio-playback-position}
 
 ```python
 position: float
@@ -72,7 +72,7 @@ position: float
 
 In seconds.
 
-### duration <Badge type="info" text="attribute" /> {#pywui-audio-state-duration}
+### duration <Badge type="info" text="attribute" /> {#pywui-audio-playback-duration}
 
 ```python
 duration: Optional[float]
@@ -80,7 +80,7 @@ duration: Optional[float]
 
 In seconds; `None` when it is not known yet, or for a radio.
 
-### ended <Badge type="info" text="attribute" /> {#pywui-audio-state-ended}
+### ended <Badge type="info" text="attribute" /> {#pywui-audio-playback-ended}
 
 ```python
 ended: bool
@@ -88,7 +88,7 @@ ended: bool
 
 The last track is over.
 
-### error <Badge type="info" text="attribute" /> {#pywui-audio-state-error}
+### error <Badge type="info" text="attribute" /> {#pywui-audio-playback-error}
 
 ```python
 error: Optional[str]
@@ -147,7 +147,7 @@ A picture: a path, or an `https://` address.
 ## changes <Badge type="info" text="function" /> <Badge type="info" text="async" /> {#pywui-audio-changes}
 
 ```python
-async def changes() -> AsyncIterator[AsyncIterator[State]]
+async def changes() -> AsyncIterator[AsyncIterator[Playback]]
 ```
 
 The state now, then each time that it plays, pauses, changes track, moves or ends.
@@ -216,7 +216,7 @@ async def set_speed(speed: float) -> None
 ## state <Badge type="info" text="function" /> <Badge type="info" text="async" /> {#pywui-audio-state}
 
 ```python
-async def state() -> State
+async def state() -> Playback
 ```
 
 Now. To draw the position, ask it each second while your page is shown.

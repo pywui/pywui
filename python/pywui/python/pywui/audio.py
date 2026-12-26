@@ -40,7 +40,7 @@ from typing import Any, Optional, Union
 from pywui.mobile import IS_MOBILE, MobilePlugin, MobilePluginError
 
 __all__ = [
-    "State",
+    "Playback",
     "Track",
     "changes",
     "next_track",
@@ -73,7 +73,7 @@ class Track:
 
 
 @dataclass(frozen=True)
-class State:
+class Playback:
     """Where the player is."""
 
     index: int
@@ -150,20 +150,20 @@ async def set_speed(speed: float) -> None:
     await _call("speed", {"speed": speed})
 
 
-async def state() -> State:
+async def state() -> Playback:
     """Now. To draw the position, ask it each second while your page is shown."""
-    return State(**await _call("state"))
+    return Playback(**await _call("state"))
 
 
 @asynccontextmanager
-async def changes() -> AsyncIterator[AsyncIterator[State]]:
+async def changes() -> AsyncIterator[AsyncIterator[Playback]]:
     """The state now, then each time that it plays, pauses, changes track, moves or ends.
 
     Whoever asked: the app, the lock screen, a headset. Not each second.
     """
     _check()
     async with _native.stream("changes") as events:
-        yield (State(**event) async for event in events)
+        yield (Playback(**event) async for event in events)
 
 
 def _check() -> None:
