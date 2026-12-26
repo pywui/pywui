@@ -122,7 +122,13 @@ await screen.set_orientation("landscape")
 There is nothing to add to `app.toml`. If your app has its own button for the dark theme, call `setBars()` after each
 change: Android only knows the theme of the phone.
 
-On a computer, `setFullscreen` works too, and the two others do nothing. On an iPhone, none of them does anything yet.
+On a computer, `setFullscreen` works too, and the two others do nothing.
+
+On an iPhone:
+
+- the bars have no color of their own: the page is behind them. `setBars` makes their text white or black, to be read on this color;
+- an `orientation` in `[tool.pywui.ios]` is final. To change it later, leave it out, and call `setOrientation("portrait")` when the
+  page opens.
 
 ## The Back button
 

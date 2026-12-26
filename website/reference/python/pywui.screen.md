@@ -23,11 +23,10 @@ await setBars(); // the background of the page, after a change of theme
 ```
 
 These settings last until the app is closed. Those of its start are in `app.toml`
-(`backgroundColor` of the window) and in `[tool.pywui.android]` of `pyproject.toml`
+(`backgroundColor` of the window) and in `[tool.pywui.android]` or `[tool.pywui.ios]` of `pyproject.toml`
 (`fullscreen`, `orientation`). Nothing to enable in `app.toml`.
 
-For now on Android; on a computer, `set_fullscreen` changes the windows of the app. The
-others do nothing there, and none of them does on an iPhone.
+On a computer, `set_fullscreen` changes the windows of the app, and the others do nothing.
 
 ## Orientation <Badge type="info" text="attribute" /> {#pywui-screen-orientation}
 
@@ -45,7 +44,8 @@ async def set_bars(color: Optional[str]) -> None
 
 Paint the bars of the system, `#rrggbb`; their icons become white or black.
 
-`None`: as at the start of the app.
+`None`: as at the start of the app. An iPhone does not paint its bars: the page is behind
+them, and the color only shows where the page is not.
 
 ## set_fullscreen <Badge type="info" text="function" /> <Badge type="info" text="async" /> {#pywui-screen-set_fullscreen}
 
@@ -65,3 +65,6 @@ async def set_orientation(orientation: Orientation) -> None
 ```
 
 Choose how the phone is held.
+
+An iPhone stays in the `orientation` of `[tool.pywui.ios]`: leave it out, and call this
+at the start, to change it later. Else it raises `MobilePluginError`.

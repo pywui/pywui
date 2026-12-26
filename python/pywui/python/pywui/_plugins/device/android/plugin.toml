@@ -1,5 +1,5 @@
 name = "pywui-device"
-class = "pywui.vercel.appice.DevicePlugin"
+class = "pywui.device.DevicePlugin"
 enabled-by = "device"
 permissions = ["android.permission.VIBRATE", "android.permission.ACCESS_NETWORK_STATE"]
 features = ["android.hardware.camera.flash"]

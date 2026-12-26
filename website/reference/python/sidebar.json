@@ -35,6 +35,10 @@
         "link": "/reference/python/pywui.ext_mod"
       },
       {
+        "text": "pywui.files",
+        "link": "/reference/python/pywui.files"
+      },
+      {
         "text": "pywui.image",
         "link": "/reference/python/pywui.image"
       },

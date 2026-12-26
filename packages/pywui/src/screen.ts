@@ -8,8 +8,8 @@
  * await setBars(); // the bars take the background of the page
  * ```
  *
- * For now on Android; on a computer, `setFullscreen` changes the windows of the app, the
- * others do nothing. Needs `pywui` 0.9.22.
+ * On a computer, `setFullscreen` changes the windows of the app, the others do nothing.
+ * Needs `pywui` 0.9.22 on Android, 0.11 on an iPhone.
  *
  * @module
  */

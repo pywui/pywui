@@ -17,17 +17,16 @@ await setBars(); // the background of the page, after a change of theme
 ```
 
 These settings last until the app is closed. Those of its start are in `app.toml`
-(`backgroundColor` of the window) and in `[tool.pywui.android]` of `pyproject.toml`
+(`backgroundColor` of the window) and in `[tool.pywui.android]` or `[tool.pywui.ios]` of `pyproject.toml`
 (`fullscreen`, `orientation`). Nothing to enable in `app.toml`.
 
-For now on Android; on a computer, `set_fullscreen` changes the windows of the app. The
-others do nothing there, and none of them does on an iPhone.
+On a computer, `set_fullscreen` changes the windows of the app, and the others do nothing.
 """
 
 import re
 from typing import Literal, Optional, get_args
 
-from pywui.mobile import IS_ANDROID, IS_MOBILE, MobilePlugin
+from pywui.mobile import IS_MOBILE, MobilePlugin
 
 __all__ = ["Orientation", "set_bars", "set_fullscreen", "set_orientation"]
 
@@ -40,11 +39,12 @@ _native = MobilePlugin("pywui-screen")
 async def set_bars(color: Optional[str]) -> None:
     """Paint the bars of the system, `#rrggbb`; their icons become white or black.
 
-    `None`: as at the start of the app.
+    `None`: as at the start of the app. An iPhone does not paint its bars: the page is behind
+    them, and the color only shows where the page is not.
     """
     if color is not None and not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
         raise ValueError(f"a color is like #17191c, not {color!r}")
-    if IS_ANDROID:
+    if IS_MOBILE:
         await _native.call("bars", {"color": color})
 
 
@@ -54,9 +54,9 @@ async def set_fullscreen(on: bool) -> None:
     A swipe from an edge shows them for a moment. The page then has the whole screen: it
     leaves room for the camera itself (`env(safe-area-inset-top)` in its CSS).
     """
-    if IS_ANDROID:
+    if IS_MOBILE:
         await _native.call("fullscreen", {"on": on})
-    elif not IS_MOBILE:
+    else:
         from pywui_core import Manager  # noqa: PLC0415
 
         from pywui.lib import current_app  # noqa: PLC0415
@@ -66,10 +66,14 @@ async def set_fullscreen(on: bool) -> None:
 
 
 async def set_orientation(orientation: Orientation) -> None:
-    """Choose how the phone is held."""
+    """Choose how the phone is held.
+
+    An iPhone stays in the `orientation` of `[tool.pywui.ios]`: leave it out, and call this
+    at the start, to change it later. Else it raises `MobilePluginError`.
+    """
     if orientation not in get_args(Orientation):
         raise ValueError(
             f"an orientation is one of {', '.join(get_args(Orientation))}, not {orientation!r}"
         )
-    if IS_ANDROID:
+    if IS_MOBILE:
         await _native.call("orientation", {"value": orientation})

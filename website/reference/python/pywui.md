@@ -32,6 +32,7 @@ These names come from [`pywui.lib`](/reference/python/pywui.lib) and [pywui_core
 - [pywui.camera](/reference/python/pywui.camera)
 - [pywui.device](/reference/python/pywui.device)
 - [pywui.ext_mod](/reference/python/pywui.ext_mod)
+- [pywui.files](/reference/python/pywui.files)
 - [pywui.image](/reference/python/pywui.image)
 - [pywui.ipc](/reference/python/pywui.ipc)
 - [pywui.keyring](/reference/python/pywui.keyring)

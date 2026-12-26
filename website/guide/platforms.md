@@ -33,8 +33,8 @@ What matters is the moment you **use** it:
 
 | You use | On a computer | On a phone |
 |---|---|---|
-| `notifications`, `background`, `store`, `sql`, `log`, `reports`, dialogs, files, HTTP | works | works |
-| `screen` | fullscreen only, the rest does nothing | works (iPhone: does nothing for now) |
+| `notifications`, `background`, `store`, `sql`, `log`, `reports`, `files`, dialogs, files, HTTP | works | works |
+| `screen` | fullscreen only, the rest does nothing | works |
 | `device` | does nothing; sharing raises `MobilePluginError` | works |
 | `camera`, `location` | raises `MobilePluginError` | works |
 | `sensors`, `biometric` | `available()` says that there is none; the rest raises `MobilePluginError` | works |

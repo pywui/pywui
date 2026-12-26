@@ -1,0 +1,8 @@
+name = "pywui-files"
+class = "FilesPlugin"
+enabled-by = "files"
+
+# the documents of the app are a folder of the app Files
+[info]
+UIFileSharingEnabled = true
+LSSupportsOpeningDocumentsInPlace = true

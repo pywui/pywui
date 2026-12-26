@@ -32,6 +32,42 @@ words = (DATA / "words.json").read_text("utf-8")
 Installed apps are read-only: write the user's files to `Manager.path(app_handle)`
 directories (`app_data_dir()`, `app_config_dir()`...), not next to the code.
 
+## Give a file to the user
+
+A report, a picture, an export: `files` puts it where the user looks for it, on every system.
+
+```toml
+# app.toml
+[plugins.files]
+```
+
+```python
+from pywui import data_dir, files
+
+
+@commands.command()
+async def export() -> str:
+    path = data_dir() / "report.csv"
+    path.write_text(report(), "utf-8")
+    return await files.save(path, "May.csv")
+
+
+@commands.command()
+async def show(body: str) -> None:
+    await files.show(body)  # what `save` returned
+```
+
+| | `save()` puts it in | `show()` opens |
+|---|---|---|
+| Computer | Downloads | the app of the user for this file |
+| Android 10 and later | Downloads | the app of the user for this file |
+| iPhone | the app **Files**, in the folder of your app | a preview, with a button to share |
+
+A file that is already there is kept: the new one is `May (1).csv`. You can store what `save()` returns, to show the file another day;
+`show()` raises `FileNotFoundError` if the user removed it, and refuses the files that `save()` did not make.
+
+To send the file to WhatsApp or Gmail instead: [`device.share(path=...)`](android-hardware.md#share).
+
 ## Show a file of the disk in the page
 
 A downloaded video, a picture the user picked, a cover in the app data: the page cannot

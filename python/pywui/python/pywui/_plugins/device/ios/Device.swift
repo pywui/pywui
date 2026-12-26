@@ -3,7 +3,7 @@ import AudioToolbox
 import Network
 import UIKit
 
-/// `pywui.vercel.appice`: what needs no permission of the user.
+/// `pywui.device`: what needs no permission of the user.
 final class DevicePlugin: Plugin {
   private let network = NWPathMonitor()
 

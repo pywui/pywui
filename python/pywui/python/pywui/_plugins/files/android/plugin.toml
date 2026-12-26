@@ -1,0 +1,3 @@
+name = "pywui-files"
+class = "pywui.files.FilesPlugin"
+enabled-by = "files"

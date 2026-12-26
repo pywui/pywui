@@ -1,6 +1,11 @@
-# pytauri-wheel
+# pywui
 
 ## [Unreleased]
+
+### Added
+
+- **`pywui.files`**, with `[plugins.files]`: `save()` puts a file where the user finds it (Downloads, or the app Files of an iPhone), and `show()` opens it.
+- **`screen` on an iPhone**: the text of the status bar, fullscreen and orientation, from Python and from the page.
 
 ### Fixed
 
