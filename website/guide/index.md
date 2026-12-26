@@ -42,17 +42,16 @@ This documentation follows the first path: **Python only**. The
 
 | Package | What it is |
 |---|---|
-| [`pywui`](https://pypi.org/project/pywui/) | The Python API: `pywui`, `pywui.plugins`, `pywui` |
-| [`pywui`](https://pypi.org/project/pywui/) | The precompiled native runtime and its built-in plugins (abi3 wheels for Windows, macOS, Linux) |
+| [`pywui`](https://pypi.org/project/pywui/) | The Python API, the precompiled native runtime and its built-in plugins (wheels for Windows, macOS, Linux, Android and iOS) |
 | [`pywui-cli`](https://pypi.org/project/pywui-cli/) | The `pywui` command: `new`, `init`, `dev`, `build`, `bundle`, `add`, `info`, `icon`, `android`, `ios` |
 | [`pywui`](https://www.npmjs.com/package/pywui) (npm) | The frontend API: `pyInvoke()`, `Channel`, events, windows and the built-in plugins |
 
-Import names are `import pywui`, `pywui.plugins`, `pywui` and `pywui`.
 The frontend needs the `"pywui:default"` permission (already granted in new
 projects) to call Python.
 
 ## Next steps
 
 1. Check the [prerequisites](installation.md).
-2. [Create a project](quick-start.md).
+2. [Create a project](quick-start.md), or follow [a complete tutorial](tutorial-app.md).
+3. Not sure? [Pywui and the others](compare.md).
 

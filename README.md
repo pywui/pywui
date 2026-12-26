@@ -1,6 +1,9 @@
-<p align="center"><img src="https://pywui.vercel.app/assets/logo.svg" width="120" alt="Pywui logo"></p>
+<p align="center"><img src="https://pywui.vercel.app/assets/logo.svg" width="100" alt="Pywui logo"></p>
 
 # Pywui
+
+**Apps in Python, for computers and phones.** You write Python and a web page; the same project runs on macOS, Windows, Linux,
+Android and iPhone. No Rust, Kotlin or Swift to know. Say "pie-wee".
 
 [![PyPI: pywui](https://img.shields.io/pypi/v/pywui?label=pywui)](https://pypi.org/project/pywui/)
 [![PyPI: pywui-cli](https://img.shields.io/pypi/v/pywui-cli?label=pywui-cli)](https://pypi.org/project/pywui-cli/)
@@ -10,46 +13,30 @@
 [![Bundle e2e](https://github.com/pywui/pywui/actions/workflows/bundle-e2e.yml/badge.svg)](https://github.com/pywui/pywui/actions/workflows/bundle-e2e.yml)
 [![Docs](https://img.shields.io/badge/docs-pywui.vercel.app-blue)](https://pywui.vercel.app/)
 
-**Native apps for computers and phones, in Python with a web page.** One project for macOS, Windows, Linux, Android and iOS.
-No Rust, Kotlin or Swift to know. Say "pie-wee".
+<p align="center"><a href="https://pywui.vercel.app/demo.mp4"><img src="website/public/demo.gif" width="800" alt="An app made with Pywui: its Python code, then the app on a Mac, on Android and on an iPhone"></a></p>
 
 ```sh
 uvx pywui new my-app
 ```
 
-Documentation: <https://pywui.vercel.app>
-
-> **PyTauri Next is now Pywui.** `uvx pywui-cli migrate` updates a project, and the old packages still work until Pywui 1.0:
-> see [the guide](https://pywui.vercel.app/guide/migrate).
-
-Pywui is built on [Tauri] and [PyO3]. It started as a fork of [pytauri](https://github.com/pytauri/pytauri) by Sean Wang
-([WSH032](https://github.com/WSH032)). Tauri is a trademark of the Tauri Programme within the Commons Conservancy, which does
-not endorse this project.
-
-## Packages
-
-| Package | Registry | What it is |
-| --- | --- | --- |
-| `pywui` | PyPI | What an app depends on: the Python API, compiled for each system |
-| `pywui-cli` | PyPI | The `pywui` command: new, dev, go, build, bundle, test, android, ios, migrate |
-| `pywui` | npm | The API of the page: call Python, events, windows, plugins |
-| `pywui-core` | PyPI | The pure Python part, for those who compile their own Rust |
-| `pywui`, `pywui-core`, `pywui-ipc`, `pywui-pyo3-utils` | crates.io | The Rust side |
+[Documentation](https://pywui.vercel.app) · [Tutorial: a complete app](https://pywui.vercel.app/guide/tutorial-app) ·
+[Pywui, Flet, Electron, Tauri, BeeWare](https://pywui.vercel.app/guide/compare) · [Questions and ideas](https://github.com/pywui/pywui/discussions)
 
 ## Quick start
 
-You need [uv](https://docs.astral.sh/uv/) and [Node.js](https://nodejs.org/). No Rust toolchain is needed for desktop apps with the precompiled wheel.
+You need [uv](https://docs.astral.sh/uv/) and [Node.js](https://nodejs.org/).
 
 ```sh
-uvx --from pywui-next-cli pywui new my-app -m npm -t vanilla-ts -y
+uvx pywui new my-app -m npm -t react-ts -y    # or vue-ts, svelte-ts, solid-ts, preact-ts, vanilla-ts
 cd my-app
 npm install
 uv sync
-uv run pywui dev      # hot reload: frontend and Python
-uv run pywui build    # wheel and bundles
+uv run pywui dev      # the app, that changes when you save
+uv run pywui go       # the same, on an Android phone with Pywui Go: scan a code
+uv run pywui build    # .dmg, Windows installer, .AppImage and .deb: the ones of your system
 ```
 
-A command written in Python, called from the frontend:
+A command written in Python:
 
 ```python
 from pydantic import BaseModel
@@ -67,13 +54,34 @@ async def greet(body: Person) -> str:
     return f"Hello, {body.name}!"
 ```
 
+called from the page, with types that Pywui writes for you:
+
 ```ts
 import { greet } from "./client/apiClient";
 
 const message = await greet({ name: "Ada" });
 ```
 
-`src/client/apiClient.ts` is generated from the Python commands (`pywui gen-ts`), so the TypeScript side is typed.
+## What is in it
+
+- **The phone, from Python**: notifications, camera, GPS, sensors, fingerprint, work when the app is closed.
+- **Changes in a second**, on the computer and on the phone, without losing where you were.
+- **Installers and updates**: apps that update themselves, and one command that releases for every system from GitHub or GitLab.
+- **Any web framework**: React, Vue, Svelte, Solid, Preact, or none.
+- **Plugins**: files, dialogs, SQLite, settings, tray, shortcuts, HTTP, logs, error reports...
+
+Android and iPhone are newer than the computers, and the iPhone was only tested in the simulator:
+see [Android](https://pywui.vercel.app/guide/android) and [iPhone](https://pywui.vercel.app/guide/ios).
+
+## Examples
+
+- [`coins`](examples/coins): the app of the tutorial. What you spend, with SQLite.
+- [`video-downloader`](examples/video-downloader): search, watch and download videos. [Installers and APK](https://github.com/pywui/pywui/releases/latest).
+- [`accounting`](examples/accounting): invoices and double-entry accounting, with SQLModel.
+- [`scene-viewer`](examples/scene-viewer): buildings in 3D, with WebGPU.
+- [`ridge-run`](examples/ridge-run): a 3D game.
+- [`phone`](examples/phone): the sensors and the camera of a phone.
+- [`showcase`](examples/showcase): several features together. [`nicegui-app`](examples/nicegui-app): NiceGUI in a window.
 
 ## CLI
 
@@ -100,8 +108,6 @@ pywui android ...       Android: dev, run, build, keystore, wheel
 pywui ios ...           iPhone, on a Mac: dev, run, build
 ```
 
-`pywui new --fastapi` adds a FastAPI server inside the app; a new app has a sidebar on a computer and tabs on a phone, from the same page (Android and iPhone: see below).
-
 ## Testing
 
 `pywui.testing` provides pytest helpers, so commands can be tested without a window:
@@ -127,67 +133,39 @@ def test_greet(commands):
 
 `invoke` calls the command the way the frontend does. `e2e_run` drives a bundled app with an end-to-end script (the same contract as the CI driver in `.github/e2e/drive.py`).
 
-## Android (experimental)
+## Packages
 
-An app without Rust (`app.toml`) runs on Android as it is, with CPython 3.14. Building it needs the Android SDK and Java, not Rust:
-
-```sh
-uv run pywui android dev        # on a phone or emulator, with hot reload
-uv run pywui android run        # debug APK, installed and started
-uv run pywui android build      # signed release: AAB, or --apk
-uv run pywui plugin new my-tools --mobile    # a plugin with a side in Kotlin and in Swift
-```
-
-Python packages come from PyPI, from indexes of Android wheels, or are built from source. The camera,
-sensors and any API of Android are reached with [Kotlin plugins](website/guide/android.md) called from
-Python. See the [guide](website/guide/android.md). 
-
-### iOS (new)
-
-The same app runs on iPhones, with CPython 3.14. Building it needs a Mac and Xcode, not Rust:
-
-```sh
-uv run pywui ios dev            # in the simulator or on an iPhone, with hot reload
-uv run pywui ios run            # built, installed and started
-uv run pywui ios build          # signed .ipa, for the App Store
-```
-
-See the [guide](website/guide/ios.md).
-
-### Android apps with Rust
-
-An app with Rust (`src-tauri`) brings its own Python root: `scripts/android/build-python.sh`
-cross-compiles CPython, then `pywui android build --python-root <dir>`
-(see [`examples/android-spike`](examples/android-spike)).
-
-## Examples
-
-- [`examples/tauri-app`](examples/tauri-app): the basic app, with TypeScript types generated from the commands.
-- [`examples/tauri-app-wheel`](examples/tauri-app-wheel): the same app built from the precompiled wheel, no Rust compiler.
-- [`examples/video-downloader`](examples/video-downloader): a small app with a Python backend.
-- [`examples/nicegui-app`](examples/nicegui-app): NiceGUI inside a Tauri window.
-- [`examples/showcase`](examples/showcase): several features together.
-- [`examples/phone`](examples/phone): the gyroscope and the camera of Android, from Python.
-- [`examples/android-spike`](examples/android-spike): the Android spike (Python embedded in the APK).
+| Package | Registry | What it is |
+| --- | --- | --- |
+| `pywui` | PyPI | What an app depends on: the Python API, compiled for each system |
+| `pywui-cli` | PyPI | The `pywui` command: new, dev, go, build, bundle, test, android, ios, migrate |
+| `pywui` | npm | The API of the page: call Python, events, windows, plugins |
+| `pywui-core` | PyPI | The pure Python part, for those who compile their own Rust |
+| `pywui`, `pywui-core`, `pywui-ipc`, `pywui-pyo3-utils` | crates.io | The Rust side |
 
 ## Development
 
 ```sh
-uv sync                                        # Python environment of the workspace
+uv sync                                 # Python environment of the workspace
 uv run pytest python/pywui-cli/tests    # CLI tests
-uv run pytest python/pywui/tests       # wheel and testing helpers
-cargo check --workspace                        # Rust crates
+uv run pytest python/pywui/tests        # wheel and testing helpers
+cargo check --workspace                 # Rust crates
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). An app with Rust (`src-tauri`) brings its own Python root: `scripts/android/build-python.sh` cross-compiles CPython, then
+`pywui android build --python-root <dir>` (see [`examples/android-spike`](examples/android-spike)).
 
-## Credits
+## Where it comes from
 
-pywui builds on [Pywui](https://github.com/pytauri/pytauri) by Sean Wang ([WSH032](https://github.com/WSH032)) and its contributors. Pywui is a project that aims to provide Python bindings for [Tauri], a cross-platform webview GUI library. `Tauri` is a trademark of the Tauri Program within the Commons Conservancy and neither Pywui nor pywui is officially endorsed or supported by them. Both are independent, community-driven efforts. They claim no ownership or affiliation with the Tauri Program.
+Pywui is built on [Tauri](https://tauri.app) and [PyO3](https://pyo3.rs). It started as a fork of
+[pytauri](https://github.com/pytauri/pytauri) by Sean Wang ([WSH032](https://github.com/WSH032)) and its contributors: thank you.
+
+It was called **PyTauri Next** until the version 0.10: `uvx pywui-cli migrate` updates a project, and the old packages still work until
+Pywui 1.0. See [the guide](https://pywui.vercel.app/guide/migrate).
+
+Tauri is a trademark of the Tauri Programme within the Commons Conservancy. Pywui is independent: neither the Tauri Programme nor
+pytauri endorses it.
 
 ## License
 
-This project is licensed under the terms of the *Apache License 2.0*. See [LICENSE](LICENSE).
-
-[Tauri]: https://tauri.app
-[PyO3]: https://pyo3.rs
+[Apache License 2.0](LICENSE).

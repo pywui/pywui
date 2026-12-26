@@ -1,95 +1,49 @@
-# from: <https://github.com/tauri-apps/tauri/blob/tauri-v2.2.2/.github/ISSUE_TEMPLATE/bug_report.yml>
-
-name: 🐞 Bug Report
-title: '[bug] '
-description: Report a bug (not a question)
+name: 🐞 Bug
+description: Something does not work
+title: "[bug] "
 labels: ["bug"]
 
 body:
-  - type: markdown
-    attributes:
-      value: |
-        ## First of all
-
-        1. Please search for existing [tauri issues](https://github.com/tauri-apps/tauri/issues) and [pywui issues](https://github.com/pytauri/pytauri/issues) about this problem first.
-        2. Make sure `rustc` and all relevant Tauri/Pywui packages are up to date.
-        3. Make sure it's an **issue** with **Pywui** and not something else you are using.
-            - If it's a Tauri issue, please report it to Tauri's repository.
-            - If it's a question, please use `Discussion->Q&A` instead.
-
   - type: textarea
     id: description
     attributes:
-      label: Describe the bug
-      description: A clear description of what the bug is. Include screenshots if applicable.
-      placeholder: Bug description
+      label: What happens, and what did you expect?
+      description: With the whole error message, or a screenshot.
     validations:
       required: true
 
   - type: textarea
     id: reproduction
     attributes:
-      label: Reproduction
-      description: |
-        A link to a reproduction repo or steps to reproduce the behaviour.
+      label: How can we see it too?
+      description: The steps from a new project (`uvx pywui new`), or a link to a small one. It is what helps most.
+      placeholder: |
+        1. uvx pywui new demo -t react-ts -y
+        2. ...
+    validations:
+      required: true
 
-        Please provide a minimal reproduction or steps to reproduce, see this guide <https://stackoverflow.com/help/minimal-reproducible-example>.
-
-        Why reproduction is required? see this article <https://antfu.me/posts/why-reproductions-are-required>.
+  - type: dropdown
+    id: systems
+    attributes:
+      label: Where does the app run?
+      multiple: true
+      options: [macOS, Windows, Linux, Android phone, Android emulator, Pywui Go, iPhone or iPad, iOS simulator]
     validations:
       required: true
 
   - type: textarea
-    id: expected-behavior
+    id: info
     attributes:
-      label: Expected behavior
-      description: A clear description of what you expected to happen.
-    validations:
-      required: true
-
-  - type: textarea
-    id: tauri-info
-    attributes:
-      label: Full `tauri info` output
-      description: 'Output of `npm run tauri info` or `cargo tauri info`'
+      label: "`uv run pywui info`"
+      description: Its whole output, in the folder of your project. Read it first; remove what you do not want to show.
       render: text
-    validations:
-      required: true
-
-  - type: textarea
-    id: py-info
-    attributes:
-      label: Your python info and denpendencies
-      value: |
-          ### python version
-
-          `3.*` 👈 edit
-
-          ### denpendencies
-
-          `uv pip freeze` or `pip freeze`
-
-          <details>
-          <summary>detail</summary>
-
-          ```text
-          # edit here 👇
-          annotated-types==0.7.0
-          ...
-          ```
-
-          </details>
     validations:
       required: true
 
   - type: textarea
     id: logs
     attributes:
-      label: Stack trace / logs / console output
+      label: Logs
+      description: What the terminal says.
       render: text
-
-  - type: textarea
-    id: context
-    attributes:
-      label: Additional context
-      description: Add any other context about the problem here.

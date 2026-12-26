@@ -144,6 +144,17 @@ onBeforeUnmount(() => { gone = true; clearInterval(clock); hero?.stop(); });
       <p class="note">No Chromium to ship, no local HTTP server, no subprocess: calls go straight to your Python functions.</p>
     </section>
 
+    <!-- demo -->
+    <section class="block oss">
+      <h2 class="title">One app, 46 seconds.</h2>
+      <video class="demo" :src="withBase('/demo.mp4')" :poster="withBase('/demo.jpg')" controls muted playsinline preload="none"
+        aria-label="No sound. The code of a small app, then the app on a Mac, on Android and on an iPhone" />
+      <div class="actions">
+        <a class="btn metal" :href="withBase('/guide/tutorial-app')"><Icon name="book" />Make this app</a>
+        <a class="btn dark" :href="withBase('/guide/compare')">Pywui and the others</a>
+      </div>
+    </section>
+
     <!-- walkthrough -->
     <section class="block">
       <h2 class="title">Your first app.</h2>
@@ -183,8 +194,8 @@ onBeforeUnmount(() => { gone = true; clearInterval(clock); hero?.stop(); });
       <h2 class="title">Built with it.</h2>
       <p>
         <b>Video Downloader</b>: search, watch and save videos, in Python with yt-dlp and a
-        React UI. A 35 MB installer for macOS, Linux and Windows that updates itself in the
-        background. Its source is an example of the repository.
+        React UI. An installer of about 35 MB for macOS, Linux and Windows, that updates itself in the
+        background, and an APK for Android. Its source is an example of the repository.
       </p>
       <div class="actions">
         <a class="btn metal" href="https://github.com/pywui/pywui/releases/tag/demo/video-downloader/v0.5.0"><Icon name="download" />Download the app</a>
@@ -360,6 +371,7 @@ section { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 .fw { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; margin-top: 28px; color: var(--muted); font-size: 14px; }
 .fw b { display: inline-flex; align-items: center; gap: 7px; color: var(--fg); font-weight: 500; }
 
+.demo { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 0 auto 28px; border: 1px solid var(--line); border-radius: 16px; }
 .oss p { color: var(--muted); max-width: 620px; margin: 0 auto; line-height: 1.7; }
 .oss .actions { margin-top: 24px; }
 .end { text-align: center; padding-bottom: 96px; }

@@ -1,7 +1,7 @@
 contact_links:
   - name: 🤔 I have a question
-    url: https://github.com/pytauri/pytauri/discussions/categories/q-a
-    about: If you have any question that's not clearly a bug, please open a discussion first.
-  - name: 💬 Discord Chat
-    url: https://discord.gg/TaXhVp7Shw
-    about: Engage with Pywui's users and developers on Discord!
+    url: https://github.com/pywui/pywui/discussions/categories/q-a
+    about: How to do something, or not sure that it is a bug.
+  - name: 📚 Documentation
+    url: https://pywui.vercel.app
+    about: The help of each system has the usual errors, with the solution.

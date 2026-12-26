@@ -62,7 +62,7 @@ Run `pywui init` in it: it adds the Python app to your existing project (see the
 ```bash
 cd my-app
 npm install     # or pnpm install / yarn / bun install
-uv sync         # .venv with pywui, pywui and pywui-cli
+uv sync         # .venv with pywui and pywui-cli
 ```
 
 ## Run

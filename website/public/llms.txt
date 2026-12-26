@@ -19,6 +19,7 @@ Key facts:
 - [Introduction](https://pywui.vercel.app/guide/): what it is, how Python and the webview talk
 - [Installation](https://pywui.vercel.app/guide/installation): Python ≥ 3.10, uv, Node.js; WebKitGTK on Linux, WebView2 on Windows
 - [Quick Start](https://pywui.vercel.app/guide/quick-start): `uvx pywui-cli new my-app -t react-ts -y`, `npm install && uv sync`, `uv run pywui dev`; `--fastapi` adds a FastAPI server
+- [Tutorial: A Complete App](https://pywui.vercel.app/guide/tutorial-app): expenses with SQLite, tests, on a computer and a phone, installers
 - [Tutorial: Release](https://pywui.vercel.app/guide/tutorial): from a new app to a signed, self-updating release
 - [Release from GitHub or GitLab](https://pywui.vercel.app/guide/ci): `pywui ci --github` (or `--gitlab`) writes the workflow that builds macOS, Windows, Linux and Android on a tag and makes the release; `pywui release patch` writes the version, commits, tags, pushes; `pywui ci secrets`
 - [Project Structure](https://pywui.vercel.app/guide/project-structure): `src-python/<pkg>/` with `__init__.py`, `app.toml`, `capabilities/`, `icons/`

@@ -10,10 +10,12 @@ const guide: DefaultTheme.SidebarItem[] = [
       { text: "Introduction", link: "/guide/" },
       { text: "Installation", link: "/guide/installation" },
       { text: "Quick Start", link: "/guide/quick-start" },
-      { text: "From PyTauri Next", link: "/guide/migrate" },
+      { text: "Tutorial: A Complete App", link: "/guide/tutorial-app" },
       { text: "Tutorial: Release", link: "/guide/tutorial" },
       { text: "Project Structure", link: "/guide/project-structure" },
       { text: "AI Agents", link: "/guide/ai-agents" },
+      { text: "Pywui and the Others", link: "/guide/compare" },
+      { text: "From PyTauri Next", link: "/guide/migrate" },
     ],
   },
   {
@@ -182,6 +184,9 @@ export default defineConfig({
     ["link", { rel: "icon", type: "image/svg+xml", href: "/assets/logo.svg" }],
     ["meta", { name: "theme-color", content: "#3776ab" }],
     ["meta", { property: "og:image", content: "https://pywui.vercel.app/assets/banner.png" }],
+    ["meta", { property: "og:title", content: "Pywui" }],
+    ["meta", { property: "og:description", content: "Apps in Python, for computers and phones." }],
+    ["meta", { name: "twitter:card", content: "summary_large_image" }],
   ],
   markdown: {
     config(md) {

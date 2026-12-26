@@ -5,7 +5,7 @@ GitHub, then publish a second version that installed copies pick up by themselve
 
 The finished result is the
 [Video Downloader example](https://github.com/pywui/pywui/tree/main/examples/video-downloader):
-[download it](https://github.com/tsiresymila1/pytauri/releases/latest) to see where
+[download it](https://github.com/pywui/pywui/releases/latest) to see where
 you are going.
 
 You need [uv](https://docs.astral.sh/uv/), Node.js and a GitHub repository. No Rust.
