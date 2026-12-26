@@ -1,6 +1,6 @@
 [project]
 name = "pywui-go"
-version = "0.1.1"
+version = "0.2.0"
 description = "Try your Pywui apps on a phone: scan the QR code of `pywui go`"
 requires-python = ">=3.10"
 dependencies = [

@@ -18,7 +18,7 @@
   "dependencies": {
     "lucide": "^1.96.0",
     "marked": "^18.4.4",
-    "pywui": "^0.3.1",
+    "pywui": "^0.10.0",
     "three": "^0.188.0"
   }
 }
