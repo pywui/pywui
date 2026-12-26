@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["python/pywui/python/**", "python/pywui/tests/**", "python/pywui-core/src/**", "python/pywui/src/**", ".github/workflows/desktop-test.yml"]
+    paths: ["python/pywui/python/**", "python/pywui/tests/**", "python/pywui-core/src/**", "python/pywui/src/**", "scripts/ci_packages.py", ".github/actions/packages/**", ".github/workflows/desktop-test.yml"]
   pull_request:
-    paths: ["python/pywui/python/**", "python/pywui/tests/**", "python/pywui-core/src/**", "python/pywui/src/**", ".github/workflows/desktop-test.yml"]
+    paths: ["python/pywui/python/**", "python/pywui/tests/**", "python/pywui-core/src/**", "python/pywui/src/**", "scripts/ci_packages.py", ".github/actions/packages/**", ".github/workflows/desktop-test.yml"]
 
 defaults:
   run:

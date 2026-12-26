@@ -13,6 +13,9 @@ on:
       - "python/pywui/src/**"
       - "python/pywui-core/src/**"
       - ".github/e2e/**"
+      - "scripts/ci_packages.py"
+      - ".github/actions/packages/**"
+      - "packages/pywui/**"
       - ".github/workflows/bundle-e2e.yml"
   # catch an OS-specific breakage before merging
   pull_request:
@@ -22,6 +25,9 @@ on:
       - "python/pywui/src/**"
       - "python/pywui-core/src/**"
       - ".github/e2e/**"
+      - "scripts/ci_packages.py"
+      - ".github/actions/packages/**"
+      - "packages/pywui/**"
       - ".github/workflows/bundle-e2e.yml"
 
 defaults:

@@ -15,6 +15,9 @@ on:
       - "crates/**"
       - "scripts/android/build_host.py"
       - ".github/e2e/**"
+      - "scripts/ci_packages.py"
+      - ".github/actions/packages/**"
+      - "packages/pywui/**"
       - ".github/workflows/android.yml"
   pull_request:
     paths:
@@ -25,6 +28,9 @@ on:
       - "crates/**"
       - "scripts/android/build_host.py"
       - ".github/e2e/**"
+      - "scripts/ci_packages.py"
+      - ".github/actions/packages/**"
+      - "packages/pywui/**"
       - ".github/workflows/android.yml"
 
 defaults:
