@@ -42,7 +42,7 @@ def test_the_links_of_an_app(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_it_says_what_is_missing(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(links, "_waiting", None)
+    monkeypatch.setattr(links, "_inbox", None)
 
     async def main() -> None:
         async with links.opened():

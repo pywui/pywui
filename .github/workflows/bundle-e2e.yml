@@ -204,15 +204,14 @@ jobs:
           Stop-Process -Id $p.Id
 
       # from here, the project changes: keep the bundles of the first one
-      - name: The links of an installed app
-        if: runner.os != 'macOS'
+      - name: The links and the documents of an installed app
         working-directory: ${{ runner.temp }}/e2e-app
         timeout-minutes: 10
         run: |
           mkdir -p "$RUNNER_TEMP/kept" && cp -r target/bundle "$RUNNER_TEMP/kept/"
           links=(uv run --with "$CLI" python "$GITHUB_WORKSPACE/.github/e2e/links.py" "$PWD" -- uv run --with "$CLI" pywui)
           if [ "$RUNNER_OS" = Linux ]; then
-            sudo apt-get install -y xdg-utils desktop-file-utils dbus
+            sudo apt-get install -y xdg-utils desktop-file-utils shared-mime-info libglib2.0-bin dbus
             UPDATE_BUNDLE=deb dbus-run-session -- xvfb-run -a "${links[@]}"
           else
             "${links[@]}"

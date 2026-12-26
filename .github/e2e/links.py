@@ -1,9 +1,10 @@
-"""The system opens an installed app with its links: closed, then while it runs.
+"""The system opens an installed app with its links and its documents, closed or not.
 
     python links.py PROJECT -- COMMAND...
 
 The arguments are those of `update.py`, which has the common parts. On Windows, by the setup;
-on Linux, by the `.deb` (UPDATE_BUNDLE=deb), in a session with a display and a bus.
+on Linux, by the `.deb` (UPDATE_BUNDLE=deb), in a session with a display and a bus; on a Mac,
+copied.
 """
 
 import os
@@ -25,7 +26,7 @@ import os
 import sys
 from pathlib import Path
 
-from pywui import AppHandle, Commands, links, run
+from pywui import AppHandle, Commands, documents, links, run
 
 LOG = Path.home() / "pywui-update-e2e.log"
 commands = Commands()
@@ -47,8 +48,14 @@ async def open_links(_: AppHandle) -> None:
             write(f"link {url}")
 
 
+async def open_documents(_: AppHandle) -> None:
+    async with documents.opened() as paths:
+        async for path in paths:
+            write(f"document {path.name} {path.read_text('utf-8')}")
+
+
 def main() -> int:
-    return run(commands, background=[open_links])
+    return run(commands, background=[open_links, open_documents])
 """
 
 
@@ -57,7 +64,15 @@ def open_link(url: str) -> None:
     if sys.platform == "win32":
         os.startfile(url)
     else:  # it may last as long as the app
-        subprocess.Popen(["xdg-open", url])
+        subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", url])
+
+
+def open_document(path: Path) -> None:
+    """Like a double click."""
+    if sys.platform.startswith("linux"):  # what the file managers of GNOME use
+        subprocess.Popen(["gio", "open", str(path)])
+    else:
+        open_link(str(path))
 
 
 def registered() -> bool:
@@ -81,6 +96,7 @@ def main() -> None:
     text = config.read_text("utf-8")
     if "[plugins.deep-link]" not in text:
         text += f'\n[plugins.deep-link]\nschemes = ["{SCHEME}"]\n'
+        text += '\n[plugins.documents]\nextensions = ["csv", "pywuie2e"]\n'
         config.write_text(text, "utf-8")
     (config.parent / "__init__.py").write_text(BACKEND, "utf-8")
     page = 'document.body.textContent = "links";\nexport {};\n'
@@ -91,6 +107,10 @@ def main() -> None:
 
     if sys.platform == "win32":
         assert registered(), "the setup did not write the scheme in the registry"
+    elif sys.platform == "darwin":  # the Finder does it for an app in Applications
+        services = "/System/Library/Frameworks/CoreServices.framework/Frameworks"
+        register = f"{services}/LaunchServices.framework/Support/lsregister"
+        subprocess.run([register, "-f", str(next(where.glob("*.app")))], check=True)
     else:
         ask = ["xdg-mime", "query", "default", f"x-scheme-handler/{SCHEME}"]
         found = subprocess.run(ask, capture_output=True, text=True, check=False).stdout
@@ -102,12 +122,28 @@ def main() -> None:
     print("== another one, while it runs", flush=True)
     open_link(SECOND)
     update.wait(rf"{pid} link {update.re.escape(SECOND)}", 60)
+    print("== a document, while it runs", flush=True)
+    folder = work / "My documents"
+    folder.mkdir()
+    for name in ("été 1.pywuie2e", "deux.pywuie2e"):
+        (folder / name).write_text(name[:4], "utf-8")
+    open_document(folder / "été 1.pywuie2e")
+    update.wait(rf"{pid} document été 1\.pywuie2e été ", 60)
     time.sleep(3)  # a second process, or the same link twice, would come now
     started, *opened = update.lines()
-    assert opened == [f"{pid} link {FIRST}", f"{pid} link {SECOND}"]
+    assert opened == [
+        f"{pid} link {FIRST}",
+        f"{pid} link {SECOND}",
+        f"{pid} document été 1.pywuie2e été ",
+    ]
     # not the one of the project, that `uv run` puts in the PATH
-    place = str(where) if sys.platform == "win32" else "/usr/lib/"
+    place = "/usr/lib/" if sys.platform.startswith("linux") else str(where)
     assert started.startswith(f"{pid} started {place}"), started
+    update.stop(pid)
+
+    print("== a document starts the app", flush=True)
+    open_document(folder / "deux.pywuie2e")
+    pid = int(update.wait(r"(\d+) document deux\.pywuie2e deux", 90)[1])
     update.stop(pid)
 
     if sys.platform == "win32":

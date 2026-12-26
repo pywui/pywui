@@ -40,10 +40,10 @@ def test_android() -> None:
 
 
 def test_linux() -> None:
-    text = bundle._desktop_entry("My App", "my-app", "/usr/bin/my-app", ["my-app"])
+    text = bundle._desktop_entry("My App", "my-app", "/usr/bin/my-app", CONFIG)
     assert "Exec=/usr/bin/my-app %u\n" in text
-    assert "MimeType=x-scheme-handler/my-app;\n" in text
-    plain = bundle._desktop_entry("My App", "my-app", "my-app", [])
+    assert "MimeType=x-scheme-handler/my-app;x-scheme-handler/x+y;\n" in text
+    plain = bundle._desktop_entry("My App", "my-app", "my-app", {})
     assert "Exec=my-app\n" in plain
     assert "MimeType" not in plain
 

@@ -380,10 +380,14 @@ def plugins(src_dir: Path, commands: Optional[_PyCommands] = None, /) -> list[Pl
     # `files.pick()` on a computer; the page gets no permission for it
     if "files" in python and "dialog" not in native and not IS_MOBILE:
         native.append("dialog")
-    # there, a link starts the app again: the one that runs must get it
+    # there, a link or a document starts the app again: the one that runs must get it
     starts_again = sys.platform == "win32" or sys.platform.startswith("linux")
-    if "deep-link" in native and starts_again and "single-instance" in factories:
+    opens = "deep-link" in native or "documents" in python
+    if opens and starts_again and "single-instance" in factories:
         native = ["single-instance", *(n for n in native if n != "single-instance")]
+    # on a Mac, it receives the documents too; the page gets no permission for it
+    if "documents" in python and sys.platform == "darwin" and "deep-link" not in native:
+        native.append("deep-link")
     return [factories[name]() for name in native]
 
 
@@ -660,6 +664,10 @@ def run(  # noqa: C901, PLR0915
             from pywui import links  # noqa: PLC0415
 
             links._listen(handle)  # pyright: ignore[reportPrivateUsage]
+        if "documents" in config.get("plugins", {}):
+            from pywui import documents  # noqa: PLC0415
+
+            documents._listen(handle)  # pyright: ignore[reportPrivateUsage]
         future, scope = portal.start_task(_supervise, background, handle, lifespan)
         exit_code = 0  # `run_return` returns 0 whatever the code given to `exit`
 

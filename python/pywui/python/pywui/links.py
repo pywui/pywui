@@ -26,16 +26,15 @@ Anyone can make a link: check what is in it, and ask the user before anything th
 removes something.
 """
 
-import asyncio
 import json
 import sys
-import threading
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING, Optional
 
 from anyio import to_thread
 
+from pywui._inbox import Inbox
 from pywui.mobile import IS_ANDROID, MobilePlugin
 
 if TYPE_CHECKING:
@@ -44,63 +43,43 @@ if TYPE_CHECKING:
 __all__ = ["opened"]
 
 _native = MobilePlugin("pywui-links")
-_lock = threading.Lock()
-_waiting: Optional[list[str]] = None  # those that came before `opened()`
-_readers: list[tuple[asyncio.AbstractEventLoop, "asyncio.Queue[str]"]] = []
+_inbox: Optional[Inbox[str]] = None
 _listening = False
 
 
 @asynccontextmanager
 async def opened() -> AsyncIterator[AsyncIterator[str]]:
     """The links opened from now on, and those that came before, like the one of the start."""
-    global _waiting, _listening
-    if _waiting is None:
+    global _listening
+    if _inbox is None:
         raise RuntimeError(
             'links need, in app.toml: [plugins.deep-link] schemes = ["my-app"]'
         )
     if IS_ANDROID and not _listening:  # for the life of the app
         _listening = True
-        await to_thread.run_sync(_native.listen, "opened", _receive)
-    queue: asyncio.Queue[str] = asyncio.Queue()
-    reader = (asyncio.get_running_loop(), queue)
-    with _lock:
-        for url in _waiting:
-            queue.put_nowait(url)
-        _waiting = []
-        _readers.append(reader)
-
-    async def urls() -> AsyncIterator[str]:
-        while True:
-            yield await queue.get()
-
-    try:
-        yield urls()
-    finally:
-        with _lock:
-            _readers.remove(reader)
-
-
-def _receive(url: str) -> None:
-    """From any thread."""
-    with _lock:
-        for loop, queue in _readers:
-            loop.call_soon_threadsafe(queue.put_nowait, url)
-        if not _readers and _waiting is not None:
-            _waiting.append(url)
+        await to_thread.run_sync(_native.listen, "opened", _inbox.put)
+    async with _inbox.read() as urls:
+        yield urls
 
 
 def _listen(app: "AppHandle") -> None:
     """Called by `run()`, before the app starts."""
     from pywui_core import Listener  # noqa: PLC0415
 
-    global _waiting
+    global _inbox
+    inbox = _inbox = Inbox[str]()
+
+    def receive(urls: Sequence[str]) -> None:
+        for url in urls:
+            if "://" in url and not url.startswith("file://"):  # `pywui.documents`
+                inbox.put(url)
+
     # Windows and Linux start the app with the link
-    _waiting = [a for a in sys.argv[1:2] if "://" in a]
+    receive(sys.argv[1:2])
     if IS_ANDROID:  # Links.kt
         return
 
     def on_url(event: "Event") -> None:
-        for url in json.loads(event.payload):
-            _receive(url)
+        receive(json.loads(event.payload))
 
     Listener.listen(app, "deep-link://new-url", on_url)

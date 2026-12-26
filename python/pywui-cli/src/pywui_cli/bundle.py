@@ -37,7 +37,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from pywui_cli import links, sidecar
+from pywui_cli import documents, links, sidecar
 
 __all__ = [
     "BundleError",
@@ -584,6 +584,7 @@ def bundle_macos(
     if has_icon:
         info["CFBundleIconFile"] = "icon.icns"
     info |= links.url_types(tauri_config, identifier)
+    info |= documents.apple(tauri_config, identifier)
     with (contents / "Info.plist").open("wb") as f:
         plistlib.dump(info, f)
 
@@ -715,13 +716,19 @@ def _linux_tree(
     return exe
 
 
-def _desktop_entry(product: str, slug: str, command: str, schemes: list[str]) -> str:
-    types = "".join(f"x-scheme-handler/{s};" for s in schemes)
+def _desktop_entry(
+    product: str, slug: str, command: str, tauri_config: dict[str, Any]
+) -> str:
+    schemes = [f"x-scheme-handler/{s}" for s in links.schemes(tauri_config)]
+    files = documents.mime_types(tauri_config, slug)
+    types = "".join(f"{t};" for t in (*schemes, *files))
+    # what the program gets: a link, files, or both
+    given = (" %U" if schemes else " %F") if files else (" %u" if schemes else "")
     return (
         "[Desktop Entry]\n"
         "Type=Application\n"
         f"Name={product}\n"
-        f"Exec={command}{' %u' if types else ''}\n"
+        f"Exec={command}{given}\n"
         f"Icon={slug}\n"
         "Terminal=false\n"
         "Categories=Utility;\n" + (f"MimeType={types}\n" if types else "")
@@ -838,7 +845,38 @@ cp -a "{data}/." "%{{buildroot}}/"
     return rpm
 
 
-def bundle_linux(  # noqa: PLR0915
+def _linux_share(
+    data: Path, product: str, slug: str, png: Path | None, tauri_config: dict[str, Any]
+) -> None:
+    """In `data/usr`: the command, the menu entry, the kinds of files and the icon."""
+    launcher = data / "usr" / "bin" / slug
+    launcher.parent.mkdir(parents=True)
+    launcher.write_text(
+        f'#!/bin/sh\nexec /usr/lib/{slug}/libexec/{slug} "$@"\n', "utf-8"
+    )
+    launcher.chmod(0o755)
+    share = data / "usr" / "share"
+    (share / "applications").mkdir(parents=True)
+    (share / "applications" / f"{slug}.desktop").write_text(
+        _desktop_entry(
+            product,
+            slug,
+            # not another program of this name, earlier in the PATH
+            f"/usr/bin/{slug}",
+            tauri_config,
+        ),
+        "utf-8",
+    )
+    if kinds := documents.shared_mime_info(tauri_config, slug):
+        (share / "mime" / "packages").mkdir(parents=True)
+        (share / "mime" / "packages" / f"{slug}.xml").write_text(kinds, "utf-8")
+    if png is not None:
+        icon_dir = share / "icons" / "hicolor" / "512x512" / "apps"
+        icon_dir.mkdir(parents=True)
+        shutil.copyfile(png, icon_dir / f"{slug}.png")
+
+
+def bundle_linux(  # noqa: C901  # noqa: PLR0915
     *,
     entry: str,
     wheel: Path,
@@ -873,28 +911,7 @@ def bundle_linux(  # noqa: PLR0915
         if "deb" in bundles or "rpm" in bundles:
             app_root = data / "usr" / "lib" / slug
             _linux_tree(python, app_root, slug, wheel, entry, pyver, sidecars)
-            launcher = data / "usr" / "bin" / slug
-            launcher.parent.mkdir(parents=True)
-            launcher.write_text(
-                f'#!/bin/sh\nexec /usr/lib/{slug}/libexec/{slug} "$@"\n', "utf-8"
-            )
-            launcher.chmod(0o755)
-            share = data / "usr" / "share"
-            (share / "applications").mkdir(parents=True)
-            (share / "applications" / f"{slug}.desktop").write_text(
-                _desktop_entry(
-                    product,
-                    slug,
-                    # not another program of this name, earlier in the PATH
-                    f"/usr/bin/{slug}",
-                    links.schemes(tauri_config),
-                ),
-                "utf-8",
-            )
-            if png is not None:
-                icon_dir = share / "icons" / "hicolor" / "512x512" / "apps"
-                icon_dir.mkdir(parents=True)
-                shutil.copyfile(png, icon_dir / f"{slug}.png")
+            _linux_share(data, product, slug, png, tauri_config)
 
         if "rpm" in bundles:
             created.append(
@@ -947,7 +964,7 @@ def bundle_linux(  # noqa: PLR0915
             )
             apprun.chmod(0o755)
             (appdir / f"{slug}.desktop").write_text(
-                _desktop_entry(product, slug, slug, links.schemes(tauri_config)),
+                _desktop_entry(product, slug, slug, tauri_config),
                 "utf-8",
             )
             if png is None:
@@ -1273,7 +1290,12 @@ def _msi(
             upgrade_code=uuid.uuid5(uuid.NAMESPACE_DNS, identifier),
             identifier=escape(identifier),
             source=root,
-            links=links.wix(tauri_config, escape(product, {'"': "&quot;"})),
+            links="\n".join(
+                (
+                    links.wix(tauri_config, name := escape(product, {'"': "&quot;"})),
+                    documents.wix(tauri_config, name, identifier),
+                )
+            ),
             icon=(
                 f'    <Icon Id="AppIcon" SourceFile="{ico}" />\n'
                 '    <Property Id="ARPPRODUCTICON" Value="AppIcon" />'
@@ -1387,7 +1409,14 @@ def bundle_windows(  # noqa: C901
         setup = out_dir / "nsis" / f"{product}_{version}_{arch}-setup.exe"
         setup.parent.mkdir(parents=True, exist_ok=True)
         script = out_dir / "nsis" / "installer.nsi"
-        add, remove = links.nsis(tauri_config, product)
+        add, remove = map(
+            "\n".join,
+            zip(
+                links.nsis(tauri_config, product),
+                documents.nsis(tauri_config, product, identifier),
+                strict=True,
+            ),
+        )
         script.write_text(
             _NSIS.format(
                 product=product,
