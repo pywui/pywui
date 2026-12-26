@@ -187,6 +187,10 @@
         "link": "/reference/python/pywui.sensors"
       },
       {
+        "text": "pywui.share_target",
+        "link": "/reference/python/pywui.share_target"
+      },
+      {
         "text": "pywui.sql",
         "link": "/reference/python/pywui.sql"
       },
