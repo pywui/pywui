@@ -33,8 +33,8 @@ from typing_extensions import (
     deprecated,
 )
 
-from pytauri.ffi._ext_mod import pytauri_mod
-from pytauri.ffi._typing import Pyo3PathFrom, Pyo3PathInto
+from pywui_core.ffi._ext_mod import pywui_mod
+from pywui_core.ffi._typing import Pyo3PathFrom, Pyo3PathInto
 
 __all__ = [
     "IS_DEV",
@@ -85,7 +85,7 @@ __all__ = [
 ]
 
 if TYPE_CHECKING:
-    from pytauri.ffi.ipc import Invoke
+    from pywui_core.ffi.ipc import Invoke
 
 
 _T = TypeVar("_T", infer_variance=True)
@@ -123,17 +123,17 @@ _ConfigFrom = TypeAliasType("_ConfigFrom", Mapping[str, Any])
 """[tauri::Config](https://docs.rs/tauri/latest/tauri/struct.Config.html)"""
 
 
-RESTART_EXIT_CODE: Final[int] = pytauri_mod.RESTART_EXIT_CODE
+RESTART_EXIT_CODE: Final[int] = pywui_mod.RESTART_EXIT_CODE
 """[tauri::RESTART_EXIT_CODE](https://docs.rs/tauri/latest/tauri/constant.RESTART_EXIT_CODE.html)
 
 The exit code on `RunEvent::ExitRequested` when `AppHandle` is called.
 """
-VERSION: Final[LiteralString] = pytauri_mod.VERSION
+VERSION: Final[LiteralString] = pywui_mod.VERSION
 """[tauri::VERSION](https://docs.rs/tauri/latest/tauri/constant.VERSION.html)
 
 The Tauri version.
 """
-IS_DEV: Final[bool] = pytauri_mod.IS_DEV
+IS_DEV: Final[bool] = pywui_mod.IS_DEV
 """[tauri::is_dev](https://docs.rs/tauri/latest/tauri/fn.is_dev.html)
 
 Whether we are running in development mode or not.
@@ -141,13 +141,13 @@ Whether we are running in development mode or not.
 
 
 if TYPE_CHECKING:
-    from pytauri.ffi.image import Image
-    from pytauri.ffi.menu import Menu, MenuEvent
-    from pytauri.ffi.path import PathResolver
-    from pytauri.ffi.plugin import Plugin
-    from pytauri.ffi.tray import TrayIcon, TrayIconEventType
-    from pytauri.ffi.webview import WebviewWindow
-    from pytauri.ffi.window import Monitor
+    from pywui_core.ffi.image import Image
+    from pywui_core.ffi.menu import Menu, MenuEvent
+    from pywui_core.ffi.path import PathResolver
+    from pywui_core.ffi.plugin import Plugin
+    from pywui_core.ffi.tray import TrayIcon, TrayIconEventType
+    from pywui_core.ffi.webview import WebviewWindow
+    from pywui_core.ffi.window import Monitor
 
     def webview_version() -> str:
         """[tauri::webview_version](https://docs.rs/tauri/latest/tauri/fn.webview_version.html)
@@ -172,7 +172,7 @@ if TYPE_CHECKING:
             """Runs the given closure on the main thread.
 
             !!! warning
-                `handler` has the same restrictions as [App.run][pytauri.App.run].
+                `handler` has the same restrictions as [App.run][pywui_core.App.run].
             """
             ...
 
@@ -191,7 +191,7 @@ if TYPE_CHECKING:
             !!! note
                 This function will call `std::process::exit` at the end to terminate the entire process,
                 which means the Python interpreter cannot be properly finalized.
-                If this is a problem for you, please use [pytauri.App.run_return][].
+                If this is a problem for you, please use [pywui_core.App.run_return][].
 
             !!! warning
                 If `callback` is specified, it must not raise an exception,
@@ -203,7 +203,7 @@ if TYPE_CHECKING:
             """Consume and run this application, returning its intended exit code.
 
             !!! warning
-                `callback` has the same restrictions as [App.run][pytauri.App.run].
+                `callback` has the same restrictions as [App.run][pywui_core.App.run].
             """
             ...
 
@@ -222,7 +222,7 @@ if TYPE_CHECKING:
                 callback: a callback function that will be called on each iteration.
 
             !!! warning
-                `callback` has the same restrictions as [App.run][pytauri.App.run].
+                `callback` has the same restrictions as [App.run][pywui_core.App.run].
 
             !!! tip
                 Approximately 2ms per calling in debug mode.
@@ -242,7 +242,7 @@ if TYPE_CHECKING:
             """Runs the given closure on the main thread.
 
             !!! warning
-                `handler` has the same restrictions as [App.run][pytauri.App.run].
+                `handler` has the same restrictions as [App.run][pywui_core.App.run].
             """
             ...
 
@@ -262,7 +262,7 @@ if TYPE_CHECKING:
             """Registers a global menu event listener.
 
             !!! warning
-                `handler` has the same restrictions as [App.run][pytauri.App.run].
+                `handler` has the same restrictions as [App.run][pywui_core.App.run].
             """
 
         def on_tray_icon_event(
@@ -271,7 +271,7 @@ if TYPE_CHECKING:
             """Registers a global tray icon menu event listener.
 
             !!! warning
-                `handler` has the same restrictions as [App.run][pytauri.App.run].
+                `handler` has the same restrictions as [App.run][pywui_core.App.run].
             """
 
         def tray_by_id(self, id: str, /) -> Optional[TrayIcon]: ...  # noqa: A002
@@ -302,7 +302,7 @@ if TYPE_CHECKING:
     class Builder:
         """[tauri::Builder](https://docs.rs/tauri/latest/tauri/struct.Builder.html)
 
-        use [builder_factory][pytauri.builder_factory] to instantiate this class.
+        use [builder_factory][pywui_core.builder_factory] to instantiate this class.
 
         !!! warning
             This class is not thread-safe, and should not be shared between threads.
@@ -318,8 +318,8 @@ if TYPE_CHECKING:
             Consume this builder and build an app with the given `BuilderArgs`.
 
             Args:
-                context: use [context_factory][pytauri.context_factory] to get it.
-                **kwargs: see [BuilderArgs][pytauri.BuilderArgs] for details.
+                context: use [context_factory][pywui_core.context_factory] to get it.
+                **kwargs: see [BuilderArgs][pywui_core.BuilderArgs] for details.
             """
             ...
 
@@ -394,7 +394,7 @@ if TYPE_CHECKING:
             """[tauri::RunEvent::MenuEvent](https://docs.rs/tauri/latest/tauri/enum.RunEvent.html#variant.MenuEvent)
 
             !!! warning
-                See [pytauri.ffi.lib.Position.Physical][].
+                See [pywui_core.ffi.lib.Position.Physical][].
             """
 
             _0: MenuEvent
@@ -407,7 +407,7 @@ if TYPE_CHECKING:
             """[tauri::RunEvent::TrayIconEvent](https://docs.rs/tauri/latest/tauri/enum.RunEvent.html#variant.TrayIconEvent)
 
             !!! warning
-                See [pytauri.ffi.lib.Position.Physical][].
+                See [pywui_core.ffi.lib.Position.Physical][].
             """
 
             _0: TrayIconEventType
@@ -476,7 +476,7 @@ if TYPE_CHECKING:
             """[tauri::WebviewEvent::DragDrop](https://docs.rs/tauri/latest/tauri/enum.WebviewEvent.html#variant.DragDrop)
 
             !!! warning
-                See [pytauri.ffi.lib.Position.Physical][].
+                See [pywui_core.ffi.lib.Position.Physical][].
             """
 
             _0: "DragDropEventType"
@@ -499,7 +499,7 @@ if TYPE_CHECKING:
             """[tauri::WindowEvent::Resized](https://docs.rs/tauri/latest/tauri/enum.WindowEvent.html#variant.Resized)
 
             !!! warning
-                See [pytauri.ffi.lib.Position.Physical][].
+                See [pywui_core.ffi.lib.Position.Physical][].
             """
 
             _0: _PhysicalSizeU32
@@ -512,7 +512,7 @@ if TYPE_CHECKING:
             """[tauri::WindowEvent::Moved](https://docs.rs/tauri/latest/tauri/enum.WindowEvent.html#variant.Moved)
 
             !!! warning
-                See [pytauri.ffi.lib.Position.Physical][].
+                See [pywui_core.ffi.lib.Position.Physical][].
             """
 
             _0: _PhysicalPositionI32
@@ -535,7 +535,7 @@ if TYPE_CHECKING:
             """[tauri::WindowEvent::Focused](https://docs.rs/tauri/latest/tauri/enum.WindowEvent.html#variant.Focused)
 
             !!! warning
-                See [pytauri.ffi.lib.Position.Physical][].
+                See [pywui_core.ffi.lib.Position.Physical][].
             """
 
             _0: bool
@@ -555,7 +555,7 @@ if TYPE_CHECKING:
             """[tauri::WindowEvent::DragDrop](https://docs.rs/tauri/latest/tauri/enum.WindowEvent.html#variant.DragDrop)
 
             !!! warning
-                See [pytauri.ffi.lib.Position.Physical][].
+                See [pywui_core.ffi.lib.Position.Physical][].
             """
 
             _0: "DragDropEventType"
@@ -568,7 +568,7 @@ if TYPE_CHECKING:
             """[tauri::WindowEvent::ThemeChanged](https://docs.rs/tauri/latest/tauri/enum.WindowEvent.html#variant.ThemeChanged)
 
             !!! warning
-                See [pytauri.ffi.lib.Position.Physical][].
+                See [pywui_core.ffi.lib.Position.Physical][].
             """
 
             _0: "Theme"
@@ -585,7 +585,7 @@ if TYPE_CHECKING:
     def builder_factory(*args: Any, **kwargs: Any) -> Builder:
         """A factory function for creating a `Builder` instance.
 
-        This is the closure passed from the Rust side when initializing the pytauri pyo3 module.
+        This is the closure passed from the Rust side when initializing the pywui pyo3 module.
         `args` and `kwargs` will be passed to this closure.
         """
         ...
@@ -593,7 +593,7 @@ if TYPE_CHECKING:
     def context_factory(*args: Any, **kwargs: Any) -> Context:
         """A factory function for creating a `Context` instance.
 
-        This is the closure passed from the Rust side when initializing the pytauri pyo3 module.
+        This is the closure passed from the Rust side when initializing the pywui pyo3 module.
         `args` and `kwargs` will be passed to this closure.
         """
         ...
@@ -633,8 +633,8 @@ if TYPE_CHECKING:
             """Retrieves the managed state for the type `T`.
 
             Raises:
-                Exception: Panics if the state for the type `T` has not been previously [managed][pytauri.ffi.lib.Manager].
-                    Use [try_state][pytauri.ffi.lib.Manager.try_state] for a non-panicking version.
+                Exception: Panics if the state for the type `T` has not been previously [managed][pywui_core.ffi.lib.Manager].
+                    Use [try_state][pywui_core.ffi.lib.Manager.try_state] for a non-panicking version.
             """
             ...
 
@@ -675,7 +675,7 @@ if TYPE_CHECKING:
 
         ```python
         from pydantic import BaseModel
-        from pytauri import AppHandle, Event, Listener
+        from pywui_core import AppHandle, Event, Listener
 
 
         class Payload(BaseModel):  # or `RootModel`
@@ -704,7 +704,7 @@ if TYPE_CHECKING:
             """Listen to an emitted event on this manager.
 
             !!! warning
-                `handler` has the same restrictions as [App.run][pytauri.App.run].
+                `handler` has the same restrictions as [App.run][pywui_core.App.run].
             """
             ...
 
@@ -718,7 +718,7 @@ if TYPE_CHECKING:
             """Listen to an event on this manager only once.
 
             !!! warning
-                `handler` has the same restrictions as [App.run][pytauri.App.run].
+                `handler` has the same restrictions as [App.run][pywui_core.App.run].
             """
             ...
 
@@ -741,7 +741,7 @@ if TYPE_CHECKING:
             """Listen to an emitted event to any target.
 
             !!! warning
-                `handler` has the same restrictions as [App.run][pytauri.App.run].
+                `handler` has the same restrictions as [App.run][pywui_core.App.run].
             """
             ...
 
@@ -755,7 +755,7 @@ if TYPE_CHECKING:
             """Listens once to an emitted event to any target .
 
             !!! warning
-                `handler` has the same restrictions as [App.run][pytauri.App.run].
+                `handler` has the same restrictions as [App.run][pywui_core.App.run].
             """
             ...
 
@@ -782,7 +782,7 @@ if TYPE_CHECKING:
             """[tauri::Position::Logical](https://docs.rs/tauri/latest/tauri/enum.Position.html#variant.Logical)
 
             !!! warning
-                See [pytauri.ffi.lib.Position.Physical][].
+                See [pywui_core.ffi.lib.Position.Physical][].
             """
 
             _0: _LogicalPositionF64
@@ -799,7 +799,7 @@ if TYPE_CHECKING:
             """[tauri::Size::Physical](https://docs.rs/tauri/latest/tauri/enum.Size.html#variant.Physical)
 
             !!! warning
-                See [pytauri.ffi.lib.Position.Physical][].
+                See [pywui_core.ffi.lib.Position.Physical][].
             """
 
             _0: _PhysicalSizeU32
@@ -812,7 +812,7 @@ if TYPE_CHECKING:
             """[tauri::Size::Logical](https://docs.rs/tauri/latest/tauri/enum.Size.html#variant.Logical)
 
             !!! warning
-                See [pytauri.ffi.lib.Position.Physical][].
+                See [pywui_core.ffi.lib.Position.Physical][].
             """
 
             _0: _LogicalSizeF64
@@ -964,7 +964,7 @@ if TYPE_CHECKING:
             """Similar to [`Emitter::emit_filter`] but the payload is json serialized.
 
             !!! warning
-                `filter` has the same restrictions as [App.run][pytauri.App.run].
+                `filter` has the same restrictions as [App.run][pywui_core.App.run].
             """
             ...
 
@@ -973,7 +973,7 @@ if TYPE_CHECKING:
         """[tauri::Theme](https://docs.rs/tauri/latest/tauri/enum.Theme.html)
 
         !!! warning
-            See [pytauri.ffi.menu.NativeIcon][].
+            See [pywui_core.ffi.menu.NativeIcon][].
         """
 
         Light = auto()
@@ -1037,7 +1037,7 @@ if TYPE_CHECKING:
             """[tauri::WebviewUrl::External](https://docs.rs/tauri/latest/tauri/enum.WebviewUrl.html#variant.External)
 
             !!! warning
-                See [pytauri.ffi.lib.Position.Physical][].
+                See [pywui_core.ffi.lib.Position.Physical][].
             """
 
             _0: "Url"
@@ -1050,7 +1050,7 @@ if TYPE_CHECKING:
             """[tauri::WebviewUrl::App](https://docs.rs/tauri/latest/tauri/enum.WebviewUrl.html#variant.App)
 
             !!! warning
-                See [pytauri.ffi.lib.Position.Physical][].
+                See [pywui_core.ffi.lib.Position.Physical][].
             """
 
             _0: Pyo3PathInto
@@ -1063,7 +1063,7 @@ if TYPE_CHECKING:
             """[tauri::WebviewUrl::CustomProtocol](https://docs.rs/tauri/latest/tauri/enum.WebviewUrl.html#variant.CustomProtocol)
 
             !!! warning
-                See [pytauri.ffi.lib.Position.Physical][].
+                See [pywui_core.ffi.lib.Position.Physical][].
             """
 
             _0: "Url"
@@ -1078,40 +1078,40 @@ if TYPE_CHECKING:
         # When adding new variants, remember to update `WebviewUrlType`.
 
 else:
-    webview_version = pytauri_mod.webview_version
-    App = pytauri_mod.App
-    AppHandle = pytauri_mod.AppHandle
-    Builder = pytauri_mod.Builder
-    Context = pytauri_mod.Context
-    RunEvent = pytauri_mod.RunEvent
-    ExitRequestApi = pytauri_mod.ExitRequestApi
-    CloseRequestApi = pytauri_mod.CloseRequestApi
-    DragDropEvent = pytauri_mod.DragDropEvent
-    WebviewEvent = pytauri_mod.WebviewEvent
-    WindowEvent = pytauri_mod.WindowEvent
-    builder_factory = pytauri_mod.builder_factory
-    context_factory = pytauri_mod.context_factory
-    Manager = pytauri_mod.Manager
-    Event = pytauri_mod.Event
-    Listener = pytauri_mod.Listener
-    Position = pytauri_mod.Position
-    Size = pytauri_mod.Size
-    Rect = pytauri_mod.Rect
-    PhysicalRect = pytauri_mod.PhysicalRect
-    LogicalRect = pytauri_mod.LogicalRect
-    EventTarget = pytauri_mod.EventTarget
-    Emitter = pytauri_mod.Emitter
-    Theme = pytauri_mod.Theme
-    UserAttentionType = pytauri_mod.UserAttentionType
-    CursorIcon = pytauri_mod.CursorIcon
-    WebviewUrl = pytauri_mod.WebviewUrl
+    webview_version = pywui_mod.webview_version
+    App = pywui_mod.App
+    AppHandle = pywui_mod.AppHandle
+    Builder = pywui_mod.Builder
+    Context = pywui_mod.Context
+    RunEvent = pywui_mod.RunEvent
+    ExitRequestApi = pywui_mod.ExitRequestApi
+    CloseRequestApi = pywui_mod.CloseRequestApi
+    DragDropEvent = pywui_mod.DragDropEvent
+    WebviewEvent = pywui_mod.WebviewEvent
+    WindowEvent = pywui_mod.WindowEvent
+    builder_factory = pywui_mod.builder_factory
+    context_factory = pywui_mod.context_factory
+    Manager = pywui_mod.Manager
+    Event = pywui_mod.Event
+    Listener = pywui_mod.Listener
+    Position = pywui_mod.Position
+    Size = pywui_mod.Size
+    Rect = pywui_mod.Rect
+    PhysicalRect = pywui_mod.PhysicalRect
+    LogicalRect = pywui_mod.LogicalRect
+    EventTarget = pywui_mod.EventTarget
+    Emitter = pywui_mod.Emitter
+    Theme = pywui_mod.Theme
+    UserAttentionType = pywui_mod.UserAttentionType
+    CursorIcon = pywui_mod.CursorIcon
+    WebviewUrl = pywui_mod.WebviewUrl
 
 
 class BuilderArgs(TypedDict, total=False):
     """[tauri::Builder](https://docs.rs/tauri/latest/tauri/struct.Builder.html)"""
 
     invoke_handler: Required[Optional[_InvokeHandlerProto]]
-    """ Use [Commands][pytauri.ipc.Commands] to get it.
+    """ Use [Commands][pywui_core.ipc.Commands] to get it.
 
     !!! warning
         The implement of `invoke_handler` must never raise an exception,
@@ -1120,12 +1120,12 @@ class BuilderArgs(TypedDict, total=False):
 
     !!! warning
         If you do not specify `invoke_handler`,
-        `pytauri` will not register the `tauri-plugin-pytauri` plugin,
+        `pywui` will not register the `pywui-ipc` plugin,
         which means you cannot use `pyInvoke` in the frontend to call `Commands`
-        (you will receive an error like ["plugin pytauri not found"]).
+        (you will receive an error like ["plugin pywui not found"]).
         If this is indeed the behavior you expect, explicitly pass [None][].
 
-        ["plugin pytauri not found"]: https://github.com/pytauri/pytauri/issues/110
+        ["plugin pywui not found"]: https://github.com/pytauri/pytauri/issues/110
     """
     setup: Callable[[AppHandle], object]
     """See rust `tauri::Builder::setup`"""
@@ -1148,7 +1148,7 @@ RunEventType = TypeAliasType(
         RunEvent._NonExhaustive,  # pyright: ignore[reportPrivateUsage]
     ],
 )
-"""See [RunEvent][pytauri.ffi.RunEvent] for details."""
+"""See [RunEvent][pywui_core.ffi.RunEvent] for details."""
 
 DragDropEventType = TypeAliasType(
     "DragDropEventType",
@@ -1160,7 +1160,7 @@ DragDropEventType = TypeAliasType(
         DragDropEvent._NonExhaustive,  # pyright: ignore[reportPrivateUsage]
     ],
 )
-"""See [DragDropEvent][pytauri.ffi.DragDropEvent] for details."""
+"""See [DragDropEvent][pywui_core.ffi.DragDropEvent] for details."""
 
 WebviewEventType = TypeAliasType(
     "WebviewEventType",
@@ -1169,7 +1169,7 @@ WebviewEventType = TypeAliasType(
         WebviewEvent._NonExhaustive,  # pyright: ignore[reportPrivateUsage]
     ],
 )
-"""See [WebviewEvent][pytauri.ffi.WebviewEvent] for details."""
+"""See [WebviewEvent][pywui_core.ffi.WebviewEvent] for details."""
 
 WindowEventType = TypeAliasType(
     "WindowEventType",
@@ -1185,7 +1185,7 @@ WindowEventType = TypeAliasType(
         WindowEvent._NonExhaustive,  # pyright: ignore[reportPrivateUsage]
     ],
 )
-"""See [WindowEvent][pytauri.ffi.WindowEvent] for details."""
+"""See [WindowEvent][pywui_core.ffi.WindowEvent] for details."""
 
 ImplManager = TypeAliasType("ImplManager", Union[App, AppHandle, "WebviewWindow"])
 
@@ -1195,10 +1195,10 @@ EventId = NewType("EventId", int)
 ImplListener = ImplManager
 
 PositionType = TypeAliasType("PositionType", Union[Position.Physical, Position.Logical])
-"""See [Position][pytauri.ffi.Position] for details."""
+"""See [Position][pywui_core.ffi.Position] for details."""
 
 SizeType = TypeAliasType("SizeType", Union[Size.Physical, Size.Logical])
-"""See [Size][pytauri.ffi.Size] for details."""
+"""See [Size][pywui_core.ffi.Size] for details."""
 
 
 class Assets(ABC):
@@ -1209,7 +1209,7 @@ class Assets(ABC):
     See `tauri::Assets` rust docs for more details.
 
     !!! warning
-        The implement has the same restrictions as [App.run][pytauri.App.run].
+        The implement has the same restrictions as [App.run][pywui_core.App.run].
     """
 
     @abstractmethod
@@ -1241,7 +1241,7 @@ EventTargetType = TypeAliasType(
         EventTarget._NonExhaustive,  # pyright: ignore[reportPrivateUsage]
     ],
 )
-"""See [EventTarget][pytauri.ffi.EventTarget] for details."""
+"""See [EventTarget][pywui_core.ffi.EventTarget] for details."""
 
 WebviewUrlType = TypeAliasType(
     "WebviewUrlType",
@@ -1252,4 +1252,4 @@ WebviewUrlType = TypeAliasType(
         WebviewUrl._NonExhaustive,  # pyright: ignore[reportPrivateUsage]
     ],
 )
-"""See [WebviewUrl][pytauri.ffi.WebviewUrl] for details."""
+"""See [WebviewUrl][pywui_core.ffi.WebviewUrl] for details."""

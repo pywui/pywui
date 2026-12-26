@@ -1,4 +1,4 @@
-"""The errors of `pytauri-next dev` on the screen of the app, over its page. Not a public API.
+"""The errors of `pywui dev` on the screen of the app, over its page. Not a public API.
 
 In the process of the app, and only in dev: a built app never has this file.
 """
@@ -15,8 +15,8 @@ from typing import Any
 _JS = """
 (() => {
   const error = __ERROR__;
-  const id = "pytauri-red-screen";
-  const state = (window.__pytauriRedScreen ??= { closed: null });
+  const id = "pywui-red-screen";
+  const state = (window.__pywuiRedScreen ??= { closed: null });
   if (!state.listening) {
     state.listening = true;
     const page = (reason) => {
@@ -92,7 +92,7 @@ _JS = """
 class RedScreen(logging.Handler):
     """Shows the last error of Python, until the code is fixed.
 
-    A handler of `logging`: pytauri logs what fails in a command or in a background task.
+    A handler of `logging`: pywui logs what fails in a command or in a background task.
     """
 
     def __init__(self, root: Path) -> None:
@@ -105,12 +105,12 @@ class RedScreen(logging.Handler):
 
     def start(self) -> None:
         """Watch the errors of the app."""
-        for name in ("pytauri", "pytauri_wheel", "pytauri_utils"):
+        for name in ("pywui_core", "pywui", "pywui_utils"):
             logging.getLogger(name).addHandler(self)
         threading.Thread(target=self._run, name="red screen", daemon=True).start()
 
     def emit(self, record: logging.LogRecord) -> None:
-        """An error of pytauri with its exception."""
+        """An error of pywui with its exception."""
         if record.exc_info and record.exc_info[1] is not None:
             title = record.getMessage()
             if title.startswith("invoke_handler"):
@@ -171,8 +171,8 @@ class RedScreen(logging.Handler):
 
     @staticmethod
     def _trace(frames: list[traceback.FrameSummary], error: BaseException) -> str:
-        """The traceback, without the lines of pytauri itself."""
-        ours = ("pytauri", "pytauri_wheel", "pytauri_next_cli", "anyio")
+        """The traceback, without the lines of pywui itself."""
+        ours = ("pywui_core", "pywui", "pywui_cli", "anyio")
         kept = [f for f in frames if Path(f.filename).parent.name not in ours]
         lines = traceback.format_list(kept)
         return "".join([*lines, *traceback.format_exception_only(type(error), error)])
@@ -190,8 +190,8 @@ class RedScreen(logging.Handler):
 
     @staticmethod
     def _eval(script: str) -> Any:
-        from pytauri import Manager  # noqa: PLC0415
-        from pytauri_wheel.lib import current_app  # noqa: PLC0415
+        from pywui.lib import current_app  # noqa: PLC0415
+        from pywui_core import Manager  # noqa: PLC0415
 
         for window in Manager.webview_windows(current_app()).values():
             window.eval(script)

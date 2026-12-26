@@ -1,6 +1,6 @@
 // The window behaves as one of the system, not as a page.
-import { getCurrentWebview } from "pytauri-next/webview";
-import { Menu, MenuItem, PredefinedMenuItem, Submenu } from "pytauri-next/menu";
+import { getCurrentWebview } from "pywui/webview";
+import { Menu, MenuItem, PredefinedMenuItem, Submenu } from "pywui/menu";
 import type { Command, Menu as MenuOf } from "./commands";
 
 const none = (e: Event) => e.preventDefault();

@@ -1,16 +1,16 @@
 /**
- * The frontend API of pytauri-next apps: call Python, listen to its events.
+ * The frontend API of pywui apps: call Python, listen to its events.
  *
  * ```ts
- * import { pyInvoke, Channel, listen } from "pytauri-next";
- * import { getCurrentWindow } from "pytauri-next/window";
- * import { open } from "pytauri-next/dialog";
+ * import { pyInvoke, Channel, listen } from "pywui";
+ * import { getCurrentWindow } from "pywui/window";
+ * import { open } from "pywui/dialog";
  * ```
  *
  * @module
  */
 
-export { pyInvoke, pyInvokeBinary } from "tauri-plugin-pytauri-next-api";
+export { pyInvoke, pyInvokeBinary } from "./ipc.js";
 export {
   Channel,
   invoke,

@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from pydantic import BaseModel
-from pytauri_wheel import AppHandle, InvokeException
+from pywui import AppHandle, InvokeException
 
 from scene_viewer.api.scene import data_dir
 from scene_viewer.errors import SceneError

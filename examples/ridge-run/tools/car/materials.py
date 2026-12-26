@@ -3,7 +3,7 @@
 import bpy
 
 # fmt: off
-# the colours of PyTauri: blue #3776ab, yellow #ffc331
+# the colours of Pywui: blue #3776ab, yellow #ffc331
 # name: colour (linear), metalness, roughness, other settings
 LOOKS = {
     "paint":     ((0.030, 0.150, 0.350), 0.35, 0.36, {"coat": 1.0}),

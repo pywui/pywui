@@ -8,11 +8,11 @@
 from types import ModuleType
 from typing import TYPE_CHECKING
 
-from pytauri.plugin import Plugin
+from pywui_core.plugin import Plugin
 
-from pytauri_plugins import (
+from pywui_plugins import (
     PLUGIN_WEBSOCKET,
-    _pytauri_plugins_mod,  # pyright: ignore[reportPrivateUsage]
+    _pywui_plugins_mod,  # pyright: ignore[reportPrivateUsage]
 )
 
 __all__ = [
@@ -20,10 +20,10 @@ __all__ = [
 ]
 
 if PLUGIN_WEBSOCKET:
-    _websocket_mod: ModuleType = _pytauri_plugins_mod.websocket
+    _websocket_mod: ModuleType = _pywui_plugins_mod.websocket
 else:
     raise ImportError(
-        "Enable the `plugin-websocket` feature for `pytauri` crate to use this plugin."
+        "Enable the `plugin-websocket` feature for `pywui` crate to use this plugin."
     )
 
 

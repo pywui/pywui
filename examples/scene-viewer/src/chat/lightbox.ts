@@ -1,5 +1,5 @@
 // A picture of the conversation, large: arrows for the others, and a file of it.
-import { save } from "pytauri-next/dialog";
+import { save } from "pywui/dialog";
 import * as api from "../client/apiClient";
 import { byId, status } from "../ui/dom";
 

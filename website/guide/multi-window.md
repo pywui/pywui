@@ -22,8 +22,8 @@ visible = false   # hidden until shown
 In a command, a background task or `setup`:
 
 ```python
-from pytauri import Manager, WebviewUrl
-from pytauri.webview import WebviewWindowBuilder
+from pywui import Manager, WebviewUrl
+from pywui.webview import WebviewWindowBuilder
 
 
 @commands.command()
@@ -47,7 +47,7 @@ async def open_settings(app_handle: AppHandle) -> None:
 ## Create one from the frontend
 
 ```ts
-import { WebviewWindow } from "pytauri-next/webviewWindow";
+import { WebviewWindow } from "pywui/webviewWindow";
 
 new WebviewWindow("settings", { url: "index.html#settings", title: "Settings" });
 ```
@@ -65,7 +65,7 @@ A capability lists the windows it applies to. The default one of a new app only 
 # capabilities/default.toml
 identifier = "default"
 windows = ["main", "settings"]   # or ["*"] for every window
-permissions = ["core:default", "pytauri-next:default"]
+permissions = ["core:default", "pywui:default"]
 ```
 
 ## One frontend, several views
@@ -73,7 +73,7 @@ permissions = ["core:default", "pytauri-next:default"]
 Every window loads the same frontend: pick the view from the URL or the window label.
 
 ```ts
-import { getCurrentWindow } from "pytauri-next/window";
+import { getCurrentWindow } from "pywui/window";
 
 const view = location.hash === "#settings" ? "settings" : "main";
 // or: getCurrentWindow().label
@@ -84,13 +84,13 @@ const view = location.hash === "#settings" ? "settings" : "main";
 Send an event to one window only, from Python or from another window:
 
 ```python
-from pytauri import Emitter, EventTarget
+from pywui import Emitter, EventTarget
 
 Emitter.emit_to(app_handle, EventTarget.WebviewWindow("settings"), "theme", Theme(dark=True))
 ```
 
 ```ts
-import { emitTo } from "pytauri-next";
+import { emitTo } from "pywui";
 
 await emitTo("main", "theme", { dark: true });
 ```

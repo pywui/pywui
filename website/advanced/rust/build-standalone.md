@@ -1,7 +1,7 @@
 # Build Standalone Binary
 
 ::: tip Python only?
-With `pytauri-next-wheel`, `pytauri-next build` does all of this for you: it embeds a trimmed standalone Python and makes `.app`/`.dmg` (macOS), `.deb`/AppImage (Linux) and `.exe` + NSIS installer (Windows) bundles, without Rust.
+With `pywui`, `pywui build` does all of this for you: it embeds a trimmed standalone Python and makes `.app`/`.dmg` (macOS), `.deb`/AppImage (Linux) and `.exe` + NSIS installer (Windows) bundles, without Rust.
 See [Distribute](../../distribute/index.md).
 :::
 
@@ -73,7 +73,7 @@ exclude = [
 :::tabs
 == windows
 ```powershell
-$env:PYTAURI_STANDALONE="1"  # see `setup.py`
+$env:PYWUI_STANDALONE="1"  # see `setup.py`
 
 # `tauri-app` is your python package name.
 uv pip install `
@@ -84,7 +84,7 @@ uv pip install `
 ```
 == unix
 ```bash
-export PYTAURI_STANDALONE="1"  # see `setup.py`
+export PYWUI_STANDALONE="1"  # see `setup.py`
 
 # `tauri-app` is your python package name.
 uv pip install \

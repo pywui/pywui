@@ -1,4 +1,4 @@
-"""What the Android and iOS wheels of `pytauri-next-wheel` share: see `build_host.py`."""
+"""What the Android and iOS wheels of `pywui` share: see `build_host.py`."""
 
 import base64
 import hashlib
@@ -14,12 +14,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def python_files() -> tuple[dict[str, bytes], str]:
-    """`pytauri_wheel` and its metadata, as in the sdist; and the version."""
+    """`pywui` and its metadata, as in the sdist; and the version."""
     files: dict[str, bytes] = {}
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(
             [
-                *("uv", "build", "--package", "pytauri-next-wheel", "--no-sources"),
+                *("uv", "build", "--package", "pywui", "--no-sources"),
                 *("--sdist", "--out-dir", tmp),
             ],
             cwd=ROOT,
@@ -31,7 +31,7 @@ def python_files() -> tuple[dict[str, bytes], str]:
                 data = tar.extractfile(member)
                 if data is None:
                     continue
-                if name.startswith("python/pytauri_wheel/"):
+                if name.startswith("python/pywui/"):
                     files[name.removeprefix("python/")] = data.read()
                 elif name == "PKG-INFO":
                     files["METADATA"] = data.read()
@@ -40,11 +40,11 @@ def python_files() -> tuple[dict[str, bytes], str]:
         for line in files["METADATA"].decode().splitlines()
         if line.startswith("Version: ")
     )
-    info = f"pytauri_next_wheel-{version}.dist-info"
+    info = f"pywui-{version}.dist-info"
     files[f"{info}/METADATA"] = files.pop("METADATA")
-    # not the group `pytauri`: the native module is in the app itself
-    group = "pytauri_next.plugins"
-    text = (ROOT / "python/pytauri-wheel/pyproject.toml").read_text("utf-8")
+    # not the group `pywui`: the native module is in the app itself
+    group = "pywui.plugins"
+    text = (ROOT / "python/pywui/pyproject.toml").read_text("utf-8")
     plugins = tomllib.loads(text)["project"]["entry-points"][group]
     entries = [f"[{group}]", *(f"{k} = {v}" for k, v in plugins.items()), ""]
     files[f"{info}/entry_points.txt"] = "\n".join(entries).encode()
@@ -56,7 +56,7 @@ def write_wheel(
 ) -> Path:
     """Write the wheel of `platform` into `out`."""
     tag = f"cp314-cp314-{platform}"
-    info = f"pytauri_next_wheel-{version}.dist-info"
+    info = f"pywui-{version}.dist-info"
     files = {
         **files,
         f"{info}/WHEEL": (
@@ -72,7 +72,7 @@ def write_wheel(
     ]
     files[f"{info}/RECORD"] = "\n".join([*lines, f"{info}/RECORD,,\n"]).encode()
     out.mkdir(parents=True, exist_ok=True)
-    wheel = out / f"pytauri_next_wheel-{version}-{tag}.whl"
+    wheel = out / f"pywui-{version}-{tag}.whl"
     with zipfile.ZipFile(wheel, "w", zipfile.ZIP_DEFLATED) as z:
         for name, data in files.items():
             z.writestr(name, data)

@@ -1,4 +1,4 @@
-name = "pytauri-sensors"
+name = "pywui-sensors"
 class = "SensorsPlugin"
 enabled-by = "sensors"
 

@@ -1,4 +1,4 @@
-//! This crate is currently only used internally by pytauri to
+//! This crate is currently only used internally by pywui to
 //! implement IPC communication between the frontend and Python.
 
 mod commands;
@@ -10,13 +10,13 @@ use std::ops::Deref;
 
 use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
-use pytauri_core::tauri_runtime::Runtime as PyTauriRuntime;
+use pywui_core::tauri_runtime::Runtime as PywuiRuntime;
 use tauri::plugin::{Builder, TauriPlugin};
 use tauri::{Manager, Runtime};
 
 use crate::commands::invoke_handler;
 
-const PLUGIN_NAME: &str = "pytauri-next";
+const PLUGIN_NAME: &str = "pywui";
 
 type PyInvokeHandlerType = Py<PyAny>;
 
@@ -40,7 +40,7 @@ impl PyInvokeHandler {
 ///
 /// The `py_invoke_handler` should have the following signature:
 ///
-/// > def py_invoke_handler(invoke: [Invoke][pytauri_core::ext_mod::ipc::Invoke], /) -> None:
+/// > def py_invoke_handler(invoke: [Invoke][pywui_core::ext_mod::ipc::Invoke], /) -> None:
 /// >     ...
 ///
 /// It will be stored in the tauri app state and used to handle ipc requests from the frontend.
@@ -51,8 +51,8 @@ impl PyInvokeHandler {
 /// - `py_invoke_handler` will be called in a tokio runtime, so it must not block for a long time.
 ///     - `tokio runtime` means it is running on an external thread.
 /// - `py_invoke_handler` must not raise exceptions, otherwise it will result in logical undefined behavior.
-pub fn init(py_invoke_handler: PyInvokeHandlerType) -> TauriPlugin<PyTauriRuntime> {
-    Builder::<PyTauriRuntime>::new(PLUGIN_NAME)
+pub fn init(py_invoke_handler: PyInvokeHandlerType) -> TauriPlugin<PywuiRuntime> {
+    Builder::<PywuiRuntime>::new(PLUGIN_NAME)
         .invoke_handler(invoke_handler)
         .setup(|app_handle, _plugin_api| {
             // if false, there has already state set for the app instance.

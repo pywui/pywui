@@ -37,7 +37,7 @@ const guide: DefaultTheme.SidebarItem[] = [
     text: "Android",
     items: [
       { text: "Start Here", link: "/guide/android" },
-      { text: "Try It with PyTauri Go", link: "/guide/android-go" },
+      { text: "Try It with Pywui Go", link: "/guide/android-go" },
       { text: "Install the Tools", link: "/guide/android-install" },
       { text: "Your First App", link: "/guide/android-first-app" },
       { text: "Work on Your App", link: "/guide/android-dev" },
@@ -123,7 +123,7 @@ const advanced: DefaultTheme.SidebarItem[] = [
     items: [
       { text: "Prerequisites", link: "/advanced/rust/" },
       { text: "Getting Started", link: "/advanced/rust/getting-started" },
-      { text: "Using PyTauri", link: "/advanced/rust/using-pytauri" },
+      { text: "Using Pywui", link: "/advanced/rust/using-pywui" },
       { text: "Python ↔ JS IPC", link: "/advanced/rust/py-js-ipc" },
       { text: "State Management", link: "/advanced/rust/state-management" },
       { text: "Using Plugins", link: "/advanced/rust/using-plugins" },
@@ -133,7 +133,7 @@ const advanced: DefaultTheme.SidebarItem[] = [
       { text: "Build wheel", link: "/advanced/rust/build-wheel" },
       { text: "Build Standalone", link: "/advanced/rust/build-standalone" },
       { text: "Standalone + Cython", link: "/advanced/rust/build-standalone-cython" },
-      { text: "PyTauri Wheel", link: "/advanced/rust/pytauri-wheel" },
+      { text: "Pywui Wheel", link: "/advanced/rust/pywui" },
       { text: "Unreleased Commits", link: "/advanced/rust/unreleased-commits" },
     ],
   },
@@ -146,15 +146,15 @@ const advanced: DefaultTheme.SidebarItem[] = [
         collapsed: true,
         items: [
           { text: "All", link: "/advanced/changelog/" },
-          { text: "pytauri-next", link: "/advanced/changelog/py-pytauri" },
-          { text: "pytauri-next-wheel", link: "/advanced/changelog/py-pytauri-wheel" },
+          { text: "pywui", link: "/advanced/changelog/py-pywui" },
+          { text: "pywui", link: "/advanced/changelog/py-pywui" },
           { text: "pyo3-utils (py)", link: "/advanced/changelog/py-pyo3-utils" },
           { text: "codelldb", link: "/advanced/changelog/py-codelldb" },
-          { text: "pytauri-next (crate)", link: "/advanced/changelog/rs-pytauri" },
-          { text: "pytauri-next-core", link: "/advanced/changelog/rs-pytauri-core" },
-          { text: "tauri-plugin-pytauri-next", link: "/advanced/changelog/rs-tauri-plugin-pytauri" },
+          { text: "pywui (crate)", link: "/advanced/changelog/rs-pywui" },
+          { text: "pywui-core", link: "/advanced/changelog/rs-pywui-core" },
+          { text: "pywui-ipc", link: "/advanced/changelog/rs-pywui-ipc" },
           { text: "pyo3-utils (crate)", link: "/advanced/changelog/rs-pyo3-utils" },
-          { text: "tauri-plugin-pytauri-next-api", link: "/advanced/changelog/js-tauri-plugin-pytauri-api" },
+          { text: "pywui", link: "/advanced/changelog/js-pywui" },
         ],
       },
     ],
@@ -162,7 +162,7 @@ const advanced: DefaultTheme.SidebarItem[] = [
 ];
 
 export default defineConfig({
-  title: "PyTauri Next",
+  title: "Pywui",
   description: "Build apps for macOS, Windows, Linux, Android and iPhone in Python.",
   cleanUrls: true,
   srcExclude: ["public/**", "scripts/**"],
@@ -170,7 +170,7 @@ export default defineConfig({
   head: [
     ["link", { rel: "icon", type: "image/svg+xml", href: "/assets/logo.svg" }],
     ["meta", { name: "theme-color", content: "#3776ab" }],
-    ["meta", { property: "og:image", content: "https://pytauri-next.vercel.app/assets/banner.png" }],
+    ["meta", { property: "og:image", content: "https://pywui.dev/assets/banner.png" }],
   ],
   markdown: {
     config(md) {
@@ -188,9 +188,9 @@ export default defineConfig({
       {
         text: "Links",
         items: [
-          { text: "PyPI: pytauri-next", link: "https://pypi.org/project/pytauri-next/" },
-          { text: "npm: pytauri-next", link: "https://www.npmjs.com/package/pytauri-next" },
-          { text: "Upstream pytauri", link: "https://github.com/pytauri/pytauri" },
+          { text: "PyPI: pywui", link: "https://pypi.org/project/pywui/" },
+          { text: "npm: pywui", link: "https://www.npmjs.com/package/pywui" },
+          { text: "Upstream pywui", link: "https://github.com/pytauri/pytauri" },
           { text: "Tauri", link: "https://tauri.app" },
         ],
       },
@@ -203,13 +203,13 @@ export default defineConfig({
     },
     outline: { level: [2, 3] },
     search: { provider: "local" },
-    socialLinks: [{ icon: "github", link: "https://github.com/tsiresymila1/pytauri" }],
+    socialLinks: [{ icon: "github", link: "https://github.com/pywui/pywui" }],
     editLink: {
-      pattern: "https://github.com/tsiresymila1/pytauri/edit/main/website/:path",
+      pattern: "https://github.com/pywui/pywui/edit/main/website/:path",
       text: "Edit this page on GitHub",
     },
     footer: {
-      message: "Released under the Apache-2.0 License. A community fork of pytauri, built on Tauri and PyO3.",
+      message: "Released under the Apache-2.0 License. A community fork of pywui, built on Tauri and PyO3.",
       copyright: "Not affiliated with the Tauri project.",
     },
   },

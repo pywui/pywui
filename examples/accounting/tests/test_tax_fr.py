@@ -7,20 +7,19 @@ Run: PYTHONPATH=src-python uv run --with pytest --with sqlmodel --with pydantic 
 from pathlib import Path
 
 import pytest
-
 from accounting import db
 from accounting.services import tax_fr
 from accounting.services.journal import LineIn, post
 
 
-@pytest.fixture()
+@pytest.fixture
 def s(tmp_path: Path):
     db.init(tmp_path / "ca3.db")
     with db.session() as session:
         yield session
 
 
-@pytest.fixture()
+@pytest.fixture
 def sales(monkeypatch):
     """Set the sales of the period: {rate: (base HT, TVA)}."""
     box: dict[int, tuple[int, int]] = {}
@@ -30,7 +29,16 @@ def sales(monkeypatch):
 
 def test_tva_due_is_brute_minus_deductible(s, sales):
     sales[20] = (100_000, 20_000)  # 1 000 € HT, 200 € TVA
-    post(s, "2026-03-05", "Achat marchandises", [LineIn("601", debit=50_000), LineIn("44566", debit=10_000), LineIn("401", credit=60_000)])
+    post(
+        s,
+        "2026-03-05",
+        "Achat marchandises",
+        [
+            LineIn("601", debit=50_000),
+            LineIn("44566", debit=10_000),
+            LineIn("401", credit=60_000),
+        ],
+    )
     r = tax_fr.ca3(s, "2026-03-01", "2026-03-31")
     assert r.get("16") == 20_000
     assert r.get("20") == 10_000
@@ -43,7 +51,16 @@ def test_tva_due_is_brute_minus_deductible(s, sales):
 
 def test_credit_is_carried_to_next_return(s, sales):
     sales[20] = (10_000, 2_000)
-    post(s, "2026-04-02", "Gros achat", [LineIn("2183", debit=50_000), LineIn("44562", debit=10_000), LineIn("401", credit=60_000)])
+    post(
+        s,
+        "2026-04-02",
+        "Gros achat",
+        [
+            LineIn("2183", debit=50_000),
+            LineIn("44562", debit=10_000),
+            LineIn("401", credit=60_000),
+        ],
+    )
     r = tax_fr.ca3(s, "2026-04-01", "2026-04-30")
     assert r.get("23") == 10_000
     assert r.get("TD") == 0
@@ -57,7 +74,16 @@ def test_credit_is_carried_to_next_return(s, sales):
 
 def test_refund_request_reduces_carried_credit(s, sales):
     sales[20] = (10_000, 2_000)
-    post(s, "2026-06-02", "Gros achat", [LineIn("2183", debit=50_000), LineIn("44562", debit=10_000), LineIn("401", credit=60_000)])
+    post(
+        s,
+        "2026-06-02",
+        "Gros achat",
+        [
+            LineIn("2183", debit=50_000),
+            LineIn("44562", debit=10_000),
+            LineIn("401", credit=60_000),
+        ],
+    )
     r = tax_fr.ca3(s, "2026-06-01", "2026-06-30", refund_requested=5_000)
     assert r.get("27") == 3_000  # 8 000 crédit − 5 000 demandés
 

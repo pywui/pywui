@@ -85,8 +85,13 @@ def attachment_add(body: AttachmentIn) -> dict[str, Any]:
     except LedgerError as e:
         raise fail(e) from e
     with db.write_lock, db.session() as s:
-        row = Attachment(date=body.date, reference=body.reference.strip(), label=body.label.strip(),
-                         filename=path.name, path=str(path))
+        row = Attachment(
+            date=body.date,
+            reference=body.reference.strip(),
+            label=body.label.strip(),
+            filename=path.name,
+            path=str(path),
+        )
         s.add(row)
         s.commit()
         s.refresh(row)
@@ -98,7 +103,10 @@ def attachments(body: AttachmentsOpt) -> list[dict[str, Any]]:
     with db.session() as s:
         q = select(Attachment).order_by(Attachment.date.desc(), Attachment.id.desc())
         if body.year:
-            q = q.where(Attachment.date >= f"{body.year}-01-01", Attachment.date < f"{int(body.year) + 1}-01-01")
+            q = q.where(
+                Attachment.date >= f"{body.year}-01-01",
+                Attachment.date < f"{int(body.year) + 1}-01-01",
+            )
         return [a.model_dump() for a in s.exec(q)]
 
 

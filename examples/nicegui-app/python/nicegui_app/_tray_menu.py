@@ -1,9 +1,9 @@
-from pytauri import (
+from pywui import (
     AppHandle,
 )
-from pytauri.menu import Menu, MenuEvent, MenuItem, PredefinedMenuItem
-from pytauri.tray import MouseButton, TrayIcon, TrayIconEvent, TrayIconEventType
-from pytauri.webview import WebviewWindow
+from pywui.menu import Menu, MenuEvent, MenuItem, PredefinedMenuItem
+from pywui.tray import MouseButton, TrayIcon, TrayIconEvent, TrayIconEventType
+from pywui.webview import WebviewWindow
 
 __all__ = ["init_menu", "init_tray"]
 

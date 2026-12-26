@@ -1,19 +1,19 @@
 # Quick Start
 
-`pytauri-next new` scaffolds a complete app: a [Vite](https://vite.dev) frontend and a
+`pywui new` scaffolds a complete app: a [Vite](https://vite.dev) frontend and a
 Python package, already wired together.
 
 ## Scaffold
 
 ```bash
-uvx pytauri-next-cli new        # or: pipx run pytauri-next-cli new
+uvx pywui-cli new        # or: pipx run pywui-cli new
 ```
 
 It asks, with arrow keys and Enter:
 
 ```text
-? Project name pytauri-app
-? Identifier com.pytauri-app.app
+? Project name pywui-app
+? Identifier com.pywui-app.app
 ? Choose your package manager  (Use arrow keys)
  » npm
    pnpm
@@ -35,7 +35,7 @@ Or give everything as options (nothing is asked for what is given; `-y` takes th
 defaults for the rest):
 
 ```bash
-uvx pytauri-next-cli new my-app --manager pnpm --template react-ts --identifier com.example.my-app
+uvx pywui-cli new my-app --manager pnpm --template react-ts --identifier com.example.my-app
 ```
 
 | Option | Values |
@@ -52,7 +52,7 @@ be a module of Python's standard library; the Python package is the same name wi
 (`my_app`). A second argument creates it elsewhere than `./my-app`.
 
 ::: tip Already have a frontend?
-Run `pytauri-next init` in it: it adds the Python app to your existing project (see the
+Run `pywui init` in it: it adds the Python app to your existing project (see the
 [CLI reference](../reference/cli.md#init)).
 :::
 
@@ -61,17 +61,17 @@ Run `pytauri-next init` in it: it adds the Python app to your existing project (
 ```bash
 cd my-app
 npm install     # or pnpm install / yarn / bun install
-uv sync         # .venv with pytauri-next, pytauri-next-wheel and pytauri-next-cli
+uv sync         # .venv with pywui, pywui and pywui-cli
 ```
 
 ## Run
 
 ```bash
-uv run pytauri-next dev
+uv run pywui dev
 ```
 
 This starts the Vite dev server, waits for it, then opens your app window. The same project runs on a
-[phone](android.md): `uv run pytauri-next go` with [PyTauri Go](android-go.md), `android dev`, or [`ios dev`](ios.md) on a Mac.
+[phone](android.md): `uv run pywui go` with [Pywui Go](android-go.md), `android dev`, or [`ios dev`](ios.md) on a Mac.
 
 ![The new app: a sidebar on a computer, tabs at the bottom on an iPhone](/new-app.png)
 
@@ -84,7 +84,7 @@ Now edit and save:
 | `app.toml` or `capabilities/` | the app restarts |
 
 If a reload fails (a syntax error...), the previous code keeps running: fix it and save
-again. `pytauri-next dev --cold` restarts the app on every `.py` change instead, which is
+again. `pywui dev --cold` restarts the app on every `.py` change instead, which is
 needed when you change `main()` itself. All options: [CLI reference](../reference/cli.md#dev).
 
 ## One page, two shapes
@@ -122,7 +122,7 @@ Continue with the [project structure](project-structure.md), then
 ## Build and ship
 
 ```bash
-uv run pytauri-next build
+uv run pywui build
 ```
 
 It builds the frontend, the Python wheel (`target/wheels/`), then the installable app of

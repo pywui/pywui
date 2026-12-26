@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { InvokeOptions } from "@tauri-apps/api/core";
 
-const PY_INVOKE_TAURI_CMD = "plugin:pytauri-next|pyfunc";
+const PY_INVOKE_TAURI_CMD = "plugin:pywui|pyfunc";
 const PY_INVOKE_HEADER = "pyfunc";
 
 // Compared to tauri:
@@ -22,8 +22,8 @@ type PyInvokeArgs = RawPyInvokeArgs | any;
  *
  *     The following headers are reserved and you should not set them in the options:
  *         - `pyfunc`
- *         - `__PYTAURI*`
- *         - `PyTauri*`
+ *         - `__PYWUI*`
+ *         - `Pywui*`
  * @returns A promise resolving or rejecting to the backend response.
  */
 export async function pyInvoke<T>(

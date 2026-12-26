@@ -4,7 +4,7 @@ import asyncio
 from typing import Any, cast
 
 import pytest
-from pytauri_wheel import lib, screen
+from pywui import lib, screen
 
 
 def test_values_are_checked() -> None:

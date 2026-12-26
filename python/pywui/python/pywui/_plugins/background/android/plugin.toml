@@ -1,5 +1,5 @@
-name = "pytauri-background"
-class = "pytauri.background.BackgroundPlugin"
+name = "pywui-background"
+class = "pywui.background.BackgroundPlugin"
 enabled-by = "background"
 permissions = [
     "android.permission.FOREGROUND_SERVICE",

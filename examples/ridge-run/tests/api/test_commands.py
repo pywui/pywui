@@ -3,9 +3,9 @@
 from pathlib import Path
 
 import pytest
-from pytauri.ipc import InvokeException
-from pytauri_wheel import Commands
-from pytauri_wheel.testing import invoke
+from pywui import Commands
+from pywui.ipc import InvokeException
+from pywui.testing import invoke
 from ridge_run import db
 
 

@@ -3,15 +3,15 @@ name: Desktop tests
 # The wheel's Python code on a real app: shutdown (exit codes, lifespan, signals, no
 # hang), windows, menus and tray. It runs on the published wheel with this repository's
 # Python files laid over it: no Rust build. macOS: run them locally,
-# `PYTAURI_DESKTOP_TESTS=1 uv run pytest python/pytauri-wheel/tests`.
+# `PYWUI_DESKTOP_TESTS=1 uv run pytest python/pywui/tests`.
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["python/pytauri-wheel/python/**", "python/pytauri-wheel/tests/**", "python/pytauri/src/**", ".github/workflows/desktop-test.yml"]
+    paths: ["python/pywui/python/**", "python/pywui/tests/**", "python/pywui/src/**", ".github/workflows/desktop-test.yml"]
   pull_request:
-    paths: ["python/pytauri-wheel/python/**", "python/pytauri-wheel/tests/**", "python/pytauri/src/**", ".github/workflows/desktop-test.yml"]
+    paths: ["python/pywui/python/**", "python/pywui/tests/**", "python/pywui/src/**", ".github/workflows/desktop-test.yml"]
 
 defaults:
   run:
@@ -27,7 +27,7 @@ jobs:
       matrix:
         os: [ubuntu-22.04, windows-2022]
     env:
-      PYTAURI_DESKTOP_TESTS: "1"
+      PYWUI_DESKTOP_TESTS: "1"
       WEBKIT_DISABLE_DMABUF_RENDERER: "1"
     steps:
       - uses: actions/checkout@v4
@@ -45,16 +45,16 @@ jobs:
           uv venv --python 3.12 .test-venv
           py=.test-venv/bin/python
           [ -x "$py" ] || py=.test-venv/Scripts/python.exe
-          uv pip install --python "$py" pytauri-next-wheel pytest
-          site="$("$py" -c 'import pytauri_wheel, pathlib; print(pathlib.Path(pytauri_wheel.__file__).parent)')"
-          cp python/pytauri-wheel/python/pytauri_wheel/*.py "$site/"
-          # the pytauri-next package too (pure Python): pytauri, pytauri_utils, pytauri_plugins
-          for pkg in pytauri pytauri_utils pytauri_plugins; do
-            cp -R python/pytauri/src/$pkg/. "$site/../$pkg/"
+          uv pip install --python "$py" pywui pytest
+          site="$("$py" -c 'import pywui, pathlib; print(pathlib.Path(pywui.__file__).parent)')"
+          cp python/pywui/python/pywui/*.py "$site/"
+          # the pywui package too (pure Python): pywui, pywui_utils, pywui_plugins
+          for pkg in pywui pywui_utils pywui_plugins; do
+            cp -R python/pywui/src/$pkg/. "$site/../$pkg/"
           done
           echo "PY=$py" >> "$GITHUB_ENV"
       - name: Test
         run: |
           run=""
           [ "$RUNNER_OS" = Linux ] && run="xvfb-run -a"
-          $run "$PY" -m pytest -v python/pytauri-wheel/tests
+          $run "$PY" -m pytest -v python/pywui/tests

@@ -1,5 +1,5 @@
 // An AI agent works in the window that is on the screen: Python brings its requests here.
-import { listen } from "pytauri-next";
+import { listen } from "pywui";
 import type { App } from "../app";
 import * as api from "../client/apiClient";
 import { awake } from "../ui/awake";

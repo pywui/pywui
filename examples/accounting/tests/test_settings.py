@@ -3,13 +3,12 @@
 from pathlib import Path
 
 import pytest
-
 from accounting import db
 from accounting.errors import LedgerError
 from accounting.services import settings as st
 
 
-@pytest.fixture()
+@pytest.fixture
 def s(tmp_path: Path):
     db.init(tmp_path / "settings.db")
     with db.session() as session:

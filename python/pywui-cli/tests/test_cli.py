@@ -7,19 +7,19 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from pytauri_next_cli._gents import events_client, events_schema
-from pytauri_next_cli.bundle import (
+from pywui_cli._gents import events_client, events_schema
+from pywui_cli.bundle import (
     _drop_libpython,  # pyright: ignore[reportPrivateUsage]
     _prune,  # pyright: ignore[reportPrivateUsage]
     sitecustomize_source,
 )
-from pytauri_next_cli.cli import build_parser, is_config_file, load_project, main
-from pytauri_next_cli.create import CreateError, init, new
-from pytauri_next_cli.tools import ToolError, add_plugin, remove_plugin
+from pywui_cli.cli import build_parser, is_config_file, load_project, main
+from pywui_cli.create import CreateError, init, new
+from pywui_cli.tools import ToolError, add_plugin, remove_plugin
 
 
 class Registry(UserDict[str, Any]):
-    """Stand-in for `pytauri.ipc.Commands`."""
+    """Stand-in for `pywui.ipc.Commands`."""
 
 
 def test_is_config_file(tmp_path: Path) -> None:
@@ -36,7 +36,7 @@ def test_load_project(tmp_path: Path) -> None:
     root = tmp_path / "python"
     tauri_dir = root / "src" / "my_app"
     tauri_dir.mkdir(parents=True)
-    (root / "pyproject.toml").write_text('[tool.pytauri-next]\napp = "my_app:main"\n')
+    (root / "pyproject.toml").write_text('[tool.pywui]\napp = "my_app:main"\n')
     (tauri_dir / "app.toml").write_text(
         '[build]\ndevUrl = "http://localhost:1420"\n'
         'beforeDevCommand = "pnpm dev"\n'
@@ -88,7 +88,7 @@ def test_new(tmp_path: Path) -> None:
     package_json = json.loads((dest / "package.json").read_text())
     assert package_json["name"] == "my-app"
     assert package_json["dependencies"]["react"] == "^1"  # kept
-    assert "pytauri-next" in package_json["dependencies"]
+    assert "pywui" in package_json["dependencies"]
     assert not any(d.startswith("@tauri-apps") for d in package_json["dependencies"])
     assert "src-python/my_app/frontend/" in (dest / ".gitignore").read_text()
     assert (
@@ -183,7 +183,7 @@ def test_add_remove_plugin(tmp_path: Path) -> None:
     assert app_toml.read_text().count("[plugins.fs]") == 1
     app_toml.write_text(app_toml.read_text() + "requireLiteralLeadingDot = false\n")
     remove_plugin("fs", app_toml, tmp_path)
-    add_plugin("store", app_toml, tmp_path)  # a Python plugin of pytauri-next
+    add_plugin("store", app_toml, tmp_path)  # a Python plugin of pywui
     assert "[plugins.store]" in app_toml.read_text()
     remove_plugin("store", app_toml, tmp_path)
     with pytest.raises(ToolError, match="unknown plugin"):
@@ -324,12 +324,12 @@ def test_gen_ts_events() -> None:
     assert schema["required"] == ["tick", "tock"]
     assert schema["properties"]["tick"] == {"$ref": "#/$defs/Tick"}
     assert "Tick" in schema["$defs"]
-    assert 'from "pytauri-next"' in events_client("pytauri-next")
+    assert 'from "pywui"' in events_client("pywui")
     assert 'from "@tauri-apps/api/event"' in events_client()
 
 
 def test_changelog_notes(tmp_path: Path) -> None:
-    from pytauri_next_cli.cli import changelog_notes  # noqa: PLC0415
+    from pywui_cli.cli import changelog_notes  # noqa: PLC0415
 
     log = tmp_path / "CHANGELOG.md"
     log.write_text(
@@ -344,7 +344,7 @@ def test_changelog_notes(tmp_path: Path) -> None:
 
 
 def test_windows_sign_command(tmp_path: Path) -> None:
-    from pytauri_next_cli.bundle import (  # noqa: PLC0415
+    from pywui_cli.bundle import (  # noqa: PLC0415
         BundleError,
         _windows_signer,  # pyright: ignore[reportPrivateUsage]
     )
@@ -368,7 +368,7 @@ def test_windows_sign_command(tmp_path: Path) -> None:
 def test_test_command_passes_options_to_pytest(
     monkeypatch: Any, tmp_path: Path
 ) -> None:
-    from pytauri_next_cli import cli  # noqa: PLC0415
+    from pywui_cli import cli  # noqa: PLC0415
 
     seen: list[list[str]] = []
     monkeypatch.setattr(cli.subprocess, "call", lambda cmd, **_: seen.append(cmd) or 0)
@@ -383,7 +383,7 @@ def test_free_threaded_detection(tmp_path: Path) -> None:
     """A stand-in interpreter that reports `Py_GIL_DISABLED=1` is refused by the bundler."""
     import sysconfig  # noqa: PLC0415
 
-    from pytauri_next_cli import bundle  # noqa: PLC0415
+    from pywui_cli import bundle  # noqa: PLC0415
 
     if sys.platform == "win32":
         pytest.skip("POSIX stand-in script")

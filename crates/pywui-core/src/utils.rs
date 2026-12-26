@@ -16,7 +16,7 @@ use pyo3::{exceptions::PyRuntimeError, prelude::*};
 /**
 ```rust
 use pyo3::prelude::*;
-use pytauri_core::utils::{TauriError, TauriResult};
+use pywui_core::utils::{TauriError, TauriResult};
 
 fn tauri_result() -> tauri::Result<()> {
     Ok(())
@@ -142,7 +142,7 @@ macro_rules! cfg_impl {
                 {
                     use pyo3::exceptions::PyNotImplementedError;
 
-                    const MSG: &str = concat!("Available on pytauri `#[cfg(", stringify!($cfg), ")]` only.");
+                    const MSG: &str = concat!("Available on pywui `#[cfg(", stringify!($cfg), ")]` only.");
                     Err(PyNotImplementedError::new_err(MSG))
                 }
             };

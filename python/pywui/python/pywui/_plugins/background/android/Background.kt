@@ -1,4 +1,4 @@
-package pytauri.background
+package pywui.background
 
 import android.Manifest
 import android.app.ActivityManager
@@ -27,14 +27,14 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import java.util.concurrent.LinkedBlockingQueue
 import kotlin.concurrent.thread
-import pytauri.BackgroundPython
-import pytauri.Call
-import pytauri.Command
-import pytauri.Plugin
-import pytauri.PluginException
-import pytauri.notificationIcon
+import pywui.BackgroundPython
+import pywui.Call
+import pywui.Command
+import pywui.Plugin
+import pywui.PluginException
+import pywui.notificationIcon
 
-private const val MESSAGE = "pytauri.background.MESSAGE"
+private const val MESSAGE = "pywui.background.MESSAGE"
 private const val CHANNEL = "background"
 
 /** The tasks of the background process, that Python takes one by one. */
@@ -163,7 +163,7 @@ class PythonService : Service() {
 }
 
 /** The periodic tasks. */
-class PythonJob : JobService() {
+open class PythonJob : JobService() {
   override fun onStartJob(params: JobParameters): Boolean {
     val name = params.extras.getString("name")!!
     return Tasks.start(this, name, "{}") { failed -> jobFinished(params, failed) }
@@ -175,7 +175,7 @@ class PythonJob : JobService() {
   }
 }
 
-/** `pytauri_wheel.background` */
+/** `pywui.background` */
 class BackgroundPlugin : Plugin() {
   private val jobs get() = context.getSystemService(JobScheduler::class.java)
 
@@ -222,7 +222,7 @@ class BackgroundPlugin : Plugin() {
   @Command
   fun running(call: Call): Boolean {
     if (!serviceRuns()) return false
-    val file = context.filesDir.resolve("pytauri-services")
+    val file = context.filesDir.resolve("pywui-services")
     return file.isFile && call.string("name") in file.readLines()
   }
 
@@ -239,7 +239,7 @@ class BackgroundPlugin : Plugin() {
       .setExtras(PersistableBundle().apply { putString("name", name) })
       .build()
     val same = jobs.getPendingJob(job.id)?.let {
-      it.intervalMillis == job.intervalMillis && it.isRequireCharging == job.isRequireCharging &&
+      it.service == job.service && it.intervalMillis == job.intervalMillis && it.isRequireCharging == job.isRequireCharging &&
         @Suppress("DEPRECATION") (it.networkType == job.networkType)
     } ?: false
     if (same) return // scheduling again would restart its clock
@@ -272,7 +272,7 @@ class BackgroundPlugin : Plugin() {
   }
 
   /** For `running`, which is asked from the other process. */
-  private fun save() = context.filesDir.resolve("pytauri-services").writeText(Tasks.names().joinToString("\n"))
+  private fun save() = context.filesDir.resolve("pywui-services").writeText(Tasks.names().joinToString("\n"))
 
   @Command
   fun update(call: Call) {

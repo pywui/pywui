@@ -6,7 +6,7 @@
 ```
 
 ```python
-from pytauri_wheel import background
+from pywui import background
 
 
 @background.service(title="Recording a track", text="Tap to open")
@@ -33,7 +33,7 @@ notification as long as it runs. Android chooses when a periodic task runs, at m
 
 On iOS they run in the app. A service goes on some seconds after the user leaves it, then iOS
 suspends it; it only lasts with `service_type = "location"`, while it reads the
-[location][pytauri_wheel.location], or `service_type = "mediaPlayback"`, while it plays. iOS
+[location][pywui.location], or `service_type = "mediaPlayback"`, while it plays. iOS
 chooses when a periodic task runs, often at night; one that is late runs when the app opens.
 
 On a computer they run in the app, as long as it is open.
@@ -52,7 +52,7 @@ from typing import Any, Optional
 import anyio
 import anyio.to_thread
 
-from pytauri_wheel.mobile import IS_ANDROID, IS_IOS, MobilePlugin
+from pywui.mobile import IS_ANDROID, IS_IOS, MobilePlugin
 
 __all__ = [
     "BackgroundService",
@@ -65,7 +65,7 @@ __all__ = [
 ]
 
 _logger = logging.getLogger(__name__)
-_native = MobilePlugin("pytauri-background")
+_native = MobilePlugin("pywui-background")
 _Task = Callable[..., Awaitable[None]]
 _worker = False
 """In the background process."""
@@ -108,7 +108,7 @@ async def _stop_here(name: str) -> None:
 
 
 class BackgroundService:
-    """Made by [service][pytauri_wheel.background.service]."""
+    """Made by [service][pywui.background.service]."""
 
     def __init__(self, func: _Task, title: str, text: str) -> None:
         """See `service()`."""
@@ -151,7 +151,7 @@ def service(*, title: str, text: str = "") -> Callable[[_Task], BackgroundServic
 
 
 class PeriodicTask:
-    """Made by [every][pytauri_wheel.background.every]."""
+    """Made by [every][pywui.background.every]."""
 
     def __init__(
         self, func: _Task, interval: timedelta, network: bool, charging: bool

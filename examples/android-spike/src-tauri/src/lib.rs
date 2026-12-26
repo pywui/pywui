@@ -10,7 +10,7 @@ use std::{
     path::{Component, Path, PathBuf},
 };
 
-use pytauri::standalone::{PythonInterpreterBuilder, PythonInterpreterEnv, PythonScript};
+use pywui::standalone::{PythonInterpreterBuilder, PythonInterpreterEnv, PythonScript};
 use pyo3::wrap_pymodule;
 
 /// Marks a completed extraction; a new app version re-extracts.
@@ -18,7 +18,7 @@ const EXTRACT_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// The Python root, as one stored zip. Loose assets would lose `_*` dirs (e.g. `zipfile/_path`) to aapt.
 const APK_PYTHON_ZIP: &str = "assets/python.zip";
 
-// In-memory `ext_mod`, same wiring as `examples/tauri-app`: exports `pytauri` to Python.
+// In-memory `ext_mod`, same wiring as `examples/tauri-app`: exports `pywui` to Python.
 #[pyo3::pymodule(gil_used = false)]
 #[pyo3(name = "ext_mod")]
 pub mod ext_mod {
@@ -26,7 +26,7 @@ pub mod ext_mod {
 
     #[pymodule_init]
     fn init(module: &Bound<'_, PyModule>) -> PyResult<()> {
-        pytauri::pymodule_export(
+        pywui::pymodule_export(
             module,
             |_args, _kwargs| Ok(tauri::generate_context!()),
             |_args, _kwargs| Ok(tauri::Builder::default()),
@@ -94,10 +94,10 @@ fn ensure_python_root(root: &Path) -> Result<(), Box<dyn std::error::Error>> {
 fn run() {
     let root = match app_files_dir() {
         Ok(dir) => dir.join("python"),
-        Err(err) => return eprintln!("PYTAURI_SPIKE no files dir: {err}"),
+        Err(err) => return eprintln!("PYWUI_SPIKE no files dir: {err}"),
     };
     if let Err(err) = ensure_python_root(&root) {
-        return eprintln!("PYTAURI_SPIKE extract failed: {err}");
+        return eprintln!("PYWUI_SPIKE extract failed: {err}");
     }
 
     let py_env = PythonInterpreterEnv::Standalone(root.into());
@@ -107,9 +107,9 @@ fn run() {
     match builder.build() {
         Ok(interpreter) => {
             let code = interpreter.run();
-            eprintln!("PYTAURI_SPIKE python exited with {code}");
+            eprintln!("PYWUI_SPIKE python exited with {code}");
         }
-        Err(err) => eprintln!("PYTAURI_SPIKE python init failed: {err}"),
+        Err(err) => eprintln!("PYWUI_SPIKE python init failed: {err}"),
     }
     // Python owns the Tauri event loop (see android_spike/app.py).
 }

@@ -7,8 +7,8 @@ dependencies = [
     "pydantic == 2.*",
     "anyio == 4.*",
     # workspace members
-    "pytauri-next == 0.3.*",
-    "pytauri-next-wheel == 0.3.*",
+    "pywui-core == 0.10.*",
+    "pywui == 0.10.*",
 ]
 
 [project.scripts]
@@ -18,7 +18,7 @@ tauri-app-wheel-console = "tauri_app_wheel:main"
 tauri-app-wheel = "tauri_app_wheel:main"
 
 
-[tool.pytauri-next]
+[tool.pywui]
 app = "tauri_app_wheel:main"
 
 
@@ -34,5 +34,5 @@ artifacts = ["src/tauri_app_wheel/frontend/"]
 
 
 [tool.uv.sources]
-pytauri-next = { workspace = true }
-pytauri-next-wheel = { workspace = true }
+pywui-core = { workspace = true }
+pywui = { workspace = true }

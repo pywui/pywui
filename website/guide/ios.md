@@ -12,7 +12,7 @@ my-app/
 └── src-ios/              made for you: the Xcode project
 ```
 
-**You need a Mac.** Apple only gives the tools for iPhones on macOS, and PyTauri needs a Mac with an Apple processor
+**You need a Mac.** Apple only gives the tools for iPhones on macOS, and Pywui needs a Mac with an Apple processor
 (M1 or later). To try your app, a simulator is enough: an iPhone in a window of your Mac, free, without an account.
 
 ## Never made an iPhone app? Follow these steps
@@ -29,11 +29,11 @@ Run them in the folder of your project:
 
 | Command | What for |
 | --- | --- |
-| `uv run pytauri-next ios dev` | every day: the app in the simulator, updated when you save a file |
-| `uv run pytauri-next ios run` | the app alone, without the server of your Mac |
-| `uv run pytauri-next ios build` | the file for the App Store (`.ipa`) |
+| `uv run pywui ios dev` | every day: the app in the simulator, updated when you save a file |
+| `uv run pywui ios run` | the app alone, without the server of your Mac |
+| `uv run pywui ios build` | the file for the App Store (`.ipa`) |
 
-And `uv run pytauri-next info` says if something is missing on your Mac.
+And `uv run pywui info` says if something is missing on your Mac.
 
 ::: warning New
 The iOS side is new. It was tested in the simulator, on iOS 26 and iOS 18. The commands for a real iPhone and for the
@@ -57,7 +57,7 @@ Your Python code runs on the iPhone itself, with CPython 3.14 for iOS, built by 
 [BeeWare](https://beeware.org) project. There is no server, and the app works without internet. The page is shown by
 WebKit, the engine of Safari.
 
-The native part (Tauri, the plugins) comes already compiled with `pytauri-next-wheel`. Xcode only compiles some small
+The native part (Tauri, the plugins) comes already compiled with `pywui`. Xcode only compiles some small
 Swift files and signs the app. Apple forbids the apps that download code: everything is in the app.
 
 ## Not on an iPhone

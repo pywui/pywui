@@ -1,4 +1,4 @@
-name = "pytauri-camera"
-class = "pytauri.camera.CameraPlugin"
+name = "pywui-camera"
+class = "pywui.camera.CameraPlugin"
 enabled-by = "camera"
 features = ["android.hardware.camera.any"]

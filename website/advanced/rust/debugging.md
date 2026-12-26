@@ -4,9 +4,9 @@
 
 You can use the following APIs to inspect the current runtime configuration:
 
-- [pytauri.IS_DEV](/reference/python/pytauri#pytauri-is_dev): Indicates if the native runtime runs in development mode
-- [pytauri.VERSION](/reference/python/pytauri#pytauri-version): The version of the `tauri` crate used by the native runtime
-- [pytauri.webview_version](/reference/python/pytauri#pytauri-webview_version): The current version of the webview
+- [pywui.IS_DEV](/reference/python/pywui#pywui-is_dev): Indicates if the native runtime runs in development mode
+- [pywui.VERSION](/reference/python/pywui#pywui-version): The version of the `tauri` crate used by the native runtime
+- [pywui.webview_version](/reference/python/pywui#pywui-webview_version): The current version of the webview
 
 ## Debug in VSCode
 
@@ -73,7 +73,7 @@ dev = [
 ]
 ```
 
-1. This is the version at the time of writing this tutorial. There may be a newer version of pytauri available when you use it.
+1. This is the version at the time of writing this tutorial. There may be a newer version of pywui available when you use it.
 
 #### Configure `settings.json`
 
@@ -100,7 +100,7 @@ Add the following code to your app:
 
 from os import environ
 
-if environ.get("PYTAURI_DEBUG_PY") == "1":
+if environ.get("PYWUI_DEBUG_PY") == "1":
     import debugpy  # pyright: ignore[reportMissingTypeStubs]
 
     debugpy.listen(5678)
@@ -108,7 +108,7 @@ if environ.get("PYTAURI_DEBUG_PY") == "1":
     # debugpy.wait_for_client()
 
 
-if environ.get("PYTAURI_DEBUG_RS") == "1":
+if environ.get("PYWUI_DEBUG_RS") == "1":
     import codelldb
 
     codelldb.debug(host="localhost", port=9552, token="secret")
@@ -132,20 +132,20 @@ sys.exit(main())
 Start your app with `pnpm tauri dev`.
 
 ::: info Python-only projects
-`uv run pytauri-next dev` calls the `main()` of your package directly (not `__main__.py`), so put the debugging code at the start of `main()` in `src-python/<package>/__init__.py`, then start the app with the same environment variables and `uv run pytauri-next dev` instead of `pnpm tauri dev`.
+`uv run pywui dev` calls the `main()` of your package directly (not `__main__.py`), so put the debugging code at the start of `main()` in `src-python/<package>/__init__.py`, then start the app with the same environment variables and `uv run pywui dev` instead of `pnpm tauri dev`.
 :::
 
 :::tabs
 == windows
 ```powershell
-$env:PYTAURI_DEBUG_PY = "1"
-$env:PYTAURI_DEBUG_RS = "1"
+$env:PYWUI_DEBUG_PY = "1"
+$env:PYWUI_DEBUG_RS = "1"
 pnpm tauri dev
 ```
 == unix
 ```bash
-export PYTAURI_DEBUG_PY="1"
-export PYTAURI_DEBUG_RS="1"
+export PYWUI_DEBUG_PY="1"
+export PYWUI_DEBUG_RS="1"
 pnpm tauri dev
 ```
 :::

@@ -1,5 +1,5 @@
 [package]
-name = "pytauri-test"
+name = "pywui-test"
 version = "0.1.0"
 edition = "2021"
 
@@ -7,9 +7,9 @@ edition = "2021"
 name = "ipc"
 path = "tests/ipc.rs"
 # NOTE: Do not enable the `test` feature by default,
-# otherwise it will forcibly enable the`pytauri-core/__test`
+# otherwise it will forcibly enable the`pywui-core/__test`
 # feature for the entire workspace.
-# Use `cargo test -p pytauri-test --features="test"` instead.
+# Use `cargo test -p pywui-test --features="test"` instead.
 required-features = ["test"]
 
 
@@ -22,10 +22,10 @@ serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 
 pyo3 = { workspace = true }
-pytauri = { workspace = true, features = ["standalone"] }
-pytauri-core = { workspace = true }
-tauri-plugin-pytauri = { workspace = true }
+pywui = { workspace = true, features = ["standalone"] }
+pywui-core = { workspace = true }
+pywui-ipc = { workspace = true }
 
 
 [features]
-test = ["pytauri-core/__test"]
+test = ["pywui-core/__test"]

@@ -81,10 +81,10 @@ if BACKGROUND:
         runner = runpy.run_path(str(dev), run_name="runner")
         runner["load_libraries"](HOME / "dev-site")
     importlib.import_module(MODULE)  # declares the tasks
-    sys.exit(importlib.import_module("pytauri_wheel.background").main())
+    sys.exit(importlib.import_module("pywui.background").main())
 else:
     try:
-        if DEBUG and dev.is_file():  # `pytauri-next android dev`
+        if DEBUG and dev.is_file():  # `pywui android dev`
             runpy.run_path(str(dev), run_name="__main__")
             code = 0
         else:
@@ -99,7 +99,7 @@ else:
             for f in frames
             if not f.filename.startswith(("<", str(dev)))
             and (site in f.filename or not f.filename.startswith(str(HOME / "python")))
-            and "pytauri_next_cli" not in f.filename
+            and "pywui_cli" not in f.filename
         ]
         places = [
             f"{f.filename.removeprefix(str(dev.parent) + '/').rpartition(site)[2]}:{f.lineno}\n    {f.line}"

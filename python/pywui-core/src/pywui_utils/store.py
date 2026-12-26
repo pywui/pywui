@@ -1,8 +1,8 @@
-"""Persistent key-value stores (JSON files) for pytauri-next apps, a Python plugin.
+"""Persistent key-value stores (JSON files) for pywui apps, a Python plugin.
 
 ```python
-from pytauri import Commands
-from pytauri_utils.store import Store
+from pywui_core import Commands
+from pywui_utils.store import Store
 
 commands = Commands()
 store = Store()
@@ -10,7 +10,7 @@ store.install(commands)
 ```
 
 ```ts
-import { pyInvoke } from "tauri-plugin-pytauri-next-api";
+import { pyInvoke } from "pywui";
 
 const path = "settings.json"; // relative to the app data directory
 await pyInvoke("store:set", { path, key: "theme", value: "dark" });
@@ -34,11 +34,11 @@ from pathlib import Path
 from typing import Any, Optional, Union, cast
 
 from pydantic import BaseModel, JsonValue
-from pytauri import AppHandle, Manager
-from pytauri.ipc import InvokeException
+from pywui_core import AppHandle, Manager
+from pywui_core.ipc import InvokeException
 
-from pytauri_utils._paths import leaves_directory
-from pytauri_utils.plugin import Plugin
+from pywui_utils._paths import leaves_directory
+from pywui_utils.plugin import Plugin
 
 __all__ = ["Store", "StoreEntry", "StoreFile", "StoreKey"]
 

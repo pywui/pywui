@@ -1,10 +1,10 @@
 [project]
-name = "pytauri-{{name}}"
+name = "pywui-{{name}}"
 version = "0.1.0"
-description = "{{name}}: a pytauri-next plugin"
+description = "{{name}}: a pywui plugin"
 requires-python = ">=3.10"
 dependencies = [
-    "pytauri-next >= 0.9.8",  # the pytauri API and `pytauri_utils.plugin`
+    "pywui >= 0.10",  # the pywui API and `pywui.plugin`
     "pydantic >= 2",
 ]
 
@@ -12,7 +12,7 @@ dependencies = [
 test = ["pytest >= 8"]
 
 # the app enables it with `[plugins.{{name}}]` in app.toml
-[project.entry-points."pytauri_next.plugins"]
+[project.entry-points."pywui.plugins"]
 {{name}} = "{{package}}:{{class}}"
 
 [build-system]

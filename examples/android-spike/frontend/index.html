@@ -7,14 +7,14 @@
   </head>
   <body>
     <h1>android-spike</h1>
-    <p id="status">Calling Python over pytauri IPC...</p>
+    <p id="status">Calling Python over pywui IPC...</p>
     <script>
-      // pytauri IPC: Python commands go through the `pytauri-next` plugin's `pyfunc`
+      // pywui IPC: Python commands go through the `pywui` plugin's `pyfunc`
       // command, selected by the `pyfunc` header (see guest-js `pyInvoke`).
       // Android: the JS bridge JSON-serializes options, so `headers` must be a plain
       // object (a Headers instance serializes to `{}`).
       window.__TAURI_INTERNALS__
-        .invoke("plugin:pytauri-next|pyfunc", new Uint8Array(0), { headers: { pyfunc: "ping" } })
+        .invoke("plugin:pywui|pyfunc", new Uint8Array(0), { headers: { pyfunc: "ping" } })
         .then((msg) => (document.getElementById("status").textContent = msg))
         .catch((err) => (document.getElementById("status").textContent = "ERR " + err));
     </script>

@@ -5,8 +5,8 @@
     You should use the re-exported APIs under the top-level module.
 """
 
-from pytauri.ffi._ext_mod import EXT_MOD
-from pytauri.ffi.lib import (
+from pywui_core.ffi._ext_mod import EXT_MOD
+from pywui_core.ffi.lib import (
     IS_DEV,
     RESTART_EXIT_CODE,
     VERSION,

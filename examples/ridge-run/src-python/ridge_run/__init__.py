@@ -1,6 +1,6 @@
-"""Ridge Run: a mountain time trial in WebGPU (pytauri-next example).
+"""Ridge Run: a mountain time trial in WebGPU (pywui example).
 
-Layers: `services` (track generation, records; plain Python), `api` (pytauri commands),
+Layers: `services` (track generation, records; plain Python), `api` (pywui commands),
 `registry` (the commands), `db` (SQLite), `app` (wiring). The entry point is `app.main`.
 """
 

@@ -1,4 +1,4 @@
-"""Showcase: a notes app that uses the main features of pytauri-next.
+"""Showcase: a notes app that uses the main features of pywui.
 
 - commands with typed bodies and results (and a generated TypeScript client);
 - the SQL plugin (notes in SQLite) and the Store plugin (settings in JSON);
@@ -12,9 +12,9 @@ from pathlib import Path
 
 from anyio import sleep, to_thread
 from pydantic import BaseModel, Field
-from pytauri_utils.sql import Sql
-from pytauri_utils.store import Store
-from pytauri_wheel import AppHandle, Commands, Emitter, InvokeException, run
+from pywui import AppHandle, Commands, Emitter, InvokeException, run
+from pywui.sql import Sql
+from pywui.store import Store
 
 DB = "sqlite:notes.db"
 """In the app data directory, e.g. `~/Library/Application Support/<identifier>/`."""

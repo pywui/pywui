@@ -1,4 +1,4 @@
-package pytauri
+package pywui
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -15,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import org.json.JSONObject
 
-/** The functions of `libpytauri_host.so` (`crates/android-host/src/native.rs`). */
+/** The functions of `libpywui_host.so` (`crates/android-host/src/native.rs`). */
 internal object Native {
   /** Before anything else, in each process: give the native side the class it calls. */
   external fun attach(bridge: Class<*>)
@@ -42,7 +42,7 @@ internal object Bridge {
   /** In `onCreate` of the activity or of the service: whichever comes first in a process. */
   fun attach(context: Context) {
     this.context = context.applicationContext
-    if (processName() != context.packageName) System.loadLibrary("pytauri_host")
+    if (processName() != context.packageName) System.loadLibrary("pywui_host")
     Native.attach(Bridge::class.java)
   }
 
@@ -54,7 +54,7 @@ internal object Bridge {
 
   fun plugin(className: String): Plugin = plugins.getOrPut(className) {
     val plugin = Class.forName(className).getDeclaredConstructor().newInstance() as? Plugin
-      ?: throw PluginException("$className does not extend pytauri.Plugin")
+      ?: throw PluginException("$className does not extend pywui.Plugin")
     plugin.also { it.context = context }
   }
 
@@ -76,7 +76,7 @@ internal object Bridge {
   } catch (e: Throwable) {
     val cause = (e as? InvocationTargetException)?.targetException ?: e
     if (id != 0L) close(id)
-    if (cause !is PluginException) Log.w("pytauri", "$className.$command", cause)
+    if (cause !is PluginException) Log.w("pywui", "$className.$command", cause)
     val message = if (cause is PluginException) cause.message else cause.toString()
     "{\"error\":${JSONObject.quote(message)}}"
   }
@@ -87,7 +87,7 @@ internal object Bridge {
     try {
       calls.remove(id)?.close()
     } catch (e: Throwable) {
-      Log.w("pytauri", "stopping the events", e)
+      Log.w("pywui", "stopping the events", e)
     }
   }
 
@@ -122,7 +122,7 @@ internal object Bridge {
   }
 }
 
-/** For `pytauri_wheel.background`: Python without a window, in a process of its own. */
+/** For `pywui.background`: Python without a window, in a process of its own. */
 object BackgroundPython {
   /** On the main thread, first. */
   fun attach(context: Context) = Bridge.attach(context)

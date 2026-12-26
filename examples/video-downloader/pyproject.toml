@@ -1,10 +1,10 @@
 [project]
 name = "video-downloader"
 version = "0.3.0"
-description = "Download videos with yt-dlp: a pytauri-next example app"
+description = "Download videos with yt-dlp: a pywui example app"
 requires-python = ">=3.11"
 dependencies = [
-    "pytauri-next-wheel >= 0.9.19",
+    "pywui >= 0.10",
     "pydantic >= 2",
     "anyio >= 4",
     # `default`: yt-dlp-ejs (YouTube JS challenges), certifi, brotli, websockets...
@@ -15,13 +15,13 @@ dependencies = [
 video-downloader = "video_downloader:main"
 
 [dependency-groups]
-dev = ["pytauri-next-cli >= 0.9.12"]
+dev = ["pywui-cli >= 0.10"]
 
-[tool.pytauri-next]
+[tool.pywui]
 app = "video_downloader:main"
 updater-url = "https://github.com/tsiresymila1/pytauri/releases/latest/download"
 
-[tool.pytauri-next.android]
+[tool.pywui.android]
 # Android wheels that are not on PyPI yet (brotli, pycryptodomex...)
 index-urls = ["https://pypi.flet.dev"]
 

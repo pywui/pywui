@@ -1,4 +1,4 @@
-"""Video Downloader: a pytauri-next example app built on yt-dlp.
+"""Video Downloader: a pywui example app built on yt-dlp.
 
 - `search`: videos matching a query (YouTube search)
 - `video`: one video's details, its qualities and a stream to watch it in the app
@@ -19,7 +19,7 @@ from typing import Any, Literal, Optional, cast
 import yt_dlp
 from anyio import from_thread, get_cancelled_exc_class, run_process, to_thread
 from pydantic import BaseModel
-from pytauri_wheel import (
+from pywui import (
     AppHandle,
     Commands,
     InvokeException,

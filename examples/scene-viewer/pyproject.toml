@@ -1,10 +1,10 @@
 [project]
 name = "scene-viewer"
 version = "0.4.1"
-description = "An architecture viewer: IFC buildings, quantities, sun study and video, with WebGPU and Python (pytauri-next example)"
+description = "An architecture viewer: IFC buildings, quantities, sun study and video, with WebGPU and Python (pywui example)"
 requires-python = ">=3.11"
 dependencies = [
-    "pytauri-next-wheel >= 0.9.19",  # brings pytauri-next
+    "pywui >= 0.10",
     "pydantic >= 2",
     "anyio >= 4",
     "trimesh>=5.2.6",
@@ -28,9 +28,9 @@ scene-viewer = "scene_viewer:main"
 scene-viewer-mcp = "scene_viewer.agent.server:main"
 
 [dependency-groups]
-dev = ["pytauri-next-cli >= 0.9.12", "debugpy >= 1.8"]  # debugpy: `pytauri-next dev --debug`
+dev = ["pywui-cli >= 0.10", "debugpy >= 1.8"]  # debugpy: `pywui dev --debug`
 
-[tool.pytauri-next]
+[tool.pywui]
 app = "scene_viewer:main"
 python = "3.12"  # the bundled Python: a standard (GIL) build, not free-threaded
 # the typed TypeScript client of the commands, updated by `dev` and `build`

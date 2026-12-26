@@ -1,9 +1,9 @@
 # Windows
 
 ```bash
-uv run pytauri-next build             # app folder + NSIS installer (+ .msi with WiX)
-uv run pytauri-next build -b app      # app folder only
-uv run pytauri-next build -b msi      # .msi only
+uv run pywui build             # app folder + NSIS installer (+ .msi with WiX)
+uv run pywui build -b app      # app folder only
+uv run pywui build -b msi      # .msi only
 ```
 
 Requirements: Windows, [uv](https://docs.astral.sh/uv/) and, for the installer,

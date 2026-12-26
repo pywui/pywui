@@ -1,18 +1,18 @@
-"""{{name}}: a pytauri-next plugin with a side in Kotlin, `android/{{class}}.kt`, and one in
+"""{{name}}: a pywui plugin with a side in Kotlin, `android/{{class}}.kt`, and one in
 Swift, `ios/{{class}}.swift`.
 
 The frontend calls `pyInvoke("{{name}}:battery")`.
 """
 
-from pytauri.ipc import Commands
-from pytauri_utils.plugin import Plugin
-from pytauri_wheel.mobile import IS_MOBILE, MobilePlugin
+from pywui.ipc import Commands
+from pywui.plugin import Plugin
+from pywui.mobile import IS_MOBILE, MobilePlugin
 
 _native = MobilePlugin("{{name}}")
 
 
 class {{class}}:
-    """Created by pytauri-next from `[plugins.{{name}}]` in app.toml: its keys are the arguments."""
+    """Created by pywui from `[plugins.{{name}}]` in app.toml: its keys are the arguments."""
 
     def __init__(self) -> None:
         self._plugin = Plugin("{{name}}")
@@ -25,5 +25,5 @@ class {{class}}:
             return await _native.call("battery")
 
     def install(self, commands: Commands) -> None:
-        """Add the commands to the app's `commands` (called by pytauri-next)."""
+        """Add the commands to the app's `commands` (called by pywui)."""
         self._plugin.install(commands)

@@ -1,8 +1,8 @@
-"""SQLite for pytauri-next apps: a Python plugin.
+"""SQLite for pywui apps: a Python plugin.
 
 ```python
-from pytauri import Commands
-from pytauri_utils.sql import Sql
+from pywui_core import Commands
+from pywui_utils.sql import Sql
 
 commands = Commands()
 sql = Sql()
@@ -10,7 +10,7 @@ sql.install(commands)
 ```
 
 ```ts
-import { pyInvoke } from "tauri-plugin-pytauri-next-api";
+import { pyInvoke } from "pywui";
 
 const db = "sqlite:app.db"; // relative to the app data directory
 await pyInvoke("sql:execute", { db, query: "CREATE TABLE IF NOT EXISTS todo (title TEXT)" });
@@ -39,12 +39,12 @@ from typing import Any, Optional, Union
 
 from anyio import to_thread
 from pydantic import BaseModel
-from pytauri import AppHandle, Manager
-from pytauri.ipc import InvokeException
+from pywui_core import AppHandle, Manager
+from pywui_core.ipc import InvokeException
 from typing_extensions import TypedDict
 
-from pytauri_utils._paths import leaves_directory
-from pytauri_utils.plugin import Plugin
+from pywui_utils._paths import leaves_directory
+from pywui_utils.plugin import Plugin
 
 __all__ = ["Database", "Query", "QueryResult", "Sql"]
 

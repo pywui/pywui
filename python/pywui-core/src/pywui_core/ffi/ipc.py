@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Annotated, Any, Generic, Optional, Union, fina
 
 from typing_extensions import TypeAliasType, TypedDict, TypeVar
 
-from pytauri.ffi._ext_mod import pytauri_mod
+from pywui_core.ffi._ext_mod import pywui_mod
 
 __all__ = [
     "ArgumentsType",
@@ -18,11 +18,11 @@ __all__ = [
     "State",
 ]
 
-_ipc_mod = pytauri_mod.ipc
+_ipc_mod = pywui_mod.ipc
 
 if TYPE_CHECKING:
-    from pytauri.ffi.lib import AppHandle
-    from pytauri.ffi.webview import Webview, WebviewWindow
+    from pywui_core.ffi.lib import AppHandle
+    from pywui_core.ffi.webview import Webview, WebviewWindow
 
 _InvokeResponseBody = TypeAliasType("_InvokeResponseBody", Union[str, bytes])
 """The body of an IPC response.
@@ -52,14 +52,14 @@ Headers = TypeAliasType("Headers", list[tuple[bytes, bytes]])
 
 
 class State:
-    """A marker for state in [ArgumentsType][pytauri.ffi.ipc.ArgumentsType].
+    """A marker for state in [ArgumentsType][pywui_core.ffi.ipc.ArgumentsType].
 
     # Examples
 
     ```python
     from typing import Annotated
 
-    from pytauri import Commands, State
+    from pywui_core import Commands, State
 
     commands = Commands()
 
@@ -78,9 +78,9 @@ class State:
 class ParametersType(TypedDict, total=False, closed=True):
     """The parameters of a command.
 
-    You can use this with [Invoke.bind_to][pytauri.ffi.ipc.Invoke.bind_to].
+    You can use this with [Invoke.bind_to][pywui_core.ffi.ipc.Invoke.bind_to].
     All keys are optional. If a key exists, it will be assigned a value corresponding to
-    [ResolvedArgumentsType][pytauri.ffi.ipc.ResolvedArgumentsType].
+    [ResolvedArgumentsType][pywui_core.ffi.ipc.ResolvedArgumentsType].
     """
 
     body: Any
@@ -109,11 +109,11 @@ class _BaseArgumentsType(TypedDict, total=False):
 class ResolvedArgumentsType(_BaseArgumentsType, total=False):
     """The resolved arguments of a invoked command.
 
-    It contains the resolved values of the parameters in [ParametersType][pytauri.ffi.ipc.ParametersType].
+    It contains the resolved values of the parameters in [ParametersType][pywui_core.ffi.ipc.ParametersType].
     """
 
     states: dict[str, Annotated[Any, State()]]
-    """The value is an instance of the state class in [ParametersType.states][pytauri.ffi.ipc.ParametersType.states]."""
+    """The value is an instance of the state class in [ParametersType.states][pywui_core.ffi.ipc.ParametersType.states]."""
 
 
 class ArgumentsType(
@@ -121,7 +121,7 @@ class ArgumentsType(
 ):
     """The bound arguments of a command.
 
-    Each key is optional, depending on the keys of the bound [ResolvedArgumentsType][pytauri.ffi.ipc.ResolvedArgumentsType].
+    Each key is optional, depending on the keys of the bound [ResolvedArgumentsType][pywui_core.ffi.ipc.ResolvedArgumentsType].
 
     You can use it like `**kwargs`, for example `command(**arguments)`.
     """
@@ -143,7 +143,7 @@ if TYPE_CHECKING:
 
         @property
         def webview_label(self) -> str:
-            """The label of the webview that sent this call (pytauri-next-core >= 0.9.5)."""
+            """The label of the webview that sent this call (pywui-core >= 0.9.5)."""
             ...
 
         def bind_to(
@@ -154,7 +154,7 @@ if TYPE_CHECKING:
             If the frontend illegally calls the IPC,
             this method will automatically reject this `Invoke` and return `None`.
 
-            The return value [InvokeResolver.arguments][pytauri.ffi.ipc.InvokeResolver.arguments]
+            The return value [InvokeResolver.arguments][pywui_core.ffi.ipc.InvokeResolver.arguments]
             is not the same object as the input `parameters`.
             """
 

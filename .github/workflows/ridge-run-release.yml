@@ -52,7 +52,7 @@ jobs:
         run: |
           npm ci
           uv sync
-          uv run pytauri-next build -b "${{ matrix.bundles }}"
+          uv run pywui build -b "${{ matrix.bundles }}"
           find target/bundle -maxdepth 2
 
       # no GPU here: a few pictures drawn by the processor, no benchmark
@@ -87,8 +87,8 @@ jobs:
     timeout-minutes: 40
     env:
       # the Android wheel and the CLI of this checkout: src-android/ follows them, not PyPI
-      PYTAURI_NEXT_SRC: ${{ github.workspace }}
-      CLI: ${{ github.workspace }}/python/pytauri-next-cli
+      PYWUI_SRC: ${{ github.workspace }}
+      CLI: ${{ github.workspace }}/python/pywui-cli
     defaults:
       run:
         shell: bash
@@ -125,15 +125,15 @@ jobs:
       - name: Build a signed APK
         env:
           KEYSTORE: ${{ secrets.RIDGE_RUN_KEYSTORE }}
-          PYTAURI_ANDROID_KEYSTORE: ${{ runner.temp }}/ridge-run.keystore
-          PYTAURI_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.RIDGE_RUN_KEYSTORE_PASSWORD }}
-          PYTAURI_ANDROID_KEY_ALIAS: upload
-          PYTAURI_ANDROID_KEY_PASSWORD: ${{ secrets.RIDGE_RUN_KEYSTORE_PASSWORD }}
+          PYWUI_ANDROID_KEYSTORE: ${{ runner.temp }}/ridge-run.keystore
+          PYWUI_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.RIDGE_RUN_KEYSTORE_PASSWORD }}
+          PYWUI_ANDROID_KEY_ALIAS: upload
+          PYWUI_ANDROID_KEY_PASSWORD: ${{ secrets.RIDGE_RUN_KEYSTORE_PASSWORD }}
         run: |
-          echo "$KEYSTORE" | base64 --decode > "$PYTAURI_ANDROID_KEYSTORE"
+          echo "$KEYSTORE" | base64 --decode > "$PYWUI_ANDROID_KEYSTORE"
           npm ci
           uv sync
-          build() { uv run --with "$CLI" pytauri-next android build --apk; }
+          build() { uv run --with "$CLI" pywui android build --apk; }
           build || { sleep 90; build; }
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' src-python/ridge_run/app.toml)
           mkdir -p target/apk
@@ -163,4 +163,4 @@ jobs:
         run: |
           find bundles -type f -print0 | xargs -0 gh release create "$GITHUB_REF_NAME" \
             -R "$GITHUB_REPOSITORY" --draft --latest=false \
-            --title "Ridge Run ${GITHUB_REF_NAME##*/}" --notes "Ridge Run, a PyTauri Next example game."
+            --title "Ridge Run ${GITHUB_REF_NAME##*/}" --notes "Ridge Run, a Pywui example game."

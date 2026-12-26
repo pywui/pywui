@@ -4,17 +4,17 @@
 
 Ref:
 
-- [`pytauri.ipc.Commands`](/reference/python/pytauri.ipc#pytauri-ipc-commands)
+- [`pywui.ipc.Commands`](/reference/python/pywui.ipc#pywui-ipc-commands)
 - [Calling Python from the Frontend](../../guide/commands.md): the task-oriented guide
 - <https://tauri.app/develop/calling-rust/>: the commands of the Rust `tauri` crate, which this API mirrors
 
-The Python IPC API follows the command model of the Rust `tauri` crate, so its documentation applies to PyTauri Next as well.
+The Python IPC API follows the command model of the Rust `tauri` crate, so its documentation applies to Pywui as well.
 
 ### Commands
 
 #### Registering Commands
 
-You can register a command handler using the decorator [@Commands.command](/reference/python/pytauri.ipc#pytauri-ipc-commands-command).
+You can register a command handler using the decorator [@Commands.command](/reference/python/pywui.ipc#pywui-ipc-commands-command).
 
 Similar to `tauri::command!`, the `handler` signature can be arbitrary. We will use `inspect.signature` to inspect its signature and dynamically pass the required parameters.
 
@@ -22,13 +22,13 @@ Similar to `tauri::command!`, the `handler` signature can be arbitrary. We will 
 You might have seen this pattern in `FastAPI`🤓.
 :::
 
-The currently supported signature pattern is [ArgumentsType](/reference/python/pytauri.ipc#pytauri-ipc-argumentstype). You must ensure that the parameter names and type annotations are correct, and `@Commands.command` will check them.
+The currently supported signature pattern is [ArgumentsType](/reference/python/pywui.ipc#pywui-ipc-argumentstype). You must ensure that the parameter names and type annotations are correct, and `@Commands.command` will check them.
 
 ```python
 # pyright: reportRedeclaration=none
 # ruff: noqa: F811
 
-from pytauri import AppHandle, Commands
+from pywui import AppHandle, Commands
 
 commands = Commands()
 
@@ -65,20 +65,20 @@ def command(body: bytes) -> bytes: ...
 
 For the `body` argument, it is of type `bytes`, allowing you to pass binary data such as files between the frontend and backend.
 
-However, in most cases, we want strong type checking when calling. Rust `tauri` achieves this through `serde`, while `pytauri` uses [pydantic](https://github.com/pydantic/pydantic).
+However, in most cases, we want strong type checking when calling. Rust `tauri` achieves this through `serde`, while `pywui` uses [pydantic](https://github.com/pydantic/pydantic).
 
 ::: info
 `pydantic` is a super-fast Python validation and serialization library written in `rust`/`pyo3` 🤓.
 :::
 
-If you use BaseModel/RootModel as the type annotation for the `body` parameter/return value, pytauri will automatically serialize/deserialize it for you:
+If you use BaseModel/RootModel as the type annotation for the `body` parameter/return value, pywui will automatically serialize/deserialize it for you:
 
 ```python
 # pyright: reportRedeclaration=none
 # ruff: noqa: F811
 
 from pydantic import BaseModel, RootModel
-from pytauri import AppHandle, Commands
+from pywui import AppHandle, Commands
 
 commands = Commands()
 
@@ -112,7 +112,7 @@ async def command(body: bytes) -> Output: ...
 This is an experimental feature. If we find that it causes more problems than benefits, it may be removed in the future. You may also encounter some bugs—please report them on GitHub issues!
 :::
 
-For types like `str`, it would be cumbersome to explicitly declare `StrModel = RootModel[str]` every time. Since pytauri `v0.7`, if you use types other than `bytes`/`BaseModel`/`RootModel` as the type annotation for the `body` parameter or return value, pytauri will automatically convert them to BaseModel/TypeAdapter behind the scenes.
+For types like `str`, it would be cumbersome to explicitly declare `StrModel = RootModel[str]` every time. Since pywui `v0.7`, if you use types other than `bytes`/`BaseModel`/`RootModel` as the type annotation for the `body` parameter or return value, pywui will automatically convert them to BaseModel/TypeAdapter behind the scenes.
 
 ```python
 # pyright: reportRedeclaration=none
@@ -122,7 +122,7 @@ from datetime import datetime
 from typing import Optional, Union
 
 from pydantic import RootModel
-from pytauri import AppHandle, Commands
+from pywui import AppHandle, Commands
 
 commands = Commands()
 
@@ -189,11 +189,11 @@ You can obtain a `BlockingPortal` as follows:
 - `anyio.from_thread.BlockingPortalProvider`
 
 After that, you generate an `invoke_handler` and pass it to the `App`, similar to Rust's `tauri::generate_handler`.
-Projects created by `pytauri-next new` already do this in `main()` (see [Project Structure](../../guide/project-structure.md)):
+Projects created by `pywui new` already do this in `main()` (see [Project Structure](../../guide/project-structure.md)):
 
 ```python
 from anyio.from_thread import start_blocking_portal
-from pytauri import Commands, builder_factory, context_factory
+from pywui import Commands, builder_factory, context_factory
 
 commands = Commands()
 
@@ -207,7 +207,7 @@ with start_blocking_portal("asyncio") as portal:  # or "trio"
     exit_code = app.run_return()
 ```
 
-The key point here is that **you must not close the `BlockingPortal` (i.e., do not exit the context manager) while [App.run](/reference/python/pytauri#pytauri-app-run) is still running**.
+The key point here is that **you must not close the `BlockingPortal` (i.e., do not exit the context manager) while [App.run](/reference/python/pywui#pywui-app-run) is still running**.
 
 If you want to obtain this `invoke_handler` and keep the `BlockingPortal` running, you can use `contextlib.ExitStack` to achieve this:
 
@@ -216,7 +216,7 @@ from contextlib import ExitStack
 from sys import exc_info
 
 from anyio.from_thread import start_blocking_portal
-from pytauri import Commands
+from pywui import Commands
 
 commands = Commands()
 
@@ -237,14 +237,14 @@ You can also spawn tasks in the async runtime (in the child thread) from the mai
 
 #### Calling Commands
 
-`pyInvoke` comes from the npm package `tauri-plugin-pytauri-next-api`. The frontend needs the `"pytauri-next:default"` permission in its capabilities (already granted in projects created by `pytauri-next new`).
+`pyInvoke` comes from the npm package `pywui`. The frontend needs the `"pywui:default"` permission in its capabilities (already granted in projects created by `pywui new`).
 
 ```typescript
-import { pyInvoke } from "tauri-plugin-pytauri-next-api";
+import { pyInvoke } from "pywui";
 // or if tauri config `app.withGlobalTauri = true`:
 //
 // ```js
-// const { pyInvoke } = window.__TAURI__.pytauri;
+// const { pyInvoke } = window.__TAURI__.pywui;
 // ```
 
 const output = await pyInvoke<string>("command", { foo: "foo", bar: 42 });
@@ -254,7 +254,7 @@ When the command returns `bytes`, `pyInvokeBinary` (same package, same arguments
 to a `Uint8Array` and rejects with a `TypeError` for any other answer:
 
 ```typescript
-import { pyInvokeBinary } from "tauri-plugin-pytauri-next-api";
+import { pyInvokeBinary } from "pywui";
 
 const data = await pyInvokeBinary("binary_command");
 ```
@@ -266,11 +266,11 @@ const data = await pyInvokeBinary("binary_command");
 
 #### Returning Errors to the Frontend
 
-Similar to `FastAPI`, as long as you throw an [InvokeException](/reference/python/pytauri.ipc#pytauri-ipc-invokeexception) in the `command`, the promise will reject with the error message.
+Similar to `FastAPI`, as long as you throw an [InvokeException](/reference/python/pywui.ipc#pywui-ipc-invokeexception) in the `command`, the promise will reject with the error message.
 
 ```python
-from pytauri import Commands
-from pytauri.ipc import InvokeException
+from pywui import Commands
+from pywui.ipc import InvokeException
 
 commands = Commands()
 
@@ -287,8 +287,8 @@ ref: <https://tauri.app/develop/calling-rust/#accessing-raw-request>
 When passing binary data, you may find it useful to send and access custom request headers:
 
 ```python
-from pytauri import Commands
-from pytauri.ipc import Headers
+from pywui import Commands
+from pywui.ipc import Headers
 
 commands = Commands()
 
@@ -299,7 +299,7 @@ async def command(body: bytes, headers: Headers) -> None:  # noqa: ARG001
 ```
 
 ```typescript
-import { pyInvoke } from "tauri-plugin-pytauri-next-api";
+import { pyInvoke } from "pywui";
 
 const buffer = new ArrayBuffer(16);
 const output = await pyInvoke<null>("command", buffer, {
@@ -315,14 +315,14 @@ Ref:
 
 - [Calling the Frontend from Python](../../guide/events-channels.md): the task-oriented guide
 - <https://tauri.app/develop/calling-frontend/>
-- [`pytauri.ipc.JavaScriptChannelId`](/reference/python/pytauri.ipc#pytauri-ipc-javascriptchannelid) and [`pytauri.ipc.Channel`](/reference/python/pytauri.ipc#pytauri-ipc-channel)
-- [`pytauri.webview.WebviewWindow.eval`](/reference/python/pytauri.webview#pytauri-webview-webviewwindow-eval)
+- [`pywui.ipc.JavaScriptChannelId`](/reference/python/pywui.ipc#pywui-ipc-javascriptchannelid) and [`pywui.ipc.Channel`](/reference/python/pywui.ipc#pywui-ipc-channel)
+- [`pywui.webview.WebviewWindow.eval`](/reference/python/pywui.webview#pywui-webview-webviewwindow-eval)
 
 ### Channels
 
 > Channels are designed to be fast and deliver ordered data. They are used internally for streaming operations such as download progress, child process output, and WebSocket messages.
 
-To use a `channel`, you only need to add the [JavaScriptChannelId](/reference/python/pytauri.ipc#pytauri-ipc-javascriptchannelid) field to the `BaseModel`/`RootModel`, and then use [JavaScriptChannelId.channel_on](/reference/python/pytauri.ipc#pytauri-ipc-javascriptchannelid-channel_on) to get a [Channel](/reference/python/pytauri.ipc#pytauri-ipc-channel) instance.
+To use a `channel`, you only need to add the [JavaScriptChannelId](/reference/python/pywui.ipc#pywui-ipc-javascriptchannelid) field to the `BaseModel`/`RootModel`, and then use [JavaScriptChannelId.channel_on](/reference/python/pywui.ipc#pywui-ipc-javascriptchannelid-channel_on) to get a [Channel](/reference/python/pywui.ipc#pywui-ipc-channel) instance.
 
 ::: info
 `JavaScriptChannelId` itself is a `RootModel`, so you can directly use it as the `body` parameter.
@@ -330,9 +330,9 @@ To use a `channel`, you only need to add the [JavaScriptChannelId](/reference/py
 
 ```python
 from pydantic import RootModel
-from pytauri import Commands
-from pytauri.ipc import Channel, JavaScriptChannelId
-from pytauri.webview import WebviewWindow
+from pywui import Commands
+from pywui.ipc import Channel, JavaScriptChannelId
+from pywui.webview import WebviewWindow
 
 commands = Commands()
 
@@ -350,9 +350,9 @@ async def command(
 ```
 
 ```typescript
-import { pyInvoke } from "tauri-plugin-pytauri-next-api";
+import { pyInvoke } from "pywui";
 import { Channel } from "@tauri-apps/api/core";
-// const { pyInvoke } = window.__TAURI__.pytauri;
+// const { pyInvoke } = window.__TAURI__.pywui;
 // const { Channel } = window.__TAURI__.core;
 
 const channel = new Channel<string>((msg) => console.log(msg));
@@ -362,7 +362,7 @@ await pyInvoke("command", channel);
 
 ### Evaluating JavaScript
 
-You can use [WebviewWindow.eval](/reference/python/pytauri.webview#pytauri-webview-webviewwindow-eval) to evaluate JavaScript code in the frontend.
+You can use [WebviewWindow.eval](/reference/python/pywui.webview#pywui-webview-webviewwindow-eval) to evaluate JavaScript code in the frontend.
 
 ## Event System
 
@@ -370,8 +370,8 @@ Ref:
 
 - <https://tauri.app/develop/calling-frontend/#event-system>
 - <https://tauri.app/develop/calling-rust/#event-system>
-- [`pytauri.Listener`](/reference/python/pytauri#pytauri-listener)
-- [`pytauri.Emitter`](/reference/python/pytauri#pytauri-emitter)
+- [`pywui.Listener`](/reference/python/pywui#pywui-listener)
+- [`pywui.Emitter`](/reference/python/pywui#pywui-emitter)
 
 The event system provides bi-directional communication between the backend (Python or Rust) and your frontend.
 
@@ -383,6 +383,6 @@ Compared to commands, events have no strong type support, their payloads are alw
 
 See:
 
-- [`pytauri.Listener`](/reference/python/pytauri#pytauri-listener), with examples
-- [`pytauri.Emitter`](/reference/python/pytauri#pytauri-emitter), with examples
+- [`pywui.Listener`](/reference/python/pywui#pywui-listener), with examples
+- [`pywui.Emitter`](/reference/python/pywui#pywui-emitter), with examples
 

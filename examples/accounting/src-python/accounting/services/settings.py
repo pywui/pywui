@@ -31,7 +31,9 @@ DEFAULTS: dict[str, tuple[str, set[str] | None, str]] = {
 def get_settings(s: Session) -> dict[str, str]:
     """Every parameter: the saved value, or the default."""
     saved = {r.key: r.value for r in s.exec(select(Setting))}
-    return {k: saved.get(k, default) for k, (default, _allowed, _kind) in DEFAULTS.items()}
+    return {
+        k: saved.get(k, default) for k, (default, _allowed, _kind) in DEFAULTS.items()
+    }
 
 
 def save_settings(s: Session, values: dict[str, str]) -> dict[str, str]:

@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Build the iOS wheels of `pytauri-next-wheel`, the only step that needs Rust. On a Mac.
+"""Build the iOS wheels of `pywui`, the only step that needs Rust. On a Mac.
 
     python scripts/ios/build_host.py [--target aarch64-apple-ios-sim] [--target aarch64-apple-ios]
 
 into `target/ios-wheels/`. They hold what an app without Rust is made of:
 
-- the Python side of `pytauri_wheel`, like the wheels of the other systems;
-- `PytauriHost` (`crates/ios-host`): Tauri, the plugins, `pytauri_wheel.ext_mod`, and the Swift
+- the Python side of `pywui`, like the wheels of the other systems;
+- `PywuiHost` (`crates/ios-host`): Tauri, the plugins, `pywui.ext_mod`, and the Swift
   side of Tauri, in one dynamic library;
 - `crates/ios-host/swift`, compiled with each app by Xcode.
 
-`pytauri-next ios` installs one in the app, then only runs Xcode. It uses the wheels built
-here, and not those of PyPI, when `PYTAURI_NEXT_SRC` is this directory.
+`pywui ios` installs one in the app, then only runs Xcode. It uses the wheels built
+here, and not those of PyPI, when `PYWUI_SRC` is this directory.
 
 Needs Xcode, uv, and Rust with the targets
 (`rustup target add aarch64-apple-ios aarch64-apple-ios-sim`).
@@ -26,16 +26,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [
-    str(ROOT / "python" / "pytauri-next-cli" / "src"),
+    str(ROOT / "python" / "pywui-cli" / "src"),
     str(ROOT / "scripts"),
 ]
 
 from phone_wheel import python_files, write_wheel  # noqa: E402
-from pytauri_next_cli import _ios_python  # noqa: E402
+from pywui_cli import _ios_python  # noqa: E402
 
 HOST = ROOT / "crates" / "ios-host"
 OUT = ROOT / "target" / "ios-wheels"
-PREFIX = "pytauri_wheel/_ios"
+PREFIX = "pywui/_ios"
 
 
 def compile_host(target: _ios_python.Slice) -> bytes:
@@ -52,7 +52,7 @@ def compile_host(target: _ios_python.Slice) -> bytes:
     env.pop("SDKROOT", None)
     cargo = ["cargo", "build", "--locked", "--release", "--target", target.target]
     subprocess.run(cargo, cwd=HOST, env=env, check=True)
-    built = HOST / "target" / target.target / "release" / "libpytauri_host.dylib"
+    built = HOST / "target" / target.target / "release" / "libpywui_host.dylib"
     return built.read_bytes()
 
 
@@ -75,8 +75,8 @@ def main() -> None:
         if args.clean:
             shutil.rmtree(HOST / "target", ignore_errors=True)
         host = {
-            "PytauriHost": library,
-            "PytauriHost.h": (HOST / "include" / "PytauriHost.h").read_bytes(),
+            "PywuiHost": library,
+            "PywuiHost.h": (HOST / "include" / "PywuiHost.h").read_bytes(),
             **{
                 f"swift/{p.name}": p.read_bytes()
                 for p in sorted((HOST / "swift").glob("*.swift"))

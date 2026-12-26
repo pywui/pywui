@@ -8,8 +8,8 @@ import phone
 import pytest
 from phone.poster import poster
 from PIL import Image
-from pytauri_wheel import InvokeException, Manager
-from pytauri_wheel.testing import invoke
+from pywui import InvokeException, Manager
+from pywui.testing import invoke
 
 
 def test_a_computer_has_no_sensors(commands: phone.Commands) -> None:

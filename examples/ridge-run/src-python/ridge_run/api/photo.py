@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from pytauri_wheel import AppHandle, InvokeException, Manager
+from pywui import AppHandle, InvokeException, Manager
 
 from ridge_run.errors import GameError
 from ridge_run.registry import commands

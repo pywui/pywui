@@ -1,20 +1,20 @@
 ---
-name: pytauri-next
-description: Build desktop, Android and iPhone apps with Python and a web frontend using PyTauri Next (pytauri-next, pytauri-next-wheel, pytauri-next-cli, the `pytauri-next` npm package) on Tauri 2, without Rust. Use this skill whenever the user wants to create, extend, debug, test, package or ship a PyTauri / pytauri-next app, a Python desktop or phone app with a React/Vue/Svelte/Solid/Preact/vanilla UI, or asks about the `pytauri-next` command, `app.toml`, `pyInvoke`, Python commands called from JavaScript, events, channels, background tasks, a FastAPI server inside the app, windows, tray, plugins (dialog, fs, updater, store, sql...), hot reload, installers (`.dmg`, `.deb`, AppImage, Windows), auto-updates, or phones with Python (Android: APK, Google Play, `src-android`, Kotlin; iOS: simulator, App Store, `src-ios`, Swift; notifications, background, camera, GPS, sensors), even if they only say "Tauri with Python", "an Electron alternative in Python" or "a mobile app in Python".
+name: pywui
+description: Build desktop, Android and iPhone apps with Python and a web frontend using Pywui (pywui, pywui, pywui-cli, the `pywui` npm package) on Tauri 2, without Rust. Use this skill whenever the user wants to create, extend, debug, test, package or ship a Pywui / pywui app, a Python desktop or phone app with a React/Vue/Svelte/Solid/Preact/vanilla UI, or asks about the `pywui` command, `app.toml`, `pyInvoke`, Python commands called from JavaScript, events, channels, background tasks, a FastAPI server inside the app, windows, tray, plugins (dialog, fs, updater, store, sql...), hot reload, installers (`.dmg`, `.deb`, AppImage, Windows), auto-updates, or phones with Python (Android: APK, Google Play, `src-android`, Kotlin; iOS: simulator, App Store, `src-ios`, Swift; notifications, background, camera, GPS, sensors), even if they only say "Tauri with Python", "an Electron alternative in Python" or "a mobile app in Python".
 ---
 
-# PyTauri Next
+# Pywui
 
-PyTauri Next runs a web frontend in the system webview (Tauri 2) and your app logic in
+Pywui runs a web frontend in the system webview (Tauri 2) and your app logic in
 **Python, in the same process**: the frontend calls Python functions ("commands") with
 `pyInvoke`, Python pushes data back with events and channels. Users install it with
-`pip`/`uv`; **no Rust toolchain** is needed. Docs: <https://pytauri-next.vercel.app/>.
+`pip`/`uv`; **no Rust toolchain** is needed. Docs: <https://pywui.dev/>.
 
 | Package | Role |
 |---|---|
-| `pytauri-next-wheel` (PyPI) | precompiled runtime; brings `pytauri-next` (the Python API) |
-| `pytauri-next-cli` (PyPI) | the `pytauri-next` command: new, dev, build, add... |
-| `pytauri-next` (npm) | frontend API: `pyInvoke`, `pyInvokeBinary`, `Channel`, `listen`, `pytauri-next/<plugin>` |
+| `pywui` (PyPI) | precompiled runtime; brings `pywui` (the Python API) |
+| `pywui-cli` (PyPI) | the `pywui` command: new, dev, build, add... |
+| `pywui` (npm) | frontend API: `pyInvoke`, `pyInvokeBinary`, `Channel`, `listen`, `pywui/<plugin>` |
 
 Requirements: Python ≥ 3.10, [uv](https://docs.astral.sh/uv/), Node.js. On Linux:
 `libwebkit2gtk-4.1-0 libgtk-3-0`. Windows needs WebView2 (preinstalled on 10/11).
@@ -26,7 +26,7 @@ Requirements: Python ≥ 3.10, [uv](https://docs.astral.sh/uv/), Node.js. On Lin
 New project (frontend scaffolded by create-vite, Python app added):
 
 ```bash
-uvx pytauri-next-cli new my-app -t react-ts -m npm -y
+uvx pywui-cli new my-app -t react-ts -m npm -y
 cd my-app && npm install && uv sync
 ```
 
@@ -34,7 +34,7 @@ Templates: `vanilla react vue svelte solid preact`, each also `-ts`. Managers: `
 yarn bun`. `-y` skips the questions: pass it when running non-interactively, otherwise
 the command waits for input.
 
-Existing web frontend: run `uvx pytauri-next-cli init --ci` in it (options
+Existing web frontend: run `uvx pywui-cli init --ci` in it (options
 `--frontend-dist`, `--dev-url`, `--before-dev-command`, `--before-build-command`).
 
 ### 2. Know the layout
@@ -45,7 +45,7 @@ my-app/
 │   ├── src/shell.ts         # the pages (`pages`, `onPage`): sidebar on a computer, tabs on a phone
 │   ├── src/style.css        # or index.css / app.css: both shapes, `[data-platform="ios"]`, dark mode
 │   └── src/client/          # GENERATED typed client of the commands: do not edit
-├── pyproject.toml           # Python project + [tool.pytauri-next]
+├── pyproject.toml           # Python project + [tool.pywui]
 └── src-python/my_app/       # the Python package (like src-tauri/)
     ├── __init__.py          # commands, background tasks, main()
     ├── app.toml             # app config: windows, build commands, plugins, bundle
@@ -58,7 +58,7 @@ my-app/
 another layout or the project already has one: small apps keep everything in
 `__init__.py`; past a handful of commands, or with a database, split into `app.py`
 (wiring), `registry.py` (`commands = Commands()`), `api/` (thin commands, one module per
-domain), `services/` (business rules, no `pytauri_wheel` import), `models.py`, `db.py`,
+domain), `services/` (business rules, no `pywui` import), `models.py`, `db.py`,
 `errors.py`, and mirror the domains in `tests/`. Keep files around 150 lines, one job
 each, frontend included. Layout, dependency rule, naming and
 "where does it go": `references/architecture.md`.
@@ -68,7 +68,7 @@ each, frontend included. Layout, dependency rule, naming and
 ```python
 # src-python/my_app/__init__.py
 from pydantic import BaseModel
-from pytauri_wheel import AppHandle, Commands, Emitter, run
+from pywui import AppHandle, Commands, Emitter, run
 
 commands = Commands()   # module level, in the package next to app.toml
 
@@ -97,9 +97,9 @@ def main() -> int:
 
 Rules that matter (each one is a common source of bugs):
 
-- Import `Commands` and `run` from **`pytauri_wheel`**. Its `Commands()` finds
+- Import `Commands` and `run` from **`pywui`**. Its `Commands()` finds
   `app.toml` next to the calling module, installs the Python plugins enabled there and
-  records types for the TypeScript client. `pytauri.Commands` does none of that.
+  records types for the TypeScript client. `pywui.Commands` does none of that.
 - The payload parameter must be named **`body`**; annotate it with a Pydantic model
   (or `RootModel[int]`, `bytes`...). Other parameters are injected **by name**:
   `app_handle: AppHandle`, `webview_window: WebviewWindow`, `headers`, or any name
@@ -110,7 +110,7 @@ Rules that matter (each one is a common source of bugs):
   server shares one asyncio loop: a `time.sleep`, `requests.get` or long computation
   inside `async def` freezes all of them. Blocking work goes in a plain `def` command
   (worker thread) or `await anyio.to_thread.run_sync(fn)`; async I/O uses `await`.
-  In `pytauri-next dev`, a warning "the event loop has been blocked" names the line.
+  In `pywui dev`, a warning "the event loop has been blocked" names the line.
 - Where code goes: `lifespan=` (async context manager) opens and closes resources (DB,
   HTTP client) around the whole run; `background=[...]` runs loops and servers
   (FastAPI/uvicorn), cancelled on exit; `setup=` runs once windows exist (tray, menus,
@@ -133,7 +133,7 @@ Prefer the generated typed client (kept in sync by `dev`, `build`, `gen-ts`):
 
 ```ts
 import * as api from "./client/apiClient";
-import { Channel, listen } from "pytauri-next";
+import { Channel, listen } from "pywui";
 
 const msg = await api.greet({ name: "Ada" });            // typed from the Pydantic model
 await api.count(new Channel<number>((n) => setN(n)));    // streaming channel
@@ -142,21 +142,21 @@ const unlisten = await listen<{ time: string }>("tick", (e) => setTime(e.payload
 // await on("tick", (e) => setTime(e.payload.time));
 ```
 
-Untyped equivalent: `pyInvoke<string>("greet", { name: "Ada" })` from `"pytauri-next"`.
-Import everything frontend-side from `pytauri-next` and `pytauri-next/<module>`
+Untyped equivalent: `pyInvoke<string>("greet", { name: "Ada" })` from `"pywui"`.
+Import everything frontend-side from `pywui` and `pywui/<module>`
 (`/window`, `/dialog`, `/fs`...), not from `@tauri-apps/*`, so versions stay matched.
 
 ### 5. Add features with plugins
 
 ```bash
-uv run pytauri-next add dialog      # writes [plugins.dialog] in app.toml
+uv run pywui add dialog      # writes [plugins.dialog] in app.toml
 ```
 
 Each `[plugins.<name>]` table enables a plugin, grants its default permissions and
 passes its keys as config. Native: `dialog notification fs opener clipboard-manager
 http shell os process updater autostart deep-link global-shortcut window-state
 positioner upload websocket persisted-scope single-instance`. Python: `store sql log keyring`
-(`keyring` needs `uv add "pytauri-next[keyring]"`). Commands of Python plugins appear in
+(`keyring` needs `uv add "pywui[keyring]"`). Commands of Python plugins appear in
 the client (`api.storeGet`, `api.sqlSelect`...). Usage of each, and writing your own:
 `references/plugins.md`.
 
@@ -165,7 +165,7 @@ Only add a plugin the task needs: each one widens what the frontend may do.
 ### 6. Run in development
 
 ```bash
-uv run pytauri-next dev           # dev server + app, hot reload
+uv run pywui dev           # dev server + app, hot reload
 ```
 
 Saving a file updates the running app: only the changed code runs again, in every module that uses it, and the state is kept.
@@ -176,8 +176,8 @@ terminal, and on a red screen over the app. **To run it as an agent (background,
 ### 7. Build and ship
 
 ```bash
-uv run pytauri-next icon logo.png   # all icon sizes from one square PNG (1024px)
-uv run pytauri-next build           # frontend, target/wheels/*.whl, target/bundle/*
+uv run pywui icon logo.png   # all icon sizes from one square PNG (1024px)
+uv run pywui build           # frontend, target/wheels/*.whl, target/bundle/*
 ```
 
 Bundles embed Python, so users need nothing installed: macOS `app,dmg`; Linux
@@ -193,13 +193,13 @@ The same project runs on phones, with Python on the phone: no Rust, no Kotlin fo
 `app.toml`, and Tauri's own Android API must not be used. **And `references/ios.md` for iPhones** (on a Mac with Xcode).
 
 ```bash
-uv run pytauri-next info                  # is the SDK, Java and a device there?
-uv run pytauri-next android dev           # hot reload on the device
-uv run pytauri-next android build --apk   # after `android keystore`, once
-uv run pytauri-next ios dev               # in the iPhone simulator
+uv run pywui info                  # is the SDK, Java and a device there?
+uv run pywui android dev           # hot reload on the device
+uv run pywui android build --apk   # after `android keystore`, once
+uv run pywui ios dev               # in the iPhone simulator
 ```
 
-`pytauri_wheel` has `notifications`, `background` (services, periodic tasks), `device`, `sensors`, `location`, `camera`,
+`pywui` has `notifications`, `background` (services, periodic tasks), `device`, `sensors`, `location`, `camera`,
 `biometric`, and `data_dir()`. Each one needs its `[plugins.x]` table.
 
 ### 9. Test
@@ -211,20 +211,20 @@ Test commands without a window with pytest (`references/python-api.md`, "Testing
 import pytest
 from my_app import commands as app_commands
 
-pytest_plugins = ["pytauri_wheel.testing"]
+pytest_plugins = ["pywui.testing"]
 
 @pytest.fixture
 def commands():
     return app_commands
 
 # tests/test_commands.py
-from pytauri_wheel.testing import invoke
+from pywui.testing import invoke
 
 def test_greet(commands):
     assert invoke(commands, "greet", {"name": "Ada"}) == "Hello, Ada!"
 ```
 
-`uv run pytauri-next test` runs them. `pytauri-next build --smoke driver.py` checks the
+`uv run pywui test` runs them. `pywui build --smoke driver.py` checks the
 bundled macOS app with an e2e driver.
 
 ## Verify your work
@@ -233,13 +233,13 @@ You usually cannot see the window, so check what can be checked headlessly:
 
 1. `uv run python -c "import my_app"`: the package imports (syntax, imports, plugin
    names in `app.toml`; unknown plugins raise here).
-2. `uv run pytauri-next test`: the commands behave (write tests for the ones you add).
-3. `uv run pytauri-next gen-ts` then `npx tsc --noEmit` (or `npm run build`): the
+2. `uv run pywui test`: the commands behave (write tests for the ones you add).
+3. `uv run pywui gen-ts` then `npx tsc --noEmit` (or `npm run build`): the
    frontend matches the commands' types.
-4. `uv run pytauri-next inspect`: resolved config, windows, plugins, capabilities (a new
+4. `uv run pywui inspect`: resolved config, windows, plugins, capabilities (a new
    window must appear in one).
-5. `uv run pytauri-next info`: environment, versions, missing build tools.
-6. Tell the user to run `uv run pytauri-next dev` to try the UI, and what to click.
+5. `uv run pywui info`: environment, versions, missing build tools.
+6. Tell the user to run `uv run pywui dev` to try the UI, and what to click.
 
 ## Reference files
 
@@ -248,9 +248,9 @@ You usually cannot see the window, so check what can be checked headlessly:
 | `references/architecture.md` | organizing the Python package: layers, files, naming, where new code goes |
 | `references/python-api.md` | commands, channels, events, concurrency (long commands, background, lifespan, FastAPI), state, windows, tray/menus, exit and errors, tests |
 | `references/plugins.md` | using a built-in plugin, store/sql/log/keyring, writing a plugin |
-| `references/config.md` | editing `app.toml`, capabilities, `[tool.pytauri-next]` |
+| `references/config.md` | editing `app.toml`, capabilities, `[tool.pywui]` |
 | `references/distribute.md` | building installers, icons, signing, updates, CI |
 | `references/android.md` | anything about Android or phones: features, services, packages, Kotlin, release, errors |
 | `references/ios.md` | iPhone and iPad: simulator, settings, permissions, Swift, App Store, errors |
 | `references/dev.md` | running `dev` yourself: background, keys, what each log line means, screenshots |
-| `references/cli.md` | exact flags of every `pytauri-next` command |
+| `references/cli.md` | exact flags of every `pywui` command |

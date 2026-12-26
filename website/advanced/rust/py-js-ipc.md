@@ -10,13 +10,13 @@
 
 ---
 
-The Python IPC API follows the command model of the Rust `tauri` crate. You can use it through [`pytauri.Commands`](/reference/python/pytauri#pytauri-commands).
+The Python IPC API follows the command model of the Rust `tauri` crate. You can use it through [`pywui.Commands`](/reference/python/pywui#pywui-commands).
 
 This tutorial will demonstrate how to use the Python IPC API by rewriting the `fn greet` command in `src-tauri/src/lib.rs` in Python.
 
 ## Enable the IPC permission
 
-Python IPC is implemented by the `tauri-plugin-pytauri-next` crate (library name `tauri_plugin_pytauri`, plugin identifier `pytauri-next`).
+Python IPC is implemented by the `pywui-ipc` crate (library name `pywui_ipc`, plugin identifier `pywui`).
 You need to add it to the dependencies so that you can enable its permission in your capabilities.
 
 ```toml [src-tauri/Cargo.toml]
@@ -24,19 +24,19 @@ You need to add it to the dependencies so that you can enable its permission in 
 
 [dependencies]
 # ...
-tauri-plugin-pytauri = { package = "tauri-plugin-pytauri-next", version = "0.9" }
+pywui-ipc = { package = "pywui-ipc", version = "0.9" }
 ```
 
-1. Keep the same version as the `pytauri-next` crate. This is the version at the time of writing this tutorial; there may be a newer one when you use it.
+1. Keep the same version as the `pywui` crate. This is the version at the time of writing this tutorial; there may be a newer one when you use it.
 
-Add the `pytauri-next:default` permission (it allows the `plugin:pytauri-next|pyfunc` command used by `pyInvoke`), see <https://tauri.app/security/capabilities/>:
+Add the `pywui:default` permission (it allows the `plugin:pywui|pyfunc` command used by `pyInvoke`), see <https://tauri.app/security/capabilities/>:
 
 ```json [src-tauri/capabilities/default.json]
 {
     // ...
     "permissions": [
         // ...
-        "pytauri-next:default"
+        "pywui:default"
     ]
 }
 ```
@@ -45,7 +45,7 @@ Add the `pytauri-next:default` permission (it allows the `plugin:pytauri-next|py
 
 ### install dependencies
 
-PyTauri Next relies on [pydantic](https://github.com/pydantic/pydantic) for serialization and validation, and on [anyio](https://github.com/agronholm/anyio) for `asyncio`/`trio` support.
+Pywui relies on [pydantic](https://github.com/pydantic/pydantic) for serialization and validation, and on [anyio](https://github.com/agronholm/anyio) for `asyncio`/`trio` support.
 
 Therefore, you need to install these dependencies:
 
@@ -81,7 +81,7 @@ import sys
 
 from anyio.from_thread import start_blocking_portal
 from pydantic import BaseModel
-from pytauri import (
+from pywui import (
     Commands,
     builder_factory,
     context_factory,
@@ -121,9 +121,9 @@ def main() -> int:
 
 ## IPC in JavaScript
 
-The npm package `tauri-plugin-pytauri-next-api` provides `pyInvoke`, which works like the [`invoke`](https://tauri.app/reference/javascript/api/namespacecore/#invoke) function of `@tauri-apps/api/core`.
+The npm package `pywui` provides `pyInvoke`, which works like the [`invoke`](https://tauri.app/reference/javascript/api/namespacecore/#invoke) function of `@tauri-apps/api/core`.
 
-First, install it: `pnpm add tauri-plugin-pytauri-next-api`.
+First, install it: `pnpm add pywui`.
 
 Now, you can invoke the command from your JavaScript code:
 

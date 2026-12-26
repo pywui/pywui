@@ -1,4 +1,4 @@
-package pytauri.notification
+package pywui.notification
 
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -11,12 +11,14 @@ import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import org.json.JSONObject
-import pytauri.Call
-import pytauri.Command
-import pytauri.Plugin
-import pytauri.notificationIcon
+import pywui.Call
+import pywui.Command
+import pywui.Plugin
+import pywui.notificationIcon
 
-private const val OPENED = "pytauri.notification"
+private const val OPENED = "pywui.notification"
+/** Of a notification shown before the update of an app to Pywui 0.10. */
+private const val OPENED_BEFORE = "pytauri.notification"
 
 private fun show(context: Context, spec: JSONObject) {
   val manager = context.getSystemService(NotificationManager::class.java)
@@ -63,12 +65,12 @@ private fun show(context: Context, spec: JSONObject) {
 }
 
 /** Shows a notification planned for later. */
-class LaterReceiver : BroadcastReceiver() {
+open class LaterReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) =
     show(context, JSONObject(intent.getStringExtra("spec")!!))
 }
 
-/** `pytauri_wheel.notifications` */
+/** `pywui.notifications` */
 class NotificationPlugin : Plugin() {
   private var opened: Call? = null
 
@@ -109,8 +111,9 @@ class NotificationPlugin : Plugin() {
 
   override fun onNewIntent(intent: Intent) {
     val call = opened ?: return
-    val json = intent.getStringExtra(OPENED) ?: return
+    val json = intent.getStringExtra(OPENED) ?: intent.getStringExtra(OPENED_BEFORE) ?: return
     intent.removeExtra(OPENED)
+    intent.removeExtra(OPENED_BEFORE)
     call.send(JSONObject(json))
   }
 }

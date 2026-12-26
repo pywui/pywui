@@ -8,13 +8,13 @@ from typing import (
 
 from typing_extensions import Self
 
-from pytauri.ffi._ext_mod import pytauri_mod
+from pywui_core.ffi._ext_mod import pywui_mod
 
 __all__ = [
     "Image",
 ]
 
-_image_mod = pytauri_mod.image
+_image_mod = pywui_mod.image
 
 if TYPE_CHECKING:
 

@@ -1,6 +1,6 @@
 """Wiring: the commands, the door for agents, and the window."""
 
-from pytauri_wheel import run
+from pywui import run
 
 from scene_viewer.api import agent, commands
 

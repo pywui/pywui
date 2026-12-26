@@ -7,8 +7,8 @@ import mimetypes
 from pathlib import Path
 from typing import Any
 
-from pytauri_wheel import InvokeException
-from pytauri_wheel.android import AndroidPlugin, AndroidPluginError
+from pywui import InvokeException
+from pywui.android import AndroidPlugin, AndroidPluginError
 
 _media = AndroidPlugin("media")
 

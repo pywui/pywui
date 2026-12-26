@@ -1,6 +1,6 @@
 """Shutdown of a real app: exit codes, cleanup order, no hang, signals.
 
-Needs a graphical session: `PYTAURI_DESKTOP_TESTS=1 uv run pytest tests/test_lifecycle.py`.
+Needs a graphical session: `PYWUI_DESKTOP_TESTS=1 uv run pytest tests/test_lifecycle.py`.
 """
 
 import os
@@ -13,8 +13,8 @@ from pathlib import Path
 import pytest
 
 pytestmark = pytest.mark.skipif(
-    os.environ.get("PYTAURI_DESKTOP_TESTS") != "1",
-    reason="set PYTAURI_DESKTOP_TESTS=1 (needs a graphical session)",
+    os.environ.get("PYWUI_DESKTOP_TESTS") != "1",
+    reason="set PYWUI_DESKTOP_TESTS=1 (needs a graphical session)",
 )
 
 APP = Path(__file__).parent / "lifecycle_app" / "app.py"

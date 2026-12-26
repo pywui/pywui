@@ -8,5 +8,5 @@ permissions = [
   # the title bar region (macOS overlay): drag it, and double-click to maximize
   "core:window:allow-start-dragging",
   "core:window:allow-toggle-maximize",
-  "pytauri-next:default",
+  "pywui:default",
 ]

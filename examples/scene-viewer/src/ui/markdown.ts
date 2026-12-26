@@ -1,6 +1,6 @@
 // Markdown to elements of the page. What an agent writes never becomes HTML: each piece is
 // made here, and its HTML is shown as text.
-import { openUrl } from "pytauri-next/opener";
+import { openUrl } from "pywui/opener";
 import { lexer, type Token, type Tokens } from "marked";
 import { h } from "./dom";
 

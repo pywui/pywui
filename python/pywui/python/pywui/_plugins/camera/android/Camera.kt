@@ -1,4 +1,4 @@
-package pytauri.camera
+package pywui.camera
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -8,12 +8,12 @@ import android.content.pm.PackageManager
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
 import java.io.File
-import pytauri.Call
-import pytauri.Command
-import pytauri.Plugin
-import pytauri.PluginException
+import pywui.Call
+import pywui.Command
+import pywui.Plugin
+import pywui.PluginException
 
-/** `pytauri_wheel.camera`: the camera app of the phone, so no permission is needed. */
+/** `pywui.camera`: the camera app of the phone, so no permission is needed. */
 class CameraPlugin : Plugin() {
   /** Whether a picture (or a video) was written to `path`; false if the user gave up. */
   @Command

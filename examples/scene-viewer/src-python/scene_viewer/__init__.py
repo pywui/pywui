@@ -1,6 +1,6 @@
-"""Scene Viewer: a 3D model in WebGPU, prepared by Python (pytauri-next example).
+"""Scene Viewer: a 3D model in WebGPU, prepared by Python (pywui example).
 
-Layers: `services` (conversion and video, plain Python), `api` (pytauri commands),
+Layers: `services` (conversion and video, plain Python), `api` (pywui commands),
 `registry` (the commands), `app` (wiring). The entry point is `app.main`.
 """
 

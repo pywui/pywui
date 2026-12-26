@@ -1,10 +1,10 @@
-<p align="center"><img src="https://pytauri-next.vercel.app/assets/logo.svg" width="96" alt="PyTauri Next logo"></p>
+<p align="center"><img src="https://pywui.dev/assets/logo.svg" width="96" alt="Pywui logo"></p>
 
 # Scene Viewer
 
-📖 Documentation: <https://pytauri-next.vercel.app/guide/3d-webgpu>
+📖 Documentation: <https://pywui.dev/guide/3d-webgpu>
 
-A [pytauri-next](https://github.com/tsiresymila1/pytauri) example: a viewer for architects.
+A [pywui](https://github.com/pywui/pywui) example: a viewer for architects.
 **Python** opens the building and measures it, **WebGPU** shows it.
 
 - **Open an IFC file** (BIM: ArchiCAD, Revit, Allplan...), a **Datasmith export**
@@ -68,7 +68,7 @@ needs a decompressor, which is an extra:
 uv sync --extra datasmith
 ```
 
-It is [pyooz](https://pypi.org/project/pyooz/), under the **GPLv3**, and `pytauri-next build`
+It is [pyooz](https://pypi.org/project/pyooz/), under the **GPLv3**, and `pywui build`
 does not put extras in the app. To distribute an app that reads Datasmith, move `pyooz` to
 `dependencies`; the app is then under the terms of the GPLv3 too.
 
@@ -163,7 +163,7 @@ are measured by flat pieces: their area is too small. Check before you order any
 ```bash
 npm install
 uv sync
-uv run pytauri-next dev
+uv run pywui dev
 ```
 
 On Linux ARM, `ifcopenshell` needs glibc 2.38 (Ubuntu 24.04 or later).
@@ -222,10 +222,10 @@ src/
 ## Test
 
 ```bash
-uv run pytauri-next test                         # quantities, sun, conversion, video
+uv run pywui test                         # quantities, sun, conversion, video
 npm run build -- --outDir src-python/scene_viewer/frontend --emptyOutDir
 uv run python e2e/drive.py scene_viewer          # the real app: select, measure, cut, walk, film
-uv run pytauri-next build --smoke e2e/drive.py   # the same on the bundled app (macOS)
+uv run pywui build --smoke e2e/drive.py   # the same on the bundled app (macOS)
 ```
 
 Credits: [src/assets](src/assets/README.md).

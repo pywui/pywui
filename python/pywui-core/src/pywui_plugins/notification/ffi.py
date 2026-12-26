@@ -8,13 +8,13 @@
 from types import ModuleType
 from typing import TYPE_CHECKING, final
 
-from pytauri import ImplManager
-from pytauri.plugin import Plugin
+from pywui_core import ImplManager
+from pywui_core.plugin import Plugin
 from typing_extensions import TypeAlias, TypedDict, Unpack
 
-from pytauri_plugins import (
+from pywui_plugins import (
     PLUGIN_NOTIFICATION,
-    _pytauri_plugins_mod,  # pyright: ignore[reportPrivateUsage]
+    _pywui_plugins_mod,  # pyright: ignore[reportPrivateUsage]
 )
 
 __all__ = [
@@ -26,10 +26,10 @@ __all__ = [
 ]
 
 if PLUGIN_NOTIFICATION:
-    _notification_mod: ModuleType = _pytauri_plugins_mod.notification
+    _notification_mod: ModuleType = _pywui_plugins_mod.notification
 else:
     raise ImportError(
-        "Enable the `plugin-notification` feature for `pytauri` crate to use this plugin."
+        "Enable the `plugin-notification` feature for `pywui` crate to use this plugin."
     )
 
 

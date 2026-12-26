@@ -254,7 +254,7 @@ impl AppHandle {
 }
 
 /// This error indicates that the app was not initialized using [crate::ext_mod::App::try_build],
-/// i.e. it was not created by pytauri.
+/// i.e. it was not created by pywui.
 #[derive(Debug)]
 pub struct PyAppHandleStateError;
 
@@ -262,7 +262,7 @@ impl Display for PyAppHandleStateError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
             f,
-            "Failed to get `PyAppHandle` from state, maybe this app was not created by pytauri"
+            "Failed to get `PyAppHandle` from state, maybe this app was not created by pywui"
         )
     }
 }

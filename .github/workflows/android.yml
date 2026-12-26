@@ -1,6 +1,6 @@
 name: Android
 
-# The Android wheels of pytauri-next-wheel, then `pytauri-next new` -> `android build` with
+# The Android wheels of pywui, then `pywui new` -> `android build` with
 # them on each OS, without Rust, and the app started in an emulator.
 
 on:
@@ -8,18 +8,18 @@ on:
   push:
     branches: [main]
     paths:
-      - "python/pytauri-next-cli/**"
-      - "python/pytauri-wheel/**"
-      - "python/pytauri/src/**"
+      - "python/pywui-cli/**"
+      - "python/pywui/**"
+      - "python/pywui/src/**"
       - "crates/**"
       - "scripts/android/build_host.py"
       - ".github/e2e/**"
       - ".github/workflows/android.yml"
   pull_request:
     paths:
-      - "python/pytauri-next-cli/**"
-      - "python/pytauri-wheel/**"
-      - "python/pytauri/src/**"
+      - "python/pywui-cli/**"
+      - "python/pywui/**"
+      - "python/pywui/src/**"
       - "crates/**"
       - "scripts/android/build_host.py"
       - ".github/e2e/**"
@@ -31,8 +31,8 @@ defaults:
 
 env:
   # the wheels of this checkout, not those of PyPI
-  PYTAURI_NEXT_SRC: ${{ github.workspace }}
-  CLI: ${{ github.workspace }}/python/pytauri-next-cli
+  PYWUI_SRC: ${{ github.workspace }}
+  CLI: ${{ github.workspace }}/python/pywui-cli
   # `uv run` would put the published wheel back
   UV_NO_SYNC: "1"
 
@@ -82,7 +82,7 @@ jobs:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('python/pytauri-next-cli/src/pytauri_next_cli/templates/android-project/**') }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('python/pywui-cli/src/pywui_cli/templates/android-project/**') }}
           restore-keys: gradle-${{ runner.os }}-
 
       - name: Remove Rust and the NDK
@@ -100,34 +100,34 @@ jobs:
       - name: Create a project
         working-directory: ${{ runner.temp }}
         run: |
-          uvx --from "$CLI" pytauri-next new app -m npm -t vanilla-ts --identifier com.example.app -y
+          uvx --from "$CLI" pywui new app -m npm -t vanilla-ts --identifier com.example.app -y
           cd app && npm install
           # before a release, the versions the template asks for are not on PyPI yet
-          sed -i.bak -e 's/"pytauri-next-wheel >= [0-9.]*"/"pytauri-next-wheel"/' -e 's/^dev = .*/dev = ["pytauri-next-cli"]/' pyproject.toml
+          sed -i.bak -e 's/"pywui >= [0-9.]*"/"pywui"/' -e 's/^dev = .*/dev = ["pywui-cli"]/' pyproject.toml
           uv sync
           # this checkout, for the computer too: only the Python side, `gen-ts` imports the app
-          site=$(uv run python -c "import pytauri_wheel, pathlib; print(pathlib.Path(pytauri_wheel.__file__).parent.as_posix())")
-          cp -R "$PYTAURI_NEXT_SRC"/python/pytauri-wheel/python/pytauri_wheel/. "$site"/
+          site=$(uv run python -c "import pywui, pathlib; print(pathlib.Path(pywui.__file__).parent.as_posix())")
+          cp -R "$PYWUI_SRC"/python/pywui/python/pywui/. "$site"/
           uv run python - <<'EOF'
           import os, pathlib, sys, tomllib
           from importlib.metadata import distribution
-          group = "pytauri_next.plugins"
-          project = pathlib.Path(os.environ["PYTAURI_NEXT_SRC"], "python/pytauri-wheel/pyproject.toml")
+          group = "pywui.plugins"
+          project = pathlib.Path(os.environ["PYWUI_SRC"], "python/pywui/pyproject.toml")
           plugins = tomllib.loads(project.read_text("utf-8"))["project"]["entry-points"][group]
-          path = next(f for f in distribution("pytauri-next-wheel").files if f.name == "entry_points.txt").locate()
+          path = next(f for f in distribution("pywui").files if f.name == "entry_points.txt").locate()
           text = pathlib.Path(path).read_text("utf-8").split(f"[{group}]")[0]
           pathlib.Path(path).write_text(text + f"\n[{group}]\n" + "".join(f"{k} = {v}\n" for k, v in plugins.items()), "utf-8")
           EOF
-          cp "$PYTAURI_NEXT_SRC/.github/e2e/android_app.py" src-python/app/__init__.py
+          cp "$PYWUI_SRC/.github/e2e/android_app.py" src-python/app/__init__.py
           printf '\n[plugins.%s]\n' background device notification sensors >> src-python/app/app.toml
           echo 'document.body.textContent = "ready"; import("./client/apiClient").then((api) => api.greet({ name: "CI" }));' > src/main.ts
 
       - name: Build a signed release, for both architectures
         working-directory: ${{ runner.temp }}/app
         run: |
-          uv run --with "$CLI" pytauri-next android keystore "$PWD/app.keystore"
+          uv run --with "$CLI" pywui android keystore "$PWD/app.keystore"
           set -a; . "$PWD/app.env"; set +a
-          build() { uv run --with "$CLI" pytauri-next android build --target aarch64 --target x86_64; }
+          build() { uv run --with "$CLI" pywui android build --target aarch64 --target x86_64; }
           build || { sleep 90; build; } || { sleep 180; build; }
           jarsigner -verify src-android/app/build/outputs/bundle/*/*.aab | grep "jar verified"
 
@@ -148,17 +148,17 @@ jobs:
           target: default
           working-directory: ${{ runner.temp }}/app
           script: |
-            uv run --with "$CLI" pytauri-next android run --release --no-logs
-            bash "$PYTAURI_NEXT_SRC/.github/e2e/android.sh"
-            python3 "$PYTAURI_NEXT_SRC/.github/e2e/dev_session.py" android
+            uv run --with "$CLI" pywui android run --release --no-logs
+            bash "$PYWUI_SRC/.github/e2e/android.sh"
+            python3 "$PYWUI_SRC/.github/e2e/dev_session.py" android
 
-      - name: Develop on this computer, with `pytauri-next dev`
+      - name: Develop on this computer, with `pywui dev`
         if: runner.os != 'macOS'
         working-directory: ${{ runner.temp }}/app
         timeout-minutes: 10
         run: |
           if [ "$RUNNER_OS" = Linux ]; then sudo apt-get install -y xvfb >/dev/null; run="dbus-run-session -- xvfb-run -a"; fi  # WebKitGTK waits 25 s for a bus
-          ${run:-} python "$PYTAURI_NEXT_SRC/.github/e2e/dev_session.py" desktop
+          ${run:-} python "$PYWUI_SRC/.github/e2e/dev_session.py" desktop
 
       - uses: actions/upload-artifact@v4
         if: always() && runner.os == 'Linux'

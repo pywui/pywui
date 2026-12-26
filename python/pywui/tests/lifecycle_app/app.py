@@ -8,8 +8,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import anyio
-from pytauri_wheel import AppHandle, run
-from pytauri_wheel.lib import Commands
+from pywui import AppHandle, run
+from pywui.lib import Commands
 
 MODE = os.environ["MODE"]
 commands = Commands(Path(__file__).parent)

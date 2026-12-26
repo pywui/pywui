@@ -12,14 +12,14 @@ Make sure you have installed `Rust`, `Python`, `uv`, `Node.js`, `pnpm`, `tauri-c
 
 Also, you need `bash`. If you are on Windows, you can use [Git for Windows](https://gitforwindows.org/).
 
-Fork the pytauri repository on GitHub.
+Fork the pywui repository on GitHub.
 
 ```bash
 #!/bin/bash
 
 # clone your fork locally
-git clone git@github.com:your_name_here/pytauri.git
-cd pytauri
+git clone git@github.com:your_name_here/pywui.git
+cd pywui
 # create a branch for local development
 git checkout -b branch-name
 
@@ -229,12 +229,12 @@ publish workflow (`publish-py.yml`, `publish-rs.yml`, `publish-js.yml`):
 2. tag and push:
 
     ```bash
-    python scripts/tag-release.py pytauri-next-wheel --push fork        # py/pytauri-next-wheel/v0.9.7
-    python scripts/tag-release.py pytauri-next --kind js --push fork    # js/pytauri-next/v0.1.0 (npm)
+    python scripts/tag-release.py pywui --push fork        # py/pywui/v0.9.7
+    python scripts/tag-release.py pywui --kind js --push fork    # js/pywui/v0.1.0 (npm)
     ```
 
 `publish-py.yml` checks that the tag matches the version, builds (the abi3 wheels of
-`pytauri-next-wheel` on 6 platforms, macOS arm64 cross-compiled on the Intel runner;
+`pywui` on 6 platforms, macOS arm64 cross-compiled on the Intel runner;
 one build for pure Python packages), publishes to PyPI and drafts a GitHub release.
 To try it without publishing, run it manually with `publish: false`.
 
@@ -244,7 +244,7 @@ To try it without publishing, run it manually with `publish: false`.
 | `publish-rs.yml` | `CARGO_REGISTRY_TOKEN` (crates.io API token) |
 | `publish-js.yml` | `NODE_AUTH_TOKEN` (npm *automation* or granular token: it skips 2FA) |
 
-Release dependencies first: `pytauri-next-core` before `tauri-plugin-pytauri-next` and
-`pytauri-next`; `pytauri-next` before a `pytauri-next-wheel` or `pytauri-next-cli` that
+Release dependencies first: `pywui-core` before `pywui-ipc` and
+`pywui`; `pywui` before a `pywui` or `pywui-cli` that
 requires its new version.
 

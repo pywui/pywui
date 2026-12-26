@@ -1,5 +1,5 @@
 // The window fills the screen, or not. A phone has no windows: there, nothing to do.
-import { getCurrentWindow } from "pytauri-next/window";
+import { getCurrentWindow } from "pywui/window";
 import { PHONE } from "./layout";
 
 export async function toggleFullscreen() {

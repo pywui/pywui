@@ -1,10 +1,10 @@
-package pytauri.host
+package pywui.host
 
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import java.io.File
 import org.json.JSONObject
-import pytauri.HostActivity
+import pywui.HostActivity
 
 /** The bars of Android are those of the app that starts, else white or black for our page. */
 class MainActivity : HostActivity() {
@@ -22,7 +22,7 @@ class MainActivity : HostActivity() {
 
   override val edgeToEdge get() = session?.optBoolean("edge_to_edge") ?: false
 
-  /** `[tool.pytauri-next.android]` of the project; its code may change them later. */
+  /** `[tool.pywui.android]` of the project; its code may change them later. */
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     val app = session ?: return

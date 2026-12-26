@@ -7,7 +7,6 @@ Run: PYTHONPATH=src-python uv run --with pytest --with sqlmodel --with pydantic 
 from pathlib import Path
 
 import pytest
-
 from accounting import db
 from accounting.chart import CHART
 from accounting.services.closing import close_year
@@ -15,7 +14,7 @@ from accounting.services.journal import LineIn, post
 from accounting.services.statements_pcg import bilan_pcg, compte_resultat_pcg, rule_for
 
 
-@pytest.fixture()
+@pytest.fixture
 def s(tmp_path: Path):
     db.init(tmp_path / "pcg.db")
     with db.session() as session:
@@ -41,16 +40,37 @@ def test_longest_prefix_wins():
 
 def _sale_and_expenses(s):
     # capital 10 000 in the bank; equipment 2 000 paid; sale 1 000 HT + 200 VAT; rent 300; wage 500
-    post(s, "2026-01-02", "Capital", [LineIn("512", debit=10_000), LineIn("101", credit=10_000)])
-    post(s, "2026-01-03", "Matériel", [LineIn("2183", debit=2_000), LineIn("512", credit=2_000)])
+    post(
+        s,
+        "2026-01-02",
+        "Capital",
+        [LineIn("512", debit=10_000), LineIn("101", credit=10_000)],
+    )
+    post(
+        s,
+        "2026-01-03",
+        "Matériel",
+        [LineIn("2183", debit=2_000), LineIn("512", credit=2_000)],
+    )
     post(
         s,
         "2026-02-01",
         "Vente",
-        [LineIn("411", debit=1_200), LineIn("706", credit=1_000), LineIn("44571", credit=200)],
+        [
+            LineIn("411", debit=1_200),
+            LineIn("706", credit=1_000),
+            LineIn("44571", credit=200),
+        ],
     )
-    post(s, "2026-02-10", "Loyer", [LineIn("613", debit=300), LineIn("512", credit=300)])
-    post(s, "2026-02-28", "Salaire", [LineIn("641", debit=500), LineIn("512", credit=500)])
+    post(
+        s, "2026-02-10", "Loyer", [LineIn("613", debit=300), LineIn("512", credit=300)]
+    )
+    post(
+        s,
+        "2026-02-28",
+        "Salaire",
+        [LineIn("641", debit=500), LineIn("512", credit=500)],
+    )
 
 
 def test_bilan_balances_before_closing(s):
@@ -79,7 +99,12 @@ def test_bilan_balances_after_closing(s):
 
 def test_depreciation_is_netted_against_the_asset(s):
     _sale_and_expenses(s)
-    post(s, "2026-12-31", "Dotation", [LineIn("681", debit=400), LineIn("2813", credit=400)])
+    post(
+        s,
+        "2026-12-31",
+        "Dotation",
+        [LineIn("681", debit=400), LineIn("2813", credit=400)],
+    )
     bilan = bilan_pcg(s, "2026")
     ac = next(r for r in bilan["actif"] if r["rubric"] == "AC")
     assert ac["amount"] == 2_000 - 400

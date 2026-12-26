@@ -11,10 +11,10 @@ import android.os.Environment
 import android.provider.MediaStore
 import java.io.File
 import java.nio.ByteBuffer
-import pytauri.Call
-import pytauri.Command
-import pytauri.Plugin
-import pytauri.PluginException
+import pywui.Call
+import pywui.Command
+import pywui.Plugin
+import pywui.PluginException
 
 /** What yt-dlp does with ffmpeg on a computer, with the libraries of Android. */
 class MediaPlugin : Plugin() {

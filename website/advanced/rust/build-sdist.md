@@ -1,12 +1,12 @@
 # Build Python Source (sdist) distribution
 
 ::: tip Python only?
-With `pytauri-next-wheel`, `pytauri-next build` builds the wheel and sdist of your app (no Rust involved): see [Distribute](../../distribute/index.md).
+With `pywui`, `pywui build` builds the wheel and sdist of your app (no Rust involved): see [Distribute](../../distribute/index.md).
 :::
 
 ## setuptools-rust
 
-When you want to distribute your app in Python format, you need to compile your Rust code (the `ext_mod` of `lib.rs`) into a Python extension module file, instead of providing it in memory through `pytauri::standalone` in the `main.rs` executable.
+When you want to distribute your app in Python format, you need to compile your Rust code (the `ext_mod` of `lib.rs`) into a Python extension module file, instead of providing it in memory through `pywui::standalone` in the `main.rs` executable.
 
 To do this, we need to use [setuptools-rust](https://github.com/PyO3/setuptools-rust).
 
@@ -28,13 +28,13 @@ from os import getenv
 from setuptools import setup
 from setuptools_rust import RustExtension
 
-PYTAURI_STANDALONE = getenv("PYTAURI_STANDALONE") == "1"
-"""Instead of building pytauri as an extension module file, it will be loaded in memory through Rust's `append_ext_mod`"""
+PYWUI_STANDALONE = getenv("PYWUI_STANDALONE") == "1"
+"""Instead of building pywui as an extension module file, it will be loaded in memory through Rust's `append_ext_mod`"""
 
 setup(
     rust_extensions=[
         RustExtension(
-            # set `target` the same as `[project.entry-points.pytauri.ext_mod]` in `pyproject.toml`
+            # set `target` the same as `[project.entry-points.pywui.ext_mod]` in `pyproject.toml`
             target="tauri_app.ext_mod",
             # It is recommended to set other features in `Cargo.toml`, except the following features:
             features=[
@@ -47,7 +47,7 @@ setup(
             ],
         )
     ]
-    if not PYTAURI_STANDALONE
+    if not PYWUI_STANDALONE
     else [],
 )
 ```

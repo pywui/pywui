@@ -2,7 +2,7 @@
 # Run on the emulator by android.yml, in the test project: the app, then what Android does to it.
 set -euo pipefail
 app=com.example.app
-log() { adb logcat -d -v brief python:V pytauri:V AndroidRuntime:E '*:S' | grep -v 'avc:'; }
+log() { adb logcat -d -v brief python:V pywui:V AndroidRuntime:E '*:S' | grep -v 'avc:'; }
 wait_for() { # wait_for SECONDS TEXT
   for _ in $(seq "$1"); do log | grep -q "$2" && return; sleep 1; done
   echo "::error::not in the logs after $1 s: $2"
@@ -15,7 +15,7 @@ finish() {
   adb exec-out screencap -p > screen.png
 }
 trap finish EXIT
-start() { adb shell am start -n $app/pytauri.host.MainActivity; }
+start() { adb shell am start -n $app/pywui.host.MainActivity; }
 
 adb shell pm grant $app android.permission.POST_NOTIFICATIONS
 adb logcat -c

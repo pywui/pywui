@@ -1,4 +1,4 @@
-"""The colours of PyTauri: its logo in a white disc on the bonnet, the doors and the boot."""
+"""The colours of Pywui: its logo in a white disc on the bonnet, the doors and the boot."""
 
 import math
 from collections.abc import Callable

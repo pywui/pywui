@@ -1,8 +1,8 @@
-"""`pytauri-next` command line.
+"""`pywui` command line.
 
-- `pytauri-next dev`: run the app against the frontend dev server, with
+- `pywui dev`: run the app against the frontend dev server, with
   hot reload of Python commands (cold restart on config changes).
-- `pytauri-next build`: build the frontend, the Python sdist/wheel, then the bundles.
+- `pywui build`: build the frontend, the Python sdist/wheel, then the bundles.
 
 The app config (`app.toml`, shipped inside the Python package) is the single
 source of truth for the app and its frontend (`build.devUrl`,
@@ -10,7 +10,7 @@ source of truth for the app and its frontend (`build.devUrl`,
 live in `pyproject.toml`:
 
 ```toml
-[tool.pytauri-next]
+[tool.pywui]
 app = "my_app:main"        # required: entry point, `module:function`
 app-dir = "src/my_app"     # optional: directory of `app.toml`
 frontend-dir = ".."        # optional: where frontend commands run
@@ -44,7 +44,7 @@ from urllib.request import urlopen
 
 from watchfiles import watch
 
-from pytauri_next_cli import (
+from pywui_cli import (
     _android_python,
     _dev,
     _ios_python,
@@ -52,12 +52,13 @@ from pytauri_next_cli import (
     android,
     capabilities,
     ios,
+    legacy,
     sidecar,
     update_check,
 )
-from pytauri_next_cli.android import AndroidError
-from pytauri_next_cli.go import PACKAGE, GoPhone
-from pytauri_next_cli.plugin import PluginError
+from pywui_cli.android import AndroidError
+from pywui_cli.go import PACKAGE, GoPhone
+from pywui_cli.plugin import PluginError
 
 if sys.version_info >= (3, 11):
     import tomllib
@@ -111,7 +112,7 @@ class Command:
 
 @dataclass(frozen=True)
 class Project:
-    """Resolved settings of a pytauri-next project."""
+    """Resolved settings of a pywui project."""
 
     root: Path
     """Directory of `pyproject.toml`."""
@@ -123,16 +124,16 @@ class Project:
     before_dev: Command | None
     before_build: Command | None
     python: str
-    """Python version embedded by `bundle` (`[tool.pytauri-next] python`)."""
+    """Python version embedded by `bundle` (`[tool.pywui] python`)."""
     frontend_dist: Path | None = None
     """Built frontend copied into the app's `frontend/` by `build`
-    (`[tool.pytauri-next] frontend-dist`, set by `init`)."""
+    (`[tool.pywui] frontend-dist`, set by `init`)."""
     ts_client: Path | None = None
-    """Where `gen-ts` writes the TypeScript client (`[tool.pytauri-next] ts-client`)."""
+    """Where `gen-ts` writes the TypeScript client (`[tool.pywui] ts-client`)."""
     json2ts: str | None = None
-    """Command converting JSON schemas to TypeScript (`[tool.pytauri-next] json2ts`)."""
+    """Command converting JSON schemas to TypeScript (`[tool.pywui] json2ts`)."""
     updater_url: str | None = None
-    """Where the update payloads are hosted (`[tool.pytauri-next] updater-url`),
+    """Where the update payloads are hosted (`[tool.pywui] updater-url`),
     used for the URLs of `latest.json`."""
 
     @property
@@ -146,11 +147,10 @@ def _find_pyproject(start: Path) -> Path:
         p = d / "pyproject.toml"
         if p.is_file():
             data = _toml(p.read_text("utf-8"))
-            if "pytauri-next" in data.get("tool", {}):
+            if legacy.tool_table(data) is not None:
                 return p
     raise CliError(
-        "no pyproject.toml with a [tool.pytauri-next] section found "
-        f"in {start} or its parents"
+        f"no pyproject.toml with a [tool.pywui] section found in {start} or its parents"
     )
 
 
@@ -164,7 +164,7 @@ def _find_tauri_dir(root: Path) -> Path:
     if not found:
         raise CliError(
             f"no {' / '.join(CONFIG_NAMES)} found under {root}, "
-            "set `app-dir` in [tool.pytauri-next]"
+            "set `app-dir` in [tool.pywui]"
         )
     return min(found, key=lambda p: len(p.parts))
 
@@ -204,11 +204,11 @@ def load_project(start: Path) -> Project:
     """Resolve the project from `start` (usually the current directory)."""
     pyproject = _find_pyproject(start.resolve())
     root = pyproject.parent
-    tool: dict[str, Any] = _toml(pyproject.read_text("utf-8"))["tool"]["pytauri-next"]
+    tool: dict[str, Any] = legacy.tool_table(_toml(pyproject.read_text("utf-8"))) or {}
 
     app = tool.get("app")
     if not isinstance(app, str) or ":" not in app:
-        raise CliError('[tool.pytauri-next] `app` must be "module:function"')
+        raise CliError('[tool.pywui] `app` must be "module:function"')
 
     tauri_dir = (
         (root / tool.get("app-dir", tool.get("tauri-dir", ""))).resolve()
@@ -243,8 +243,7 @@ def load_project(start: Path) -> Project:
             if "frontend-dist" in tool
             else None
         ),
-        updater_url=os.environ.get("PYTAURI_NEXT_UPDATER_URL")
-        or tool.get("updater-url"),
+        updater_url=os.environ.get("PYWUI_UPDATER_URL") or tool.get("updater-url"),
         ts_client=(root / tool["ts-client"]).resolve() if "ts-client" in tool else None,
         json2ts=tool.get("json2ts"),
         python=str(
@@ -313,7 +312,7 @@ def _wait_for_url(url: str, proc: subprocess.Popen[Any] | None, timeout: float) 
 
 
 def _log(msg: str) -> None:
-    print(f"\033[36m[pytauri-next]\033[0m {msg}", file=sys.stderr, flush=True)
+    print(f"\033[36m[pywui]\033[0m {msg}", file=sys.stderr, flush=True)
 
 
 # ---------------------------------------------------------------------------
@@ -421,10 +420,10 @@ def _runner_cmd(project: Project) -> list[str]:
             bootstrap = (
                 "import runpy, site; "
                 f"site.addsitedir({sysconfig.get_paths()['purelib']!r}); "
-                "runpy.run_module('pytauri_next_cli._runner', run_name='__main__', alter_sys=True)"
+                "runpy.run_module('pywui_cli._runner', run_name='__main__', alter_sys=True)"
             )
             return [str(app_exe), "-c", bootstrap]
-    return [sys.executable, "-m", "pytauri_next_cli._runner"]
+    return [sys.executable, "-m", "pywui_cli._runner"]
 
 
 def _macos_dev_app(project: Project) -> Path | None:
@@ -438,7 +437,7 @@ def _macos_dev_app(project: Project) -> Path | None:
     """
     import plistlib  # noqa: PLC0415
 
-    from pytauri_next_cli.bundle import write_icns  # noqa: PLC0415
+    from pywui_cli.bundle import write_icns  # noqa: PLC0415
 
     base = Path(os.path.realpath(sys.executable))
     lib = base.parent.parent / "lib"
@@ -457,7 +456,7 @@ def _macos_dev_app(project: Project) -> Path | None:
         Path.home()
         / "Library"
         / "Caches"
-        / "pytauri-next"
+        / "pywui"
         / "dev"
         / identifier
         / f"{product}.app"
@@ -516,10 +515,10 @@ def _free_dev_port(dev_url: str, cwd: Path) -> None:
             parent, _, command = (
                 output("ps", "-o", "ppid=,command=", "-p", pid).strip().partition(" ")
             )
-            if re.search(
-                r"pytauri-next\S* ((android|ios) )?dev", command
-            ) or not re.search(r"node|npm|yarn|bun|vite|\bsh\b", command):
-                break  # a terminal, or `pytauri-next dev`: it is in use
+            if re.search(r"pywui\S* ((android|ios) )?dev", command) or not re.search(
+                r"node|npm|yarn|bun|vite|\bsh\b", command
+            ):
+                break  # a terminal, or `pywui dev`: it is in use
             group = pid
             if parent == "1":
                 _log(f"stopping the dev server left behind on port {port}")
@@ -566,17 +565,17 @@ def dev(  # noqa: C901, PLR0912, PLR0915
 
         env = {
             **os.environ,
-            "PYTAURI_NEXT_APP": project.app,
-            "PYTAURI_NEXT_DEV_URL": project.dev_url or "",
-            "PYTAURI_NEXT_CONFIG": json.dumps(config or {}),
-            "PYTAURI_NEXT_ARGS": json.dumps(args or []),
-            "PYTAURI_NEXT_TS_CLIENT": str(project.ts_client or ""),
-            "PYTAURI_NEXT_JSON2TS": _json2ts(project) if project.ts_client else "",
-            "PYTAURI_NEXT_TS_MODULE": _ts_api_module(project),
+            "PYWUI_APP": project.app,
+            "PYWUI_DEV_URL": project.dev_url or "",
+            "PYWUI_CONFIG": json.dumps(config or {}),
+            "PYWUI_ARGS": json.dumps(args or []),
+            "PYWUI_TS_CLIENT": str(project.ts_client or ""),
+            "PYWUI_JSON2TS": _json2ts(project) if project.ts_client else "",
+            "PYWUI_TS_MODULE": _ts_api_module(project),
             "PYTHONUNBUFFERED": "1",
-            # pytauri: failing commands reject with their traceback (browser console)
-            "PYTAURI_NEXT_DEV": "1",
-            "PYTAURI_NEXT_DEBUG_PORT": str(debug_port or ""),
+            # pywui: failing commands reject with their traceback (browser console)
+            "PYWUI_DEV": "1",
+            "PYWUI_DEBUG_PORT": str(debug_port or ""),
         }
 
         def start() -> subprocess.Popen[str]:
@@ -691,7 +690,7 @@ def dev(  # noqa: C901, PLR0912, PLR0915
 
 
 def _json2ts(project: Project) -> str:
-    """`[tool.pytauri-next] json2ts`, else the frontend's `json2ts` (absolute path)."""
+    """`[tool.pywui] json2ts`, else the frontend's `json2ts` (absolute path)."""
     if project.json2ts:
         return project.json2ts
     bin_dir = project.frontend_dir / "node_modules" / ".bin"
@@ -702,14 +701,14 @@ def _json2ts(project: Project) -> str:
 
 
 def _ts_api_module(project: Project) -> str:
-    """`pytauri-next` when the frontend uses the npm package of that name, else ""."""
+    """`pywui` when the frontend uses the npm package of that name, else ""."""
     package_json = project.frontend_dir / "package.json"
     try:
         data: dict[str, Any] = json.loads(package_json.read_text("utf-8"))
     except (OSError, ValueError):
         return ""
     deps = {**data.get("dependencies", {}), **data.get("devDependencies", {})}
-    return "pytauri-next" if "pytauri-next" in deps else ""
+    return "pywui" if "pywui" in deps else ""
 
 
 def _project_interpreter(root: Path) -> str:
@@ -726,12 +725,12 @@ def _project_interpreter(root: Path) -> str:
 def gen_ts(project: Project) -> int:
     """Write the TypeScript client of the app's commands into `ts-client`."""
     if project.ts_client is None:
-        raise CliError('set `ts-client` in [tool.pytauri-next], e.g. "src/client"')
+        raise CliError('set `ts-client` in [tool.pywui], e.g. "src/client"')
     return subprocess.run(
         [
             _project_interpreter(project.root),
             "-m",
-            "pytauri_next_cli._gents",
+            "pywui_cli._gents",
             project.app,
             str(project.ts_client),
             _json2ts(project),
@@ -837,7 +836,7 @@ def bundle(  # noqa: C901, PLR0912
 
     With `smoke`, the bundled app must pass that e2e driver before this returns 0.
     """
-    from pytauri_next_cli import bundle as bundler  # noqa: PLC0415
+    from pywui_cli import bundle as bundler  # noqa: PLC0415
 
     if not BUNDLES:
         raise CliError(f"no bundle can be made on {sys.platform}")
@@ -862,7 +861,7 @@ def bundle(  # noqa: C901, PLR0912
     )
     if not wheels:
         raise CliError(
-            f"no wheel in {project.target / 'wheels'}: run `pytauri-next build` first"
+            f"no wheel in {project.target / 'wheels'}: run `pywui build` first"
         )
     out_dir = project.target / "bundle"
     _log(
@@ -918,8 +917,8 @@ def _updater_artifacts(
     project: Project, created: list[Path], config: dict[str, Any], out_dir: Path
 ) -> None:
     """`bundle.createUpdaterArtifacts`: signed update payload and `latest.json`."""
-    from pytauri_next_cli import bundle as bundler  # noqa: PLC0415
-    from pytauri_next_cli.signer import (  # noqa: PLC0415
+    from pywui_cli import bundle as bundler  # noqa: PLC0415
+    from pywui_cli.signer import (  # noqa: PLC0415
         SignerError,
         secret_key_from_env,
     )
@@ -927,15 +926,15 @@ def _updater_artifacts(
     try:
         key = secret_key_from_env()
     except SignerError as e:
-        raise CliError(f"PYTAURI_NEXT_SIGNING_PRIVATE_KEY: {e}") from e
+        raise CliError(f"PYWUI_SIGNING_PRIVATE_KEY: {e}") from e
     if key is None:
         raise CliError(
-            "bundle.createUpdaterArtifacts needs PYTAURI_NEXT_SIGNING_PRIVATE_KEY "
-            "(and _PASSWORD): create a key with `pytauri-next signer generate`"
+            "bundle.createUpdaterArtifacts needs PYWUI_SIGNING_PRIVATE_KEY "
+            "(and _PASSWORD): create a key with `pywui signer generate`"
         )
     if project.updater_url is None:
         _log(
-            "warning: no `updater-url` in [tool.pytauri-next]: latest.json has bare "
+            "warning: no `updater-url` in [tool.pywui]: latest.json has bare "
             "file names, edit its URLs before publishing it"
         )
     try:
@@ -945,7 +944,7 @@ def _updater_artifacts(
             out_dir=out_dir,
             key=key,
             base_url=project.updater_url,
-            notes=os.environ.get("PYTAURI_NEXT_UPDATER_NOTES")
+            notes=os.environ.get("PYWUI_UPDATER_NOTES")
             or changelog_notes(
                 project.root / "CHANGELOG.md", str(config.get("version", ""))
             ),
@@ -989,15 +988,15 @@ def _merge(target: dict[str, Any], patch: dict[str, Any]) -> dict[str, Any]:
 def _version() -> str:
     from importlib.metadata import version  # noqa: PLC0415
 
-    return f"pytauri-next-cli {version('pytauri-next-cli')}"
+    return f"pywui-cli {version('pywui-cli')}"
 
 
 def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
-    from pytauri_next_cli.create import MANAGERS, TEMPLATES  # noqa: PLC0415
-    from pytauri_next_cli.tools import PLUGINS  # noqa: PLC0415
+    from pywui_cli.create import MANAGERS, TEMPLATES  # noqa: PLC0415
+    from pywui_cli.tools import PLUGINS  # noqa: PLC0415
 
     parser = argparse.ArgumentParser(
-        prog="pytauri-next",
+        prog="pywui",
         description="Build desktop apps with Python and a web frontend.",
     )
     parser.add_argument("-V", "--version", action="version", version=_version())
@@ -1131,6 +1130,14 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     p = sub.add_parser("remove", help="disable a built-in plugin")
     p.add_argument("plugin", metavar="PLUGIN")
 
+    p = sub.add_parser(
+        "migrate", help="update a project made with PyTauri Next, the name before 0.10"
+    )
+    p.add_argument("directory", type=Path, nargs="?", default=Path())
+    p.add_argument("--yes", "-y", action="store_true", help="write without asking")
+    p.add_argument(
+        "--check", action="store_true", help="only show what would change (exit code 1)"
+    )
     sub.add_parser("info", help="show the environment, packages and app config")
 
     sub.add_parser(
@@ -1191,7 +1198,7 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
         type=Path,
         default=None,
         metavar="DIR",
-        help="default: pytauri-NAME",
+        help="default: pywui-NAME",
     )
     p2.add_argument(
         "--mobile",
@@ -1208,13 +1215,13 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
 
     p = sub.add_parser(
         "test",
-        help="run the app's pytest suite (commands via pytauri_wheel.testing)",
+        help="run the app's pytest suite (commands via pywui.testing)",
     )
     p.add_argument("pytest_args", nargs=argparse.REMAINDER, metavar="PYTEST_ARGS")
 
     p = sub.add_parser(
         "go",
-        help="run on a phone that has PyTauri Go: scan the QR code (no SDK, no cable)",
+        help="run on a phone that has Pywui Go: scan the QR code (no SDK, no cable)",
     )
     p.add_argument(
         "--usb",
@@ -1327,7 +1334,7 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
         "path",
         type=Path,
         nargs="?",
-        help="default: ~/.pytauri-next/<app>.keystore (keep it, and out of git)",
+        help="default: ~/.pywui/<app>.keystore (keep it, and out of git)",
     )
     p = android_sub.add_parser(
         "wheel", help="build the Android wheel of a package from its source"
@@ -1407,7 +1414,7 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
         "-w",
         "--write-keys",
         type=Path,
-        help="secret key file (default: ~/.pytauri-next/<name>.key)",
+        help="secret key file (default: ~/.pywui/<name>.key)",
     )
     p.add_argument(
         "-p", "--password", help="password of the secret key (asked if not given)"
@@ -1421,12 +1428,12 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     p.add_argument(
         "-k",
         "--private-key",
-        help="secret key or its path (default: $PYTAURI_NEXT_SIGNING_PRIVATE_KEY)",
+        help="secret key or its path (default: $PYWUI_SIGNING_PRIVATE_KEY)",
     )
     p.add_argument(
         "-p",
         "--password",
-        help="password (default: $PYTAURI_NEXT_SIGNING_PRIVATE_KEY_PASSWORD)",
+        help="password (default: $PYWUI_SIGNING_PRIVATE_KEY_PASSWORD)",
     )
 
     sub.add_parser(
@@ -1451,7 +1458,7 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
 def _signer(args: argparse.Namespace) -> int:
     import getpass  # noqa: PLC0415
 
-    from pytauri_next_cli import signer  # noqa: PLC0415
+    from pywui_cli import signer  # noqa: PLC0415
 
     if args.signer_command == "generate":
         if args.write_keys is None:
@@ -1459,7 +1466,7 @@ def _signer(args: argparse.Namespace) -> int:
                 name = load_project(Path.cwd()).root.name
             except CliError:
                 name = "app"
-            key_path = Path.home() / ".pytauri-next" / f"{name}.key"
+            key_path = legacy.home_file(f"{name}.key")
         else:
             key_path = args.write_keys
         pub_path = Path(f"{key_path}.pub")
@@ -1486,16 +1493,16 @@ def _signer(args: argparse.Namespace) -> int:
             'endpoints = ["https://example.com/latest.json"]\n\n'
             "[bundle]\ncreateUpdaterArtifacts = true\n\n"
             "When building:\n"
-            f"  PYTAURI_NEXT_SIGNING_PRIVATE_KEY={key_path}\n"
-            "  PYTAURI_NEXT_SIGNING_PRIVATE_KEY_PASSWORD=<password>"
+            f"  PYWUI_SIGNING_PRIVATE_KEY={key_path}\n"
+            "  PYWUI_SIGNING_PRIVATE_KEY_PASSWORD=<password>"
         )
         return 0
-    encoded = args.private_key or os.environ.get("PYTAURI_NEXT_SIGNING_PRIVATE_KEY")
+    encoded = args.private_key or os.environ.get("PYWUI_SIGNING_PRIVATE_KEY")
     if not encoded:
-        raise CliError("no secret key: pass -k or set PYTAURI_NEXT_SIGNING_PRIVATE_KEY")
+        raise CliError("no secret key: pass -k or set PYWUI_SIGNING_PRIVATE_KEY")
     password = args.password
     if password is None:
-        password = os.environ.get("PYTAURI_NEXT_SIGNING_PRIVATE_KEY_PASSWORD", "")
+        password = os.environ.get("PYWUI_SIGNING_PRIVATE_KEY_PASSWORD", "")
     try:
         key = signer.SecretKey.load(encoded, password)
     except signer.SignerError as e:
@@ -1515,15 +1522,17 @@ def _next_steps(dest: Path, install: str) -> None:
         f"  cd {where}\n"
         f"  {install}\n"
         "  uv sync\n"
-        "  uv run pytauri-next dev\n"
+        "  uv run pywui dev\n"
     )
 
 
 def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915
-    """Entry point of the `pytauri-next` command."""
-    from pytauri_next_cli import create, tools  # noqa: PLC0415
+    """Entry point of the `pywui` command."""
+    from pywui_cli import create, tools  # noqa: PLC0415
 
     argv = sys.argv[1:] if argv is None else argv
+    if old := legacy.read_environment(os.environ):
+        _log(f"{', '.join(old)}: now PYWUI_..., see `pywui migrate`")
     # `test`: everything after it goes to pytest, options included (`test -k greet -x`)
     if argv[:1] == ["test"]:
         args = build_parser().parse_args(["test"])
@@ -1557,15 +1566,19 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915
                 ci=args.ci,
                 force=args.force,
             )
-            _log(f"created {app_dir}, run `uv sync` then `uv run pytauri-next dev`")
+            _log(f"created {app_dir}, run `uv sync` then `uv run pywui dev`")
             return 0
+        if args.command == "migrate":
+            return legacy.migrate(
+                args.directory.resolve(), yes=args.yes, check=args.check
+            )
         if args.command == "signer":
             return _signer(args)
         if args.command == "completions":
             print(completion_script(build_parser(), args.shell), end="")
             return 0
         if args.command == "plugin":
-            from pytauri_next_cli.plugin import new_plugin  # noqa: PLC0415
+            from pywui_cli.plugin import new_plugin  # noqa: PLC0415
 
             dest = new_plugin(
                 args.name, args.directory, mobile=args.mobile, force=args.force
@@ -1726,7 +1739,7 @@ def _android_command(  # noqa: C901, PLR0912
         _log(f"built {out}")
         return 0
 
-    src = android.find_pytauri_src()
+    src = android.find_pywui_src()
     host = android.sync_host(project.root, project.tauri_dir)
     if android.set_icon(host, project.tauri_dir):
         _log("android: launcher icon updated")
@@ -1736,7 +1749,7 @@ def _android_command(  # noqa: C901, PLR0912
     if command == "build":
         release = not args.debug
         saved = android.saved_key(project.app.partition(":")[0].split(".")[0])
-        if release and saved and not os.environ.get("PYTAURI_ANDROID_KEYSTORE"):
+        if release and saved and not os.environ.get("PYWUI_ANDROID_KEYSTORE"):
             _log(f"signing with the key of {saved[0]}")
             os.environ.update(saved[1])
         targets = args.target or ["aarch64"]
@@ -1746,7 +1759,7 @@ def _android_command(  # noqa: C901, PLR0912
         if release and not (host / android.GENERATED / "keystore.properties").is_file():
             _log(
                 "warning: not signed, it cannot be installed. Create a key with "
-                "`pytauri-next android keystore`"
+                "`pywui android keystore`"
             )
         return 0
 
@@ -1771,26 +1784,26 @@ def _android_command(  # noqa: C901, PLR0912
 
 def _android_keystore(project: Project, path: Path | None) -> int:
     name = project.app.partition(":")[0].split(".")[0]
-    path = path or Path.home() / ".pytauri-next" / f"{name}.keystore"
+    path = path or legacy.home_file(f"{name}.keystore")  # never a second one
     password = secrets.token_urlsafe(24)
     title = re.sub(r"[^\w .-]", "", project.root.name) or name
     android.make_key(path, "upload", password, f"CN={title}")
     env = path.with_suffix(".env")
     lines = {
-        "PYTAURI_ANDROID_KEYSTORE": path.as_posix(),  # the shell drops a `\\`
-        "PYTAURI_ANDROID_KEYSTORE_PASSWORD": password,
-        "PYTAURI_ANDROID_KEY_ALIAS": "upload",
-        "PYTAURI_ANDROID_KEY_PASSWORD": password,
+        "PYWUI_ANDROID_KEYSTORE": path.as_posix(),  # the shell drops a `\\`
+        "PYWUI_ANDROID_KEYSTORE_PASSWORD": password,
+        "PYWUI_ANDROID_KEY_ALIAS": "upload",
+        "PYWUI_ANDROID_KEY_PASSWORD": password,
     }
     env.touch(mode=0o600)
     text = "".join(f"{k}={shlex.quote(v)}\n" for k, v in lines.items())
     env.write_text(text, "utf-8")
     _log(f"created {path}, and {env} with its password: back them up, not in git")
-    if path.parent == Path.home() / ".pytauri-next":
-        _log("`pytauri-next android build` now signs the app with it")
+    if path.parent == Path.home() / ".pywui":
+        _log("`pywui android build` now signs the app with it")
     else:
         source = shlex.quote(env.as_posix())
-        _log(f"to sign: set -a; . {source}; set +a; pytauri-next android build")
+        _log(f"to sign: set -a; . {source}; set +a; pywui android build")
     return 0
 
 
@@ -1823,7 +1836,7 @@ def _android_build(
             config=_android_python.settings(project.root),
             release=release,
             wheels=[*args.wheels, android.CACHE / "wheels"],
-            pytauri_src=src,
+            pywui_src=src,
         )
     native = android.find_native(
         next(iter(roots.values())), android.app_config(project.tauri_dir)
@@ -1883,7 +1896,7 @@ def _android_logs(
             else:
                 print(f"{level}/{tag}: {message}", file=sys.stderr, flush=True)
             ended = re.match(r"python exited with (-?\d+)", message)
-            if tag == "pytauri" and ended and on_exit is not None:
+            if tag == "pywui" and ended and on_exit is not None:
                 on_exit(int(ended.group(1)))
 
     threading.Thread(target=follow, daemon=True).start()
@@ -1940,7 +1953,7 @@ def _android_ensure_apk(
             env=android.sdk_env(),
             index_urls=config.index_urls,
             wheels=[*args.wheels, android.CACHE / "wheels"],
-            pytauri_src=src,
+            pywui_src=src,
         )
         if added is not None:
             android.push_packages(device, work / "dev-site")
@@ -2113,7 +2126,7 @@ def _ios_command(project: Project, args: argparse.Namespace) -> int:  # noqa: C9
     if not (project.tauri_dir / "app.toml").is_file():
         raise CliError("`ios` is for the apps without Rust: with app.toml")
     ios.check_xcode()
-    src = android.find_pytauri_src()
+    src = android.find_pywui_src()
     host = ios.sync_host(project.root, project.tauri_dir)
     if ios.set_icon(host, project.tauri_dir):
         _log("ios: icon updated")
@@ -2187,7 +2200,7 @@ def _ios_prepare(
         config=_ios_python.settings(project.root),
         release=release,
         wheels=[*args.wheels, _ios_python.CACHE / "wheels"],
-        pytauri_src=src,
+        pywui_src=src,
     )
     ios.write_config(root, project.app, release=release)
     plugins = ios.find_native(root / "python", config)
@@ -2243,7 +2256,7 @@ def _ios_ensure_app(
             env=dict(os.environ),
             index_urls=config.index_urls,
             wheels=[*args.wheels, _ios_python.CACHE / "wheels"],
-            pytauri_src=src,
+            pywui_src=src,
         )
         if added is not None:
             files = {
@@ -2288,7 +2301,7 @@ def _ios_logs(
             if text.startswith(f"{package}: "):
                 continue  # its process, from simctl
             # the native side stays to show the error on the screen
-            if text.startswith("[pytauri] failed: "):
+            if text.startswith("[pywui] failed: "):
                 crashed = True
                 if on_exit is not None:
                     on_exit(1)
@@ -2351,9 +2364,9 @@ def _phone_dev(  # noqa: C901, PLR0912, PLR0915
         raise KeyboardInterrupt  # run the cleanup below
 
     env = {
-        "PYTAURI_NEXT_APP": project.app,
-        "PYTAURI_NEXT_DEV_URL": phone.url(dev_url),
-        "PYTAURI_NEXT_DEV": "1",
+        "PYWUI_APP": project.app,
+        "PYWUI_DEV_URL": phone.url(dev_url),
+        "PYWUI_DEV": "1",
     }
 
     def start() -> None:
@@ -2540,7 +2553,7 @@ def completion_script(parser: argparse.ArgumentParser, shell: str) -> str:
             for name, (_, opts) in commands.items()
             if opts
         )
-        return f"""_pytauri_next() {{
+        return f"""_pywui() {{
   local cur="${{COMP_WORDS[COMP_CWORD]}}"
   COMPREPLY=()
   if [ "$COMP_CWORD" -eq 1 ]; then
@@ -2551,7 +2564,7 @@ def completion_script(parser: argparse.ArgumentParser, shell: str) -> str:
 {cases}
   esac
 }}
-complete -F _pytauri_next pytauri-next
+complete -F _pywui pywui
 """
     if shell == "zsh":
         entries = "\n".join(
@@ -2563,8 +2576,8 @@ complete -F _pytauri_next pytauri-next
             for name, (_, opts) in commands.items()
             if opts
         )
-        return f"""#compdef pytauri-next
-_pytauri_next() {{
+        return f"""#compdef pywui
+_pywui() {{
   local -a commands
   commands=(
 {entries}
@@ -2577,14 +2590,14 @@ _pytauri_next() {{
     esac
   fi
 }}
-_pytauri_next "$@"
+_pywui "$@"
 """
     lines = [
-        f"complete -c pytauri-next -n '__fish_use_subcommand' -a '{name}' -d {json.dumps(help_text)}"
+        f"complete -c pywui -n '__fish_use_subcommand' -a '{name}' -d {json.dumps(help_text)}"
         for name, (help_text, _) in commands.items()
     ]
     lines += [
-        f"complete -c pytauri-next -n '__fish_seen_subcommand_from {name}' -l {opt[2:]}"
+        f"complete -c pywui -n '__fish_seen_subcommand_from {name}' -l {opt[2:]}"
         for name, (_, opts) in commands.items()
         for opt in opts
     ]

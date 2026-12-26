@@ -5,7 +5,7 @@ Two files, two jobs:
 | File | Owns |
 |---|---|
 | `src-python/<pkg>/app.toml` | the app: name, version, identifier, windows, security, frontend build, plugins, bundle. Ships inside the package, so built apps read it too. |
-| `pyproject.toml` | the Python project (dependencies, entry point) and CLI settings in `[tool.pytauri-next]` |
+| `pyproject.toml` | the Python project (dependencies, entry point) and CLI settings in `[tool.pywui]` |
 
 `app.toml` uses the Tauri 2 config schema (<https://v2.tauri.app/reference/config/>) in
 TOML, plus `[plugins.<name>]` tables. Older projects with `Tauri.toml`/`tauri.conf.json`
@@ -55,7 +55,7 @@ minimumSystemVersion = "11.0"
 - Commands accept a string or `{ script = "...", cwd = "...", wait = true }`; they run in
   `frontend-dir`.
 - Changing `app.toml` during `dev` restarts the app.
-- One-off overrides: `pytauri-next dev -c '{"app":{"windows":[{"title":"Test"}]}}'` or
+- One-off overrides: `pywui dev -c '{"app":{"windows":[{"title":"Test"}]}}'` or
   `-c extra.toml` (merged for that run only).
 
 ## Capabilities
@@ -68,7 +68,7 @@ description = "Capability for the main window"
 windows = ["main"]
 permissions = [
     "core:default",              # events, window, app, path APIs
-    "pytauri-next:default",      # pyInvoke(): required for any Python command
+    "pywui:default",      # pyInvoke(): required for any Python command
     "fs:allow-download-write",   # finer than the plugin's default set
     { identifier = "http:default", allow = [{ url = "https://api.example.com/*" }] },
 ]
@@ -79,10 +79,10 @@ scoped permissions. A new window label needs to be listed in `windows` to call P
 "Command not allowed" / "not allowed by ACL" errors in the console mean a missing
 permission here.
 
-## [tool.pytauri-next]
+## [tool.pywui]
 
 ```toml
-[tool.pytauri-next]
+[tool.pywui]
 app = "my_app:main"               # required: module:function that calls run(commands)
 ts-client = "src/client"          # where gen-ts writes apiClient.ts and _apiTypes.d.ts
 # app-dir = "src-python/my_app"   # dir of app.toml; default: found automatically
@@ -94,10 +94,10 @@ ts-client = "src/client"          # where gen-ts writes apiClient.ts and _apiTyp
 ```
 
 ```toml
-[tool.pytauri-next.android]
+[tool.pywui.android]
 index-urls = ["https://pypi.flet.dev"]   # Android wheels that are not on PyPI; pydantic needs it
 
-[tool.pytauri-next.ios]
+[tool.pywui.ios]
 index-urls = ["https://pypi.flet.dev"]   # the same for iOS; also: orientation, fullscreen, team, exclude
 exclude = ["numpy/f2py"]                  # files left out, relative to site-packages
 edge-to-edge = false                      # true: the page goes under the system bars
@@ -110,14 +110,14 @@ Other parts of `pyproject.toml` that matter:
 
 ```toml
 [project]
-dependencies = ["pytauri-next-wheel >= 0.9.20", "pydantic >= 2", "anyio >= 4"]
+dependencies = ["pywui >= 0.9.20", "pydantic >= 2", "anyio >= 4"]
 # every dependency is embedded in the bundles: keep them lean
 
 [project.gui-scripts]
 my-app = "my_app:main"            # launcher when installed as a wheel (no console on Windows)
 
 [dependency-groups]
-dev = ["pytauri-next-cli >= 0.9.13", "debugpy >= 1.8"]
+dev = ["pywui-cli >= 0.9.13", "debugpy >= 1.8"]
 
 [tool.hatch.build]
 artifacts = ["src-python/my_app/frontend/"]   # ship the git-ignored built frontend

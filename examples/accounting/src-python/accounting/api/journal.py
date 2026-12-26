@@ -6,10 +6,10 @@ from pydantic import BaseModel
 from sqlmodel import select
 
 from accounting import db
-from accounting.services.analytics import allocations_of
 from accounting.api.common import PageOpt, command, fail, paginate
 from accounting.errors import LedgerError
 from accounting.models import Account, Entry, Line
+from accounting.services.analytics import allocations_of
 from accounting.services.journal import LineIn, post
 
 

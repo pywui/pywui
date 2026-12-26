@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from pytauri_next_cli import sidecar
+from pywui_cli import sidecar
 
 EXE = ".exe" if sys.platform == "win32" else ""
 

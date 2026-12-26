@@ -6,7 +6,7 @@
 ```
 
 ```python
-from pytauri_wheel import notifications
+from pywui import notifications
 ```
 
 ## Show one
@@ -71,13 +71,13 @@ started the app.
 To tell the page, send it an event:
 
 ```python
-from pytauri_wheel import Emitter
+from pywui import Emitter
 
 Emitter.emit_str(app_handle, "chat", str(tap.data["chat"]))
 ```
 
 ```ts
-import { listen } from "pytauri-next";
+import { listen } from "pywui";
 
 listen<number>("chat", (event) => openChat(event.payload));
 ```

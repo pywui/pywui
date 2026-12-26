@@ -1,12 +1,12 @@
 #!/bin/sh
 # Cross-compile CPython 3.14 and its C dependencies for Android arm64 (API 24).
 #
-# Output: $PYROOT, the Python root that `pytauri-next android build --python-root` expects
+# Output: $PYROOT, the Python root that `pywui android build --python-root` expects
 # (lib/python3.14/ with lib-dynload, lib/libpython3.14.so), plus the dependency libraries
 # renamed `*_python.so` so they do not clash with system libraries in the APK.
 #
 # usage: ANDROID_NDK_HOME=... scripts/android/build-python.sh [work-dir]
-#   work-dir: default ~/.cache/pytauri-android (sources and builds; can be large, ~3 GB)
+#   work-dir: default ~/.cache/pywui-android (sources and builds; can be large, ~3 GB)
 # Needs: a C toolchain on the host (for the build-python host interpreter), make, curl, tar.
 set -eu
 
@@ -20,7 +20,7 @@ SQLITE=3500400   # sqlite 3.50.4
 
 : "${ANDROID_NDK_HOME:?set ANDROID_NDK_HOME to the NDK root (e.g. .../ndk/28.2.13676358)}"
 API=24
-WORK="${1:-$HOME/.cache/pytauri-android}"
+WORK="${1:-$HOME/.cache/pywui-android}"
 SRC="$WORK/src"
 HOST_BUILD="$WORK/host-python"
 DEPS="$WORK/prefix"
@@ -116,7 +116,7 @@ fi
 # --- 4. the Python root: stdlib, lib-dynload, libpython
 rm -rf "$PYROOT" && make -C "$PYBUILD" install prefix="$PYROOT" >/dev/null
 cp "$PYBUILD/libpython3.14.so" "$PYROOT/lib/" 2>/dev/null || true
-# not needed by an app: test suites, GUI and tooling packages (same list as pytauri-next bundles)
+# not needed by an app: test suites, GUI and tooling packages (same list as pywui bundles)
 for d in test idlelib tkinter turtledemo ensurepip lib2to3 __pycache__; do
     find "$PYROOT/lib/python3.14" -name "$d" -type d -prune -exec rm -rf {} +
 done

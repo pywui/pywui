@@ -17,9 +17,9 @@ import anyio
 from anyio import to_thread
 from anyio.abc import Process
 from pydantic import BaseModel
-from pytauri.ipc import Headers, JavaScriptChannelId
-from pytauri.webview import WebviewWindow
-from pytauri_wheel import AppHandle, InvokeException
+from pywui import AppHandle, InvokeException
+from pywui.ipc import Headers, JavaScriptChannelId
+from pywui.webview import WebviewWindow
 
 from scene_viewer.api.scene import data_dir
 from scene_viewer.errors import SceneError

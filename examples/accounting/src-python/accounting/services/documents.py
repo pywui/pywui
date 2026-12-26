@@ -36,7 +36,9 @@ def save_supporting_document(data_b64: str, filename: str, date: str) -> Path:
     """Write a justificatif under ~/Documents/Accounting/justificatifs/<year>/ and return its path."""
     name = safe_name(filename)
     if not name.lower().endswith(DOC_EXT):
-        raise LedgerError("a document must be a PDF or an image (PNG, JPEG, WEBP, HEIC, TIFF)")
+        raise LedgerError(
+            "a document must be a PDF or an image (PNG, JPEG, WEBP, HEIC, TIFF)"
+        )
     try:
         raw = base64.b64decode(data_b64, validate=True)
     except ValueError as e:

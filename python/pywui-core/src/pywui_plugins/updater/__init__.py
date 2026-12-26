@@ -1,6 +1,6 @@
 """[tauri_plugin_updater::self](https://docs.rs/tauri-plugin-updater/latest/tauri_plugin_updater/index.html)"""
 
-from pytauri_plugins.updater.ffi import (
+from pywui_plugins.updater.ffi import (
     Builder,
     BuilderArgs,
 )

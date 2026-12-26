@@ -1,24 +1,24 @@
 [project]
-name = "pytauri-go"
+name = "pywui-go"
 version = "0.1.1"
-description = "Try your PyTauri apps on a phone: scan the QR code of `pytauri-next go`"
+description = "Try your Pywui apps on a phone: scan the QR code of `pywui go`"
 requires-python = ">=3.10"
 dependencies = [
-    "pytauri-next-wheel >= 0.9.22",  # brings pytauri-next
+    "pywui >= 0.10",
     "pydantic >= 2",
     "anyio >= 4",
 ]
 
 [project.gui-scripts]
-pytauri-go = "pytauri_go:main"
+pywui-go = "pywui_go:main"
 
 [dependency-groups]
-dev = ["pytauri-next-cli >= 0.9.15", "pytest >= 8"]
+dev = ["pywui-cli >= 0.10", "pytest >= 8"]
 
-[tool.pytauri-next]
-app = "pytauri_go:main"
+[tool.pywui]
+app = "pywui_go:main"
 
-[tool.pytauri-next.android]
+[tool.pywui.android]
 index-urls = ["https://pypi.flet.dev"]
 
 [build-system]
@@ -26,8 +26,8 @@ requires = ["hatchling >= 1.26"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src-python/pytauri_go"]
+packages = ["src-python/pywui_go"]
 
 [tool.hatch.build]
 # the built frontend is not tracked by git, include it explicitly
-artifacts = ["src-python/pytauri_go/frontend/"]
+artifacts = ["src-python/pywui_go/frontend/"]

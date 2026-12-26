@@ -25,7 +25,7 @@ The unique name of your app: letters, digits, dots, and at least two parts. Andr
 version = "1.2.0"
 ```
 
-Three numbers. Google Play wants a **higher** one each time. It orders them by a whole number, that PyTauri computes:
+Three numbers. Google Play wants a **higher** one each time. It orders them by a whole number, that Pywui computes:
 `1.2.0` gives `1002000`.
 
 ## The icon
@@ -34,7 +34,7 @@ Make a square picture, 1024 × 1024, PNG, with its drawing in the middle: phones
 Then:
 
 ```sh
-uv run pytauri-next icon my-icon.png
+uv run pywui icon my-icon.png
 ```
 
 It makes the icons of all the systems. The background of the Android icon is white; another color is in
@@ -70,7 +70,7 @@ For a game or a video, hide the bars, and choose how the phone is held:
 
 ```toml
 # pyproject.toml
-[tool.pytauri-next.android]
+[tool.pywui.android]
 fullscreen = true          # no bars; the screen stays on
 orientation = "landscape"  # or "portrait"; without it, the page turns with the phone
 ```
@@ -80,7 +80,7 @@ The user swipes from an edge to see the bars for a moment.
 To keep the bars, but draw your page under them (a map, a photo):
 
 ```toml
-[tool.pytauri-next.android]
+[tool.pywui.android]
 edge-to-edge = true
 ```
 
@@ -99,7 +99,7 @@ camera hole and the bars, in CSS:
 The settings above are those of the start. To change them later, from the page:
 
 ```ts
-import { setBars, setFullscreen, setOrientation } from "pytauri-next/screen";
+import { setBars, setFullscreen, setOrientation } from "pywui/screen";
 
 document.documentElement.dataset.theme = "dark";
 await setBars();                    // the bars take the background of the page
@@ -112,7 +112,7 @@ await setOrientation("landscape");  // or "portrait", or "auto"
 or from Python:
 
 ```python
-from pytauri_wheel import screen
+from pywui import screen
 
 await screen.set_bars("#17191c")  # `None`: the color of the start
 await screen.set_fullscreen(True)
@@ -125,7 +125,7 @@ change: Android only knows the theme of the phone.
 On a computer, `setFullscreen` works too, and the two others do nothing. On an iPhone, none of them does anything yet.
 
 ::: tip Versions
-pytauri-next-wheel 0.9.22, and `pytauri-next` 0.4.0 for the page.
+pywui 0.9.22, and `pywui` 0.4.0 for the page.
 :::
 
 ## The Back button
@@ -135,7 +135,7 @@ screens, use the history of the browser, so that Back works: a router (React Rou
 
 ## The folder `src-android`
 
-It is made the first time. **Add it to git**, but do not write in `src-android/.pytauri/`: it is made again each time.
+It is made the first time. **Add it to git**, but do not write in `src-android/.pywui/`: it is made again each time.
 
 | You want to | File |
 | --- | --- |

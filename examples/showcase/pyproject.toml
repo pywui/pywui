@@ -1,11 +1,10 @@
 [project]
 name = "showcase"
 version = "0.1.0"
-description = "A notes app showing the main features of pytauri-next"
+description = "A notes app showing the main features of pywui"
 requires-python = ">=3.10"
 dependencies = [
-    "pytauri-next >= 0.9.5, < 0.10",
-    "pytauri-next-wheel >= 0.9.22",
+    "pywui >= 0.10",
     "pydantic >= 2",
     "anyio >= 4",
 ]
@@ -14,9 +13,9 @@ dependencies = [
 showcase = "showcase:main"
 
 [dependency-groups]
-dev = ["pytauri-next-cli >= 0.9.12"]
+dev = ["pywui-cli >= 0.10"]
 
-[tool.pytauri-next]
+[tool.pywui]
 app = "showcase:main"
 # the typed TypeScript client of the commands, updated by `dev` and `build`
 ts-client = "src/client"

@@ -1,6 +1,6 @@
 # Dev mode, for an agent
 
-`uv run pytauri-next dev` (computer), `android dev` (phone or emulator) and `ios dev` (simulator or iPhone, on a Mac) work the same way: they run until
+`uv run pywui dev` (computer), `android dev` (phone or emulator) and `ios dev` (simulator or iPhone, on a Mac) work the same way: they run until
 they are stopped, and follow the files.
 
 ## Run it without blocking
@@ -10,7 +10,7 @@ Start it in the background with its output in a file and its input open, so that
 ```bash
 mkfifo /tmp/dev-keys
 (tail -f /dev/null > /tmp/dev-keys &)                 # keeps the input open
-uv run pytauri-next android dev < /tmp/dev-keys > /tmp/dev.log 2>&1 &
+uv run pywui android dev < /tmp/dev-keys > /tmp/dev.log 2>&1 &
 until grep -qE "watching|error:" /tmp/dev.log; do sleep 1; done   # the first Android build takes minutes
 echo r > /tmp/dev-keys                                # r: restart, b: build the APK again, q: quit
 ```
@@ -49,15 +49,15 @@ fixed. It does not exist in a built app: still handle errors with `InvokeExcepti
 ```bash
 adb exec-out screencap -p > /tmp/screen.png                      # Android: then look at the picture
 xcrun simctl io booted screenshot /tmp/screen.png                # iOS simulator
-adb logcat -d -v brief python:V pytauri:V AndroidRuntime:E '*:S'  # logs of a release build
+adb logcat -d -v brief python:V pywui:V AndroidRuntime:E '*:S'  # logs of a release build
 ```
 
-`adb` is in `platform-tools`, in the SDK shown by `pytauri-next info`. On a computer you cannot see the window: test the commands
-(`pytauri-next test`), and ask the user what they see.
+`adb` is in `platform-tools`, in the SDK shown by `pywui info`. On a computer you cannot see the window: test the commands
+(`pywui test`), and ask the user what they see.
 
 ## Check before you say that it works
 
-1. `uv run pytauri-next test` and `npx tsc --noEmit`
+1. `uv run pywui test` and `npx tsc --noEmit`
 2. the log of `dev` has no traceback after your last edit
-3. for Android: `uv run pytauri-next android run --release --no-logs`, then the log and a screenshot. A release is not the same as `dev`:
+3. for Android: `uv run pywui android run --release --no-logs`, then the log and a screenshot. A release is not the same as `dev`:
    bytecode only, no dev server, the `csp` of `app.toml` applies.

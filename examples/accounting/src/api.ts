@@ -1,5 +1,5 @@
 // Typed calls to the Python commands (src-python/accounting/__init__.py).
-import { pyInvoke } from "pytauri-next";
+import { pyInvoke } from "pywui";
 
 export type Kind = "asset" | "liability" | "equity" | "revenue" | "expense";
 export type Account = { id: number; code: string; name: string; kind: Kind };

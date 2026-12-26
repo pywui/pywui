@@ -26,8 +26,14 @@ async def print_file(body: PrintIn) -> None:
     """Print a PDF of ~/Documents/Accounting (only those files) on `printer`, or the default one."""
     target = Path(body.path).resolve()
     root = (Path.home() / "Documents" / "Accounting").resolve()
-    if target.suffix.lower() != ".pdf" or (target != root and root not in target.parents):
-        raise fail(LedgerError("only the PDF documents of ~/Documents/Accounting can be printed"))
+    if target.suffix.lower() != ".pdf" or (
+        target != root and root not in target.parents
+    ):
+        raise fail(
+            LedgerError(
+                "only the PDF documents of ~/Documents/Accounting can be printed"
+            )
+        )
     try:
         await to_thread.run_sync(printing.print_pdf, target, body.printer)
     except LedgerError as e:

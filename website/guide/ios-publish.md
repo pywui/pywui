@@ -15,7 +15,7 @@ Mode**: turn it on. It restarts.
 **3. Run the app** with the name of your iPhone (**Settings → General → About → Name**):
 
 ```sh
-uv run pytauri-next ios run --device "Ada's iPhone"
+uv run pywui ios run --device "Ada's iPhone"
 ```
 
 The first time, the iPhone does not trust you yet: **Settings → General → VPN & Device Management** → your name →
@@ -29,7 +29,7 @@ Your Mac knows several accounts, for example yours and the one of your company. 
 line in `pyproject.toml`.
 
 ```toml
-[tool.pytauri-next.ios]
+[tool.pywui.ios]
 team = "ABCDE12345"
 ```
 :::
@@ -53,11 +53,11 @@ You need the [Apple Developer Program](https://developer.apple.com/programs/): 9
 **2. Make the file:**
 
 ```sh
-uv run pytauri-next ios build
+uv run pywui ios build
 ```
 
 ```text
-[pytauri-next] built target/ios/ipa/App.ipa
+[pywui] built target/ios/ipa/App.ipa
 ```
 
 **3. Send it** with [Transporter](https://apps.apple.com/app/transporter/id1450874784), a free app of Apple: drop the
@@ -96,5 +96,5 @@ bundleVersion = "1.2.0.1"
 ## On GitHub
 
 The runners `macos-15` have Xcode. In the simulator, nothing is needed: `ios build --simulator` checks that the app
-builds. To sign, put the team in the variable `PYTAURI_IOS_TEAM`, and the certificate in the keychain of the runner with
+builds. To sign, put the team in the variable `PYWUI_IOS_TEAM`, and the certificate in the keychain of the runner with
 [apple-actions/import-codesign-certs](https://github.com/Apple-Actions/import-codesign-certs).

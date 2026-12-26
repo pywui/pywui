@@ -6,17 +6,17 @@
 ```
 
 ```python
-from pytauri_wheel import biometric
+from pywui import biometric
 
 if await biometric.authenticate("Open the safe"): ...
 ```
 """
 
-from pytauri_wheel.mobile import IS_MOBILE, MobilePlugin
+from pywui.mobile import IS_MOBILE, MobilePlugin
 
 __all__ = ["authenticate", "available"]
 
-_native = MobilePlugin("pytauri-biometric")
+_native = MobilePlugin("pywui-biometric")
 
 
 async def available() -> bool:

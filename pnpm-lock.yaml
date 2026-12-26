@@ -59,12 +59,12 @@ importers:
       pyright:
         specifier: ^1.1.414
         version: 1.1.414
+      pywui:
+        specifier: workspace:*
+        version: link:packages/pywui
       rollup:
         specifier: ^4.59.0
         version: 4.71.1
-      tauri-plugin-pytauri-next-api:
-        specifier: workspace:*
-        version: link:crates/tauri-plugin-pytauri/guest-js
       tslib:
         specifier: ^2.6.2
         version: 2.9.1
@@ -78,11 +78,14 @@ importers:
         specifier: ^6.4.4
         version: 6.4.6(@types/node@22.20.8)(terser@5.51.4)
 
-  crates/tauri-plugin-pytauri/guest-js:
+  crates/pywui-ipc/guest-js:
     dependencies:
       '@tauri-apps/api':
         specifier: 'catalog:'
         version: 2.13.0
+      pywui:
+        specifier: workspace:^
+        version: link:../../../packages/pywui
 
   examples/tauri-app:
     dependencies:
@@ -92,9 +95,9 @@ importers:
       '@tauri-apps/plugin-opener':
         specifier: 'catalog:'
         version: 2.7.3
-      tauri-plugin-pytauri-next-api:
+      pywui:
         specifier: workspace:*
-        version: link:../../crates/tauri-plugin-pytauri/guest-js
+        version: link:../../packages/pywui
     devDependencies:
       '@tauri-apps/cli':
         specifier: 'catalog:'
@@ -120,9 +123,9 @@ importers:
       '@tauri-apps/plugin-opener':
         specifier: 'catalog:'
         version: 2.7.3
-      tauri-plugin-pytauri-next-api:
+      pywui:
         specifier: workspace:*
-        version: link:../../crates/tauri-plugin-pytauri/guest-js
+        version: link:../../packages/pywui
     devDependencies:
       typescript:
         specifier: ~5.6.2
@@ -131,7 +134,7 @@ importers:
         specifier: ^6.4.4
         version: 6.4.6(@types/node@22.20.8)(terser@5.51.4)
 
-  packages/pytauri-next:
+  packages/pywui:
     dependencies:
       '@tauri-apps/api':
         specifier: ~2.8.0
@@ -187,9 +190,6 @@ importers:
       '@tauri-apps/plugin-window-state':
         specifier: ~2.4.0
         version: 2.4.1
-      tauri-plugin-pytauri-next-api:
-        specifier: workspace:^
-        version: link:../../crates/tauri-plugin-pytauri/guest-js
 
 packages:
 

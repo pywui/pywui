@@ -1,6 +1,6 @@
 """[tauri::window](https://docs.rs/tauri/latest/tauri/window/index.html)"""
 
-from pytauri.ffi.window import (
+from pywui_core.ffi.window import (
     Effect,
     Effects,
     EffectState,

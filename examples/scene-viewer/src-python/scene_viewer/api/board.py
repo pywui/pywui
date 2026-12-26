@@ -4,8 +4,8 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from pydantic import BaseModel, ValidationError
-from pytauri.ipc import Headers
-from pytauri_wheel import InvokeException
+from pywui import InvokeException
+from pywui.ipc import Headers
 
 from scene_viewer.errors import SceneError
 from scene_viewer.registry import commands

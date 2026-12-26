@@ -72,7 +72,16 @@ def _vat_movements(s: Session, start: str, end: str) -> dict[str, tuple[int, int
     return {c: (v[0], v[1]) for c, v in out.items()}
 
 
-def ca3(s: Session, start: str, end: str, *, refund_requested: int = 0, carried_credit: int = 0, excise_credit: int = 0, taxes_assimilees: int = 0) -> Ca3:
+def ca3(
+    s: Session,
+    start: str,
+    end: str,
+    *,
+    refund_requested: int = 0,
+    carried_credit: int = 0,
+    excise_credit: int = 0,
+    taxes_assimilees: int = 0,
+) -> Ca3:
     """The CA3 of the period. Amounts in cents.
 
     `carried_credit` is line 22 (the credit of the previous return), `refund_requested` is line 26,
@@ -112,5 +121,7 @@ def ca3(s: Session, start: str, end: str, *, refund_requested: int = 0, carried_
     r.lines["29"] = taxes_assimilees
     r.lines["32"] = r.get("28") + r.get("29")
 
-    r.unconfirmed = [f"{box} : {why}" for box, why in UNCONFIRMED.items()] + r.unconfirmed
+    r.unconfirmed = [
+        f"{box} : {why}" for box, why in UNCONFIRMED.items()
+    ] + r.unconfirmed
     return r

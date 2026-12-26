@@ -5,12 +5,11 @@ Run: PYTHONPATH=src-python uv run --with pytest --with sqlmodel --with pydantic 
 
 from pathlib import Path
 
-from sqlalchemy import inspect, text
-from sqlmodel import select
-
 from accounting import db
 from accounting.models import Line
 from accounting.services import lettering as lett_svc
+from sqlalchemy import inspect, text
+from sqlmodel import select
 
 
 def _columns(engine, table: str) -> set[str]:
@@ -31,7 +30,9 @@ def test_missing_line_columns_are_added(tmp_path: Path):
     assert {"currency", "fx_amount"} <= _columns(db._engine, "line")
     with db.session() as s:
         assert s.exec(select(Line)).all() == []  # the tables answer
-        assert isinstance(lett_svc.open_lines(s, "411", None), list)  # the screen that failed
+        assert isinstance(
+            lett_svc.open_lines(s, "411", None), list
+        )  # the screen that failed
 
 
 def test_session_survives_a_module_reload(tmp_path: Path):

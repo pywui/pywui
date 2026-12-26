@@ -6,14 +6,14 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// written by `pytauri-next android` from app.toml, at each build
+// written by `pywui android` from app.toml, at each build
 val app = Properties().apply {
-    rootProject.file(".pytauri/app.properties").inputStream().use { load(it) }
+    rootProject.file(".pywui/app.properties").inputStream().use { load(it) }
 }
 
 android {
     compileSdk = 37
-    namespace = "pytauri.host" // the package that the native library knows
+    namespace = "pywui.host" // the package that the native library knows
     defaultConfig {
         // the computer answers over HTTP, on the local network
         manifestPlaceholders["usesCleartextTraffic"] = "true"
@@ -28,7 +28,7 @@ android {
     signingConfigs {
         create("release") {
             val props = Properties()
-            rootProject.file(".pytauri/keystore.properties").takeIf { it.exists() }?.inputStream()?.use { props.load(it) }
+            rootProject.file(".pywui/keystore.properties").takeIf { it.exists() }?.inputStream()?.use { props.load(it) }
             props.getProperty("storeFile")?.let { storeFile = file(it) }
             storePassword = props.getProperty("password")
             keyAlias = props.getProperty("keyAlias")
@@ -49,7 +49,7 @@ android {
             }
             proguardFiles(
                 "proguard-rules.pro",
-                rootProject.file(".pytauri/proguard.pro")
+                rootProject.file(".pywui/proguard.pro")
             )
         }
     }
@@ -79,12 +79,12 @@ dependencies {
 }
 
 // generated: the Kotlin plugins of the app
-android.sourceSets.getByName("main").java.srcDirs(rootProject.file(".pytauri/plugins"))
+android.sourceSets.getByName("main").java.srcDirs(rootProject.file(".pywui/plugins"))
 // the permissions and services of the plugins, merged with src/main/AndroidManifest.xml
 for (type in listOf("debug", "release")) {
-    android.sourceSets.getByName(type).manifest.srcFile(rootProject.file(".pytauri/AndroidManifest.xml"))
+    android.sourceSets.getByName(type).manifest.srcFile(rootProject.file(".pywui/AndroidManifest.xml"))
 }
 // an APK to share: 40% smaller, its libraries are unpacked by the installation. Google Play
 // compresses what it sends by itself
-android.packaging.jniLibs.useLegacyPackaging = project.hasProperty("pytauri.compress")
-apply(from = rootProject.file(".pytauri/app.gradle.kts"))
+android.packaging.jniLibs.useLegacyPackaging = project.hasProperty("pywui.compress")
+apply(from = rootProject.file(".pywui/app.gradle.kts"))

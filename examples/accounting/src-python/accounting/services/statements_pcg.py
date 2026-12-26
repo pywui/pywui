@@ -109,7 +109,9 @@ def rule_for(code: str) -> Rule | None:
     """The rule with the longest prefix matching the account code, or None."""
     best = None
     for rule in RULES:
-        if code.startswith(rule.prefix) and (best is None or len(rule.prefix) > len(best.prefix)):
+        if code.startswith(rule.prefix) and (
+            best is None or len(rule.prefix) > len(best.prefix)
+        ):
             best = rule
     return best
 
@@ -132,10 +134,22 @@ def _group_rows(data) -> tuple[dict, list[str]]:
             continue
         row = rows.setdefault(
             rule.rubric,
-            {"rubric": rule.rubric, "label": rule.label, "group": rule.group, "amount": 0, "accounts": []},
+            {
+                "rubric": rule.rubric,
+                "label": rule.label,
+                "group": rule.group,
+                "amount": 0,
+                "accounts": [],
+            },
         )
         row["amount"] += _value(rule.group, t.debit, t.credit)
-        row["accounts"].append({"code": code, "name": account.name, "amount": _value(rule.group, t.debit, t.credit)})
+        row["accounts"].append(
+            {
+                "code": code,
+                "name": account.name,
+                "amount": _value(rule.group, t.debit, t.credit),
+            }
+        )
     return rows, unmapped
 
 

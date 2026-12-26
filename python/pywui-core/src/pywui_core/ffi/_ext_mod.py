@@ -15,18 +15,18 @@ else:
         entry_points,  # pyright: ignore[reportUnknownVariableType]
     )
 
-__all__ = ["EXT_MOD", "pytauri_mod"]
+__all__ = ["EXT_MOD", "pywui_mod"]
 
-_SPECIFIC_DIST = getenv("_PYTAURI_DIST")
-"""specify the package distribution name of a pytauri app to load the extension module."""
+_SPECIFIC_DIST = getenv("_PYWUI_DIST")
+"""specify the package distribution name of a pywui app to load the extension module."""
 
 
 def _load_ext_mod() -> ModuleType:
-    # See: `crates/pytauri/src/_post_init_pyi.py`.
-    if getattr(sys, "_pytauri_standalone", False):
-        return sys.modules["__pytauri_ext_mod__"]
+    # See: `crates/pywui/src/_post_init_pyi.py`.
+    if getattr(sys, "_pywui_standalone", False):
+        return sys.modules["__pywui_ext_mod__"]
 
-    group = "pytauri"
+    group = "pywui"
     name = "ext_mod"
     eps = (
         entry_points(group=group, name=name)
@@ -36,7 +36,7 @@ def _load_ext_mod() -> ModuleType:
     eps = tuple[EntryPoint, ...](eps)
 
     if len(eps) == 0:
-        raise RuntimeError("No `pytauri` entry point is found")
+        raise RuntimeError("No `pywui` entry point is found")
     elif len(eps) > 1:
         msg_list: list[tuple[str, str]] = []
         for ep in eps:
@@ -48,7 +48,7 @@ def _load_ext_mod() -> ModuleType:
         prefix = "\n    - "
         msg = prefix.join(f"{name}: {ep}" for name, ep in msg_list)
         raise RuntimeError(
-            f"Exactly one `pytauri` entry point is expected, but got:{prefix}{msg}"
+            f"Exactly one `pywui` entry point is expected, but got:{prefix}{msg}"
         )
 
     ext_mod = eps[0].load()
@@ -57,32 +57,32 @@ def _load_ext_mod() -> ModuleType:
     return ext_mod
 
 
-def _load_pytauri_mod(ext_mod: ModuleType) -> ModuleType:
+def _load_pywui_mod(ext_mod: ModuleType) -> ModuleType:
     try:
-        pytauri_mod = ext_mod.pytauri
+        pywui_mod = ext_mod.pywui
     except AttributeError as e:
         raise RuntimeError(
-            "submodule `pytauri` is not found in the extension module"
+            "submodule `pywui` is not found in the extension module"
         ) from e
 
-    assert isinstance(pytauri_mod, ModuleType)
-    return pytauri_mod
+    assert isinstance(pywui_mod, ModuleType)
+    return pywui_mod
 
 
 if TYPE_CHECKING:
     EXT_MOD: ModuleType
-    """The extension module of `pytauri` app.
+    """The extension module of `pywui` app.
 
-    It will be loaded from `entry_points(group="pytauri", name="ext_mod")`.
+    It will be loaded from `entry_points(group="pywui", name="ext_mod")`.
 
-    Usually you don't need to use it, unless you want to write plugins for `pytauri`.
+    Usually you don't need to use it, unless you want to write plugins for `pywui`.
     """
-    pytauri_mod: ModuleType
-    """The python module of `pytauri`.
+    pywui_mod: ModuleType
+    """The python module of `pywui`.
 
-    Equivalent to `EXT_MOD.pytauri`.
+    Equivalent to `EXT_MOD.pywui`.
     """
 
 else:
     EXT_MOD = _load_ext_mod()
-    pytauri_mod = _load_pytauri_mod(EXT_MOD)
+    pywui_mod = _load_pywui_mod(EXT_MOD)

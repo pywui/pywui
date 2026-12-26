@@ -1,6 +1,6 @@
 // The presentation board: draws each sheet, and lets Python bind them in a PDF.
-import { save } from "pytauri-next/dialog";
-import { revealItemInDir } from "pytauri-next/opener";
+import { save } from "pywui/dialog";
+import { revealItemInDir } from "pywui/opener";
 import type { Building } from "../building";
 import * as api from "../client/apiClient";
 import { drawAll } from "../scene/drawings";

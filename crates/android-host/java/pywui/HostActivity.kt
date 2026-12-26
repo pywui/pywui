@@ -1,4 +1,4 @@
-package pytauri
+package pywui
 
 import android.content.Intent
 import android.content.res.Configuration
@@ -19,7 +19,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.atomic.AtomicInteger
-import pytauri.host.TauriActivity
+import pywui.host.TauriActivity
 
 /** Whether Python was started in this process: it cannot be a second time. */
 private var started = false
@@ -145,7 +145,7 @@ abstract class HostActivity : TauriActivity() {
     result: CompletableFuture<T>,
     map: (O) -> T,
   ) {
-    val key = "pytauri-${requests.incrementAndGet()}"
+    val key = "pywui-${requests.incrementAndGet()}"
     val launcher = activityResultRegistry.register(key, contract) { result.complete(map(it)) }
     result.whenComplete { _, _ -> runOnUiThread { launcher.unregister() } }
     launcher.launch(input)

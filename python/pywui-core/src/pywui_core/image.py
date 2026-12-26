@@ -10,7 +10,7 @@ from typing import (
 
 from typing_extensions import Self
 
-from pytauri.ffi.image import Image as _Image
+from pywui_core.ffi.image import Image as _Image
 
 if TYPE_CHECKING:
     from PIL import Image as PILImage
@@ -49,7 +49,7 @@ class Image(_Image):
     def from_bytes(cls, bytes_: Union[bytes, bytearray, memoryview], /) -> Self:
         """Create an image from bytes.
 
-        This method calls [pytauri.image.Image.from_pil][] internally.
+        This method calls [pywui_core.image.Image.from_pil][] internally.
         """
         return cls.from_pil(_pil().open(BytesIO(bytes_)))
 
@@ -59,7 +59,7 @@ class Image(_Image):
     ) -> Self:
         """Create an image from a file path.
 
-        This method calls [pytauri.image.Image.from_pil][] internally.
+        This method calls [pywui_core.image.Image.from_pil][] internally.
         """
         return cls.from_pil(_pil().open(path))
 
@@ -70,6 +70,6 @@ def _pil():
         from PIL import Image as PILImage  # noqa: PLC0415
     except ImportError as e:
         raise ImportError(
-            "Pillow is required to load images: install `pytauri-next[pil]`"
+            "Pillow is required to load images: install `pywui[pil]`"
         ) from e
     return PILImage

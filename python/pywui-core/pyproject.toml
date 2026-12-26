@@ -1,13 +1,13 @@
 [project]
-name = "pytauri-next"
-version = "0.9.10"
+name = "pywui-core"
+version = "0.10.0"
 readme = "README.md"
 license = "Apache-2.0"
 authors = [
     { name = "Sean Wang", email = "126865849+WSH032@users.noreply.github.com" },
 ]
 requires-python = ">=3.9"
-description = "Tauri binding for Python through Pyo3."
+description = "The pure Python part of Pywui: native apps in Python with a web page"
 
 # <https://iscinumpy.dev/post/bound-version-constraints/>
 dependencies = [
@@ -23,22 +23,22 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# `pytauri.image.Image.from_pil/from_bytes/from_path`; optional: 13 MB in an app bundle
+# `pywui.image.Image.from_pil/from_bytes/from_path`; optional: 13 MB in an app bundle
 pil = ["pillow >= 11.1"] # `>=11` for free-threading
-# `pytauri_utils.keyring.Keyring`: secrets in the OS keychain
+# `pywui_utils.keyring.Keyring`: secrets in the OS keychain
 keyring = ["keyring >= 25"]
 
-# Python plugins enabled by a `[plugins.<name>]` table of app.toml (pytauri-next-wheel)
-[project.entry-points."pytauri_next.plugins"]
-store = "pytauri_utils.store:Store"
-sql = "pytauri_utils.sql:Sql"
-log = "pytauri_utils.log:Log"
-keyring = "pytauri_utils.keyring:Keyring"
+# Python plugins enabled by a `[plugins.<name>]` table of app.toml (`pywui`)
+[project.entry-points."pywui.plugins"]
+store = "pywui_utils.store:Store"
+sql = "pywui_utils.sql:Sql"
+log = "pywui_utils.log:Log"
+keyring = "pywui_utils.keyring:Keyring"
 
 [project.urls]
 # see: <https://packaging.python.org/en/latest/specifications/well-known-project-urls/#well-known-labels>
-documentation = "https://pytauri.github.io/pytauri/"
-source = "https://github.com/tsiresymila1/pytauri"
+documentation = "https://pywui.dev"
+source = "https://github.com/pywui/pywui"
 upstream = "https://github.com/pytauri/pytauri"
 
 
@@ -50,4 +50,4 @@ requires = ["hatchling >= 1.26"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/pytauri", "src/pytauri_plugins", "src/pytauri_utils"]
+packages = ["src/pywui_core", "src/pywui_plugins", "src/pywui_utils"]

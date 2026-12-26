@@ -5,7 +5,7 @@ you use a real phone and no emulator).
 
 ## 1. uv and Node.js
 
-If you already make desktop apps with PyTauri, you have them. Otherwise, follow
+If you already make desktop apps with Pywui, you have them. Otherwise, follow
 [Installation](installation.md), then open a **new** terminal and check:
 
 ```sh
@@ -18,7 +18,7 @@ Each one must answer with a number.
 ## 2. Android Studio
 
 Android Studio is Google's program to make Android apps. We will not write code in it: it brings the
-**Android SDK** and **Java**, that PyTauri uses.
+**Android SDK** and **Java**, that Pywui uses.
 
 1. Download it from <https://developer.android.com/studio> and install it like any program.
 2. **Open it once.** An assistant starts: choose **Standard**, then **Next** until the end, and accept the
@@ -28,7 +28,7 @@ Android Studio is Google's program to make Android apps. We will not write code 
 You can close Android Studio now.
 
 ::: tip Nothing else to set
-PyTauri finds the SDK and Java of Android Studio by itself. If your SDK is in an unusual folder, set the
+Pywui finds the SDK and Java of Android Studio by itself. If your SDK is in an unusual folder, set the
 variable `ANDROID_HOME` to it.
 :::
 
@@ -79,7 +79,7 @@ On Windows, if the emulator asks for it, turn on virtualization in the BIOS.
 In any folder:
 
 ```sh
-uvx pytauri-next-cli info
+uvx pywui-cli info
 ```
 
 Look at the **Android** part. This is what you want, with your own phone:

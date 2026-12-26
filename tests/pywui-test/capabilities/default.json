@@ -5,6 +5,6 @@
   "windows": ["main"],
   "permissions": [
     "core:default",
-    "pytauri-next:default"
+    "pywui:default"
   ]
 }

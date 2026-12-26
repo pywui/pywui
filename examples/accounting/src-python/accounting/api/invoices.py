@@ -82,7 +82,9 @@ def invoices(body: InvoicesOpt) -> dict[str, Any]:
                 {
                     **inv.model_dump(),
                     "contact": names.get(inv.contact_id, "?"),
-                    "refers_number": numbers.get(inv.refers_to) if inv.refers_to else None,
+                    "refers_number": numbers.get(inv.refers_to)
+                    if inv.refers_to
+                    else None,
                     "lines": [ln.model_dump() for ln in lines],
                 }
             )
@@ -116,7 +118,9 @@ def invoice_issue(body: InvoiceIn) -> dict[str, Any]:
 def invoice_pay(body: PayIn) -> dict[str, Any]:
     try:
         with db.write_lock, db.session() as s:
-            inv = service.pay_invoice(s, body.id, body.date, body.mode, payment_rate=body.payment_rate)
+            inv = service.pay_invoice(
+                s, body.id, body.date, body.mode, payment_rate=body.payment_rate
+            )
             return {"id": inv.id, "number": inv.number}
     except LedgerError as e:
         raise fail(e) from e
@@ -172,11 +176,15 @@ def invoice_credit(body: CreditIn) -> dict[str, Any]:
                 None
                 if body.lines is None
                 else [
-                    InvoiceLineIn(ln.description, ln.quantity, ln.unit_price, ln.vat_rate)
+                    InvoiceLineIn(
+                        ln.description, ln.quantity, ln.unit_price, ln.vat_rate
+                    )
                     for ln in body.lines
                 ]
             )
-            credit = service.issue_credit_note(session, body.id, body.date, body.reason, lines)
+            credit = service.issue_credit_note(
+                session, body.id, body.date, body.reason, lines
+            )
             return {"id": credit.id, "number": credit.number}
     except LedgerError as e:
         raise fail(e) from e

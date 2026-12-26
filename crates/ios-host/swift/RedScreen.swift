@@ -37,7 +37,7 @@ private final class FailureDelegate: UIResponder, UIApplicationDelegate {
 }
 
 /// An error of Python at the start, over the whole screen, in debug builds: there is no page yet
-/// to show it in. The same look as the one of `pytauri-next dev` (`_red_screen.py`).
+/// to show it in. The same look as the one of `pywui dev` (`_red_screen.py`).
 ///
 /// `message`: the error, an empty line, then the lines of code that led to it.
 private final class RedScreen: UIViewController {

@@ -35,8 +35,8 @@ jobs:
         shell: bash
         working-directory: examples/video-downloader
     env:
-      PYTAURI_NEXT_SIGNING_PRIVATE_KEY: ${{ secrets.VIDEO_DOWNLOADER_SIGNING_KEY }}
-      PYTAURI_NEXT_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.VIDEO_DOWNLOADER_SIGNING_KEY_PASSWORD }}
+      PYWUI_SIGNING_PRIVATE_KEY: ${{ secrets.VIDEO_DOWNLOADER_SIGNING_KEY }}
+      PYWUI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.VIDEO_DOWNLOADER_SIGNING_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -57,7 +57,7 @@ jobs:
         run: |
           npm ci
           uv sync
-          uv run pytauri-next build -b "${{ matrix.bundles }}"
+          uv run pywui build -b "${{ matrix.bundles }}"
           find target/bundle -maxdepth 2
 
       - uses: actions/upload-artifact@v4
@@ -119,7 +119,7 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" release/* -R "$GITHUB_REPOSITORY" --latest \
             --title "Video Downloader ${GITHUB_REF_NAME##*/}" \
-            --notes "Video Downloader, a PyTauri Next example app (Python + yt-dlp). Installed apps update to this version by themselves.
+            --notes "Video Downloader, a Pywui example app (Python + yt-dlp). Installed apps update to this version by themselves.
 
           - macOS (Apple Silicon): \`.dmg\` — not notarized yet: right-click the app, then Open
           - Linux (\`x86_64\`, \`aarch64\`): \`.AppImage\` — \`chmod +x\`, then run it

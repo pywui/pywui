@@ -12,15 +12,15 @@ from enum import Enum, auto
 from types import ModuleType
 from typing import TYPE_CHECKING, Callable, Optional, Union, final
 
-from pytauri import ImplManager
-from pytauri.ffi._typing import Pyo3PathFrom, Pyo3PathInto
-from pytauri.plugin import Plugin
-from pytauri.webview import WebviewWindow
+from pywui_core import ImplManager
+from pywui_core.ffi._typing import Pyo3PathFrom, Pyo3PathInto
+from pywui_core.plugin import Plugin
+from pywui_core.webview import WebviewWindow
 from typing_extensions import Self, TypeAlias, TypeAliasType, TypedDict, Unpack
 
-from pytauri_plugins import (
+from pywui_plugins import (
     PLUGIN_DIALOG,
-    _pytauri_plugins_mod,  # pyright: ignore[reportPrivateUsage]
+    _pywui_plugins_mod,  # pyright: ignore[reportPrivateUsage]
 )
 
 __all__ = [
@@ -38,10 +38,10 @@ __all__ = [
 ]
 
 if PLUGIN_DIALOG:
-    _dialog_mod: ModuleType = _pytauri_plugins_mod.dialog
+    _dialog_mod: ModuleType = _pywui_plugins_mod.dialog
 else:
     raise ImportError(
-        "Enable the `plugin-dialog` feature for `pytauri` crate to use this plugin."
+        "Enable the `plugin-dialog` feature for `pywui` crate to use this plugin."
     )
 
 _HasWindowHandleAndHasDisplayHandle: TypeAlias = WebviewWindow
@@ -195,7 +195,7 @@ MessageDialogButtonsType = TypeAliasType(
         MessageDialogButtons.OkCancelCustom,
     ],
 )
-"""See [MessageDialogButtons][pytauri_plugins.dialog.MessageDialogButtons] for details."""
+"""See [MessageDialogButtons][pywui_plugins.dialog.MessageDialogButtons] for details."""
 
 
 class MessageDialogBuilderArgs(TypedDict, total=False):

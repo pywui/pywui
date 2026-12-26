@@ -1,8 +1,8 @@
 // Entry point: opens models, and connects the application to the window. Python reads the
 // files, measures them and prepares the geometry: a .glb in the app cache, loaded by URL.
-import { convertFileSrc } from "pytauri-next";
-import { open, save } from "pytauri-next/dialog";
-import { getCurrentWindow } from "pytauri-next/window";
+import { convertFileSrc } from "pywui";
+import { open, save } from "pywui/dialog";
+import { getCurrentWindow } from "pywui/window";
 import { actionsOf, menuAt } from "./actions";
 import { letAgentsIn } from "./agent/agent";
 import { App } from "./app";

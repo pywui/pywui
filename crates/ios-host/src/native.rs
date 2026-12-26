@@ -1,4 +1,4 @@
-//! The bridge between Python and Swift: `pytauri_wheel.ios.IosPlugin` calls the commands of
+//! The bridge between Python and Swift: `pywui.ios.IosPlugin` calls the commands of
 //! the classes of `plugin.toml`, through `swift/Bridge.swift`. Only Python has access to it,
 //! not the page.
 
@@ -22,9 +22,9 @@ static BRIDGE: OnceLock<(Call, Close)> = OnceLock::new();
 static CALLBACKS: Mutex<Option<HashMap<i64, Py<PyAny>>>> = Mutex::new(None);
 static NEXT_ID: AtomicI64 = AtomicI64::new(1);
 
-/// Called by `main.swift` before `pytauri_start`.
+/// Called by `main.swift` before `pywui_start`.
 #[no_mangle]
-extern "C" fn pytauri_set_bridge(call: Call, close: Close) {
+extern "C" fn pywui_set_bridge(call: Call, close: Close) {
     let _ = BRIDGE.set((call, close));
 }
 
@@ -34,7 +34,7 @@ extern "C" fn pytauri_set_bridge(call: Call, close: Close) {
 ///
 /// `json` is a NUL-terminated string.
 #[no_mangle]
-unsafe extern "C" fn pytauri_event(id: i64, json: *const c_char) {
+unsafe extern "C" fn pywui_event(id: i64, json: *const c_char) {
     // SAFETY: see above; and it only asks whether Python runs
     let json = unsafe { CStr::from_ptr(json) }.to_string_lossy();
     if unsafe { pyo3::ffi::Py_IsInitialized() } == 0 {

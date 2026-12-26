@@ -3,7 +3,7 @@ name: Publish javascript 🟢‌ package to npmjs 📦
 on:
   push:
     tags:
-      # e.g., js/tauri-plugin-pytauri-api/v0.1.0
+      # e.g., js/pywui/v0.1.0
       - js/*/v*
   workflow_dispatch:
     inputs:

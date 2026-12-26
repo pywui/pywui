@@ -38,8 +38,8 @@ from pydantic_core.core_schema import (
 )
 from typing_extensions import NamedTuple, Self, TypeVar, get_args, get_origin, overload
 
-from pytauri._gen_ts import CommandInputOutput, InputOutput, NoneType, gen_ts
-from pytauri.ffi.ipc import (
+from pywui_core._gen_ts import CommandInputOutput, InputOutput, NoneType, gen_ts
+from pywui_core.ffi.ipc import (
     ArgumentsType,
     Headers,
     Invoke,
@@ -49,13 +49,13 @@ from pytauri.ffi.ipc import (
     State,
     _InvokeResponseBody,  # pyright: ignore[reportPrivateUsage]
 )
-from pytauri.ffi.ipc import Channel as _FFIChannel
-from pytauri.ffi.ipc import JavaScriptChannelId as _FFIJavaScriptChannelId
-from pytauri.ffi.lib import (
+from pywui_core.ffi.ipc import Channel as _FFIChannel
+from pywui_core.ffi.ipc import JavaScriptChannelId as _FFIJavaScriptChannelId
+from pywui_core.ffi.lib import (
     AppHandle,
     _InvokeHandlerProto,  # pyright: ignore[reportPrivateUsage]
 )
-from pytauri.ffi.webview import Webview, WebviewWindow
+from pywui_core.ffi.webview import Webview, WebviewWindow
 
 __all__ = [
     "ArgumentsType",
@@ -73,12 +73,12 @@ __all__ = [
 
 _logger = getLogger(__name__)
 
-_DEV = environ.get("PYTAURI_NEXT_DEV") == "1"
-"""Set by `pytauri-next dev`: failing commands reject with their full traceback."""
+_DEV = environ.get("PYWUI_DEV") == "1"
+"""Set by `pywui dev`: failing commands reject with their full traceback."""
 
 
 def _user_traceback(exc: BaseException) -> str:
-    """The traceback of `exc` without the frames of pytauri and anyio (the IPC plumbing)."""
+    """The traceback of `exc` without the frames of pywui and anyio (the IPC plumbing)."""
     internal = (dirname(__file__), f"{sep}anyio{sep}")
     frames = [
         f
@@ -135,7 +135,7 @@ class InvokeException(Exception):  # noqa: N818
     """Indicates that an exception occurred in a `command`. Similar to Rust's `Result::Err`.
 
     When this exception is raised in a `command`,
-    pytauri will return it to the frontend through `Invoke.reject(value)`
+    pywui will return it to the frontend through `Invoke.reject(value)`
     and will not log the exception on the python side.
     """
 
@@ -202,7 +202,7 @@ def _type_to_model(type_: Any) -> _ModelSerde[_T, RootModel[_T]]:
     if _type_to_model_inner.cache_info().misses > 128:
         warn(
             f"`{_type_to_model.__qualname__}` cache misses more than 128 times, "
-            "please report this to pytauri developers",
+            "please report this to pywui developers",
             stacklevel=2,
         )
     return model_serde
@@ -211,9 +211,9 @@ def _type_to_model(type_: Any) -> _ModelSerde[_T, RootModel[_T]]:
 class Commands(UserDict[str, _PyInvokHandleData]):
     """This class provides features similar to [tauri::generate_handler](https://docs.rs/tauri/latest/tauri/macro.generate_handler.html).
 
-    Typically, you would use [Commands.command][pytauri.Commands.command] to register a command handler function.
-    Then, use [Commands.generate_handler][pytauri.Commands.generate_handler] to get an `invoke_handler`
-    for use with [BuilderArgs][pytauri.BuilderArgs].
+    Typically, you would use [Commands.command][pywui_core.Commands.command] to register a command handler function.
+    Then, use [Commands.generate_handler][pywui_core.Commands.generate_handler] to get an `invoke_handler`
+    for use with [BuilderArgs][pywui_core.BuilderArgs].
     """
 
     _experimental_gen_ts: Optional[CommandInputOutput]
@@ -260,14 +260,14 @@ class Commands(UserDict[str, _PyInvokHandleData]):
                         f"invoke_handler {handler}: `{handler.__name__}` raised an exception",
                         exc_info=e,
                     )
-                    # the traceback only in development (`pytauri-next dev`): it reveals
+                    # the traceback only in development (`pywui dev`): it reveals
                     # the code to whoever reads the frontend's console
                     resolver.reject(_user_traceback(e) if _DEV else repr(e))
                 else:
                     resolver.resolve(resp)
 
             except Exception as e:
-                msg = f"{_async_invoke_handler} implementation raised an exception, please report this as a pytauri bug"
+                msg = f"{_async_invoke_handler} implementation raised an exception, please report this as a pywui bug"
 
                 _logger.critical(msg, exc_info=e)
                 if resolver is not None:
@@ -281,7 +281,7 @@ class Commands(UserDict[str, _PyInvokHandleData]):
     def generate_handler(self, portal: BlockingPortal, /) -> _InvokeHandlerProto:
         """This method is similar to [tauri::generate_handler](https://docs.rs/tauri/latest/tauri/macro.generate_handler.html).
 
-        You can use this method to get `invoke_handler` for use with [BuilderArgs][pytauri.BuilderArgs].
+        You can use this method to get `invoke_handler` for use with [BuilderArgs][pywui_core.BuilderArgs].
 
         Examples:
             ```py
@@ -476,14 +476,14 @@ class Commands(UserDict[str, _PyInvokHandleData]):
     def parse_parameters(pyfunc: _PyHandlerType, /) -> ParametersType:
         """Check the signature of a `Callable` and return the parameters.
 
-        Check if the [Signature][inspect.Signature] of `pyfunc` conforms to [ArgumentsType][pytauri.ipc.ArgumentsType],
+        Check if the [Signature][inspect.Signature] of `pyfunc` conforms to [ArgumentsType][pywui_core.ipc.ArgumentsType],
         and if the return value is [bytes][] or [str][].
 
         Args:
             pyfunc: The `Callable` to check.
 
         Returns:
-            The parameters of the `pyfunc`. You can use it with [Invoke.bind_to][pytauri.ipc.Invoke.bind_to].
+            The parameters of the `pyfunc`. You can use it with [Invoke.bind_to][pywui_core.ipc.Invoke.bind_to].
 
         Raises:
             ValueError: If the signature does not conform to the expected pattern.
@@ -505,7 +505,7 @@ class Commands(UserDict[str, _PyInvokHandleData]):
         }
 
         for name, param in parameters.items():
-            # check if the `parameters` type hint conforms to [pytauri.ipc.ArgumentsType][]
+            # check if the `parameters` type hint conforms to [pywui_core.ipc.ArgumentsType][]
 
             kind = param.kind
             annotation = param.annotation
@@ -551,8 +551,8 @@ class Commands(UserDict[str, _PyInvokHandleData]):
     ) -> None:
         """Set a command handler.
 
-        This method internally calls [parse_parameters][pytauri.Commands.parse_parameters]
-        and [wrap_pyfunc][pytauri.Commands.wrap_pyfunc], `parse_parameters(wrap_pyfunc(handler))`.
+        This method internally calls [parse_parameters][pywui_core.Commands.parse_parameters]
+        and [wrap_pyfunc][pywui_core.Commands.wrap_pyfunc], `parse_parameters(wrap_pyfunc(handler))`.
         """
         new_handler = self.wrap_pyfunc(
             handler,
@@ -598,15 +598,15 @@ class Commands(UserDict[str, _PyInvokHandleData]):
             ) -> BarModel: ...
             ```
 
-        This method internally calls [set_command][pytauri.Commands.set_command],
-        which means the function signature must conform to [ArgumentsType][pytauri.ipc.ArgumentsType].
+        This method internally calls [set_command][pywui_core.Commands.set_command],
+        which means the function signature must conform to [ArgumentsType][pywui_core.ipc.ArgumentsType].
 
         Args:
             command: The name of the command. If not provided, the `__name__` of `callable` will be used.
 
         Raises:
             ValueError: If a command with the same name already exists.
-                If it's expected, use [set_command][pytauri.Commands.set_command] instead.
+                If it's expected, use [set_command][pywui_core.Commands.set_command] instead.
         """
         if command is None:
             return self._register
@@ -655,7 +655,7 @@ class Commands(UserDict[str, _PyInvokHandleData]):
     ) -> None:
         """Generate TypeScript types and API client from the registered commands in the background.
 
-        See [experimental_gen_ts][pytauri.ipc.Commands.experimental_gen_ts] for more details.
+        See [experimental_gen_ts][pywui_core.ipc.Commands.experimental_gen_ts] for more details.
         This method is equivalent to:
 
         ```python
@@ -715,11 +715,11 @@ _ModelTypeVar = TypeVar(
 class JavaScriptChannelId(
     RootModel[_FFIJavaScriptChannelIdAnno], Generic[_ModelTypeVar]
 ):
-    """This class is a wrapper around [pytauri.ffi.ipc.JavaScriptChannelId][].
+    """This class is a wrapper around [pywui_core.ffi.ipc.JavaScriptChannelId][].
 
     You can use this class as model field in pydantic model directly, or use it as model directly.
 
-    > [pytauri.ffi.ipc.JavaScriptChannelId][] can't be used directly in pydantic model.
+    > [pywui_core.ffi.ipc.JavaScriptChannelId][] can't be used directly in pydantic model.
 
     # Examples
 
@@ -729,8 +729,8 @@ class JavaScriptChannelId(
 
     from pydantic import BaseModel, RootModel
     from pydantic.networks import HttpUrl
-    from pytauri import Commands
-    from pytauri.ipc import JavaScriptChannelId, WebviewWindow
+    from pywui_core import Commands
+    from pywui_core.ipc import JavaScriptChannelId, WebviewWindow
 
     commands = Commands()
 
@@ -769,37 +769,37 @@ class JavaScriptChannelId(
 
     @classmethod
     def from_str(cls, value: str, /) -> Self:
-        """See [pytauri.ffi.ipc.JavaScriptChannelId.from_str][]."""
+        """See [pywui_core.ffi.ipc.JavaScriptChannelId.from_str][]."""
         ffi_js_channel_id = _FFIJavaScriptChannelId.from_str(value)
         return cls(ffi_js_channel_id)
 
     def channel_on(self, webview: Webview, /) -> "Channel[_ModelTypeVar]":
-        """See [pytauri.ffi.ipc.JavaScriptChannelId.channel_on][]."""
+        """See [pywui_core.ffi.ipc.JavaScriptChannelId.channel_on][]."""
         ffi_channel = self.root.channel_on(webview)
         return Channel(ffi_channel)
 
 
 class Channel(Generic[_ModelTypeVar]):
-    """This class is a wrapper around [pytauri.ffi.ipc.Channel][].
+    """This class is a wrapper around [pywui_core.ffi.ipc.Channel][].
 
     It adds the following methods:
 
-    - [send_model][pytauri.ipc.Channel.send_model]
+    - [send_model][pywui_core.ipc.Channel.send_model]
 
     # Examples
 
-    See [JavaScriptChannelId][pytauri.ipc.JavaScriptChannelId--examples]
+    See [JavaScriptChannelId][pywui_core.ipc.JavaScriptChannelId--examples]
     """
 
     def __init__(self, ffi_channel: _FFIChannel, /):  # noqa: D107
         self._ffi_channel = ffi_channel
 
     def id(self, /) -> int:
-        """See [pytauri.ffi.ipc.Channel.id][]."""
+        """See [pywui_core.ffi.ipc.Channel.id][]."""
         return self._ffi_channel.id()
 
     def send(self, data: _InvokeResponseBody, /) -> None:
-        """See [pytauri.ffi.ipc.Channel.send][]."""
+        """See [pywui_core.ffi.ipc.Channel.send][]."""
         self._ffi_channel.send(data)
 
     def send_model(self, model: _ModelTypeVar, /) -> None:

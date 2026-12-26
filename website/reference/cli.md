@@ -1,13 +1,13 @@
 # CLI Reference
 
 ```bash
-uvx pytauri-next-cli new      # create a project; afterwards it is in the project's `dev` group
-pytauri-next <command> [options]
-pytauri-next --version
+uvx pywui-cli new      # create a project; afterwards it is in the project's `dev` group
+pywui <command> [options]
+pywui --version
 ```
 
 Every command except `new` and `init` runs from the project directory, or any directory
-below it: the CLI looks up the nearest `pyproject.toml` with a `[tool.pytauri-next]`
+below it: the CLI looks up the nearest `pyproject.toml` with a `[tool.pywui]`
 section.
 
 | Command | |
@@ -26,7 +26,7 @@ section.
 ## `new`
 
 ```text
-pytauri-next new [NAME] [DIRECTORY] [-m MANAGER] [-t TEMPLATE] [--identifier ID] [--fastapi | --no-fastapi] [--mobile] [-y] [-f]
+pywui new [NAME] [DIRECTORY] [-m MANAGER] [-t TEMPLATE] [--identifier ID] [--fastapi | --no-fastapi] [--mobile] [-y] [-f]
 ```
 
 Creates a project: a [create-vite](https://vite.dev/guide/#scaffolding-your-first-vite-project)
@@ -35,24 +35,24 @@ everything not given as an option.
 
 | Option | Default | |
 |---|---|---|
-| `NAME` | `pytauri-app` | lowercase letters, digits and `-`, not a standard library module |
+| `NAME` | `pywui-app` | lowercase letters, digits and `-`, not a standard library module |
 | `DIRECTORY` | `./NAME` | target directory |
 | `-m`, `--manager` | the one running the command, else `npm` | `npm`, `pnpm`, `yarn`, `bun` |
 | `-t`, `--template` | `vanilla-ts` | `vanilla`, `react`, `vue`, `svelte`, `solid`, `preact`; add `-ts` for TypeScript |
 | `--identifier` | `com.NAME.app` | reverse domain name |
 | `--fastapi`, `--no-fastapi` | asked | add a FastAPI server inside the app |
-| `--mobile` | | an Android app (experimental): a Rust `src-tauri/`, Python on `pytauri` only |
+| `--mobile` | | an Android app (experimental): a Rust `src-tauri/`, Python on `pywui` only |
 | `-y`, `--yes` | | do not ask, use the defaults |
 | `-f`, `--force` | | overwrite a non-empty directory |
 
-Adds the `pytauri-next` npm package to `package.json`, and
+Adds the `pywui` npm package to `package.json`, and
 `target/` and the built frontend to `.gitignore`. Yarn projects get
 `nodeLinker: node-modules`.
 
 ## `init`
 
 ```text
-pytauri-next init [-A NAME] [-W TITLE] [-D DIST] [-P URL] [--before-dev-command CMD]
+pywui init [-A NAME] [-W TITLE] [-D DIST] [-P URL] [--before-dev-command CMD]
                   [--before-build-command CMD] [--identifier ID] [--ci] [-f] [-d DIR]
 ```
 
@@ -76,12 +76,12 @@ The package manager is detected from the lockfile.
 ## `dev`
 
 ```text
-pytauri-next dev [-c CONFIG]... [--cold] [--no-watch] [--no-dev-server-wait] [-- ARGS...]
+pywui dev [-c CONFIG]... [--cold] [--no-watch] [--no-dev-server-wait] [-- ARGS...]
 ```
 
 1. runs `build.beforeDevCommand` (in `frontend-dir`);
 2. waits until `build.devUrl` responds;
-3. starts the app (`[tool.pytauri-next] app`) with its frontend pointed to `devUrl`;
+3. starts the app (`[tool.pywui] app`) with its frontend pointed to `devUrl`;
 4. watches the project:
 
 | Change | Effect |
@@ -136,18 +136,18 @@ def __hot_reload__(previous: dict) -> None:
         previous["engine"].dispose()
 ```
 
-`dev` also says when a newer `pytauri-next-cli` or `pytauri-next-wheel` is out, with the
+`dev` also says when a newer `pywui-cli` or `pywui` is out, with the
 command to upgrade. It asks PyPI at most once a day; turn it off with
-`PYTAURI_NEXT_NO_UPDATE_CHECK=1` (it is off in CI).
+`PYWUI_NO_UPDATE_CHECK=1` (it is off in CI).
 
 On macOS the app runs from a generated development `.app`, so the Dock shows the app's name
-and icon, also with a free-threaded Python. This needs an up-to-date `pytauri-next-cli` in
-the project's environment (`uv sync --upgrade-package pytauri-next-cli`).
+and icon, also with a free-threaded Python. This needs an up-to-date `pywui-cli` in
+the project's environment (`uv sync --upgrade-package pywui-cli`).
 
 ## `build`
 
 ```text
-pytauri-next build [-b BUNDLES] [--no-bundle] [--smoke DRIVER]
+pywui build [-b BUNDLES] [--no-bundle] [--smoke DRIVER]
 ```
 
 1. runs `build.beforeBuildCommand`;
@@ -166,7 +166,7 @@ See [Distribute](../distribute/index.md).
 ## `bundle`
 
 ```text
-pytauri-next bundle [-b BUNDLES]
+pywui bundle [-b BUNDLES]
 ```
 
 Makes the bundles from the last wheel in `target/wheels/`, without building again.
@@ -174,22 +174,22 @@ Makes the bundles from the last wheel in `target/wheels/`, without building agai
 ## `add` / `remove` { #add-remove }
 
 ```text
-pytauri-next add PLUGIN
-pytauri-next remove PLUGIN
+pywui add PLUGIN
+pywui remove PLUGIN
 ```
 
 Adds (or removes) the `[plugins.PLUGIN]` table of `app.toml`. Projects without the
-`pytauri-next` npm package get the plugin's JavaScript API installed (or removed). See
+`pywui` npm package get the plugin's JavaScript API installed (or removed). See
 [Built-in plugins](../guide/plugins.md) for the list.
 
 ## `info`
 
 ```text
-pytauri-next info
+pywui info
 ```
 
 Prints the OS, Python, uv, Node.js and package manager versions, the installed
-`pytauri-next*` packages and, in a project, a summary of `app.toml`.
+`pywui*` packages and, in a project, a summary of `app.toml`.
 
 It also checks the build tools of this OS (`✔` found, `✘` missing, with the command to
 install it): the Linux WebKitGTK library, WebView2 and WiX on Windows, `codesign` on macOS...
@@ -198,7 +198,7 @@ Run it first when `dev` or `build` fails.
 ## `inspect`
 
 ```text
-pytauri-next inspect
+pywui inspect
 ```
 
 Prints the app config the way the app reads it (product, windows, plugins) and each
@@ -207,10 +207,10 @@ capability: its windows and permissions.
 ## `capability` / `permission` { #capability-permission }
 
 ```text
-pytauri-next capability list
-pytauri-next capability new IDENTIFIER --window LABEL [--permission PERMISSION]... [--description TEXT] [--force]
-pytauri-next permission grant CAPABILITY PERMISSION
-pytauri-next permission revoke CAPABILITY PERMISSION
+pywui capability list
+pywui capability new IDENTIFIER --window LABEL [--permission PERMISSION]... [--description TEXT] [--force]
+pywui permission grant CAPABILITY PERMISSION
+pywui permission revoke CAPABILITY PERMISSION
 ```
 
 A capability (a file in `capabilities/`) gives windows permissions: `core:default`,
@@ -221,17 +221,17 @@ repeated. A window must be listed in a capability to call Python; see
 ## `plugin new`
 
 ```text
-pytauri-next plugin new NAME [--directory DIR] [--mobile] [--force]
+pywui plugin new NAME [--directory DIR] [--mobile] [--force]
 ```
 
-Creates a Python plugin project (default `pytauri-NAME/`): a package with a
-`pytauri_next.plugins` entry point. An app that installs it enables it with
+Creates a Python plugin project (default `pywui-NAME/`): a package with a
+`pywui.plugins` entry point. An app that installs it enables it with
 `[plugins.NAME]` in `app.toml`. `--mobile` adds a side in Kotlin and one in Swift. See [Write a Plugin](../guide/write-a-plugin.md).
 
 ## `test`
 
 ```text
-pytauri-next test [PYTEST_ARGS]...
+pywui test [PYTEST_ARGS]...
 ```
 
 Runs the app's pytest suite in the project's environment (`uv run --with pytest`); the
@@ -240,29 +240,29 @@ arguments go to pytest. See [Testing](../guide/testing.md).
 ## `go` (experimental)
 
 ```text
-pytauri-next go [--usb] [--device SERIAL] [--host ADDRESS] [--cold] [--wheels DIR]
+pywui go [--usb] [--device SERIAL] [--host ADDRESS] [--cold] [--wheels DIR]
 ```
 
-Runs the app on an Android phone that has PyTauri Go ([guide](../guide/android-go.md)): scan the QR
+Runs the app on an Android phone that has Pywui Go ([guide](../guide/android-go.md)): scan the QR
 code, on the same Wi-Fi. No Android SDK, no build; the changes appear as you save. `--usb`
 goes through the cable and `adb` instead. An app with its own Kotlin code needs `android dev`.
 
 ## `android` (experimental) { #android }
 
 ```text
-pytauri-next android dev      [--device SERIAL] [--cold] [--rebuild] [--wheels DIR]
-pytauri-next android run      [--device SERIAL] [--release] [--no-logs] [--wheels DIR]
-pytauri-next android build    [--apk] [--debug] [--target {aarch64,x86_64}] [--wheels DIR]
-pytauri-next android init
-pytauri-next android keystore [PATH]
-pytauri-next android wheel    NAME==VERSION [--target {aarch64,x86_64}] [--out DIR]
+pywui android dev      [--device SERIAL] [--cold] [--rebuild] [--wheels DIR]
+pywui android run      [--device SERIAL] [--release] [--no-logs] [--wheels DIR]
+pywui android build    [--apk] [--debug] [--target {aarch64,x86_64}] [--wheels DIR]
+pywui android init
+pywui android keystore [PATH]
+pywui android wheel    NAME==VERSION [--target {aarch64,x86_64}] [--out DIR]
 ```
 
 See the [Android guide](../guide/android.md). With several devices, choose one with `--device`, or with
 `ANDROID_SERIAL` like `adb`. `dev` runs the app on a device with hot reload; `run`
 installs and starts an APK, and follows its logs; `build` makes the release, signed with the key
-that `keystore` made in `~/.pytauri-next`, or with the one of `PYTAURI_ANDROID_KEYSTORE`, `PYTAURI_ANDROID_KEYSTORE_PASSWORD`, `PYTAURI_ANDROID_KEY_ALIAS` and
-`PYTAURI_ANDROID_KEY_PASSWORD`. No command needs Rust, but to build a package from its source. `init` only writes the project (`src-android/`), which the others
+that `keystore` made in `~/.pywui`, or with the one of `PYWUI_ANDROID_KEYSTORE`, `PYWUI_ANDROID_KEYSTORE_PASSWORD`, `PYWUI_ANDROID_KEY_ALIAS` and
+`PYWUI_ANDROID_KEY_PASSWORD`. No command needs Rust, but to build a package from its source. `init` only writes the project (`src-android/`), which the others
 do too. `keystore` creates a signing key; `wheel` builds the Android wheel of a package.
 
 A project with Rust (`new --mobile`) only has `init` and `build --python-root DIR [--apk]`, where `DIR` is a
@@ -271,29 +271,29 @@ cross-compiled CPython (see `scripts/android/build-python.sh`).
 ## `ios` (new) { #ios }
 
 ```sh
-pytauri-next ios dev     [--device NAME] [--cold] [--rebuild] [--wheels DIR]
-pytauri-next ios run     [--device NAME] [--release] [--no-logs] [--wheels DIR]
-pytauri-next ios build   [--method {app-store-connect,release-testing,debugging}] [--simulator] [--wheels DIR]
-pytauri-next ios init
+pywui ios dev     [--device NAME] [--cold] [--rebuild] [--wheels DIR]
+pywui ios run     [--device NAME] [--release] [--no-logs] [--wheels DIR]
+pywui ios build   [--method {app-store-connect,release-testing,debugging}] [--simulator] [--wheels DIR]
+pywui ios init
 ```
 
 On a Mac with Xcode 16 or later. See the [iPhone guide](../guide/ios.md). `--device` is the name or the UDID of a
 simulator, an iPhone or an iPad; by default, the simulator that is open, else the most recent iPhone. `build` makes the
 signed `.ipa`; `--simulator`, a release `App.app` for the simulators, without signing. The team that signs is `team` in
-`[tool.pytauri-next.ios]`, or `PYTAURI_IOS_TEAM`. `init` only writes the project (`src-ios/`), which the others do too.
+`[tool.pywui.ios]`, or `PYWUI_IOS_TEAM`. `init` only writes the project (`src-ios/`), which the others do too.
 
 ## `completions`
 
 ```text
-pytauri-next completions {bash,zsh,fish}
+pywui completions {bash,zsh,fish}
 ```
 
-Prints the shell completion script, e.g. `pytauri-next completions zsh > ~/.zfunc/_pytauri-next`.
+Prints the shell completion script, e.g. `pywui completions zsh > ~/.zfunc/_pywui`.
 
 ## `gen-ts`
 
 ```text
-pytauri-next gen-ts
+pywui gen-ts
 ```
 
 Writes the typed TypeScript client of the commands (`apiClient.ts`, `_apiTypes.d.ts`)
@@ -304,19 +304,19 @@ into `ts-client`, and of the events declared with `@commands.event(name)` (`even
 ## `signer`
 
 ```text
-pytauri-next signer generate [-w KEY_FILE] [-p PASSWORD] [-f] [--ci]
-pytauri-next signer sign FILE [-k KEY] [-p PASSWORD]
+pywui signer generate [-w KEY_FILE] [-p PASSWORD] [-f] [--ci]
+pywui signer sign FILE [-k KEY] [-p PASSWORD]
 ```
 
 `generate` creates the key pair that signs updates (default
-`~/.pytauri-next/<project>.key` and `.key.pub`); it asks for a password unless `-p` or
+`~/.pywui/<project>.key` and `.key.pub`); it asks for a password unless `-p` or
 `--ci` is given. `sign` signs a file into `FILE.sig`, with `-k` or
-`PYTAURI_NEXT_SIGNING_PRIVATE_KEY`. See [Updates](../distribute/updates.md).
+`PYWUI_SIGNING_PRIVATE_KEY`. See [Updates](../distribute/updates.md).
 
 ## `icon`
 
 ```text
-pytauri-next icon [IMAGE] [-o DIR]
+pywui icon [IMAGE] [-o DIR]
 ```
 
 Generates `32x32.png`, `128x128.png`, `128x128@2x.png`, `icon.png`, `icon.ico` and

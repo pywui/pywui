@@ -1,16 +1,16 @@
-<p align="center"><img src="https://pytauri-next.vercel.app/assets/logo.svg" width="96" alt="PyTauri Next logo"></p>
+<p align="center"><img src="https://pywui.dev/assets/logo.svg" width="96" alt="Pywui logo"></p>
 
-# PyTauri-Wheel+ Vanilla TS
+# Pywui-Wheel+ Vanilla TS
 
-📖 Documentation: <https://pytauri-next.vercel.app/>
+📖 Documentation: <https://pywui.dev/>
 
-`pytauri-wheel` provides precompiled dynamic libraries, so you no longer need a Rust compiler. You can run Tauri applications with just Python.
+`pywui` provides precompiled dynamic libraries, so you no longer need a Rust compiler. You can run Tauri applications with just Python.
 
 ---
 
 ```bash
 git clone https://github.com/pytauri/pytauri.git
-cd pytauri
+cd pywui
 
 # build frontend assets
 pnpm install
@@ -21,9 +21,9 @@ uv venv
 source .venv/bin/activate
 # or powershell: .venv\Scripts\Activate.ps1
 
-# This step will compile `pytauri-wheel` locally (requires Rust compiler),
-# or you can download the precompiled `pytauri-wheel` from PyPi.
-uv pip install --reinstall -e python/pytauri-wheel
+# This step will compile `pywui` locally (requires Rust compiler),
+# or you can download the precompiled `pywui` from PyPi.
+uv pip install --reinstall -e python/pywui
 
 cd examples/tauri-app-wheel
 
@@ -35,7 +35,7 @@ uv pip install --reinstall -e ./python
 
 ```bash
 cd python  # the directory of `pyproject.toml` (or any subdirectory)
-pytauri-next dev
+pywui dev
 ```
 
 It runs `pnpm dev` (`beforeDevCommand` in `Tauri.toml`), waits for the Vite dev server

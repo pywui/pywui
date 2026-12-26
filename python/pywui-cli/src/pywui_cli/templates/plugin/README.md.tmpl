@@ -1,11 +1,11 @@
-# pytauri-{{name}}
+# pywui-{{name}}
 
-A [pytauri-next](https://github.com/tsiresymila1/pytauri) Python plugin.
+A [pywui](https://github.com/pywui/pywui) Python plugin.
 
 ## Use it in an app
 
 ```sh
-uv add ./pytauri-{{name}}     # or the published package
+uv add ./pywui-{{name}}     # or the published package
 ```
 
 ```toml
@@ -14,7 +14,7 @@ uv add ./pytauri-{{name}}     # or the published package
 greeting = "Hello"            # the plugin's configuration
 ```
 
-From the frontend (typed by `pytauri-next gen-ts`):
+From the frontend (typed by `pywui gen-ts`):
 
 ```ts
 const message = await pyInvoke("{{name}}:hello", "Ada");

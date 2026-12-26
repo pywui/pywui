@@ -20,7 +20,9 @@ def statement(s: Session, contact_id: int, year: str) -> dict:
     if contact.is_customer:
         for inv in s.exec(
             select(Invoice).where(
-                Invoice.contact_id == contact_id, Invoice.date >= start, Invoice.date < end
+                Invoice.contact_id == contact_id,
+                Invoice.date >= start,
+                Invoice.date < end,
             )
         ):
             is_credit = inv.kind == "credit"

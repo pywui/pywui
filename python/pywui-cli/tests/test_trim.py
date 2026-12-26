@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from pytauri_next_cli.trim import loaded_files, report
+from pywui_cli.trim import loaded_files, report
 
 
 def test_report_splits_loaded_and_unused(tmp_path: Path) -> None:

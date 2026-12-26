@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <receiver
+            android:name="pywui.notification.LaterReceiver"
+            android:exported="false" />
+        <!-- see Legacy.kt -->
+        <receiver
             android:name="pytauri.notification.LaterReceiver"
             android:exported="false" />
     </application>

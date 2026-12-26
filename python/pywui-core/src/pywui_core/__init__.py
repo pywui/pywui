@@ -4,7 +4,7 @@ from typing import Callable, final
 
 from pydantic import BaseModel
 
-from pytauri.ffi import (
+from pywui_core.ffi import (
     EXT_MOD,
     IS_DEV,
     RESTART_EXIT_CODE,
@@ -51,10 +51,10 @@ from pytauri.ffi import (
     context_factory,
     webview_version,
 )
-from pytauri.ffi import (
+from pywui_core.ffi import (
     Emitter as _Emitter,
 )
-from pytauri.ipc import Commands, State
+from pywui_core.ipc import Commands, State
 
 __all__ = [
     "EXT_MOD",
@@ -118,7 +118,7 @@ class Emitter(_Emitter):
 
     ```python
     from pydantic import BaseModel
-    from pytauri import AppHandle, Emitter
+    from pywui_core import AppHandle, Emitter
 
 
     class Payload(BaseModel):  # or `RootModel`
@@ -164,6 +164,6 @@ class Emitter(_Emitter):
         """Emits an event to all `targets` based on the given filter.
 
         !!! warning
-            `filter` has the same restrictions as [App.run][pytauri.App.run].
+            `filter` has the same restrictions as [App.run][pywui_core.App.run].
         """
         super().emit_str_filter(slf, event, payload.model_dump_json(), filter)

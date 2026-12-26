@@ -17,7 +17,7 @@ Most of them. There are two kinds:
 | Written in Python only | requests, rich, humanize, SQLAlchemy | always work |
 | With compiled parts | numpy, pandas, pillow, pydantic, cryptography | need a version made for Android |
 
-For the second kind, PyTauri looks in this order:
+For the second kind, Pywui looks in this order:
 
 1. **PyPI**, the usual site of Python packages. More and more have an Android version.
 2. **The indexes of your project.** New projects have the one of [Flet](https://flet.dev), another Python project,
@@ -25,7 +25,7 @@ For the second kind, PyTauri looks in this order:
 
    ```toml
    # pyproject.toml
-   [tool.pytauri-next.android]
+   [tool.pywui.android]
    index-urls = ["https://pypi.flet.dev"]
    ```
 
@@ -37,7 +37,7 @@ For the second kind, PyTauri looks in this order:
 Remove it only if your app does not use pydantic, or once pydantic is on PyPI for Android.
 :::
 
-**On iPhones**, it is the same, with the table `[tool.pytauri-next.ios]`: numpy and pillow are on PyPI for iOS, and Flet
+**On iPhones**, it is the same, with the table `[tool.pywui.ios]`: numpy and pillow are on PyPI for iOS, and Flet
 has pydantic and many others.
 
 ## What cannot work
@@ -62,7 +62,7 @@ A small app is a file of 21 MB. Each package adds its size.
 - Leave out what you do not use. The paths start in `site-packages`:
 
   ```toml
-  [tool.pytauri-next.android]
+  [tool.pywui.android]
   exclude = ["numpy/f2py", "babel/locale-data/[!ef]*"]
   ```
 
@@ -75,7 +75,7 @@ write it in `pyproject.toml`: `"pillow == 12.1.0"`.
 
 ## Build a package yourself
 
-When there is no Android version anywhere, PyTauri tries to compile it. Install, in Android Studio, **Settings →
+When there is no Android version anywhere, Pywui tries to compile it. Install, in Android Studio, **Settings →
 Languages & Frameworks → Android SDK → SDK Tools → NDK (Side by side)**. Then:
 
 - for a package in Rust: [Rust](https://rustup.rs), and `rustup target add aarch64-linux-android`;

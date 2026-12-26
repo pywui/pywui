@@ -1,4 +1,4 @@
-"""Conversion and demo scene, called directly (no window, no pytauri)."""
+"""Conversion and demo scene, called directly (no window, no pywui)."""
 
 from pathlib import Path
 

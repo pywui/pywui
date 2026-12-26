@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 
 # TODO: more package tests
-pytest python/pyfuture/tests/ python/pytauri-next-cli/tests/ python/pytauri-wheel/tests/ --cov --cov-report=xml --cov-report=html
+pytest python/pyfuture/tests/ python/pywui-cli/tests/ python/pywui/tests/ --cov --cov-report=xml --cov-report=html

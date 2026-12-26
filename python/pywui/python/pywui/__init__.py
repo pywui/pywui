@@ -1,19 +1,32 @@
-# DO NOT import any `pytauri` API here,
-# Otherwise, in **user** code, if `pytauri` is imported first and then `pytauri_wheel`,
-# it will cause a circular import issue:
-# `user` -> `pytauri` -> `pytauri_wheel.ext_mod` -> `pytauri.__init__` -> `pytauri` -> `pytauri.__init__` -> ...
+# DO NOT import `pywui_core` here: it imports `pywui.ext_mod`, which needs this package.
+# `pywui` -> `pywui_core` -> `pywui.ext_mod` -> `pywui` again.
 
-"""PyTauri precompiled wheels.
+"""Pywui: native apps for computers and phones, in Python with a web page.
 
-Due to the limitations of circular imports, we cannot import the `pytauri` module in `__init__.py`,
-so the related APIs are placed in the [pytauri_wheel.lib][] module; the names below are
-imported from it on first use: `from pytauri_wheel import Commands, run`.
+```python
+from pywui import Commands, run
+
+commands = Commands()  # next to app.toml
+
+
+@commands.command()
+async def greet(name: str) -> str:
+    return f"Hello, {name}!"
+
+
+def main() -> int:
+    return run(commands)
+```
+
+These names come from [pywui.lib][] and [pywui_core][], imported on first use.
 """
 
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from pytauri_wheel.lib import (
+    from pywui_core import *  # noqa: F403
+
+    from pywui.lib import (
         AppHandle,
         Background,
         Channel,
@@ -47,9 +60,14 @@ __all__ = [
 
 
 def __getattr__(name: str) -> Any:
-    """`from pytauri_wheel import Commands, run, ...`: imported on first use (see above)."""
+    """`from pywui import Commands, run, ...`: imported on first use (see above)."""
     if name in __all__:
-        from pytauri_wheel import lib  # noqa: PLC0415
+        from pywui import lib  # noqa: PLC0415
 
         return getattr(lib, name)
+    if (not name.startswith("_") and name[:1].isupper()) or name == "webview_version":
+        import pywui_core  # noqa: PLC0415
+
+        if name in pywui_core.__all__:
+            return getattr(pywui_core, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

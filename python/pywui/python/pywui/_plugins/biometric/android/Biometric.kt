@@ -1,17 +1,17 @@
-package pytauri.biometric
+package pywui.biometric
 
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.fragment.app.FragmentActivity
-import pytauri.Call
-import pytauri.Command
-import pytauri.Plugin
+import pywui.Call
+import pywui.Command
+import pywui.Plugin
 
 private const val ALLOWED = BIOMETRIC_WEAK or DEVICE_CREDENTIAL
 
-/** `pytauri_wheel.biometric` */
+/** `pywui.biometric` */
 class BiometricPlugin : Plugin() {
   @Command
   fun available() =

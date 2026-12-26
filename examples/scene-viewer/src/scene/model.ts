@@ -1,6 +1,6 @@
 // The meshes of a .glb: from the library, or from a file of the user, read by Python.
 import * as THREE from "three/webgpu";
-import { convertFileSrc } from "pytauri-next";
+import { convertFileSrc } from "pywui";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import * as api from "../client/apiClient";
 import { FILE, modelOf } from "./library";

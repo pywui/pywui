@@ -1,7 +1,7 @@
 """Records: the best lap of each track, with its ghost."""
 
 from pydantic import BaseModel, Field
-from pytauri_wheel import InvokeException
+from pywui import InvokeException
 
 from ridge_run.errors import GameError
 from ridge_run.registry import commands

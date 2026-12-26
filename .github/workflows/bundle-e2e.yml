@@ -1,6 +1,6 @@
 name: Bundle e2e
 
-# `pytauri-next new` -> `build` (wheel + bundles) -> install and run the bundled
+# `pywui new` -> `build` (wheel + bundles) -> install and run the bundled
 # app on each OS, then drive its UI (command, channel, event).
 
 on:
@@ -8,17 +8,17 @@ on:
   push:
     branches: [main]
     paths:
-      - "python/pytauri-next-cli/**"
-      - "python/pytauri-wheel/python/**"
-      - "python/pytauri/src/**"
+      - "python/pywui-cli/**"
+      - "python/pywui/python/**"
+      - "python/pywui/src/**"
       - ".github/e2e/**"
       - ".github/workflows/bundle-e2e.yml"
   # catch an OS-specific breakage before merging
   pull_request:
     paths:
-      - "python/pytauri-next-cli/**"
-      - "python/pytauri-wheel/python/**"
-      - "python/pytauri/src/**"
+      - "python/pywui-cli/**"
+      - "python/pywui/python/**"
+      - "python/pywui/src/**"
       - ".github/e2e/**"
       - ".github/workflows/bundle-e2e.yml"
 
@@ -37,7 +37,7 @@ jobs:
         os: [ubuntu-22.04, ubuntu-22.04-arm, windows-2022, macos-15]
     env:
       DRIVE: ${{ github.workspace }}/.github/e2e/drive.py
-      CLI: ${{ github.workspace }}/python/pytauri-next-cli
+      CLI: ${{ github.workspace }}/python/pywui-cli
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -57,24 +57,24 @@ jobs:
 
       - name: Create a project
         working-directory: ${{ runner.temp }}
-        run: uvx --from "$CLI" pytauri-next new e2e-app -m npm -t vanilla-ts -y
+        run: uvx --from "$CLI" pywui new e2e-app -m npm -t vanilla-ts -y
 
       - name: Update signing key, updater artifacts on
         working-directory: ${{ runner.temp }}/e2e-app
         run: |
           # before a release, the versions the template asks for are not on PyPI yet
-          uv run --no-project python -c "import pathlib, re; p = pathlib.Path('pyproject.toml'); p.write_text(re.sub(r'(\"pytauri-next-(cli|wheel)) >= [0-9.]+', r'\1', p.read_text('utf-8')), 'utf-8')"
+          uv run --no-project python -c "import pathlib, re; p = pathlib.Path('pyproject.toml'); p.write_text(re.sub(r'(\"pywui-(cli|wheel)) >= [0-9.]+', r'\1', p.read_text('utf-8')), 'utf-8')"
           # a release published minutes ago may not be on PyPI's index yet
           for i in 1 2 3 4 5 6; do uv sync --refresh && break; sleep 30; done
-          uv run --with "$CLI" pytauri-next signer generate -w "$RUNNER_TEMP/upd.key" --ci
+          uv run --with "$CLI" pywui signer generate -w "$RUNNER_TEMP/upd.key" --ci
           uv run python -c "import pathlib; p = pathlib.Path('src-python/e2e_app/app.toml'); p.write_text(p.read_text().replace('[bundle]\n', '[bundle]\ncreateUpdaterArtifacts = true\n'))"
-          echo "PYTAURI_NEXT_SIGNING_PRIVATE_KEY=$RUNNER_TEMP/upd.key" >> "$GITHUB_ENV"
+          echo "PYWUI_SIGNING_PRIVATE_KEY=$RUNNER_TEMP/upd.key" >> "$GITHUB_ENV"
 
       - name: Windows code signing certificate (self-signed)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=PyTauri Next Test" -CertStoreLocation Cert:\CurrentUser\My
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Pywui Test" -CertStoreLocation Cert:\CurrentUser\My
           $password = ConvertTo-SecureString -String "pw" -Force -AsPlainText
           Export-PfxCertificate -Cert $cert -FilePath "$env:RUNNER_TEMP\c.pfx" -Password $password | Out-Null
           "WINDOWS_CERTIFICATE=$([Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:RUNNER_TEMP\c.pfx")))" >> $env:GITHUB_ENV
@@ -88,7 +88,7 @@ jobs:
           # macOS: the build runs the driver on the .app itself (`--smoke`), fails on a bad check
           smoke=()
           if [ "$RUNNER_OS" = macOS ]; then smoke=(--smoke "$DRIVE"); fi
-          uv run --with "$CLI" pytauri-next build "${smoke[@]}"
+          uv run --with "$CLI" pywui build "${smoke[@]}"
           find target/bundle -maxdepth 2
           du -sh target/bundle/*/* || true
 
@@ -113,7 +113,7 @@ jobs:
           cat target/bundle/latest.json
           uv run --with "$CLI" python -c "
           import json, os, pathlib
-          from pytauri_next_cli import signer
+          from pywui_cli import signer
           manifest = json.loads(pathlib.Path('target/bundle/latest.json').read_text())
           public = pathlib.Path(os.environ['RUNNER_TEMP'], 'upd.key.pub').read_text()
           for target, entry in manifest['platforms'].items():
@@ -159,7 +159,7 @@ jobs:
           $setup = Get-Item target/bundle/nsis/*-setup.exe
           foreach ($file in @($setup.FullName, "target/bundle/app/e2e-app/e2e-app.exe")) {
             $signature = Get-AuthenticodeSignature $file
-            if ($signature.SignerCertificate.Subject -ne "CN=PyTauri Next Test") { throw "$file is not signed" }
+            if ($signature.SignerCertificate.Subject -ne "CN=Pywui Test") { throw "$file is not signed" }
             Write-Output "$file signed by $($signature.SignerCertificate.Subject)"
           }
           # `/P`: the passive mode the updater uses
@@ -171,7 +171,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "e2e failed" }
           # the MSI: per machine, silently (IT deployment)
           $msi = Get-Item target/bundle/msi/*.msi
-          if ((Get-AuthenticodeSignature $msi.FullName).SignerCertificate.Subject -ne "CN=PyTauri Next Test") { throw "msi not signed" }
+          if ((Get-AuthenticodeSignature $msi.FullName).SignerCertificate.Subject -ne "CN=Pywui Test") { throw "msi not signed" }
           Start-Process -Wait msiexec -ArgumentList "/i `"$($msi.FullName)`" /qn /l*v $env:RUNNER_TEMP\msi.log"
           $machine = "$env:ProgramFiles\e2e-app"
           if (-not (Test-Path "$machine\e2e-app.exe")) { Get-Content $env:RUNNER_TEMP\msi.log -Tail 30; throw "msi did not install" }

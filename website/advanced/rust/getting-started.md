@@ -1,10 +1,10 @@
 # Getting Started
 
 ::: tip Python only?
-If you don't need your own Rust code, use `pytauri-next new` instead: it creates the project, `pytauri-next dev` runs it with hot reload and `pytauri-next build` bundles it, without Rust.
+If you don't need your own Rust code, use `pywui new` instead: it creates the project, `pywui dev` runs it with hot reload and `pywui build` bundles it, without Rust.
 See [Create a Project](../../guide/quick-start.md).
 
-**The rest of this section builds the same kind of app by hand, as a Rust app that embeds Python.** It is also a good way to understand all the details of PyTauri Next.
+**The rest of this section builds the same kind of app by hand, as a Rust app that embeds Python.** It is also a good way to understand all the details of Pywui.
 :::
 
 ---
@@ -21,7 +21,7 @@ The specified versions above are the ones used when writing this tutorial. You c
 
 ## Full Example
 
-<https://github.com/tsiresymila1/pytauri/tree/main/examples/tauri-app>
+<https://github.com/pywui/pywui/tree/main/examples/tauri-app>
 
 ## Create the Rust app
 
@@ -30,7 +30,7 @@ ref: <https://tauri.app/start/create-project/#using-create-tauri-app>
 ::: info
 In this tutorial, we will use [pnpm](https://pnpm.io/) to manage the frontend.
 
-However, PyTauri Next does not have any opinion on which frontend framework you use. You can even serve the frontend resources via a server using a URL.
+However, Pywui does not have any opinion on which frontend framework you use. You can even serve the frontend resources via a server using a URL.
 :::
 
 ```console
@@ -92,5 +92,5 @@ When a window with web content appears, the Rust app works.
 
 ## Next Steps
 
-Next, we will embed Python in this app with the `pytauri-next` crate.
+Next, we will embed Python in this app with the `pywui` crate.
 

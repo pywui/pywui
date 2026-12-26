@@ -3,7 +3,7 @@
 1. Set the version in `pyproject.toml` and `src-python/scene_viewer/app.toml`.
 2. `git tag demo/scene-viewer/v0.4.1 && git push fork demo/scene-viewer/v0.4.1`: the workflow
    builds and tests on Linux and Windows, and makes a draft with the notes below.
-3. On a Mac: `uv run pytauri-next build --smoke e2e/drive.py`, then add the `.dmg` to the draft.
+3. On a Mac: `uv run pywui build --smoke e2e/drive.py`, then add the `.dmg` to the draft.
 4. Check, and publish. Never as "latest".
 
 ## Release notes
@@ -48,5 +48,5 @@ tried on macOS only so far.
 Not signed: on macOS, right-click the app and choose *Open* the first time; on Windows, *More
 info* then *Run anyway*. Linux needs WebKitGTK 4.1.
 
-One thing is only in the [source](https://github.com/tsiresymila1/pytauri/tree/main/examples/scene-viewer):
+One thing is only in the [source](https://github.com/pywui/pywui/tree/main/examples/scene-viewer):
 the reader of **Datasmith** files, whose decompressor is under the GPLv3.

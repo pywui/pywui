@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from pytauri_wheel import AppHandle, Manager, run
+from pywui import AppHandle, Manager, run
 
 from ridge_run import db
 from ridge_run.api import commands

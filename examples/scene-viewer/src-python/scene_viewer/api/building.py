@@ -4,7 +4,7 @@ from datetime import date
 from pathlib import Path
 
 from pydantic import BaseModel, Field
-from pytauri_wheel import InvokeException
+from pywui import InvokeException
 
 from scene_viewer.errors import SceneError
 from scene_viewer.registry import commands

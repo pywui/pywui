@@ -1,6 +1,6 @@
-"""The phone's side of `pytauri-next go` (its `go.py` has the protocol).
+"""The phone's side of `pywui go` (its `go.py` has the protocol).
 
-Only the standard library here: see `pytauri_go`.
+Only the standard library here: see `pywui_go`.
 """
 
 import base64
@@ -26,14 +26,12 @@ from typing import Any
 ON_PHONE = hasattr(sys, "getandroidapilevel")
 SITE = Path(__file__).resolve().parents[1]
 # files/python/lib/python3.14/site-packages: next to `python`, which updates replace
-ROOT = (
-    SITE.parents[3] / "go" if ON_PHONE else Path(tempfile.gettempdir()) / "pytauri-go"
-)
+ROOT = SITE.parents[3] / "go" if ON_PHONE else Path(tempfile.gettempdir()) / "pywui-go"
 DEV = ROOT / "dev"
 SESSION = ROOT / "session.json"
 RECENT = ROOT / "recent.json"
 
-_ADDRESS = re.compile(r"(?:pytauri-go://)?([A-Za-z0-9.-]+):(\d{1,5})/([a-z0-9]{8})/?")
+_ADDRESS = re.compile(r"(?:pywui-go://)?([A-Za-z0-9.-]+):(\d{1,5})/([a-z0-9]{8})/?")
 
 
 class GoError(Exception):
@@ -44,9 +42,7 @@ def parse(text: str) -> str:
     """The address in a QR code or typed by hand, `host:port/token`."""
     match = _ADDRESS.fullmatch(text.strip())
     if match is None or not 0 < int(match[2]) < 65536:
-        raise GoError(
-            "This is not the address of an app. Run `pytauri-next go` to get it."
-        )
+        raise GoError("This is not the address of an app. Run `pywui go` to get it.")
     return f"{match[1]}:{match[2]}/{match[3]}"
 
 
@@ -115,7 +111,7 @@ def open_app(address: str, model: str = "") -> None:
         content = post(address, "open", body, timeout=600)
     except OSError as e:
         raise GoError(
-            "The computer does not answer. Check that pytauri-next go is running, and "
+            "The computer does not answer. Check that pywui go is running, and "
             "that the phone is on the same Wi-Fi."
         ) from e
     new = ROOT / "new"
@@ -142,9 +138,9 @@ def open_app(address: str, model: str = "") -> None:
 
 
 def _native(command: str, args: dict[str, Any] | None = None) -> Any:
-    from pytauri_wheel.mobile import MobilePlugin  # noqa: PLC0415
+    from pywui.mobile import MobilePlugin  # noqa: PLC0415
 
-    return MobilePlugin("pytauri-go").call_sync(command, args)
+    return MobilePlugin("pywui-go").call_sync(command, args)
 
 
 def restart() -> None:
@@ -160,7 +156,7 @@ def import_app() -> None:
     runner = runpy.run_path(str(DEV / "main.py"), run_name="runner")
     sys.path[:0] = [str(DEV), str(ROOT / "dev-site")]
     runner["load_libraries"](ROOT / "dev-site")
-    importlib.import_module(environment["PYTAURI_NEXT_APP"].partition(":")[0])
+    importlib.import_module(environment["PYWUI_APP"].partition(":")[0])
 
 
 class _Logs:
@@ -255,7 +251,7 @@ class _Link:
             try:
                 open_app(self.address, self.model)
             except GoError as e:
-                print(f"PyTauri Go: {e}", file=sys.stderr)
+                print(f"Pywui Go: {e}", file=sys.stderr)
                 return False
             restart()
             return True
@@ -293,7 +289,7 @@ def _describe(error: BaseException) -> str:
     mine = [
         f
         for f in frames
-        if f.filename.startswith(f"{DEV}/") and "pytauri_next_cli" not in f.filename
+        if f.filename.startswith(f"{DEV}/") and "pywui_cli" not in f.filename
     ]
     places = [
         f"{f.filename.removeprefix(f'{DEV}/')}:{f.lineno}\n    {f.line}"

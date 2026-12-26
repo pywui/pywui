@@ -8,20 +8,20 @@
 from types import ModuleType
 from typing import TYPE_CHECKING
 
-from pytauri.plugin import Plugin
+from pywui_core.plugin import Plugin
 
-from pytauri_plugins import (
+from pywui_plugins import (
     PLUGIN_POSITIONER,
-    _pytauri_plugins_mod,  # pyright: ignore[reportPrivateUsage]
+    _pywui_plugins_mod,  # pyright: ignore[reportPrivateUsage]
 )
 
 __all__ = ["init"]
 
 if PLUGIN_POSITIONER:
-    _positioner_mod: ModuleType = _pytauri_plugins_mod.positioner
+    _positioner_mod: ModuleType = _pywui_plugins_mod.positioner
 else:
     raise ImportError(
-        "Enable the `plugin-positioner` feature for `pytauri` crate to use this plugin."
+        "Enable the `plugin-positioner` feature for `pywui` crate to use this plugin."
     )
 
 

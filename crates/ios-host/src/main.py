@@ -15,7 +15,7 @@ MODULE, FUNCTION = "@MODULE@", "@FUNCTION@"
 
 
 class _Output:
-    """Standard output and error for `pytauri-next ios run`: Python has them in the logs."""
+    """Standard output and error for `pywui ios run`: Python has them in the logs."""
 
     encoding = "utf-8"
     errors = "replace"
@@ -51,7 +51,7 @@ except ImportError:
 
 dev = WORK / "dev" / "main.py"
 try:
-    if DEBUG and dev.is_file():  # `pytauri-next ios dev`
+    if DEBUG and dev.is_file():  # `pywui ios dev`
         runpy.run_path(str(dev), run_name="__main__")
         code = 0
     else:
@@ -66,7 +66,7 @@ except Exception as e:
         for f in frames
         if not f.filename.startswith(("<", str(dev)))
         and (site in f.filename or not f.filename.startswith(sys.prefix))
-        and "pytauri_next_cli" not in f.filename
+        and "pywui_cli" not in f.filename
     ]
     places = [
         f"{f.filename.removeprefix(str(dev.parent) + '/').rpartition(site)[2]}:{f.lineno}\n    {f.line}"

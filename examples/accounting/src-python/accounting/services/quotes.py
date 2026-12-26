@@ -6,7 +6,12 @@ from sqlmodel import Session, func, select
 
 from accounting.errors import LedgerError, check_date
 from accounting.models import Contact, Invoice, Quote, QuoteLine
-from accounting.services.invoices import InvoiceLineIn, check_currency, invoice_totals, issue_invoice
+from accounting.services.invoices import (
+    InvoiceLineIn,
+    check_currency,
+    invoice_totals,
+    issue_invoice,
+)
 
 STATUSES = ("draft", "sent", "accepted", "refused", "invoiced")
 

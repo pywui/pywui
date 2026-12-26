@@ -4,7 +4,7 @@ import contextlib
 from pathlib import Path
 
 from pydantic import BaseModel
-from pytauri_wheel import AppHandle, InvokeException, Manager
+from pywui import AppHandle, InvokeException, Manager
 
 from scene_viewer.agent.place import elsewhere
 from scene_viewer.errors import SceneError

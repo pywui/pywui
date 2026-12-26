@@ -8,7 +8,7 @@ export interface AppUpdate {
   /** The new version, e.g. `"1.2.0"`. */
   version: string;
   /**
-   * The release notes: `PYTAURI_NEXT_UPDATER_NOTES` at build time, else the version's
+   * The release notes: `PYWUI_UPDATER_NOTES` at build time, else the version's
    * section of the app's `CHANGELOG.md`.
    */
   notes?: string;
@@ -50,7 +50,7 @@ function progress(onProgress?: (percent: number | null) => void) {
  * (offline, no release yet): an update is never worth an error at startup.
  *
  * ```ts
- * import { checkForUpdate } from "pytauri-next/updater";
+ * import { checkForUpdate } from "pywui/updater";
  *
  * const update = await checkForUpdate();
  * if (update && confirm(`Install version ${update.version}?`)) {
@@ -62,8 +62,8 @@ function progress(onProgress?: (percent: number | null) => void) {
  * showBanner(`Version ${update.version} is ready`, () => update.restart());
  * ```
  *
- * Needs the `updater` and `process` plugins (`pytauri-next add updater`,
- * `pytauri-next add process`).
+ * Needs the `updater` and `process` plugins (`pywui add updater`,
+ * `pywui add process`).
  */
 export async function checkForUpdate(options?: CheckOptions): Promise<AppUpdate | null> {
   const update = await check(options).catch(() => null);

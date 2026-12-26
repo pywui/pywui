@@ -1,4 +1,4 @@
-"""What `pytauri-next dev` and `android dev` share: the keys, the port of the dev server."""
+"""What `pywui dev` and `android dev` share: the keys, the port of the dev server."""
 
 from __future__ import annotations
 

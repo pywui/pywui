@@ -1,6 +1,6 @@
 productName = "IPC benchmark"
 version = "0.1.0"
-identifier = "dev.pytauri-next.bench-ipc"
+identifier = "dev.pywui.bench-ipc"
 
 [build]
 frontendDist = "./frontend"

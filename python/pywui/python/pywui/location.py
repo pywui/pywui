@@ -6,7 +6,7 @@
 ```
 
 ```python
-from pytauri_wheel import location
+from pywui import location
 
 here = await location.current()
 
@@ -15,7 +15,7 @@ async with location.watch(meters=10) as positions:
 ```
 
 They ask for the permission of the user, and raise `PermissionError` without it. In a
-[background service][pytauri_wheel.background.service], set `service_type = "location"` in
+[background service][pywui.background.service], set `service_type = "location"` in
 `[plugins.background]`, and ask before with `request_permission()`.
 """
 
@@ -26,11 +26,11 @@ from typing import Optional
 
 import anyio
 
-from pytauri_wheel.mobile import MobilePlugin
+from pywui.mobile import MobilePlugin
 
 __all__ = ["Position", "current", "request_permission", "watch"]
 
-_native = MobilePlugin("pytauri-location")
+_native = MobilePlugin("pywui-location")
 
 
 @dataclass(frozen=True)
@@ -62,7 +62,7 @@ async def watch(
     The first one comes at once if the device knows it, and may be old: see `time`. Those of
     the network and of the GPS are mixed: see `accuracy`.
     """
-    from pytauri_wheel import background  # noqa: PLC0415
+    from pywui import background  # noqa: PLC0415
 
     # a background task has no window to ask in
     if (

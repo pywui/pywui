@@ -1,10 +1,10 @@
-<p align="center"><img src="https://pytauri-next.vercel.app/assets/logo.svg" width="96" alt="PyTauri Next logo"></p>
+<p align="center"><img src="https://pywui.dev/assets/logo.svg" width="96" alt="Pywui logo"></p>
 
 # Video Downloader
 
-📖 Documentation: <https://pytauri-next.vercel.app/>
+📖 Documentation: <https://pywui.dev/>
 
-A [pytauri-next](https://github.com/tsiresymila1/pytauri) example: a video browser with a
+A [pywui](https://github.com/pywui/pywui) example: a video browser with a
 download button, written in Python + React and packaged as a standalone app with **no
 Rust toolchain**. Search and downloads are done by the [yt-dlp](https://github.com/yt-dlp/yt-dlp)
 Python library.
@@ -41,13 +41,13 @@ app stops it cleanly too.
 ```bash
 npm install
 uv sync
-uv run pytauri-next dev      # hot reload of the Python commands and the React UI
+uv run pywui dev      # hot reload of the Python commands and the React UI
 ```
 
 ## Package
 
 ```bash
-uv run pytauri-next build    # target/bundle/: .app and .dmg, .AppImage, -setup.exe
+uv run pywui build    # target/bundle/: .app and .dmg, .AppImage, -setup.exe
 ```
 
 Optional tools, found in `PATH` (and in `/opt/homebrew/bin`, `/usr/local/bin` when the

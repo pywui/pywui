@@ -1,11 +1,11 @@
-"""`pytauri_wheel.background`: on a computer, and what the background process of Android does."""
+"""`pywui.background`: on a computer, and what the background process of Android does."""
 
 import asyncio
 import json
 from typing import Any
 
 import pytest
-from pytauri_wheel import background
+from pywui import background
 
 done: list[Any] = []
 

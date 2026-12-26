@@ -1,4 +1,4 @@
-package pytauri
+package pywui
 
 import android.app.Activity
 import android.content.Context

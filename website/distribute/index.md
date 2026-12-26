@@ -1,7 +1,7 @@
 # Distribute
 
 ```bash
-uv run pytauri-next build
+uv run pywui build
 ```
 
 builds everything your users need, for the OS it runs on:
@@ -16,7 +16,7 @@ builds everything your users need, for the OS it runs on:
 | Linux | `deb`, `appimage`, `rpm` | `.deb` and `.rpm` packages, a portable `.AppImage` | [Linux](linux.md) |
 | Windows | `app`, `nsis`, `msi` | `My App.exe`, its `setup.exe` installer and an `.msi` | [Windows](windows.md) |
 
-For Android (AAB, APK), use `pytauri-next android build`: see [Share and Publish](../guide/android-publish.md).
+For Android (AAB, APK), use `pywui android build`: see [Share and Publish](../guide/android-publish.md).
 
 Your users need **nothing else**: no Python, no Node.js. Nothing is compiled on your
 side either: no Rust, no C compiler.
@@ -25,9 +25,9 @@ Each OS builds its own bundles: build the Windows installer on Windows, the `.de
 Linux... A CI with one runner per OS does all of them (see below).
 
 ```bash
-uv run pytauri-next build -b deb          # only some bundles
-uv run pytauri-next build --no-bundle     # only the wheel and sdist
-uv run pytauri-next bundle                # bundles from the last built wheel
+uv run pywui build -b deb          # only some bundles
+uv run pywui build --no-bundle     # only the wheel and sdist
+uv run pywui bundle                # bundles from the last built wheel
 ```
 
 ## Size
@@ -45,7 +45,7 @@ zipped, test suites, `pip` and `tkinter` removed, binaries stripped. Every packa
 
 ## Python packages
 
-The wheel in `target/wheels/` is a normal Python package too: `pytauri-next-wheel` is a
+The wheel in `target/wheels/` is a normal Python package too: `pywui` is a
 dependency and brings the platform binary. Publish it with `uv publish`; your users
 then run:
 
@@ -73,7 +73,7 @@ jobs:
         with: { node-version: 22 }
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0
-      - run: npm install && uv sync && uv run pytauri-next build
+      - run: npm install && uv sync && uv run pywui build
       - uses: actions/upload-artifact@v4
         with:
           name: bundles-${{ matrix.os }}
@@ -103,7 +103,7 @@ binaries/node-x86_64-unknown-linux-gnu
 
 `bundle` copies it next to the app's executable without the triple (`node`, `node.exe`)
 and signs it (macOS, Windows). It is not stripped or modified. A missing file stops the
-build and names the file to add. `pytauri-next dev` links the same files, so the code is
+build and names the file to add. `pywui dev` links the same files, so the code is
 the same in dev and in a bundle. On macOS a sidecar must be a Mach-O binary (not a
 script): turn a Node script into one with `bun build --compile` or `@yao-pkg/pkg`.
 
@@ -112,7 +112,7 @@ From Python:
 ```python
 import subprocess
 
-from pytauri_wheel import sidecar_path
+from pywui import sidecar_path
 
 subprocess.run([sidecar_path("binaries/ffmpeg"), "-i", src, dst], check=True)
 ```
@@ -120,7 +120,7 @@ subprocess.run([sidecar_path("binaries/ffmpeg"), "-i", src, dst], check=True)
 From the frontend, enable the shell plugin (`[plugins.shell]` in `app.toml`) and allow the
 sidecar in a capability, like in Tauri: nothing is allowed by default, and `args` lists
 what it may receive (`true` for anything, or fixed values and `{ validator = "regex" }`).
-Keep scoped permissions in a `.json` capability (`pytauri-next capability grant/revoke`
+Keep scoped permissions in a `.json` capability (`pywui capability grant/revoke`
 keep them intact):
 
 ```json title="capabilities/sidecar.json"
@@ -137,7 +137,7 @@ keep them intact):
 ```
 
 ```ts
-import { Command } from "pytauri-next/shell";
+import { Command } from "pywui/shell";
 
 const out = await Command.sidecar("binaries/node", ["script.js", "x"]).execute();
 ```
@@ -153,7 +153,7 @@ where the process reports that folder as its executable's.
 Generate every icon from one square image (1024x1024 PNG recommended):
 
 ```bash
-uv run pytauri-next icon my-logo.png
+uv run pywui icon my-logo.png
 ```
 
 It writes `icons/` next to `app.toml`: PNG sizes, `icon.ico` (Windows) and `icon.icns`

@@ -1,7 +1,7 @@
-"""Secrets in the OS keychain for pytauri-next apps.
+"""Secrets in the OS keychain for pywui apps.
 
 Keychain (macOS), Credential Manager (Windows) or Secret Service (Linux), through the
-`keyring` package: `pip install "pytauri-next[keyring]"`.
+`keyring` package: `pip install "pywui[keyring]"`.
 
 ```toml
 [plugins.keyring]
@@ -23,7 +23,7 @@ from typing import Any, Optional
 from anyio import to_thread
 from pydantic import BaseModel
 
-from pytauri_utils.plugin import Plugin
+from pywui_utils.plugin import Plugin
 
 __all__ = ["Keyring", "Secret", "SecretKey"]
 
@@ -55,7 +55,7 @@ class Keyring(Plugin):
         Args:
             name: the command prefix.
             service: the keychain service; default: the `identifier` of `app_config`.
-            app_config: the app config (`app.toml`, passed by `pytauri_wheel.lib.plugins`).
+            app_config: the app config (`app.toml`, passed by `pywui.lib.plugins`).
         """
         super().__init__(name)
         if service is None and app_config:
@@ -75,7 +75,7 @@ class Keyring(Plugin):
             import keyring  # noqa: PLC0415  # pyright: ignore[reportMissingImports]
         except ImportError as e:
             raise RuntimeError(
-                'the keyring plugin needs the keyring package: pip install "pytauri-next[keyring]"'
+                'the keyring plugin needs the keyring package: pip install "pywui[keyring]"'
             ) from e
         return keyring
 

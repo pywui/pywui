@@ -11,13 +11,13 @@
 - Release
 - Errors and what they mean
 
-Needs `pytauri-next-wheel >= 0.9.19` and `pytauri-next-cli >= 0.9.12`. The user docs, for people who never made an
-Android app: <https://pytauri-next.vercel.app/guide/android>.
+Needs `pywui >= 0.9.19` and `pywui-cli >= 0.9.12`. The user docs, for people who never made an
+Android app: <https://pywui.dev/guide/android>.
 
 ## Facts to know
 
 - Same project, same code as the desktop. **Never write Rust, never add Tauri's Android files, never run `cargo` or
-  `tauri android`.** `src-android/` is made by the CLI; commit it, but `src-android/.pytauri/` is written again at each
+  `tauri android`.** `src-android/` is made by the CLI; commit it, but `src-android/.pywui/` is written again at each
   build (git-ignored).
 - Python 3.14 runs on the phone. There is no server, no subprocess: a package that runs `ffmpeg` or `git` cannot work.
 - **A service or a periodic task runs in another process**, with its own Python: no shared variable, no `app_handle`, no
@@ -26,19 +26,19 @@ Android app: <https://pytauri-next.vercel.app/guide/android>.
   uses.
 - One window. Back goes to the previous page of the history, then to the home screen: the app stays alive, but Android may
   stop it at any time. Save when data changes, not on exit.
-- `IS_ANDROID` (`from pytauri_wheel.android import IS_ANDROID`) tells where it runs. Most modules do nothing or return `None`
+- `IS_ANDROID` (`from pywui.android import IS_ANDROID`) tells where it runs. Most modules do nothing or return `None`
   on a computer; see the table.
 - Import heavy packages (pandas, numpy, PIL) inside the function that uses them: the imports are most of the start-up time.
 
 ## Setup and commands
 
 ```bash
-uv run pytauri-next info                         # its Android part: SDK, Java, devices. Run it first
-uv run pytauri-next go                           # in the app PyTauri Go: QR code, no SDK (a human scans it)
-uv run pytauri-next android dev                  # hot reload on the device; see dev.md
-uv run pytauri-next android run [--release] [--no-logs]   # the app alone on the device
-uv run pytauri-next android keystore             # once: ~/.pytauri-next/<package>.keystore and .env
-uv run pytauri-next android build [--apk]        # signed AAB (or APK), with that key
+uv run pywui info                         # its Android part: SDK, Java, devices. Run it first
+uv run pywui go                           # in the app Pywui Go: QR code, no SDK (a human scans it)
+uv run pywui android dev                  # hot reload on the device; see dev.md
+uv run pywui android run [--release] [--no-logs]   # the app alone on the device
+uv run pywui android keystore             # once: ~/.pywui/<package>.keystore and .env
+uv run pywui android build [--apk]        # signed AAB (or APK), with that key
 ```
 
 The user needs Android Studio (it brings the SDK and Java) and a phone with USB debugging, or an emulator. With several
@@ -49,23 +49,23 @@ screen: it may be in use.
 
 Each needs its table at the end of `app.toml`.
 
-| Table | Module of `pytauri_wheel` | On a computer |
+| Table | Module of `pywui` | On a computer |
 |---|---|---|
 | `[plugins.notification]` | `notifications` | title and text only |
 | `[plugins.background]` | `background` | runs while the app is open |
-| none | `screen` (wheel 0.9.22): `set_bars("#rrggbb" \| None)`, `set_fullscreen(on)`, `set_orientation("auto" \| "portrait" \| "landscape")`. From the page: `setBars()` (its background), `setFullscreen`, `setOrientation` of `pytauri-next/screen` (npm 0.4.0) | `set_fullscreen` only |
+| none | `screen` (wheel 0.9.22): `set_bars("#rrggbb" \| None)`, `set_fullscreen(on)`, `set_orientation("auto" \| "portrait" \| "landscape")`. From the page: `setBars()` (its background), `setFullscreen`, `setOrientation` of `pywui/screen` (npm 0.4.0) | `set_fullscreen` only |
 | `[plugins.device]` | `device` | `battery()` is `None`, `vibrate()`... do nothing, `share()` raises `NotImplementedError` |
 | `[plugins.sensors]` | `sensors` | `available()` is `[]`, `watch()` raises |
 | `[plugins.location]` | `location` | raises `AndroidPluginError` |
 | `[plugins.camera]` | `camera` | raises `AndroidPluginError` |
 | `[plugins.biometric]` | `biometric` | `available()` is `False` |
 
-`AndroidPluginError` (from `pytauri_wheel.android`): turn it into `InvokeException(str(e))` for the page.
+`AndroidPluginError` (from `pywui.android`): turn it into `InvokeException(str(e))` for the page.
 
 ### Notifications
 
 ```python
-from pytauri_wheel import notifications
+from pywui import notifications
 
 number = await notifications.show("Title", "Text")  # None if the user refuses; asks the first time
 await notifications.show("Title", "50 %", id=number, progress=0.5, ongoing=True)  # replaces it
@@ -87,7 +87,7 @@ is fixed at its first use: change its name to change it.
 ### Background
 
 ```python
-from pytauri_wheel import background, data_dir
+from pywui import background, data_dir
 
 @background.every(hours=1, network=True)  # at least 15 minutes; also days=, minutes=, charging=
 async def sync() -> None: ...
@@ -153,12 +153,12 @@ An endless `watch` loop belongs in `run(background=[...])`, or in a task that a 
 |---|---|
 | name, version, identifier | `productName`, `version`, `identifier` in `app.toml` (the identifier never changes once published) |
 | versionCode | computed: 1.2.3 → 1002003; else `[bundle.android] versionCode` |
-| icon | `uv run pytauri-next icon logo.png` (1024 px, drawing in the middle) |
+| icon | `uv run pywui icon logo.png` (1024 px, drawing in the middle) |
 | bars and first screen | `backgroundColor` of the window |
 | notification icon | `src-android/app/src/main/res/drawable/ic_notification.xml`, white on transparent |
-| no bars, screen on (games, videos) | `[tool.pytauri-next.android] fullscreen = true`, then `env(safe-area-inset-*)` in CSS |
-| portrait or landscape only | `[tool.pytauri-next.android] orientation = "landscape"` |
-| under the bars, still shown | `[tool.pytauri-next.android] edge-to-edge = true`, then `env(safe-area-inset-*)` in CSS |
+| no bars, screen on (games, videos) | `[tool.pywui.android] fullscreen = true`, then `env(safe-area-inset-*)` in CSS |
+| portrait or landscape only | `[tool.pywui.android] orientation = "landscape"` |
+| under the bars, still shown | `[tool.pywui.android] edge-to-edge = true`, then `env(safe-area-inset-*)` in CSS |
 | another permission | `src-android/app/src/main/AndroidManifest.xml` |
 
 The page: keep the viewport `<meta>`, targets of at least 48 px, inputs of at least 16 px, nothing on hover only, the history for
@@ -187,10 +187,10 @@ enabled-by = "volume"            # optional: only with [plugins.volume] in app.t
 ```kotlin
 package com.example.volume
 
-import pytauri.Call
-import pytauri.Command
-import pytauri.Plugin
-import pytauri.PluginException
+import pywui.Call
+import pywui.Command
+import pywui.Plugin
+import pywui.PluginException
 
 class VolumePlugin : Plugin() {              // no constructor argument
   @Command
@@ -209,7 +209,7 @@ class VolumePlugin : Plugin() {              // no constructor argument
 ```
 
 ```python
-from pytauri_wheel.mobile import MobilePlugin
+from pywui.mobile import MobilePlugin
 _plugin = MobilePlugin("volume")
 await _plugin.call("set", {"level": 3})
 async with _plugin.stream("watch") as events:
@@ -221,14 +221,14 @@ async with _plugin.stream("watch") as events:
 - `waitFor<T> { result -> ... result.complete(x) }` for the callbacks of Android; `startForResult(intent)`.
 - `context` always; `activity` only when the app is open; `onResume()`, `onPause()`, `onNewIntent(intent)`.
 - Services and receivers: an `AndroidManifest.xml` next to `plugin.toml`, merged.
-- `uv run pytauri-next plugin new NAME --mobile` makes a package to publish, with a side in Swift too (`ios.md`).
+- `uv run pywui plugin new NAME --mobile` makes a package to publish, with a side in Swift too (`ios.md`).
 
 ## Release
 
 `android keystore` once, then `android build`. The key files are secrets that cannot be made again: tell the user to back them up, never
-print or commit them. For an update, increase `version`. In CI: `PYTAURI_ANDROID_KEYSTORE`, `PYTAURI_ANDROID_KEYSTORE_PASSWORD`,
-`PYTAURI_ANDROID_KEY_ALIAS` (`upload`), `PYTAURI_ANDROID_KEY_PASSWORD`. Google Play steps:
-<https://pytauri-next.vercel.app/guide/android-publish>.
+print or commit them. For an update, increase `version`. In CI: `PYWUI_ANDROID_KEYSTORE`, `PYWUI_ANDROID_KEYSTORE_PASSWORD`,
+`PYWUI_ANDROID_KEY_ALIAS` (`upload`), `PYWUI_ANDROID_KEY_PASSWORD`. Google Play steps:
+<https://pywui.dev/guide/android-publish>.
 
 ## Errors
 

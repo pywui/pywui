@@ -6,10 +6,10 @@ The tray icon, the menu bar and their events are created in Python, in the `setu
 ## Tray icon
 
 ```python [src-python/my_app/__init__.py]
-from pytauri import Manager
-from pytauri.menu import Menu, MenuEvent, MenuItem, PredefinedMenuItem
-from pytauri.tray import MouseButton, TrayIcon, TrayIconEvent, TrayIconEventType
-from pytauri_wheel import AppHandle, Commands, run
+from pywui import Manager
+from pywui.menu import Menu, MenuEvent, MenuItem, PredefinedMenuItem
+from pywui.tray import MouseButton, TrayIcon, TrayIconEvent, TrayIconEventType
+from pywui import AppHandle, Commands, run
 
 commands = Commands()
 
@@ -62,7 +62,7 @@ Closing the window then hides it; the app quits from the tray menu
 (`app_handle.exit(0)`):
 
 ```python
-from pytauri import WindowEvent, WindowEventType
+from pywui import WindowEvent, WindowEventType
 
 
 def setup(app_handle: AppHandle) -> None:
@@ -84,7 +84,7 @@ def setup(app_handle: AppHandle) -> None:
 append your own submenus to it:
 
 ```python
-from pytauri.menu import Menu, MenuItem, Submenu
+from pywui.menu import Menu, MenuItem, Submenu
 
 
 def setup(app_handle: AppHandle) -> None:
@@ -103,15 +103,15 @@ def setup(app_handle: AppHandle) -> None:
 
 Other items: `CheckMenuItem` (a checkbox), `IconMenuItem`, `PredefinedMenuItem`
 (`copy`, `paste`, `quit`, `about`...). The full API: the
-`pytauri.menu` and `pytauri.tray` modules in the Python API reference.
+`pywui.menu` and `pywui.tray` modules in the Python API reference.
 
 ## From the frontend
 
-The same objects exist in JavaScript (`pytauri-next/tray`, `pytauri-next/menu`), e.g.
+The same objects exist in JavaScript (`pywui/tray`, `pywui/menu`), e.g.
 for a menu that depends on the page:
 
 ```ts
-import { Menu } from "pytauri-next/menu";
+import { Menu } from "pywui/menu";
 
 const menu = await Menu.new({
   items: [{ id: "reload", text: "Reload", action: () => location.reload() }],

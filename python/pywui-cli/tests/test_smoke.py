@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from pytauri_next_cli.cli import CliError, _smoke
+from pywui_cli.cli import CliError, _smoke
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="POSIX shell stub")
 

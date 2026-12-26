@@ -1,9 +1,9 @@
-"""`pytauri_wheel.testing.invoke`: a command runs without a window, like from the frontend."""
+"""`pywui.testing.invoke`: a command runs without a window, like from the frontend."""
 
 import pytest
 from pydantic import BaseModel
-from pytauri_wheel.lib import AppHandle, Commands, InvokeException
-from pytauri_wheel.testing import invoke
+from pywui.lib import AppHandle, Commands, InvokeException
+from pywui.testing import invoke
 
 
 class Greet(BaseModel):

@@ -16,8 +16,8 @@ from typing import (
 
 from typing_extensions import NotRequired, Self, TypeAliasType, TypedDict, Unpack
 
-from pytauri.ffi._ext_mod import pytauri_mod
-from pytauri.ffi._typing import Pyo3PathInto, PySerdeFrom
+from pywui_core.ffi._ext_mod import pywui_mod
+from pywui_core.ffi._typing import Pyo3PathInto, PySerdeFrom
 
 __all__ = [
     "Color",
@@ -29,7 +29,7 @@ __all__ = [
     "WebviewWindowBuilderArgs",
 ]
 
-_webview_mod = pytauri_mod.webview
+_webview_mod = pywui_mod.webview
 
 
 Color = TypeAliasType("Color", tuple[int, int, int, int])
@@ -44,8 +44,8 @@ _WindowConfigInto = TypeAliasType("_WindowConfigInto", dict[str, Any])
 """[tauri::utils::config::WindowConfig](https://docs.rs/tauri-utils/latest/tauri_utils/config/struct.WindowConfig.html)"""
 
 if TYPE_CHECKING:
-    from pytauri.ffi.image import Image
-    from pytauri.ffi.lib import (
+    from pywui_core.ffi.image import Image
+    from pywui_core.ffi.lib import (
         CursorIcon,
         ImplManager,
         PositionType,
@@ -60,8 +60,8 @@ if TYPE_CHECKING:
         _PhysicalPositionI32,  # pyright: ignore[reportPrivateUsage]
         _PhysicalSizeU32,  # pyright: ignore[reportPrivateUsage]
     )
-    from pytauri.ffi.menu import ImplContextMenu, Menu, MenuEvent
-    from pytauri.ffi.window import (
+    from pywui_core.ffi.menu import ImplContextMenu, Menu, MenuEvent
+    from pywui_core.ffi.window import (
         Effects,
         Monitor,
         ProgressBarState,
@@ -86,7 +86,7 @@ if TYPE_CHECKING:
             """Runs the given closure on the main thread.
 
             !!! warning
-                `handler` has the same restrictions as [App.run][pytauri.App.run].
+                `handler` has the same restrictions as [App.run][pywui_core.App.run].
             """
             ...
 
@@ -97,7 +97,7 @@ if TYPE_CHECKING:
             """Registers a window event listener.
 
             !!! warning
-                `handler` has the same restrictions as [App.run][pytauri.App.run].
+                `handler` has the same restrictions as [App.run][pywui_core.App.run].
             """
 
         def on_webview_event(
@@ -106,7 +106,7 @@ if TYPE_CHECKING:
             """Registers a window event listener.
 
             !!! warning
-                `handler` has the same restrictions as [App.run][pytauri.App.run].
+                `handler` has the same restrictions as [App.run][pywui_core.App.run].
             """
 
         def on_menu_event(
@@ -115,7 +115,7 @@ if TYPE_CHECKING:
             """Registers a global menu event listener.
 
             !!! warning
-                `handler` has the same restrictions as [App.run][pytauri.App.run].
+                `handler` has the same restrictions as [App.run][pywui_core.App.run].
             """
 
         def menu(self) -> Optional[Menu]: ...

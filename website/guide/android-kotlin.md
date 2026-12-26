@@ -1,6 +1,6 @@
 # Write Kotlin
 
-You need this page only if the phone does something that [PyTauri does not give yet](phone.md#the-list): NFC, Bluetooth, the
+You need this page only if the phone does something that [Pywui does not give yet](phone.md#the-list): NFC, Bluetooth, the
 contacts... Kotlin is the language of Android. You write a small class, and Python calls it.
 
 ## Example: the volume of the phone
@@ -30,9 +30,9 @@ class = "com.example.volume.VolumePlugin"
 package com.example.volume
 
 import android.media.AudioManager
-import pytauri.Call
-import pytauri.Command
-import pytauri.Plugin
+import pywui.Call
+import pywui.Command
+import pywui.Plugin
 
 class VolumePlugin : Plugin() {
   private val audio get() = context.getSystemService(AudioManager::class.java)
@@ -52,7 +52,7 @@ class VolumePlugin : Plugin() {
 ```python
 """The volume of the music."""
 
-from pytauri_wheel.android import AndroidPlugin
+from pywui.android import AndroidPlugin
 
 _plugin = AndroidPlugin("volume")
 
@@ -69,7 +69,7 @@ async def set_level(level: int) -> None:
 
 ## The rules
 
-- The class extends `pytauri.Plugin`. Its package and its name are those of `class` in `plugin.toml`.
+- The class extends `pywui.Plugin`. Its package and its name are those of `class` in `plugin.toml`.
 - Python can call the functions with `@Command`. They take nothing, or a `Call`.
 - What the function **returns** arrives in Python: `null`, a boolean, a number, a string, a `Map`, a `List`.
 - An exception becomes an `AndroidPluginError` in Python. For a message of yours: `throw PluginException("no sound")`.
@@ -155,7 +155,7 @@ If you need a `<service>` or a `<receiver>`, put an `AndroidManifest.xml` next t
 ## Share it with others
 
 ```sh
-uv run pytauri-next plugin new my-tools --android
+uv run pywui plugin new my-tools --android
 ```
 
 It makes a package with the Python side, the Kotlin side and a test, ready for PyPI. Apps then only do `uv add`.

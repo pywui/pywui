@@ -3,7 +3,7 @@
 First, always:
 
 ```sh
-uv run pytauri-next info
+uv run pywui info
 ```
 
 The **Android** part says what is missing. Then look for your message here (Ctrl+F).
@@ -40,9 +40,9 @@ In Android Studio, open **Settings → Languages & Frameworks → Android SDK**,
 
 A package has no Android version. See [Python Packages](android-packages.md).
 
-**`the app needs pytauri-next-wheel 0.9.19 or later`**
+**`the app needs pywui 0.9.19 or later`**
 
-Your project is older. In `pyproject.toml`, write `"pytauri-next-wheel >= 0.9.19"` in `dependencies`, then run `uv sync`.
+Your project is older. In `pyproject.toml`, write `"pywui >= 0.9.19"` in `dependencies`, then run `uv sync`.
 
 **`Received status code 429`**, or **`Could not resolve ...`**
 
@@ -50,7 +50,7 @@ The site of the Android libraries is busy, or your connection was cut. Wait some
 
 **`No space left on device`**
 
-Free some GB. The folder `.cache/pytauri-android` of your home folder can be deleted: it is downloaded again.
+Free some GB. The folder `.cache/pywui-android` of your home folder can be deleted: it is downloaded again.
 
 **The first build is very long**
 
@@ -84,7 +84,7 @@ Turn on **Install via USB** in Developer options, and accept on the phone.
 
 **A dialog says that it stopped because of an error**
 
-Python failed. Run `uv run pytauri-next android dev`: the terminal shows the error, with the file and the line.
+Python failed. Run `uv run pywui android dev`: the terminal shows the error, with the file and the line.
 
 **My dark theme leaves the bars white**
 
@@ -123,10 +123,10 @@ and ask for it before the first request (here with `[plugins.device]` in `app.to
 permission: go on whatever the answer is.
 
 ```python
-from pytauri_wheel.android import IS_ANDROID, AndroidPlugin
+from pywui.android import IS_ANDROID, AndroidPlugin
 
 if IS_ANDROID:
-    await AndroidPlugin("pytauri-device").request_permission("android.permission.ACCESS_LOCAL_NETWORK")
+    await AndroidPlugin("pywui-device").request_permission("android.permission.ACCESS_LOCAL_NETWORK")
 ```
 
 **My change does not appear**
@@ -148,12 +148,12 @@ acceleration: Hardware**. On Windows and Linux, check that virtualization is on 
 
 ## Start again from zero
 
-These can be deleted, and are made again: `src-android` (if you did not change it), `target`, and `.cache/pytauri-android` in
-your home folder. Then `uv run pytauri-next android dev --rebuild`.
+These can be deleted, and are made again: `src-android` (if you did not change it), `target`, and `.cache/pywui-android` in
+your home folder. Then `uv run pywui android dev --rebuild`.
 
 ## Still stuck?
 
-[Open an issue](https://github.com/tsiresymila1/pytauri/issues) with the output of `uv run pytauri-next info` and the last 30 lines
+[Open an issue](https://github.com/pywui/pywui/issues) with the output of `uv run pywui info` and the last 30 lines
 of the terminal.
 
 ## Questions
@@ -169,4 +169,4 @@ effort. Keep the secrets on a server.
 
 **Can I use React, Vue, Svelte?** Yes, like on the computer.
 
-**Can I sell my app?** Yes. PyTauri is free, under the Apache 2.0 license.
+**Can I sell my app?** Yes. Pywui is free, under the Apache 2.0 license.

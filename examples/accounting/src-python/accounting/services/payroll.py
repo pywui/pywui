@@ -11,10 +11,17 @@ def rounded(amount: float) -> int:
     return round(amount)
 
 
-def create_payslip(s: Session, employee_id: int, period: str, date: str, gross: int) -> Payslip:
+def create_payslip(
+    s: Session, employee_id: int, period: str, date: str, gross: int
+) -> Payslip:
     """Book the salary: 641 + 645 debit; net pay, contributions and withholding credit."""
     check_date(date)
-    if len(period) != 7 or period[4] != "-" or not period[:4].isdigit() or not period[5:].isdigit():
+    if (
+        len(period) != 7
+        or period[4] != "-"
+        or not period[:4].isdigit()
+        or not period[5:].isdigit()
+    ):
         raise LedgerError("the period is YYYY-MM")
     if gross <= 0:
         raise LedgerError("the gross pay must be positive")
@@ -42,8 +49,15 @@ def create_payslip(s: Session, employee_id: int, period: str, date: str, gross: 
         journal="OD",
     )
     slip = Payslip(
-        employee_id=employee_id, period=period, date=date, gross=gross,
-        employee_charges=ce, employer_charges=cr, withholding=wh, net=net, entry_id=entry.id,
+        employee_id=employee_id,
+        period=period,
+        date=date,
+        gross=gross,
+        employee_charges=ce,
+        employer_charges=cr,
+        withholding=wh,
+        net=net,
+        entry_id=entry.id,
     )
     s.add(slip)
     s.commit()

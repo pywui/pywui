@@ -1,16 +1,16 @@
 # App config, shipped inside the Python package.
-productName = "PyTauri Go"
+productName = "Pywui Go"
 version = "0.1.1"
-identifier = "com.pytauri.go"
+identifier = "com.pywui.go"
 
 [build]
 frontendDist = "./frontend"
 devUrl = "http://localhost:1430"
 beforeDevCommand = "npm run dev -- --port 1430 --strictPort"
-beforeBuildCommand = "npm run build -- --outDir src-python/pytauri_go/frontend --emptyOutDir"
+beforeBuildCommand = "npm run build -- --outDir src-python/pywui_go/frontend --emptyOutDir"
 
 [[app.windows]]
-title = "PyTauri Go"
+title = "Pywui Go"
 width = 420
 height = 800
 # no `backgroundColor`: the bars of Android are white or black, like the page

@@ -9,7 +9,7 @@ Register one object per type, typically once the app is built:
 
 ```python
 from dataclasses import dataclass
-from pytauri_wheel import Manager, run
+from pywui import Manager, run
 
 
 @dataclass
@@ -29,7 +29,7 @@ Annotate any parameter with `Annotated[T, State()]`:
 
 ```python
 from typing import Annotated
-from pytauri import State
+from pywui import State
 
 
 @commands.command()
@@ -53,5 +53,5 @@ when updates are not atomic.
 :::
 
 More: [state management tutorial](../advanced/rust/state-management.md),
-[`pytauri.State`](/reference/python/pytauri#pytauri-state), [`pytauri.Manager.manage`](/reference/python/pytauri#pytauri-manager-manage).
+[`pywui.State`](/reference/python/pywui#pywui-state), [`pywui.Manager.manage`](/reference/python/pywui#pywui-manager-manage).
 

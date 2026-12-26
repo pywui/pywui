@@ -1,10 +1,10 @@
 {
-  "name": "pytauri-next",
-  "version": "0.4.0",
-  "description": "Frontend API of pytauri-next apps: call Python, events, windows and the built-in plugins",
+  "name": "pywui",
+  "version": "0.10.0",
+  "description": "The page of a Pywui app: call Python, events, windows and the built-in plugins",
   "license": "Apache-2.0",
-  "repository": "github:tsiresymila1/pytauri",
-  "homepage": "https://pytauri-next.vercel.app",
+  "repository": "github:pywui/pywui",
+  "homepage": "https://pywui.dev",
   "type": "module",
   "exports": {
     ".": {
@@ -126,6 +126,10 @@
     "./websocket": {
       "types": "./dist/websocket.d.ts",
       "import": "./dist/websocket.js"
+    },
+    "./ipc": {
+      "types": "./dist/ipc.d.ts",
+      "import": "./dist/ipc.js"
     }
   },
   "files": [
@@ -135,7 +139,6 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "tauri-plugin-pytauri-next-api": "workspace:^",
     "@tauri-apps/api": "~2.8.0",
     "@tauri-apps/plugin-dialog": "~2.3.0",
     "@tauri-apps/plugin-notification": "~2.3.0",

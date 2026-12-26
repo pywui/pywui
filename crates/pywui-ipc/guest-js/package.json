@@ -1,27 +1,14 @@
 {
-  "name": "tauri-plugin-pytauri-next-api",
-  "version": "0.9.2",
-  "description": "js api for crate tauri-plugin-pytauri-next",
-  "license": "Apache-2.0",
-  "repository": "github:tsiresymila1/pytauri",
-  "contributors": [
-    "Sean Wang <126865849+WSH032@users.noreply.github.com>"
-  ],
-  "types": "module",
-  "exports": {
-    "types": "./dist/index.d.ts",
-    "import": "./dist/index.js",
-    "require": "./dist/index.cjs"
-  },
-  "files": [
-    "./dist/index.d.ts",
-    "./dist/index.js",
-    "./dist/index.cjs"
-  ],
+  "name": "pywui-ipc-global",
+  "private": true,
+  "version": "0.0.0",
+  "description": "`window.__TAURI__.pywui`: the global API, built for the crate pywui-ipc",
+  "type": "module",
   "scripts": {
     "build": "rollup -c --configPlugin typescript"
   },
   "dependencies": {
-    "@tauri-apps/api": "catalog:"
+    "@tauri-apps/api": "catalog:",
+    "pywui": "workspace:^"
   }
 }

@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Build the Android wheels of `pytauri-next-wheel`, the only step that needs Rust.
+"""Build the Android wheels of `pywui`, the only step that needs Rust.
 
     python scripts/android/build_host.py [--target aarch64] [--target x86_64]
 
 into `target/android-wheels/`. They hold what an app without Rust is made of:
 
-- the Python side of `pytauri_wheel`, like the wheels of the other systems;
-- `libpytauri_host.so` (`crates/android-host`): Tauri, the plugins, `pytauri_wheel.ext_mod`;
+- the Python side of `pywui`, like the wheels of the other systems;
+- `libpywui_host.so` (`crates/android-host`): Tauri, the plugins, `pywui.ext_mod`;
 - the Kotlin side of Tauri, of its plugins and of `crates/android-host/java`, compiled: a
   Maven repository of `.aar` files, always of the versions built in that library.
 
-`pytauri-next android` installs one in the app, then only runs Gradle. It uses the wheels
-built here, and not those of PyPI, when `PYTAURI_NEXT_SRC` is this directory.
+`pywui android` installs one in the app, then only runs Gradle. It uses the wheels
+built here, and not those of PyPI, when `PYWUI_SRC` is this directory.
 
 Needs Rust with the targets (`rustup target add aarch64-linux-android x86_64-linux-android`),
 the Android SDK and NDK, Java 17, and uv.
@@ -27,27 +27,27 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [
-    str(ROOT / "python" / "pytauri-next-cli" / "src"),
+    str(ROOT / "python" / "pywui-cli" / "src"),
     str(ROOT / "scripts"),
 ]
 
 from phone_wheel import python_files, write_wheel  # noqa: E402
-from pytauri_next_cli import _android_python, android  # noqa: E402
+from pywui_cli import _android_python, android  # noqa: E402
 
 HOST = ROOT / "crates" / "android-host"
 OUT = ROOT / _android_python.SRC_WHEELS
-# of the activity; the API for the plugins is the package `pytauri`
+# of the activity; the API for the plugins is the package `pywui`
 PACKAGE = android.ACTIVITY.rpartition(".")[0]
-PREFIX = "pytauri_wheel/_android"
+PREFIX = "pywui/_android"
 
 
 def compile_host(abi: _android_python.Abi, java: Path) -> bytes:
-    """Build `libpytauri_host.so`; Tauri writes its activity (Kotlin) into `java`."""
+    """Build `libpywui_host.so`; Tauri writes its activity (Kotlin) into `java`."""
     prefix = _android_python.python_prefix(abi)
     env = _android_python.cross_env(android.sdk_env(), abi, prefix)
     env |= {
         "WRY_ANDROID_PACKAGE": PACKAGE,
-        "WRY_ANDROID_LIBRARY": "pytauri_host",
+        "WRY_ANDROID_LIBRARY": "pywui_host",
         "WRY_ANDROID_KOTLIN_FILES_OUT_DIR": str(java),
         "CARGO_TARGET_DIR": str(HOST / "target"),
     }
@@ -56,7 +56,7 @@ def compile_host(abi: _android_python.Abi, java: Path) -> bytes:
     clean = ["cargo", "clean", "-q", "--release", "--target", abi.triple]
     subprocess.run([*clean, "-p", "wry", "-p", "tauri"], cwd=HOST, env=env, check=True)
     subprocess.run(cargo, cwd=HOST, env=env, check=True)
-    built = HOST / "target" / abi.triple / "release" / "libpytauri_host.so"
+    built = HOST / "target" / abi.triple / "release" / "libpywui_host.so"
     return built.read_bytes()
 
 
@@ -100,11 +100,11 @@ def libraries(generated: dict[str, bytes], version: str) -> dict[str, bytes]:
     logger = generated["Logger.kt"]
     # an app has its own `BuildConfig` in this package
     assert logger.count(b"BuildConfig.DEBUG") == 1
-    logger = logger.replace(b"BuildConfig.DEBUG", b"pytauri.runtime.BuildConfig.DEBUG")
-    source = "pytauri-host/src/main/java"
+    logger = logger.replace(b"BuildConfig.DEBUG", b"pywui.runtime.BuildConfig.DEBUG")
+    source = "pywui-host/src/main/java"
     files = {
         **kotlin_modules(),
-        "pytauri-host/build.gradle.kts": (
+        "pywui-host/build.gradle.kts": (
             HOST / "gradle" / "host.gradle.kts"
         ).read_bytes(),
         **{f"{source}/{name}": data for name, data in generated.items()},
@@ -163,13 +163,13 @@ def main() -> None:
                 f"\n-keep class {PACKAGE}.TauriActivity {{\n"
                 "  public app.tauri.plugin.PluginManager getPluginManager();\n}\n"
                 # found by their names: by the native library, and from Python
-                "-keep class pytauri.** { *; }\n"
-                "-keep class * extends pytauri.Plugin { *; }\n"
+                "-keep class pywui.** { *; }\n"
+                "-keep class * extends pywui.Plugin { *; }\n"
             ).encode()
         )
         # the same for every architecture
         kotlin = kotlin or libraries(generated, version)
-        host = {"libpytauri_host.so": library, "proguard.pro": proguard, **kotlin}
+        host = {"libpywui_host.so": library, "proguard.pro": proguard, **kotlin}
         files = python | {f"{PREFIX}/{name}": data for name, data in host.items()}
         wheel = write_wheel(OUT, abi.tag, files, version)
         print(f"{wheel} ({wheel.stat().st_size / 1e6:.1f} MB)")

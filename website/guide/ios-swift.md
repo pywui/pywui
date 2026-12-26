@@ -1,6 +1,6 @@
 # Write Swift
 
-You need this page only if the iPhone does something that [PyTauri does not give yet](phone.md#the-list): NFC, Bluetooth,
+You need this page only if the iPhone does something that [Pywui does not give yet](phone.md#the-list): NFC, Bluetooth,
 the contacts... Swift is the language of the iPhone. You write a small class, and Python calls it. It is the twin of
 [Write Kotlin](android-kotlin.md).
 
@@ -45,7 +45,7 @@ final class VolumePlugin: Plugin {
 **2. Call it from Python:**
 
 ```python
-from pytauri_wheel.mobile import MobilePlugin
+from pywui.mobile import MobilePlugin
 
 volume = MobilePlugin("volume")
 
@@ -139,12 +139,12 @@ command("page") { [unowned self] call in
 ## A plugin for several apps
 
 ```sh
-uvx pytauri-next-cli plugin new volume --mobile
+uvx pywui-cli plugin new volume --mobile
 ```
 
 makes a Python package with a side in Kotlin, a side in Swift, and tests. Install it in an app with `uv add`.
 
 ::: tip On the other systems
-`IS_IOS`, `IS_ANDROID` and `IS_MOBILE`, in `pytauri_wheel.mobile`, say where the app runs. On a computer, `call()` raises
+`IS_IOS`, `IS_ANDROID` and `IS_MOBILE`, in `pywui.mobile`, say where the app runs. On a computer, `call()` raises
 a `MobilePluginError`.
 :::

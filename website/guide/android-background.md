@@ -15,7 +15,7 @@ two ways to go on:
 ```
 
 ```python
-from pytauri_wheel import background
+from pywui import background
 ```
 
 ## Every hour, every day
@@ -25,7 +25,7 @@ Let us remind the user of [Water](android-first-app.md) to drink:
 ```python
 from datetime import datetime
 
-from pytauri_wheel import background, notifications
+from pywui import background, notifications
 
 
 @background.every(hours=1)
@@ -64,7 +64,7 @@ adb shell dumpsys jobscheduler | grep com.example.water
 adb shell cmd jobscheduler run -f com.example.water NUMBER
 ```
 
-`adb` is in the `platform-tools` folder of the SDK, whose path is given by `pytauri-next info`.
+`adb` is in the `platform-tools` folder of the SDK, whose path is given by `pywui info`.
 :::
 
 ## A service
@@ -112,7 +112,7 @@ why they survive it. A variable changed in one does not change in the other.
 ```python
 import json
 
-from pytauri_wheel import data_dir
+from pywui import data_dir
 
 
 def save(steps: int) -> None:
@@ -145,7 +145,7 @@ def main() -> int:
 ```
 
 ```ts
-import { listen } from "pytauri-next";
+import { listen } from "pywui";
 
 listen<number>("walk", (event) => {
   document.title = `${event.payload} s`;
@@ -199,4 +199,4 @@ If the user closes the app from the list of the apps, nothing runs until they op
 - There is no notification for a service, and no other process: your variables are the ones of the app. For Android,
   write your code as if they were not.
 - To warn the user at a precise time, plan [a notification](android-notifications.md#later): it always comes.
-- For what comes from a server, iOS wants push notifications, that PyTauri does not have yet.
+- For what comes from a server, iOS wants push notifications, that Pywui does not have yet.

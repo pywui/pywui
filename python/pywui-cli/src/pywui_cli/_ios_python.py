@@ -1,7 +1,7 @@
 """The Python side of an iOS app: CPython, the packages, and the frameworks iOS wants.
 
 Packages are resolved by uv for iOS (`sys_platform == "ios"`), as wheels: from PyPI, the
-`index-urls` of `[tool.pytauri-next.ios]`, and a local cache. iOS only loads native code
+`index-urls` of `[tool.pywui.ios]`, and a local cache. iOS only loads native code
 that is in a signed framework: each native module becomes one (`frameworks`).
 """
 
@@ -25,15 +25,14 @@ if sys.version_info >= (3, 11):
 else:
     import tomli as tomllib  # pyright: ignore[reportMissingImports]
 
-from pytauri_next_cli import _android_python as phone
-from pytauri_next_cli._android_python import CIBUILDWHEEL, PYTHON, AndroidError
+from pywui_cli import _android_python as phone
+from pywui_cli import legacy
+from pywui_cli._android_python import CIBUILDWHEEL, PYTHON, AndroidError
 
 SUPPORT = "3.14-b16"
 """CPython 3.14 for iOS, built by https://github.com/beeware/Python-Apple-support."""
 SUPPORT_SHA256 = "6325ff19b7ec06d0d90b882903d24000ff6935f1e8936674a100c6115cca26f2"
-CACHE = Path(
-    os.environ.get("PYTAURI_IOS_CACHE", Path.home() / ".cache" / "pytauri-ios")
-)
+CACHE = Path(os.environ.get("PYWUI_IOS_CACHE", Path.home() / ".cache" / "pywui-ios"))
 """Downloads, and wheels built from source."""
 MIN_VERSION = "15.0"
 
@@ -111,7 +110,7 @@ ORIENTATIONS = {
 
 @dataclass(frozen=True)
 class Settings:
-    """`[tool.pytauri-next.ios]` in `pyproject.toml`."""
+    """`[tool.pywui.ios]` in `pyproject.toml`."""
 
     index_urls: list[str] = field(default_factory=list)
     """More package indexes with iOS wheels, e.g. `https://pypi.flet.dev`."""
@@ -128,17 +127,17 @@ class Settings:
 
 
 def settings(root: Path) -> Settings:
-    """Read `[tool.pytauri-next.ios]` of the project."""
+    """Read `[tool.pywui.ios]` of the project."""
     data: dict[str, Any] = tomllib.loads((root / "pyproject.toml").read_text("utf-8"))
-    table = data.get("tool", {}).get("pytauri-next", {}).get("ios", {})
+    table = (legacy.tool_table(data) or {}).get("ios", {})
     known = {name.replace("_", "-") for name in Settings.__dataclass_fields__}
     unknown = sorted(set(table) - known)
     if unknown:
-        raise IosError(f"[tool.pytauri-next.ios]: unknown settings {unknown}")
+        raise IosError(f"[tool.pywui.ios]: unknown settings {unknown}")
     orientation = table.get("orientation", "auto")
     if orientation not in ORIENTATIONS:
         raise IosError(
-            f"[tool.pytauri-next.ios]: `orientation` is one of {', '.join(ORIENTATIONS)}, "
+            f"[tool.pywui.ios]: `orientation` is one of {', '.join(ORIENTATIONS)}, "
             f"not {orientation!r}"
         )
     return Settings(**{name.replace("-", "_"): value for name, value in table.items()})
@@ -175,7 +174,7 @@ def python_framework(version: str = SUPPORT) -> Path:
 _NO_WHEEL = """\
 {name} is not on PyPI for iOS ({slice}). Take it from an index that has it, in pyproject.toml:
 
-    [tool.pytauri-next.ios]
+    [tool.pywui.ios]
     index-urls = ["https://pypi.flet.dev"]
 
 It could not be built here either (see above)"""
@@ -187,7 +186,7 @@ def build_wheel(
     """Build a package from its source, for iOS; returns the wheel, in the cache."""
     out = out or CACHE / "wheels"
     out.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="pytauri-ios-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="pywui-ios-") as tmp:
         src = phone.download_sdist(name, version, Path(tmp))
         built = Path(tmp) / "out"
         # pure Python: the wheel of this computer is the one of iOS
@@ -213,15 +212,15 @@ def build_wheel(
 
 
 RUNTIME = "runtime"
-"""In the directory of a slice: what the iOS wheel of `pytauri-next-wheel` brings."""
+"""In the directory of a slice: what the iOS wheel of `pywui` brings."""
 
 
 def _move_runtime(site: Path, out: Path) -> None:
     """The native side of the app, its header and its Swift files."""
-    source = site / "pytauri_wheel" / "_ios"
+    source = site / "pywui" / "_ios"
     if not (source / "swift").is_dir():
         raise IosError(
-            f"the app needs pytauri-next-wheel {Slice.needs} or later: change it in "
+            f"the app needs pywui {Slice.needs} or later: change it in "
             "`dependencies` of pyproject.toml, then run `uv sync`"
         )
     shutil.rmtree(out / RUNTIME, ignore_errors=True)
@@ -287,7 +286,7 @@ def build_root(
     config: Settings,
     release: bool,
     wheels: list[Path],
-    pytauri_src: Path | None = None,
+    pywui_src: Path | None = None,
 ) -> Path:
     """What the app has besides its own code: `out/python`, and `out/Frameworks`."""
     if out.exists():
@@ -305,7 +304,7 @@ def build_root(
         ignore=lambda _, names: {n for n in names if n.startswith(phone.DYNLOAD_SKIP)},
     )
     site = lib / "site-packages"
-    ours = [] if pytauri_src is None else [str(phone.src_wheel(pytauri_src, target))]
+    ours = [] if pywui_src is None else [str(phone.src_wheel(pywui_src, target))]
     phone.install(
         # OpenSSL cannot read the certificates of iOS
         [*requirements, *ours, "certifi"],
@@ -315,8 +314,8 @@ def build_root(
         wheels=wheels,
         index_urls=config.index_urls,
     )
-    if pytauri_src is not None:
-        phone.copy_pytauri(pytauri_src, site)
+    if pywui_src is not None:
+        phone.copy_pywui(pywui_src, site)
     _move_runtime(site, out)
     phone.prune(site, config.exclude)
     if release:
@@ -329,13 +328,13 @@ def build_root(
     libraries = out / "Frameworks"
     frameworks(root, libraries, bundle, target)
     host = _framework(
-        out / RUNTIME / "PytauriHost", "PytauriHost", libraries, bundle, target
+        out / RUNTIME / "PywuiHost", "PywuiHost", libraries, bundle, target
     )
     (host / "Headers").mkdir()
-    shutil.copy2(out / RUNTIME / "PytauriHost.h", host / "Headers")
+    shutil.copy2(out / RUNTIME / "PywuiHost.h", host / "Headers")
     (host / "Modules").mkdir()
     (host / "Modules" / "module.modulemap").write_text(
-        'framework module PytauriHost {\n  umbrella header "PytauriHost.h"\n  export *\n}\n',
+        'framework module PywuiHost {\n  umbrella header "PywuiHost.h"\n  export *\n}\n',
         "utf-8",
     )
     source = python / target.directory / "Python.framework"

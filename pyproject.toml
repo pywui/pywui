@@ -1,5 +1,5 @@
 [project]
-name = "pytauri-workspace"
+name = "pywui-workspace"
 version = "0.1.0"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -52,11 +52,11 @@ workspaces = [
     "codelldb",
     "pyfuture",
     "pyo3-utils",
-    "pytauri-next[pil]",
-    "pytauri-next-wheel",
-    "pytauri-next-cli",
+    "pywui-core[pil,keyring]",
+    "pywui",
+    "pywui-cli",
     # tests
-    "pytauri-test",
+    "pywui-test",
 ]
 # NOTE: when adding examples,
 # remember to update `[tool.uv.sources]` and `[tool.uv.workspace.members]`
@@ -71,10 +71,10 @@ tauri-app-wheel = { workspace = true }
 codelldb = { workspace = true }
 pyfuture = { workspace = true }
 pyo3-utils = { workspace = true }
-pytauri-next = { workspace = true }
-pytauri-next-wheel = { workspace = true }
-pytauri-next-cli = { workspace = true }
-pytauri-test = { workspace = true }
+pywui = { workspace = true }
+pywui-core = { workspace = true }
+pywui-cli = { workspace = true }
+pywui-test = { workspace = true }
 
 # https://docs.astral.sh/uv/concepts/workspaces/
 [tool.uv.workspace]
@@ -83,8 +83,8 @@ members = [
     "examples/tauri-app/src-tauri",
     "examples/nicegui-app",
     "examples/tauri-app-wheel/python",
-    "tests/pytauri-test",
-    "python/pytauri-wheel",
+    "tests/pywui-test",
+    "python/pywui",
 ]
 
 
@@ -195,8 +195,8 @@ source = [
     "codelldb",
     "pyfuture",
     "pyo3_utils",
-    "pytauri",
-    "pytauri_wheel",
+    "pywui",
+    "pywui_core",
 ]
 
 # https://coverage.readthedocs.io/en/7.3.2/config.html#report

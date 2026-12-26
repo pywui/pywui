@@ -4,15 +4,15 @@ import ctypes
 import sys
 
 from anyio.from_thread import start_blocking_portal
-from pytauri import builder_factory, context_factory
-from pytauri.ipc import Commands
+from pywui import builder_factory, context_factory
+from pywui.ipc import Commands
 
 commands = Commands(experimental_gen_ts=False)
 
 
 def _log(msg: str) -> None:
-    # Android discards stdout; logcat tag PYTAURI_SPIKE
-    ctypes.CDLL("liblog.so").__android_log_write(4, b"PYTAURI_SPIKE", msg.encode())
+    # Android discards stdout; logcat tag PYWUI_SPIKE
+    ctypes.CDLL("liblog.so").__android_log_write(4, b"PYWUI_SPIKE", msg.encode())
 
 
 @commands.command()

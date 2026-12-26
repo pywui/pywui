@@ -1,8 +1,8 @@
-"""`pytauri-next go`: the app on a phone that has PyTauri Go, without SDK or cable.
+"""`pywui go`: the app on a phone that has Pywui Go, without SDK or cable.
 
-PyTauri Go (`examples/pytauri-go`) scans the QR code printed here, which is the address of a
+Pywui Go (`examples/pywui-go`) scans the QR code printed here, which is the address of a
 small HTTP server, and gets from it what `android dev` sends with `adb`: the runner, the code
-of the app and the packages that are not in PyTauri Go. Then it asks for the changes.
+of the app and the packages that are not in Pywui Go. Then it asks for the changes.
 
 All the routes are `POST /<token>/<route>`:
 
@@ -37,11 +37,11 @@ from typing import Any, cast
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
-from pytauri_next_cli import _android_python, _lan, android
+from pywui_cli import _android_python, _lan, android
 
-SCHEME = "pytauri-go"
-PACKAGE = "com.pytauri.go"
-"""Of PyTauri Go."""
+SCHEME = "pywui-go"
+PACKAGE = "com.pywui.go"
+"""Of Pywui Go."""
 _ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"  # can be typed: no 0/o, 1/l/i
 _INDEX_URLS = ["https://pypi.flet.dev"]
 """Without `index-urls` in the project: it may never have been built for Android."""
@@ -61,7 +61,7 @@ class _Session:
 
 
 class GoPhone:
-    """What `_phone_dev` needs of the phones with PyTauri Go: any number of them."""
+    """What `_phone_dev` needs of the phones with Pywui Go: any number of them."""
 
     name = "go"
     artifact = "packages"
@@ -115,7 +115,7 @@ class GoPhone:
                 stamp.unlink()
         if any(self.app_dir.rglob("*.kt")):
             self.log(
-                "warning: the app has Kotlin code, that PyTauri Go does not: use `android dev`"
+                "warning: the app has Kotlin code, that Pywui Go does not: use `android dev`"
             )
 
     def url(self, dev_url: str) -> str:
@@ -175,7 +175,7 @@ class GoPhone:
         self._send({"files": {}, "gone": [], "message": error})
 
     def end(self) -> None:
-        """The phones go back to the home page of PyTauri Go."""
+        """The phones go back to the home page of Pywui Go."""
         self._send({"end": True})
         time.sleep(0.5)  # the answers being written
         self._session.returncode = 0
@@ -219,7 +219,7 @@ class GoPhone:
         return f"{SCHEME}://{self.host}:{self.port}/{self.token}"
 
     def _open_on_device(self, device: android.Device) -> None:
-        """Forward the ports of the phone here, then open PyTauri Go with the address."""
+        """Forward the ports of the phone here, then open Pywui Go with the address."""
 
         def forward(*, check: bool) -> None:
             for port in self._ports:
@@ -230,15 +230,13 @@ class GoPhone:
                 forward(check=False)
 
         if not device.installed_at():
-            raise android.AndroidError(
-                f"PyTauri Go is not installed on {device.serial}"
-            )
+            raise android.AndroidError(f"Pywui Go is not installed on {device.serial}")
         forward(check=True)
         threading.Thread(target=keep, daemon=True).start()
         view = ("am", "start", "-a", "android.intent.action.VIEW", "-d", self.address)
         device.stop()  # it only reads the address when it starts
         device.run("shell", *view, device.package)
-        self.log(f"PyTauri Go is open on {device.serial}: press Connect there")
+        self.log(f"Pywui Go is open on {device.serial}: press Connect there")
 
     def _show(self) -> None:
         if self.device is not None:
@@ -249,7 +247,7 @@ class GoPhone:
         segno.make(self.address, error="m").terminal(  # pyright: ignore[reportUnknownMemberType]
             out=sys.stderr, compact=sys.platform != "win32"
         )
-        self.log("scan it with PyTauri Go, on the same Wi-Fi as this computer")
+        self.log("scan it with Pywui Go, on the same Wi-Fi as this computer")
         self.log(f"or type the address there: {self.address.partition('://')[2]}")
         threading.Thread(target=self._check_firewall, daemon=True).start()
 
@@ -320,7 +318,7 @@ class GoPhone:
         return android.tar(files)
 
     def site(self, machine: str, packages: list[str]) -> tuple[str, Path]:
-        """The packages of the app that PyTauri Go does not have, and their fingerprint.
+        """The packages of the app that Pywui Go does not have, and their fingerprint.
 
         `packages`: those it has, `name-version`.
         """
@@ -330,8 +328,8 @@ class GoPhone:
         for package in packages:  # they become names of directories, and requirements
             if not re.fullmatch(r"\w[\w.]*-\w[\w.+!]*", package):
                 raise android.AndroidError(f"not a package: {package!r}")
-        # the native side of these two is in PyTauri Go: another version cannot be added
-        ours = {"pytauri_next", "pytauri_next_wheel"}
+        # the native side of these two is in Pywui Go: another version cannot be added
+        ours = {"pywui_core", "pywui"}
         pins = [p.replace("-", "==") for p in packages if p.partition("-")[0] in ours]
         requirements = _android_python.dependencies(self.root)
         index_urls = _android_python.settings(self.root).index_urls or _INDEX_URLS
@@ -342,7 +340,7 @@ class GoPhone:
         with self._building:
             if stamp.is_file():
                 return key, out
-            self.log("installing the packages that PyTauri Go does not have")
+            self.log("installing the packages that Pywui Go does not have")
             with tempfile.TemporaryDirectory() as temporary:
                 installed = Path(temporary)
                 for package in packages:
@@ -356,18 +354,18 @@ class GoPhone:
                         env=dict(os.environ),
                         index_urls=index_urls,
                         wheels=[*self.wheels, android.CACHE / "wheels"],
-                        pytauri_src=None,
+                        pywui_src=None,
                     )
                 except android.AndroidError as e:
                     if "not exist" in str(e):
                         raise
                     raise android.AndroidError(
-                        f"{e}\nThe details are in the terminal. PyTauri Go has "
-                        f"{', '.join(pins) or 'no pytauri'}: is it up to date?"
+                        f"{e}\nThe details are in the terminal. Pywui Go has "
+                        f"{', '.join(pins) or 'no pywui'}: is it up to date?"
                     ) from e
             if added is None:
                 raise android.AndroidError(
-                    "a dependency of the app has Kotlin code, that PyTauri Go does not: "
+                    "a dependency of the app has Kotlin code, that Pywui Go does not: "
                     "use `android dev`"
                 )
             out.mkdir(parents=True, exist_ok=True)

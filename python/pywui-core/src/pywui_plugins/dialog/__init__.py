@@ -1,6 +1,6 @@
 """[tauri_plugin_dialog::self](https://docs.rs/tauri-plugin-dialog/latest/tauri_plugin_dialog/index.html)"""
 
-from pytauri_plugins.dialog.ffi import (
+from pywui_plugins.dialog.ffi import (
     DialogExt,
     FileDialogBuilder,
     FileDialogBuilderArgs,

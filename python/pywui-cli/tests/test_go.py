@@ -1,4 +1,4 @@
-"""`go`: the server, with the client of the app PyTauri Go (`examples/pytauri-go`)."""
+"""`go`: the server, with the client of the app Pywui Go (`examples/pywui-go`)."""
 
 import importlib.util
 import json
@@ -9,13 +9,11 @@ from types import ModuleType
 from typing import Any
 
 import pytest
-from pytauri_next_cli import _android_python, _lan
-from pytauri_next_cli.go import SCHEME, GoPhone
+from pywui_cli import _android_python, _lan
+from pywui_cli.go import SCHEME, GoPhone
 
-CLIENT = (
-    Path(__file__).parents[3] / "examples/pytauri-go/src-python/pytauri_go/client.py"
-)
-HAS = ["pydantic-2.0", "pytauri_next_wheel-0.9.20"]
+CLIENT = Path(__file__).parents[3] / "examples/pywui-go/src-python/pywui_go/client.py"
+HAS = ["pydantic-2.0", "pywui-0.9.20"]
 
 
 @pytest.fixture
@@ -75,7 +73,7 @@ def go(tmp_path: Path) -> Iterator[GoPhone]:
         tmp_path / "project", app, wheels=[], log=lambda _: None, host="127.0.0.1"
     )
     server._package_dir = app
-    server._env = {"PYTAURI_NEXT_APP": "app:main"}
+    server._env = {"PYWUI_APP": "app:main"}
     server.serve()
     yield server
     server.end()
@@ -98,10 +96,10 @@ def test_open_then_change(
     assert phone.recent() == [{"name": "Été", "address": address}]
     code = phone.DEV / "app" / "__init__.py"
     assert code.read_text("utf-8") == "one = 1\n"
-    assert (phone.DEV / "pytauri_next_cli" / "_runner.py").is_file()
+    assert (phone.DEV / "pywui_cli" / "_runner.py").is_file()
     assert (phone.ROOT / "dev-site" / "extra.py").is_file()
-    # never another version than the native side of PyTauri Go
-    assert installs == [["extra", "pytauri_next_wheel==0.9.20"]]
+    # never another version than the native side of Pywui Go
+    assert installs == [["extra", "pywui==0.9.20"]]
 
     changed = go.app_dir / "__init__.py"
     changed.write_text("one = 2\n", "utf-8")

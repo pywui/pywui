@@ -1,5 +1,5 @@
 // Only the building, on the whole screen. The bar goes away when the mouse rests.
-import { getCurrentWindow } from "pytauri-next/window";
+import { getCurrentWindow } from "pywui/window";
 import { byId } from "./dom";
 
 const REST = 2500; // milliseconds

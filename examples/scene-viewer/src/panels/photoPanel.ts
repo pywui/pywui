@@ -1,6 +1,6 @@
 // Photos: the view as a file, larger than the screen if needed.
-import { save } from "pytauri-next/dialog";
-import { revealItemInDir } from "pytauri-next/opener";
+import { save } from "pywui/dialog";
+import { revealItemInDir } from "pywui/opener";
 import * as api from "../client/apiClient";
 import { photograph } from "../scene/capture";
 import type { Viewer } from "../scene/viewer";

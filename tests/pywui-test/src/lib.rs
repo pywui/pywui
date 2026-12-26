@@ -3,7 +3,7 @@ pub mod test {
     use pyo3::prelude::*;
     use tauri::test::mock_builder;
 
-    pub use pytauri_core::tauri_runtime::Runtime;
+    pub use pywui_core::tauri_runtime::Runtime;
 
     pub fn tauri_generate_context() -> tauri::Context<Runtime> {
         tauri::generate_context!()
@@ -16,7 +16,7 @@ pub mod test {
 
         #[pymodule_init]
         fn init(module: &Bound<'_, PyModule>) -> PyResult<()> {
-            pytauri::pymodule_export(
+            pywui::pymodule_export(
                 module,
                 |_args, _kwargs| Ok(tauri_generate_context()),
                 |_args, _kwargs| {

@@ -10,14 +10,14 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from pytauri_next_cli import _ios_python, _lan, ios
-from pytauri_next_cli._ios_python import SLICES, IosError, Settings
-from pytauri_next_cli.plugin import new_plugin
+from pywui_cli import _ios_python, _lan, ios
+from pywui_cli._ios_python import SLICES, IosError, Settings
+from pywui_cli.plugin import new_plugin
 
 
 def _app(root: Path, plugins: str = "", settings: str = "") -> Path:
     (root / "pyproject.toml").write_text(
-        f"[project]\nname = 'x'\n[tool.pytauri-next.ios]\n{settings}", "utf-8"
+        f"[project]\nname = 'x'\n[tool.pywui.ios]\n{settings}", "utf-8"
     )
     app = root / "src-python" / "x"
     app.mkdir(parents=True, exist_ok=True)
@@ -52,22 +52,22 @@ def test_the_project_follows_the_app(tmp_path: Path) -> None:
         return ios.sync_host(tmp_path, app, plugins=plugins, runtime=runtime)
 
     host = sync()
-    config = (host / ".pytauri" / "app.xcconfig").read_text("utf-8")
+    config = (host / ".pywui" / "app.xcconfig").read_text("utf-8")
     assert "PRODUCT_BUNDLE_IDENTIFIER = com.example.my-app\n" in config
     assert "MARKETING_VERSION = 1.2.3\n" in config
     assert "DEVELOPMENT_TEAM = ABCDEFGHIJ\n" in config
-    info = plistlib.loads((host / ".pytauri" / "Info.plist").read_bytes())
+    info = plistlib.loads((host / ".pywui" / "Info.plist").read_bytes())
     assert info["CFBundleDisplayName"] == "My app"
     assert info["NSCameraUsageDescription"] == "Pictures"
     assert info["UISupportedInterfaceOrientations"] == [
         "UIInterfaceOrientationLandscapeLeft",
         "UIInterfaceOrientationLandscapeRight",
     ]
-    swift = host / ".pytauri" / "swift"
+    swift = host / ".pywui" / "swift"
     assert '"camera": Pcamera.self' in (swift / "Plugins.swift").read_text("utf-8")
     assert (swift / "main.swift").is_file()
     assert (swift / "plugins" / "camera" / "P.swift").is_file()
-    assert "src-ios/.pytauri/" in (tmp_path / ".gitignore").read_text("utf-8")
+    assert "src-ios/.pywui/" in (tmp_path / ".gitignore").read_text("utf-8")
 
     # nothing changed: nothing is written, or Xcode would build again
     before = {p: p.stat().st_mtime_ns for p in host.rglob("*") if p.is_file()}
@@ -79,7 +79,7 @@ def test_the_project_follows_the_app(tmp_path: Path) -> None:
     own = {"CFBundleDisplayName": "Mine", "UIBackgroundModes": ["audio"]}
     (host / "App" / "Info.plist").write_bytes(plistlib.dumps(own))
     sync()
-    info = plistlib.loads((host / ".pytauri" / "Info.plist").read_bytes())
+    info = plistlib.loads((host / ".pywui" / "Info.plist").read_bytes())
     assert info["CFBundleDisplayName"] == "Mine"
     assert "NSCameraUsageDescription" not in info
     assert not list(swift.rglob("P.swift"))
@@ -159,12 +159,12 @@ def test_an_iphone_only_loads_the_native_code_of_the_app() -> None:
 @pytest.mark.parametrize("text", ["x = 1", 'orientation = "up"'])
 def test_wrong_settings_are_refused(tmp_path: Path, text: str) -> None:
     _app(tmp_path, settings=text)
-    with pytest.raises(IosError, match=r"tool\.pytauri-next\.ios"):
+    with pytest.raises(IosError, match=r"tool\.pywui\.ios"):
         _ios_python.settings(tmp_path)
 
 
 def test_the_team_must_be_chosen(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("PYTAURI_IOS_TEAM", raising=False)
+    monkeypatch.delenv("PYWUI_IOS_TEAM", raising=False)
     monkeypatch.setattr(ios, "teams", lambda: {"A" * 10: "Me"})
     assert ios.need_team(Settings()) == "A" * 10
     monkeypatch.setattr(ios, "teams", lambda: {"A" * 10: "Me", "B" * 10: "Work"})

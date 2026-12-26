@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from pytauri_wheel import AppHandle, Manager, run
+from pywui import AppHandle, Manager, run
 
 from accounting import db
 from accounting.api import commands

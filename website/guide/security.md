@@ -9,7 +9,7 @@ more than your own frontend.
 
 | From the page | Allowed by |
 |---|---|
-| call your Python commands | the `pytauri-next:default` permission of a [capability](./configuration.md), per window |
+| call your Python commands | the `pywui:default` permission of a [capability](./configuration.md), per window |
 | call a built-in plugin (files, dialogs, shell...) | `[plugins.<name>]` in `app.toml`, and the plugin's permissions |
 | load scripts, images, styles, make requests | the Content Security Policy (`app.security.csp`) |
 | read files of the disk | `[app.security.assetProtocol]` and its `scope` |
@@ -32,16 +32,16 @@ csp = "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://
 ```
 
 Avoid `'unsafe-eval'`, and `'unsafe-inline'` for scripts. The CSP applies to the
-built app; in `pytauri-next dev` the page comes from the Vite dev server.
+built app; in `pywui dev` the page comes from the Vite dev server.
 
-::: warning Needs pytauri-next-wheel 0.9.14
+::: warning Needs pywui 0.9.14
 Before it, setting a CSP stopped the app at start (the wheel's file server did not
-support it). Apps made with an older `pytauri-next new` have no CSP: add the block above.
+support it). Apps made with an older `pywui new` have no CSP: add the block above.
 :::
 
 ## Which window calls which command
 
-Every window with `pytauri-next:default` can call every Python command. When a window
+Every window with `pywui:default` can call every Python command. When a window
 shows less trusted content (a viewer of remote pages, a preview of user HTML), list
 what it may call:
 
@@ -55,7 +55,7 @@ settings = ["get_settings", "set_settings", "store:*"]
 
 Windows not listed call every command, unless `"*"` is set. A refused call is rejected
 with the reason, before your code runs. Better still, give such a window no capability
-with `pytauri-next:default` at all: see [Multiple Windows](./multi-window.md).
+with `pywui:default` at all: see [Multiple Windows](./multi-window.md).
 
 ## Commands are an API
 
@@ -68,7 +68,7 @@ Treat command arguments as untrusted input, like the body of an HTTP request:
   inside a directory: the `store` and `sql` plugins refuse `..`, absolute paths, roots
   and drives.
 - Raise `InvokeException("message")` for errors meant for the user. Other exceptions
-  reach the page as `repr(e)` in built apps, with the traceback only in `pytauri-next dev`.
+  reach the page as `repr(e)` in built apps, with the traceback only in `pywui dev`.
 
 ## Before you publish
 
@@ -80,5 +80,5 @@ Treat command arguments as untrusted input, like the body of an HTTP request:
 - [ ] `[commands.windows]` for windows with less trusted content.
 - [ ] No web inspector: it is off in built apps unless a window sets `devtools = true`.
 - [ ] Secrets in the OS keychain (`keyring` plugin), not in files or `localStorage`.
-- [ ] Updates signed (`pytauri-next signer generate`): the app installs only updates
+- [ ] Updates signed (`pywui signer generate`): the app installs only updates
       signed with your key. Keep the key and its password out of the repository.

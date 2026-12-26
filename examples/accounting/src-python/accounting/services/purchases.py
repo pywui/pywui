@@ -82,7 +82,11 @@ def create_purchase(
 
 
 def pay_purchase(
-    s: Session, purchase_id: int, date: str, mode: str = "virement", bank_code: str = "512"
+    s: Session,
+    purchase_id: int,
+    date: str,
+    mode: str = "virement",
+    bank_code: str = "512",
 ) -> PurchaseInvoice:
     """Settle a supplier invoice: supplier (401) / bank. Recorded as a Payment "out"."""
     check_date(date)
@@ -102,7 +106,9 @@ def pay_purchase(
                 "401",
                 debit=purchase.total_ttc,
                 currency=_fx_tag(s, purchase.currency),
-                fx=round(purchase.total_ttc / purchase.rate) if _fx_tag(s, purchase.currency) else 0,
+                fx=round(purchase.total_ttc / purchase.rate)
+                if _fx_tag(s, purchase.currency)
+                else 0,
             ),
             LineIn(bank_code, credit=purchase.total_ttc),
         ],

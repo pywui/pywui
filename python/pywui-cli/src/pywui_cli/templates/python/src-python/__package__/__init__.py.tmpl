@@ -1,12 +1,12 @@
-"""{{name}}: an app for computers and phones, built with pytauri-next."""
+"""{{name}}: an app for computers and phones, built with pywui."""
 
 import platform
 from datetime import datetime
 
 from anyio import sleep
 from pydantic import BaseModel, RootModel
-from pytauri_utils.store import Store
-from pytauri_wheel import AppHandle, Commands, Emitter, JavaScriptChannelId, WebviewWindow, run
+from pywui.store import Store
+from pywui import AppHandle, Commands, Emitter, JavaScriptChannelId, WebviewWindow, run
 
 # finds app.toml next to this file and adds the commands of its Python plugins
 commands = Commands()
@@ -22,7 +22,7 @@ class Person(BaseModel):
 
 @commands.command()
 async def greet(body: Person) -> str:
-    """`pyInvoke("greet", { name })`. Hot reloaded by `pytauri-next dev`: edit and save."""
+    """`pyInvoke("greet", { name })`. Hot reloaded by `pywui dev`: edit and save."""
     return f"Hello, {body.name}! You've been greeted from Python!"
 
 

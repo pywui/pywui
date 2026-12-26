@@ -1,1 +1,1 @@
-"""Game data, plain Python: no pytauri import, tested directly."""
+"""Game data, plain Python: no pywui import, tested directly."""

@@ -1,4 +1,4 @@
-name = "pytauri-notification"
-class = "pytauri.notification.NotificationPlugin"
+name = "pywui-notification"
+class = "pywui.notification.NotificationPlugin"
 enabled-by = "notification"
 permissions = ["android.permission.POST_NOTIFICATIONS"]

@@ -2,7 +2,7 @@
 
 Run from `website/`: `npm run api` (needs the repo `.venv`, which has griffe).
 One page per public module; anchors are the dotted path with `-`, e.g.
-`pytauri.App.run` -> `/reference/python/pytauri#pytauri-app-run`.
+`pywui.App.run` -> `/reference/python/pywui#pywui-app-run`.
 """
 
 from __future__ import annotations
@@ -17,12 +17,12 @@ import griffe
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "website" / "reference" / "python"
 SEARCH_PATHS = [
-    ROOT / "python/pytauri/src",
-    ROOT / "python/pytauri-wheel/python",
+    ROOT / "python/pywui-core/src",
+    ROOT / "python/pywui/python",
     ROOT / "python/pyo3-utils/src",
     ROOT / "python/codelldb/src",
 ]
-PACKAGES = ["pytauri", "pytauri_plugins", "pytauri_utils", "pytauri_wheel", "pyo3_utils", "codelldb"]
+PACKAGES = ["pywui", "pywui_core", "pywui_plugins", "pywui_utils", "pyo3_utils", "codelldb"]
 
 ADMON = {"note": "info", "info": "info", "tip": "tip", "warning": "warning",
          "danger": "danger", "example": "details", "see also": "info"}

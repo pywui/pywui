@@ -1,9 +1,9 @@
-"""In-process side of `pytauri-next dev`. Not a public API.
+"""In-process side of `pywui dev`. Not a public API.
 
-Started by the CLI as `python -m pytauri_next_cli._runner` with:
+Started by the CLI as `python -m pywui_cli._runner` with:
 
-- `PYTAURI_NEXT_APP`: the entry point, `module:function`
-- `PYTAURI_NEXT_DEV_URL`: the frontend dev server, used as `frontendDist`
+- `PYWUI_APP`: the entry point, `module:function`
+- `PYWUI_DEV_URL`: the frontend dev server, used as `frontendDist`
 
 It reads lists of changed `.py` files (one JSON array per line) on stdin, and hot reloads
 them (see `_hot_reload`): the running app, its windows and the frontend state are kept.
@@ -26,12 +26,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from pytauri_next_cli._hot_reload import Reloader
-    from pytauri_next_cli._red_screen import RedScreen
+    from pywui_cli._hot_reload import Reloader
+    from pywui_cli._red_screen import RedScreen
 
 
 def _log(msg: str) -> None:
-    print(f"\033[35m[pytauri-next]\033[0m {msg}", file=sys.stderr, flush=True)
+    print(f"\033[35m[pywui]\033[0m {msg}", file=sys.stderr, flush=True)
 
 
 def _merge(target: dict[str, Any], patch: dict[str, Any]) -> dict[str, Any]:
@@ -45,11 +45,11 @@ def _merge(target: dict[str, Any], patch: dict[str, Any]) -> dict[str, Any]:
 
 
 def _patch_context_factory(dev_url: str | None, extra: dict[str, Any]) -> None:
-    """Make `pytauri_wheel.lib.context_factory` merge `extra` and use `dev_url`.
+    """Make `pywui.lib.context_factory` merge `extra` and use `dev_url`.
 
     `extra` comes from `dev --config`; `dev_url` serves the frontend.
     """
-    from pytauri_wheel import lib  # noqa: PLC0415
+    from pywui import lib  # noqa: PLC0415
 
     original = lib.context_factory
 
@@ -68,18 +68,18 @@ def _patch_context_factory(dev_url: str | None, extra: dict[str, Any]) -> None:
 
 def _regen_ts_client() -> None:
     """After a hot reload: the TypeScript client of the new commands (`ts-client`)."""
-    out_dir = os.environ.get("PYTAURI_NEXT_TS_CLIENT")
+    out_dir = os.environ.get("PYWUI_TS_CLIENT")
     if not out_dir:
         return
-    from pytauri_next_cli._gents import generate  # noqa: PLC0415
+    from pywui_cli._gents import generate  # noqa: PLC0415
 
-    package = os.environ["PYTAURI_NEXT_APP"].partition(":")[0].split(".")[0]
+    package = os.environ["PYWUI_APP"].partition(":")[0].split(".")[0]
     try:
         generate(
             package,
             out_dir,
-            os.environ["PYTAURI_NEXT_JSON2TS"],
-            os.environ.get("PYTAURI_NEXT_TS_MODULE", ""),
+            os.environ["PYWUI_JSON2TS"],
+            os.environ.get("PYWUI_TS_MODULE", ""),
         )
     except Exception:
         traceback.print_exc()
@@ -131,9 +131,9 @@ def _watch_stdin(reloader: Reloader, app: str, screen: RedScreen) -> None:
 
 def _restart_background(replaced: dict[Any, Any], removed: list[Any]) -> list[str]:
     """`run(background=[...])`: start the new code of the tasks, instead of the old one."""
-    from pytauri_wheel import lib  # noqa: PLC0415
+    from pywui import lib  # noqa: PLC0415
 
-    restart = getattr(lib, "restart_background", None)  # pytauri-next-wheel >= 0.9.18
+    restart = getattr(lib, "restart_background", None)  # pywui >= 0.9.18
     return [] if restart is None else restart(replaced, removed)
 
 
@@ -151,29 +151,29 @@ def _listen_for_debugger(port: int) -> None:
 
 
 def main() -> int:
-    app = os.environ["PYTAURI_NEXT_APP"]
-    dev_url: str | None = os.environ.get("PYTAURI_NEXT_DEV_URL") or None
+    app = os.environ["PYWUI_APP"]
+    dev_url: str | None = os.environ.get("PYWUI_DEV_URL") or None
     sys.path.insert(0, os.getcwd())
-    # pick `pytauri-next-wheel` if several pytauri extension modules are installed;
-    # must be set before anything imports `pytauri`
-    os.environ.setdefault("_PYTAURI_DIST", "pytauri-next-wheel")
+    # pick `pywui` if several pywui extension modules are installed;
+    # must be set before anything imports `pywui`
+    os.environ.setdefault("_PYWUI_DIST", "pywui")
 
-    debug_port = os.environ.get("PYTAURI_NEXT_DEBUG_PORT")
+    debug_port = os.environ.get("PYWUI_DEBUG_PORT")
     if debug_port:
         _listen_for_debugger(int(debug_port))
 
-    extra: dict[str, Any] = json.loads(os.environ.get("PYTAURI_NEXT_CONFIG") or "{}")
+    extra: dict[str, Any] = json.loads(os.environ.get("PYWUI_CONFIG") or "{}")
     if dev_url is not None or extra:
         _patch_context_factory(dev_url, extra)
-    # `pytauri-next dev -- <args>`: the app sees them in `sys.argv`
-    sys.argv = [app, *json.loads(os.environ.get("PYTAURI_NEXT_ARGS") or "[]")]
+    # `pywui dev -- <args>`: the app sees them in `sys.argv`
+    sys.argv = [app, *json.loads(os.environ.get("PYWUI_ARGS") or "[]")]
 
     module_name, _, func_name = app.partition(":")
     func = getattr(importlib.import_module(module_name), func_name)
-    from pytauri.ipc import Commands  # noqa: PLC0415
+    from pywui_core.ipc import Commands  # noqa: PLC0415
 
-    from pytauri_next_cli._hot_reload import Reloader  # noqa: PLC0415
-    from pytauri_next_cli._red_screen import RedScreen  # noqa: PLC0415
+    from pywui_cli._hot_reload import Reloader  # noqa: PLC0415
+    from pywui_cli._red_screen import RedScreen  # noqa: PLC0415
 
     reloader = Reloader((Commands,))
     reloader.remember([module_name.partition(".")[0]])

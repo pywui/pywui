@@ -1,2 +1,2 @@
-name = "pytauri-screen"
-class = "pytauri.screen.ScreenPlugin"
+name = "pywui-screen"
+class = "pywui.screen.ScreenPlugin"

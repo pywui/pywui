@@ -42,7 +42,7 @@
         return window.__TAURI_INTERNALS__.invoke(cmd, args, options);
     }
 
-    const PY_INVOKE_TAURI_CMD = "plugin:pytauri-next|pyfunc";
+    const PY_INVOKE_TAURI_CMD = "plugin:pywui|pyfunc";
     const PY_INVOKE_HEADER = "pyfunc";
     /**
      * Invokes a Python function through the Tauri IPC mechanism.
@@ -56,8 +56,8 @@
      *
      *     The following headers are reserved and you should not set them in the options:
      *         - `pyfunc`
-     *         - `__PYTAURI*`
-     *         - `PyTauri*`
+     *         - `__PYWUI*`
+     *         - `Pywui*`
      * @returns A promise resolving or rejecting to the backend response.
      */
     async function pyInvoke(funcName, body, options) {
@@ -98,14 +98,14 @@
         return new Uint8Array(response);
     }
 
-    var pytauri = /*#__PURE__*/Object.freeze({
+    var pywui = /*#__PURE__*/Object.freeze({
         __proto__: null,
         pyInvoke: pyInvoke,
         pyInvokeBinary: pyInvokeBinary
     });
 
     if ("__TAURI__" in window) {
-        Object.defineProperty(window.__TAURI__, "pytauri", { value: pytauri });
+        Object.defineProperty(window.__TAURI__, "pywui", { value: pywui });
     }
 
 })();

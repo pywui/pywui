@@ -1,6 +1,6 @@
 """[tauri::menu](https://docs.rs/tauri/latest/tauri/menu/index.html)"""
 
-from pytauri.ffi.menu import (
+from pywui_core.ffi.menu import (
     HELP_SUBMENU_ID,
     WINDOW_SUBMENU_ID,
     AboutMetadata,

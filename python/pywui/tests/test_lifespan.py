@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 
 import anyio
 import pytest
-from pytauri_wheel import lib
+from pywui import lib
 
 
 def test_lifespan_wraps_background_tasks() -> None:

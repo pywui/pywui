@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, cast
 if TYPE_CHECKING:
     # i.e., std::env::current_exe()
     CURRENT_EXE = cast(str, ...)  # input
-    # the pytauri extension module
+    # the pywui extension module
     EXT_MOD = cast(ModuleType, ...)  # input
 
 
@@ -44,9 +44,9 @@ set_executable(CURRENT_EXE)
 setattr(sys, "frozen", True)  # noqa: B010
 
 # a private custom var, to info python we are running as standalone app.
-setattr(sys, "_pytauri_standalone", True)  # noqa: B010
+setattr(sys, "_pywui_standalone", True)  # noqa: B010
 
 
 ### Append Ext Mod  ###
 
-sys.modules["__pytauri_ext_mod__"] = EXT_MOD
+sys.modules["__pywui_ext_mod__"] = EXT_MOD

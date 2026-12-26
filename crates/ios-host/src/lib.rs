@@ -1,7 +1,7 @@
 //! The native side of every iOS app made without Rust: CPython embedded in the Tauri app,
-//! Python owns the Tauri event loop, `pytauri_wheel.ext_mod` linked in.
+//! Python owns the Tauri event loop, `pywui.ext_mod` linked in.
 //!
-//! The same library is in all the apps: what differs is in `pytauri.json`, at the top of
+//! The same library is in all the apps: what differs is in `pywui.json`, at the top of
 //! the Python root, the directory `python` of the app. Its counterpart in Swift is in
 //! `swift/`, compiled with the app.
 
@@ -16,26 +16,26 @@ use std::{
 };
 
 use pyo3::wrap_pymodule;
-use pytauri::standalone::{PythonInterpreterBuilder, PythonInterpreterEnv, PythonScript};
+use pywui::standalone::{PythonInterpreterBuilder, PythonInterpreterEnv, PythonScript};
 
-/// `pytauri.json`, written by `pytauri-next ios`.
+/// `pywui.json`, written by `pywui ios`.
 #[derive(serde::Deserialize)]
 struct AppConfig {
-    /// `module:function` of the app (`[tool.pytauri-next] app`).
+    /// `module:function` of the app (`[tool.pywui] app`).
     main: String,
-    /// A debug build: `pytauri-next ios dev` may replace the app's code.
+    /// A debug build: `pywui ios dev` may replace the app's code.
     debug: bool,
 }
 
-/// The extension module of `pytauri_wheel`, with the native plugins of the app.
+/// The extension module of `pywui`, with the native plugins of the app.
 #[pyo3::pymodule(gil_used = false)]
-#[pyo3(name = "ios_ext_mod")] // not `ext_mod`: that symbol is in `pytauri_wheel_lib`
+#[pyo3(name = "ios_ext_mod")] // not `ext_mod`: that symbol is in `pywui_wheel_lib`
 pub mod ext_mod {
     use pyo3::prelude::*;
 
     #[pymodule_init]
     fn init(module: &Bound<'_, PyModule>) -> PyResult<()> {
-        pytauri::pymodule_export(module, pytauri_wheel_lib::context_factory, |_, _| {
+        pywui::pymodule_export(module, pywui_wheel_lib::context_factory, |_, _| {
             Ok(tauri::Builder::default())
         })?;
         module.add_function(wrap_pyfunction!(crate::native::ios_call, module)?)?;
@@ -47,7 +47,7 @@ pub mod ext_mod {
 /// Private files of the app, that `ios dev` writes from the computer.
 fn work_dir() -> Result<PathBuf, String> {
     let home = std::env::var_os("HOME").ok_or("no HOME")?;
-    let dir = Path::new(&home).join("Library/pytauri");
+    let dir = Path::new(&home).join("Library/pywui");
     fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     Ok(dir)
 }
@@ -68,7 +68,7 @@ fn try_start(work: &Path) -> Result<i32, String> {
     let start = Instant::now();
     let exe = std::env::current_exe().map_err(|e| format!("no executable: {e}"))?;
     let root = exe.parent().unwrap_or(Path::new("/")).join("python");
-    let json = root.join("pytauri.json");
+    let json = root.join("pywui.json");
     let config: AppConfig = fs::read(&json)
         .map_err(|e| e.to_string())
         .and_then(|data| serde_json::from_slice(&data).map_err(|e| e.to_string()))
@@ -82,7 +82,7 @@ fn try_start(work: &Path) -> Result<i32, String> {
         .build()
         .map_err(|e| format!("python init failed: {e}"))?;
     if config.debug {
-        println!("[pytauri] Python started in {:?}", start.elapsed());
+        println!("[pywui] Python started in {:?}", start.elapsed());
     }
     Ok(interpreter.run())
 }
@@ -91,7 +91,7 @@ fn try_start(work: &Path) -> Result<i32, String> {
 /// or fails before the window opens, with what to tell the user (freed by nobody: the app
 /// only shows it).
 #[no_mangle]
-extern "C" fn pytauri_start() -> *const std::ffi::c_char {
+extern "C" fn pywui_start() -> *const std::ffi::c_char {
     let failure = catch_unwind(|| {
         let work = match work_dir() {
             Ok(work) => work,
@@ -106,8 +106,8 @@ extern "C" fn pytauri_start() -> *const std::ffi::c_char {
         }
     })
     .unwrap_or_else(|_| "the native side panicked: see the logs".into());
-    // one line, for `pytauri-next ios`; Python has written its traceback
-    eprintln!("[pytauri] failed: {}", failure.lines().next().unwrap_or_default());
+    // one line, for `pywui ios`; Python has written its traceback
+    eprintln!("[pywui] failed: {}", failure.lines().next().unwrap_or_default());
     CString::new(failure.replace('\0', " "))
         .unwrap_or_default()
         .into_raw()

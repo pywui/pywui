@@ -5,7 +5,7 @@
   "windows": ["main"],
   "permissions": [
     "core:default",
-    "pytauri-next:default",
+    "pywui:default",
     "notification:default",
     "dialog:default",
     "clipboard-manager:default",

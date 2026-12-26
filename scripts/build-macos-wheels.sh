@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the macOS wheels of pytauri-next-wheel locally and upload them to PyPI.
+# Build the macOS wheels of pywui locally and upload them to PyPI.
 #
 # GitHub's macOS runners rarely start for this repo, so the release workflow builds
 # Linux and Windows only, and macOS wheels are built here, on a Mac:
@@ -19,7 +19,7 @@ rm -rf "$out" && mkdir -p "$out"
 rustup target add aarch64-apple-darwin x86_64-apple-darwin >/dev/null
 
 cd "$root"
-uv build --package pytauri-next-wheel --no-sources --sdist --out-dir "$work"
+uv build --package pywui --no-sources --sdist --out-dir "$work"
 sdist="$(ls "$work"/*.tar.gz)"
 export MACOSX_DEPLOYMENT_TARGET=11.0 CARGO_TARGET_DIR="$work/target"
 
@@ -36,7 +36,7 @@ build cpython-3.14t-macos-aarch64 aarch64-apple-darwin
 cp "$work"/dist/*.whl "$out"/
 
 # the free-threaded wheel must keep the GIL off
-for module in pytauri_wheel.ext_mod pytauri pytauri_wheel.lib; do
+for module in pywui.ext_mod pywui pywui.lib; do
   uv run --isolated --no-project --python cpython-3.14t-macos-aarch64 \
     --with "$(ls "$out"/*cp314t*.whl)" python -X faulthandler -c \
     "import sys, $module; assert not sys._is_gil_enabled(), '$module re-enabled the GIL'"

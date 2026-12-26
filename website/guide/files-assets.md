@@ -14,7 +14,7 @@ document.querySelector("img")!.src = logo;
 new Audio("/sound.mp3").play();
 ```
 
-`pytauri-next build` builds the frontend into the Python package (`frontend/`), and the
+`pywui build` builds the frontend into the Python package (`frontend/`), and the
 app serves it from there: nothing to configure.
 
 ## Data files of the Python code
@@ -45,7 +45,7 @@ scope = ["$DOWNLOAD/**", "$APPDATA/covers/**"]
 ```
 
 ```ts
-import { convertFileSrc } from "pytauri-next";
+import { convertFileSrc } from "pywui";
 
 video.src = convertFileSrc(path); // e.g. a path returned by a Python command
 ```
@@ -55,7 +55,7 @@ file while `enable` is not set. Scopes use the variables of Tauri's path API:
 `$DOWNLOAD`, `$APPDATA`, `$APPCONFIG`, `$APPLOCALDATA`, `$PICTURE`, `$VIDEO`, `$HOME`...
 Keep them as narrow as the app needs.
 
-::: tip Needs pytauri-next-wheel 0.9.13
+::: tip Needs pywui 0.9.13
 Older wheels are built without this protocol: the URL fails to load.
 :::
 

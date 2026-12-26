@@ -7,12 +7,12 @@
 #   scripts/demo-release-macos.sh demo/video-downloader/v0.2.0
 #
 # It builds the .app and .dmg, signs the update with the demo's key
-# (~/.pytauri-next/video-downloader.key and .password, or the PYTAURI_NEXT_SIGNING_*
+# (~/.pywui/video-downloader.key and .password, or the PYWUI_SIGNING_*
 # variables), uploads them, and adds `darwin-aarch64` to the release's latest.json.
 set -euo pipefail
 tag="${1:?usage: scripts/demo-release-macos.sh demo/video-downloader/vX.Y.Z}"
 version="${tag##*/v}"
-repo="${REPO:-tsiresymila1/pytauri}"
+repo="${REPO:-pywui/pywui}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 app="$root/examples/video-downloader"
 
@@ -22,17 +22,17 @@ grep -q "^version = \"$version\"" "$app/src-python/video_downloader/app.toml" ||
 gh release view "$tag" -R "$repo" >/dev/null ||
   { echo "no release $tag yet: wait for demo-release.yml" >&2; exit 1; }
 
-export PYTAURI_NEXT_SIGNING_PRIVATE_KEY="${PYTAURI_NEXT_SIGNING_PRIVATE_KEY:-$HOME/.pytauri-next/video-downloader.key}"
-if [ -z "${PYTAURI_NEXT_SIGNING_PRIVATE_KEY_PASSWORD:-}" ]; then
-  PYTAURI_NEXT_SIGNING_PRIVATE_KEY_PASSWORD="$(cat "$HOME/.pytauri-next/video-downloader.password")"
-  export PYTAURI_NEXT_SIGNING_PRIVATE_KEY_PASSWORD
+export PYWUI_SIGNING_PRIVATE_KEY="${PYWUI_SIGNING_PRIVATE_KEY:-$HOME/.pywui/video-downloader.key}"
+if [ -z "${PYWUI_SIGNING_PRIVATE_KEY_PASSWORD:-}" ]; then
+  PYWUI_SIGNING_PRIVATE_KEY_PASSWORD="$(cat "$HOME/.pywui/video-downloader.password")"
+  export PYWUI_SIGNING_PRIVATE_KEY_PASSWORD
 fi
 # release notes: the version's section of examples/video-downloader/CHANGELOG.md
 
 cd "$app"
 npm ci
 uv sync
-uv run pytauri-next build -b app,dmg
+uv run pywui build -b app,dmg
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

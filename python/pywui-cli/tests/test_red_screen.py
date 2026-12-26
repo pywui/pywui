@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from pytauri_next_cli._red_screen import _JS, RedScreen
+from pywui_cli._red_screen import _JS, RedScreen
 
 
 @pytest.fixture
@@ -29,7 +29,7 @@ def _fail(path: Path) -> BaseException:
 
 def test_an_error_of_a_command_points_at_the_line_of_the_app(app: Path) -> None:
     screen = RedScreen(app.parent.parent)
-    log = logging.getLogger("pytauri.test")
+    log = logging.getLogger("pywui.test")
     log.addHandler(screen)
     log.propagate = False
     log.error("invoke_handler <f>: `total` raised an exception", exc_info=_fail(app))
@@ -46,8 +46,8 @@ def test_an_error_of_a_command_points_at_the_line_of_the_app(app: Path) -> None:
     assert screen.error is None
 
 
-def test_the_frames_of_pytauri_are_left_out(app: Path, tmp_path: Path) -> None:
-    tool = tmp_path / "pytauri_wheel" / "lib.py"
+def test_the_frames_of_pywui_are_left_out(app: Path, tmp_path: Path) -> None:
+    tool = tmp_path / "pywui" / "lib.py"
     tool.parent.mkdir()
     tool.write_text("def call(f):\n    f()\n", "utf-8")
     names: dict[str, object] = {}

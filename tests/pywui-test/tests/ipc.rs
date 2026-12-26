@@ -1,7 +1,7 @@
 use std::{collections::HashMap, env::var, error::Error, path::PathBuf, sync::LazyLock};
 
 use pyo3::{prelude::*, wrap_pymodule};
-use pytauri::standalone::{
+use pywui::standalone::{
     PythonInterpreter, PythonInterpreterBuilder, PythonInterpreterEnv, PythonScript,
 };
 use serde::{de::DeserializeOwned, ser::Serialize};
@@ -12,7 +12,7 @@ use tauri::{
     webview::{InvokeRequest, Webview, WebviewWindowBuilder},
 };
 
-use pytauri_test::test::{ext_mod, Runtime};
+use pywui_test::test::{ext_mod, Runtime};
 
 static PYI: LazyLock<PythonInterpreter> = LazyLock::new(|| {
     let virtual_env = var("VIRTUAL_ENV").unwrap();
@@ -28,14 +28,14 @@ where
     F: FnOnce(&tauri::AppHandle<Runtime>) -> PyResult<()> + Send,
 {
     PYI.with_gil(|py| {
-        let test_mod = py.import("pytauri_test")?;
+        let test_mod = py.import("pywui_test")?;
         let fixture = test_mod.getattr("app_handle_fixture")?;
 
         let context_manager = fixture.call0()?;
 
         let py_app_handle = context_manager
             .call_method0("__enter__")?
-            .cast_into::<pytauri::ext_mod::AppHandle>()?;
+            .cast_into::<pywui::ext_mod::AppHandle>()?;
 
         let app_handle_guard = py_app_handle.get();
 
@@ -57,7 +57,7 @@ where
     })
 }
 
-pub fn get_pytauri_ipc_response<D: DeserializeOwned>(
+pub fn get_pywui_ipc_response<D: DeserializeOwned>(
     webview: &impl AsRef<Webview<MockRuntime>>,
     func_name: String,
     body: &impl Serialize,
@@ -81,7 +81,7 @@ pub fn get_pytauri_ipc_response<D: DeserializeOwned>(
     let resp = get_ipc_response(
         webview,
         InvokeRequest {
-            cmd: "plugin:pytauri-next|pyfunc".into(),
+            cmd: "plugin:pywui|pyfunc".into(),
             callback: tauri::ipc::CallbackFn(0),
             error: tauri::ipc::CallbackFn(1),
             url: URL.parse().unwrap(),
@@ -132,11 +132,11 @@ fn test_ipc() -> Result<(), Box<dyn Error>> {
             }
         );
 
-        let resp: String = get_pytauri_ipc_response(&webview, "command".into(), &body);
+        let resp: String = get_pywui_ipc_response(&webview, "command".into(), &body);
         assert_eq!(resp, "pong");
 
         // sync (`def`) command, run in a worker thread
-        let resp: String = get_pytauri_ipc_response(&webview, "sync_command".into(), &body);
+        let resp: String = get_pywui_ipc_response(&webview, "sync_command".into(), &body);
         assert_eq!(resp, "pong");
 
         Ok(())

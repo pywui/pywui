@@ -3,7 +3,7 @@
 Start with this command: it says what is missing.
 
 ```sh
-uv run pytauri-next info
+uv run pywui info
 ```
 
 ## Before the build
@@ -25,16 +25,16 @@ Xcode → **Settings → Components**: click **Get** next to iOS.
 A package has no version for iOS. Check that `pyproject.toml` has this:
 
 ```toml
-[tool.pytauri-next.ios]
+[tool.pywui.ios]
 index-urls = ["https://pypi.flet.dev"]
 ```
 
 The rest is like on Android: see [Python Packages](android-packages.md#what-cannot-work). A package in C or Rust without a
 version for iOS is built from its source if it can be.
 
-**`the app needs pytauri-next-wheel 0.9.20 or later`**
+**`the app needs pywui 0.9.20 or later`**
 
-Your project is older: `uv sync --upgrade-package pytauri-next-wheel --upgrade-package pytauri-next-cli`.
+Your project is older: `uv sync --upgrade-package pywui --upgrade-package pywui-cli`.
 
 ## During the build
 
@@ -88,5 +88,5 @@ Choose one: **Features → Location** in the menu of the simulator.
 
 ## Still blocked?
 
-[Open an issue](https://github.com/tsiresymila1/pytauri/issues), with the result of `uv run pytauri-next info` and the
+[Open an issue](https://github.com/pywui/pywui/issues), with the result of `uv run pywui info` and the
 last lines of the terminal.

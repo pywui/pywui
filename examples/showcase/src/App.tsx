@@ -1,13 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { listen } from "pytauri-next";
-import { save } from "pytauri-next/dialog";
+import { listen } from "pywui";
+import { save } from "pywui/dialog";
 import {
   isPermissionGranted,
   requestPermission,
   sendNotification,
-} from "pytauri-next/notification";
-import { setBars } from "pytauri-next/screen";
-// the typed client generated from the Python commands (`pytauri-next gen-ts`)
+} from "pywui/notification";
+import { setBars } from "pywui/screen";
+// the typed client generated from the Python commands (`pywui gen-ts`)
 import * as api from "./client/apiClient";
 import type { Note } from "./client/_apiTypes";
 import "./App.css";

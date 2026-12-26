@@ -1,16 +1,16 @@
 # Updates
 
 Your app can update itself: it downloads the new version, checks its signature and
-installs it. The `updater` plugin does the work; `pytauri-next` creates the keys, signs
+installs it. The `updater` plugin does the work; `pywui` creates the keys, signs
 the updates and writes the manifest your server hosts.
 
 ## 1. Create a signing key
 
 ```bash
-uv run pytauri-next signer generate
+uv run pywui signer generate
 ```
 
-It writes `~/.pytauri-next/<project>.key` (secret, encrypted with the password you
+It writes `~/.pywui/<project>.key` (secret, encrypted with the password you
 choose) and `<project>.key.pub`, and prints the configuration below.
 
 ::: danger Keep the secret key safe
@@ -30,20 +30,20 @@ createUpdaterArtifacts = true
 ```
 
 ```toml [pyproject.toml]
-[tool.pytauri-next]
+[tool.pywui]
 updater-url = "https://github.com/me/my-app/releases/latest/download"
 ```
 
 `endpoints` may contain `{{target}}` (e.g. `darwin-aarch64`), `{{arch}}` and
 `{{current_version}}` to serve a different manifest per platform or version.
 
-Enable the plugins: `uv run pytauri-next add updater` (and `add process` to restart the
+Enable the plugins: `uv run pywui add updater` (and `add process` to restart the
 app after an update).
 
 ## 3. Check for updates in the app
 
 ```ts
-import { checkForUpdate } from "pytauri-next/updater";
+import { checkForUpdate } from "pywui/updater";
 
 const update = await checkForUpdate(); // null: up to date, offline or no release yet
 if (update && confirm(`Install version ${update.version}?\n\n${update.notes ?? ""}`)) {
@@ -69,13 +69,13 @@ control, `check()` from the same module gives the underlying update object.
 ## 4. Build and publish
 
 ```bash
-export PYTAURI_NEXT_SIGNING_PRIVATE_KEY=~/.pytauri-next/my-app.key   # or the key itself
-export PYTAURI_NEXT_SIGNING_PRIVATE_KEY_PASSWORD=...
-export PYTAURI_NEXT_UPDATER_NOTES="What's new in this version"        # optional
-uv run pytauri-next build
+export PYWUI_SIGNING_PRIVATE_KEY=~/.pywui/my-app.key   # or the key itself
+export PYWUI_SIGNING_PRIVATE_KEY_PASSWORD=...
+export PYWUI_UPDATER_NOTES="What's new in this version"        # optional
+uv run pywui build
 ```
 
-The release notes (`update.notes`) are `PYTAURI_NEXT_UPDATER_NOTES` when set, otherwise
+The release notes (`update.notes`) are `PYWUI_UPDATER_NOTES` when set, otherwise
 the version's section of the project's `CHANGELOG.md` (`## [1.2.0]`, as in
 [Keep a Changelog](https://keepachangelog.com)).
 
@@ -117,7 +117,7 @@ newer.
 ## Sign a file by hand
 
 ```bash
-uv run pytauri-next signer sign my-file.tar.gz -k ~/.pytauri-next/my-app.key
+uv run pywui signer sign my-file.tar.gz -k ~/.pywui/my-app.key
 ```
 
 Keys from other minisign-compatible tools work as well.

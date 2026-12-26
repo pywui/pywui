@@ -1,5 +1,5 @@
-//! The bridge between Python and Kotlin: `pytauri_wheel.android.AndroidPlugin` calls the
-//! `@Command` methods of the classes of `plugin.toml`, through `java/pytauri/Bridge.kt`.
+//! The bridge between Python and Kotlin: `pywui.android.AndroidPlugin` calls the
+//! `@Command` methods of the classes of `plugin.toml`, through `java/pywui/Bridge.kt`.
 //!
 //! It does not go through Tauri, so that it also works in the process of the background
 //! tasks, where there is no window. Only Python has access to it, not the page.
@@ -18,24 +18,24 @@ use jni::{
     JNIEnv, JavaVM,
 };
 use pyo3::{exceptions::PyRuntimeError, prelude::*};
-use pytauri_core::tauri_runtime::Runtime;
+use pywui_core::tauri_runtime::Runtime;
 
 /// On Android, Tauri sends the calls of the page as JSON, where a `Headers` object becomes
-/// `{}`: `pyInvoke` of `pytauri-next` (npm) up to 0.3.1 lost the name of its command.
+/// `{}`: `pyInvoke` of `pywui` (npm) up to 0.3.1 lost the name of its command.
 const HEADERS_TO_JSON: &str =
     "Headers.prototype.toJSON ??= function () { return Object.fromEntries(this) }";
 
 pub fn register(builder: tauri::Builder<Runtime>) -> tauri::Builder<Runtime> {
     builder.plugin(
-        tauri::plugin::Builder::<Runtime>::new("pytauri-android")
+        tauri::plugin::Builder::<Runtime>::new("pywui-android")
             .js_init_script(HEADERS_TO_JSON)
             .build(),
     )
 }
 
-/// The Java VM, and the class `pytauri.Bridge`: a native thread cannot find it by its name.
+/// The Java VM, and the class `pywui.Bridge`: a native thread cannot find it by its name.
 static BRIDGE: OnceLock<(JavaVM, GlobalRef)> = OnceLock::new();
-/// Name of the Kotlin plugin -> its class: `pytauri.json`.
+/// Name of the Kotlin plugin -> its class: `pywui.json`.
 static PLUGINS: OnceLock<HashMap<String, String>> = OnceLock::new();
 /// The Python callbacks of the calls with events.
 static CALLBACKS: Mutex<Option<HashMap<i64, Py<PyAny>>>> = Mutex::new(None);
@@ -46,14 +46,14 @@ pub fn set_plugins(plugins: HashMap<String, String>) {
 }
 
 #[no_mangle]
-extern "system" fn Java_pytauri_Native_attach(env: JNIEnv, _: JClass, bridge: JClass) {
+extern "system" fn Java_pywui_Native_attach(env: JNIEnv, _: JClass, bridge: JClass) {
     if let (Ok(vm), Ok(bridge)) = (env.get_java_vm(), env.new_global_ref(bridge)) {
         let _ = BRIDGE.set((vm, bridge));
     }
 }
 
 #[no_mangle]
-extern "system" fn Java_pytauri_Native_event(mut env: JNIEnv, _: JClass, id: jlong, json: JString) {
+extern "system" fn Java_pywui_Native_event(mut env: JNIEnv, _: JClass, id: jlong, json: JString) {
     let Ok(json) = env.get_string(&json).map(String::from) else {
         return;
     };
@@ -76,11 +76,11 @@ extern "system" fn Java_pytauri_Native_event(mut env: JNIEnv, _: JClass, id: jlo
 }
 
 #[no_mangle]
-extern "system" fn Java_pytauri_Native_background(_: JNIEnv, _: JClass) {
+extern "system" fn Java_pywui_Native_background(_: JNIEnv, _: JClass) {
     crate::start(crate::Mode::Background);
 }
 
-/// Call a static method of `pytauri.Bridge` on this thread, which stays attached to Java.
+/// Call a static method of `pywui.Bridge` on this thread, which stays attached to Java.
 fn with_bridge<T>(
     run: impl FnOnce(&mut JNIEnv, &JClass) -> jni::errors::Result<T>,
 ) -> Result<T, String> {

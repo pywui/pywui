@@ -1,5 +1,5 @@
 {
-  "name": "pytauri-next-website",
+  "name": "pywui-website",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,7 +7,7 @@
     "dev": "vitepress dev",
     "build": "npm run skill && npm run llms && vitepress build",
     "preview": "vitepress preview",
-    "skill": "rm -rf public/skills && mkdir -p public/skills && cp -R ../skills/pytauri-next public/skills/ && (cd ../skills && zip -qr ../website/public/skills/pytauri-next.skill pytauri-next -x '*/evals/*' && tar -czf ../website/public/skills/pytauri-next.tar.gz --exclude evals pytauri-next)",
+    "skill": "rm -rf public/skills && mkdir -p public/skills && cp -R ../skills/pywui public/skills/ && (cd ../skills && zip -qr ../website/public/skills/pywui.skill pywui -x '*/evals/*' && tar -czf ../website/public/skills/pywui.tar.gz --exclude evals pywui)",
     "llms": "node scripts/llms-full.mjs"
   },
   "devDependencies": {

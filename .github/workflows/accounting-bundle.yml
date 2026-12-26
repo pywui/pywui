@@ -29,10 +29,10 @@ jobs:
         run: npm ci
       - name: Build the wheel (from this repo's CLI)
         working-directory: examples/accounting
-        run: uv run --with ../../python/pytauri-next-cli pytauri-next build
+        run: uv run --with ../../python/pywui-cli pywui build
       - name: Bundle
         working-directory: examples/accounting
-        run: uv run --with ../../python/pytauri-next-cli pytauri-next bundle
+        run: uv run --with ../../python/pywui-cli pywui bundle
       - uses: actions/upload-artifact@v4
         with:
           name: accounting-${{ matrix.os }}

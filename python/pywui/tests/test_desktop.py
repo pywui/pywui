@@ -1,7 +1,7 @@
 """Desktop runtime: windows, a second window, a menu and a tray icon.
 
 These need a graphical session (they create real native objects, they do not run
-the event loop). Run them with `PYTAURI_DESKTOP_TESTS=1 uv run pytest tests/test_desktop.py`.
+the event loop). Run them with `PYWUI_DESKTOP_TESTS=1 uv run pytest tests/test_desktop.py`.
 """
 
 import os
@@ -9,18 +9,18 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from pytauri import WebviewUrl
-from pytauri.menu import Menu
-from pytauri.tray import TrayIcon
-from pytauri.webview import WebviewWindow, WebviewWindowBuilder
-from pytauri_wheel.lib import builder_factory, context_factory
+from pywui.lib import builder_factory, context_factory
+from pywui_core import WebviewUrl
+from pywui_core.menu import Menu
+from pywui_core.tray import TrayIcon
+from pywui_core.webview import WebviewWindow, WebviewWindowBuilder
 
 pytestmark = pytest.mark.skipif(
-    os.environ.get("PYTAURI_DESKTOP_TESTS") != "1",
-    reason="set PYTAURI_DESKTOP_TESTS=1 (needs a graphical session)",
+    os.environ.get("PYWUI_DESKTOP_TESTS") != "1",
+    reason="set PYWUI_DESKTOP_TESTS=1 (needs a graphical session)",
 )
 
-_TAURI_DIR = Path(__file__).resolve().parents[3] / "tests" / "pytauri-test"
+_TAURI_DIR = Path(__file__).resolve().parents[3] / "tests" / "pywui-test"
 
 
 @pytest.fixture(scope="module")

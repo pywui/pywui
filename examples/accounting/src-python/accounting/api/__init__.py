@@ -1,15 +1,15 @@
-"""The pytauri commands, one module per domain. Importing them registers the commands."""
+"""The pywui commands, one module per domain. Importing them registers the commands."""
 
 from accounting.api import (
     analytics,
     assets,
+    auth,
     backup,
+    bank,
     budget,
     currency,
-    auth,
-    bank,
-    files,
     documents,
+    files,
     invoices,
     journal,
     lettering,
@@ -32,15 +32,15 @@ from accounting.api.common import commands
 
 __all__ = [
     "analytics",
-    "currency",
     "assets",
-    "backup",
-    "budget",
     "auth",
+    "backup",
     "bank",
+    "budget",
     "commands",
-    "files",
+    "currency",
     "documents",
+    "files",
     "invoices",
     "journal",
     "lettering",

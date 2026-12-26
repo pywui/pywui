@@ -1,11 +1,11 @@
-package pytauri.host
+package pywui.host
 
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import pytauri.HostActivity
+import pywui.HostActivity
 
 /** The whole screen, which stays on. A swipe from an edge shows the bars for a moment. */
 class MainActivity : HostActivity() {

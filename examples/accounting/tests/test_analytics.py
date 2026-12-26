@@ -6,17 +6,16 @@ Run: PYTHONPATH=src-python uv run --with pytest --with sqlmodel --with pydantic 
 from pathlib import Path
 
 import pytest
-from sqlmodel import select
-
 from accounting import db
 from accounting.errors import LedgerError
 from accounting.models import Account, Line
 from accounting.services import analytics as an
 from accounting.services import settings as st
 from accounting.services.journal import LineIn, post
+from sqlmodel import select
 
 
-@pytest.fixture()
+@pytest.fixture
 def s(tmp_path: Path):
     db.init(tmp_path / "an.db")
     with db.session() as session:
@@ -29,7 +28,12 @@ def s(tmp_path: Path):
 
 def _expense_line(s) -> int:
     """The id of the 625 line of a 10 000-cent expense posted to the bank."""
-    post(s, "2026-02-01", "Achat", [LineIn("625", debit=10_000), LineIn("512", credit=10_000)])
+    post(
+        s,
+        "2026-02-01",
+        "Achat",
+        [LineIn("625", debit=10_000), LineIn("512", credit=10_000)],
+    )
     acc = s.exec(select(Account).where(Account.code == "625")).one()
     return s.exec(select(Line).where(Line.account_id == acc.id)).one().id
 
@@ -56,10 +60,15 @@ def test_split_must_add_up_to_the_line(s):
 
 def test_split_and_report(s):
     line_id = _expense_line(s)
-    n = an.allocate(s, line_id, "PROJ", [
-        {"section": "P1", "amount": 6_000},
-        {"section": "P2", "amount": 4_000},
-    ])
+    n = an.allocate(
+        s,
+        line_id,
+        "PROJ",
+        [
+            {"section": "P1", "amount": 6_000},
+            {"section": "P2", "amount": 4_000},
+        ],
+    )
     assert n == 2
     rep = an.section_report(s, "PROJ", "2026")
     amounts = {r["code"]: r["amount"] for r in rep["sections"]}
@@ -83,5 +92,7 @@ def test_unknown_section_refused(s):
 def test_allocations_are_listed_with_the_line(s):
     line_id = _expense_line(s)
     an.allocate(s, line_id, "PROJ", [{"section": "P2", "amount": 10_000}])
-    assert an.allocations_of(s, line_id) == [{"axis": "PROJ", "section": "P2", "amount": 10_000}]
+    assert an.allocations_of(s, line_id) == [
+        {"axis": "PROJ", "section": "P2", "amount": 10_000}
+    ]
     assert an.allocations_of(s, line_id + 999) == []

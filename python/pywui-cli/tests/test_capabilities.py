@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
-from pytauri_next_cli import capabilities, cli
+from pywui_cli import capabilities, cli
 
 
 def test_new_then_grant_and_revoke(tmp_path: Path) -> None:

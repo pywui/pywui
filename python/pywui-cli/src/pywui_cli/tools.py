@@ -1,4 +1,4 @@
-"""`pytauri-next add/remove/info/icon`, like their `tauri` counterparts."""
+"""`pywui add/remove/info/icon`, like their `tauri` counterparts."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from importlib import metadata
 from pathlib import Path
 from typing import Any
 
-from pytauri_next_cli.create import detect_manager
+from pywui_cli.create import detect_manager
 
 __all__ = ["PLUGINS", "ToolError", "add_plugin", "icon", "info", "remove_plugin"]
 
@@ -41,7 +41,7 @@ PLUGINS: dict[str, str | None] = {
     "websocket": "@tauri-apps/plugin-websocket",
     "window-state": "@tauri-apps/plugin-window-state",
 }
-"""Built-in plugins of `pytauri-next-wheel` and their JavaScript package."""
+"""Built-in plugins of `pywui` and their JavaScript package."""
 
 
 class ToolError(Exception):
@@ -49,7 +49,7 @@ class ToolError(Exception):
 
 
 def _log(msg: str) -> None:
-    print(f"\033[36m[pytauri-next]\033[0m {msg}", file=sys.stderr, flush=True)
+    print(f"\033[36m[pywui]\033[0m {msg}", file=sys.stderr, flush=True)
 
 
 def _section(name: str) -> re.Pattern[str]:
@@ -61,17 +61,17 @@ def _section(name: str) -> re.Pattern[str]:
 
 
 def _installed_python_plugins() -> list[str]:
-    """Python plugins installed in this environment (`pytauri_next.plugins` entry points)."""
+    """Python plugins installed in this environment (`pywui.plugins` entry points)."""
     from importlib.metadata import entry_points  # noqa: PLC0415
 
-    return [ep.name for ep in entry_points(group="pytauri_next.plugins")]
+    return [ep.name for ep in entry_points(group="pywui.plugins")]
 
 
 def _check_plugin(name: str) -> None:
     if name not in PLUGINS and name not in _installed_python_plugins():
         raise ToolError(
             f"unknown plugin {name!r}: built-in {', '.join(PLUGINS)}; install a Python "
-            "plugin first (e.g. `uv add pytauri-next-plugin-<name>`)"
+            "plugin first (e.g. `uv add pywui-plugin-<name>`)"
         )
 
 
@@ -81,8 +81,8 @@ def _run_js(command: str, frontend_dir: Path) -> None:
         raise ToolError(f"`{command}` failed")
 
 
-def _uses_pytauri_next(frontend_dir: Path) -> bool:
-    """Whether the frontend depends on the `pytauri-next` npm package."""
+def _uses_pywui(frontend_dir: Path) -> bool:
+    """Whether the frontend depends on the `pywui` npm package."""
     import json  # noqa: PLC0415
 
     try:
@@ -91,7 +91,7 @@ def _uses_pytauri_next(frontend_dir: Path) -> bool:
         )
     except (OSError, ValueError):
         return False
-    return "pytauri-next" in {
+    return "pywui" in {
         **data.get("dependencies", {}),
         **data.get("devDependencies", {}),
     }
@@ -109,9 +109,9 @@ def add_plugin(name: str, app_toml: Path, frontend_dir: Path) -> None:
     package = PLUGINS.get(name)
     if package is None or not (frontend_dir / "package.json").is_file():
         return
-    if _uses_pytauri_next(frontend_dir):
-        # the `pytauri-next` npm package already ships every built-in plugin's API
-        _log(f'use it with: import {{ ... }} from "pytauri-next/{name}"')
+    if _uses_pywui(frontend_dir):
+        # the `pywui` npm package already ships every built-in plugin's API
+        _log(f'use it with: import {{ ... }} from "pywui/{name}"')
     else:
         _run_js(f"{detect_manager(frontend_dir).add} {package}", frontend_dir)
 
@@ -130,7 +130,7 @@ def remove_plugin(name: str, app_toml: Path, frontend_dir: Path) -> None:
     if (
         package is not None
         and (frontend_dir / "package.json").is_file()
-        and not _uses_pytauri_next(frontend_dir)
+        and not _uses_pywui(frontend_dir)
     ):
         _run_js(f"{detect_manager(frontend_dir).remove} {package}", frontend_dir)
 
@@ -265,14 +265,14 @@ def info(app_config: dict[str, Any] | None, app_dir: Path | None) -> str:
         f"    - {pm}: {_version([pm, '--version'])}"
         for pm in ("npm", "pnpm", "yarn", "bun")
     ]
-    from pytauri_next_cli import android, ios  # noqa: PLC0415
+    from pywui_cli import android, ios  # noqa: PLC0415
 
     lines += ["", *_build_tools()]
     lines += ["", *android.report(), "", *ios.report()]
     lines += ["", "[-] Packages"]
     lines += [
         f"    - {dist}: {_dist_version(dist)}"
-        for dist in ("pytauri-next", "pytauri-next-wheel", "pytauri-next-cli")
+        for dist in ("pywui", "pywui-core", "pywui-cli")
     ]
     if app_config is not None and app_dir is not None:
         build: dict[str, Any] = app_config.get("build", {})

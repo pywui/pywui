@@ -1,5 +1,6 @@
 """Payroll: employees (with their contribution rates), pay slips, settlement."""
 
+from pathlib import Path
 from typing import Any, Optional
 
 from pydantic import BaseModel
@@ -8,8 +9,6 @@ from sqlmodel import select
 from accounting import db
 from accounting.api.common import command, fail
 from accounting.errors import LedgerError
-from pathlib import Path
-
 from accounting.models import Company, Employee, Payslip
 from accounting.services import payroll as service
 from accounting.services import pdf
@@ -75,14 +74,19 @@ def payslips(body: YearOpt) -> list[dict[str, Any]]:
         if body.year:
             q = q.where(Payslip.period.startswith(f"{body.year}-"))
         names = {e.id: e.name for e in s.exec(select(Employee))}
-        return [{**p.model_dump(), "employee": names.get(p.employee_id, "?")} for p in s.exec(q)]
+        return [
+            {**p.model_dump(), "employee": names.get(p.employee_id, "?")}
+            for p in s.exec(q)
+        ]
 
 
 @command(perm="write")
 def payslip_create(body: SlipIn) -> dict[str, Any]:
     try:
         with db.write_lock, db.session() as s:
-            p = service.create_payslip(s, body.employee_id, body.period, body.date, body.gross)
+            p = service.create_payslip(
+                s, body.employee_id, body.period, body.date, body.gross
+            )
             return {"id": p.id}
     except LedgerError as e:
         raise fail(e) from e

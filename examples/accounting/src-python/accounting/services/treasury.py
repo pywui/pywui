@@ -11,7 +11,10 @@ from accounting.services.invoices import remaining_ttc
 def bank_balance(s: Session) -> int:
     """Balance of the bank account (512): debits minus credits, in cents."""
     debit, credit = s.exec(
-        select(func.coalesce(func.sum(Line.debit), 0), func.coalesce(func.sum(Line.credit), 0))
+        select(
+            func.coalesce(func.sum(Line.debit), 0),
+            func.coalesce(func.sum(Line.credit), 0),
+        )
         .join(Account, Account.id == Line.account_id)
         .where(Account.code == "512")
     ).one()
@@ -32,7 +35,9 @@ def open_items(s: Session, today: str) -> dict[str, list[dict]]:
         }
         for inv in s.exec(
             select(Invoice).where(
-                Invoice.kind == "invoice", Invoice.paid.is_(False), Invoice.credited.is_(False)
+                Invoice.kind == "invoice",
+                Invoice.paid.is_(False),
+                Invoice.credited.is_(False),
             )
         )
     ]
@@ -48,7 +53,10 @@ def open_items(s: Session, today: str) -> dict[str, list[dict]]:
         for p in s.exec(select(PurchaseInvoice).where(PurchaseInvoice.paid.is_(False)))
     ]
     key = lambda r: r["due"]  # noqa: E731
-    return {"receivable": sorted(receivable, key=key), "payable": sorted(payable, key=key)}
+    return {
+        "receivable": sorted(receivable, key=key),
+        "payable": sorted(payable, key=key),
+    }
 
 
 def forecast(s: Session, today: str, months: int = 3) -> dict:
@@ -63,8 +71,10 @@ def forecast(s: Session, today: str, months: int = 3) -> dict:
     for i in range(months):
         mm = m + i
         keys.append(f"{y + (mm - 1) // 12:04d}-{(mm - 1) % 12 + 1:02d}")
+
     def month_of(due: str) -> str:
         return keys[0] if due < today else (due[:7] if due[:7] in keys else "")
+
     flows = {k: {"in": 0, "out": 0} for k in keys}
     for r in items["receivable"]:
         k = month_of(r["due"])
@@ -81,7 +91,11 @@ def forecast(s: Session, today: str, months: int = 3) -> dict:
     return {
         "balance": balance,
         "months": out,
-        "later_in": sum(r["amount"] for r in items["receivable"] if r["due"][:7] > keys[-1]),
-        "later_out": sum(p["amount"] for p in items["payable"] if p["due"][:7] > keys[-1]),
+        "later_in": sum(
+            r["amount"] for r in items["receivable"] if r["due"][:7] > keys[-1]
+        ),
+        "later_out": sum(
+            p["amount"] for p in items["payable"] if p["due"][:7] > keys[-1]
+        ),
         "today": _date.fromisoformat(today).isoformat(),
     }

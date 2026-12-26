@@ -1,8 +1,8 @@
 # macOS
 
 ```bash
-uv run pytauri-next build           # .app + .dmg
-uv run pytauri-next build -b app    # .app only
+uv run pywui build           # .app + .dmg
+uv run pywui build -b app    # .app only
 ```
 
 Requirements: macOS and [uv](https://docs.astral.sh/uv/). Nothing is compiled: no Rust,
@@ -12,7 +12,7 @@ no C compiler.
 
 1. Builds the frontend, then the wheel (`target/wheels/`).
 2. Fetches a relocatable [python-build-standalone](https://github.com/astral-sh/python-build-standalone)
-   Python with uv (version: `[tool.pytauri-next] python`, default the current one).
+   Python with uv (version: `[tool.pywui] python`, default the current one).
 3. Creates `<productName>.app` and installs your wheel and its dependencies into it.
 4. Slims it down: bytecode only (no `.py` sources), test suites and `tkinter` removed,
    standard library zipped, binaries stripped.
@@ -62,7 +62,7 @@ export APPLE_ID=you@example.com APPLE_PASSWORD=abcd-efgh-ijkl-mnop APPLE_TEAM_ID
 # ...or an App Store Connect API key
 export APPLE_API_KEY=KEYID APPLE_API_ISSUER=issuer-uuid APPLE_API_KEY_PATH=~/AuthKey_KEYID.p8
 
-uv run pytauri-next build
+uv run pywui build
 ```
 
 `build` then:
@@ -85,7 +85,7 @@ Export the `.p12` from *Keychain Access* (*My Certificates* → your Developer I
 
 ## Size
 
-A minimal app is roughly the size of the Python runtime plus `pytauri-next-wheel`: no
+A minimal app is roughly the size of the Python runtime plus `pywui`: no
 browser engine is shipped, the system WKWebView is used. Keep it small by trimming
 dependencies: every package in `[project.dependencies]` is installed in the bundle.
 

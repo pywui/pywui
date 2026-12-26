@@ -55,7 +55,7 @@ jobs:
           }
           if projects.get(package) != version.removeprefix("v"):
               raise SystemExit(f"{tag}: pyproject.toml of {package} says {projects.get(package)}")
-          if package == "pytauri-next-wheel":
+          if package == "pywui":
               # one `abi3` wheel per platform (CPython >= 3.10), on the oldest systems
               # tauri supports (Ubuntu 22.04). macOS wheels are built on a Mac with
               # `scripts/build-macos-wheels.sh --publish`: GitHub's macOS runners rarely
@@ -148,7 +148,7 @@ jobs:
         run: |
           wheel=$(ls dist/*.whl)
           # one import at a time, with a traceback if one crashes
-          for module in pytauri_wheel.ext_mod pytauri pytauri_wheel.lib; do
+          for module in pywui.ext_mod pywui pywui.lib; do
             uv run --no-project --python "${{ matrix.python }}" --with "$wheel" \
               python -X faulthandler -c "
           import sys, $module

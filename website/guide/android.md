@@ -11,10 +11,10 @@ my-app/
 └── src-android/          made for you: the Android project
 ```
 
-## The fastest way: PyTauri Go
+## The fastest way: Pywui Go
 
 Nothing to install but an app on the phone: scan a code, and your project opens. See
-**[Try it with PyTauri Go](android-go.md)**. To make your own app, follow the steps below.
+**[Try it with Pywui Go](android-go.md)**. To make your own app, follow the steps below.
 
 ## Never made an Android app? Follow these steps
 
@@ -34,13 +34,13 @@ Run them in the folder of your project. That is all there is:
 
 | Command | What for |
 | --- | --- |
-| `uv run pytauri-next go` | without Android Studio: the app in [PyTauri Go](android-go.md) |
-| `uv run pytauri-next android dev` | every day: the app on the phone, updated when you save a file |
-| `uv run pytauri-next android run` | the app alone on the phone, without your computer |
-| `uv run pytauri-next android keystore` | once: the key that signs your app |
-| `uv run pytauri-next android build` | the file for Google Play; `--apk` for a file to share |
+| `uv run pywui go` | without Android Studio: the app in [Pywui Go](android-go.md) |
+| `uv run pywui android dev` | every day: the app on the phone, updated when you save a file |
+| `uv run pywui android run` | the app alone on the phone, without your computer |
+| `uv run pywui android keystore` | once: the key that signs your app |
+| `uv run pywui android build` | the file for Google Play; `--apk` for a file to share |
 
-And `uv run pytauri-next info` says if something is missing on your computer.
+And `uv run pywui info` says if something is missing on your computer.
 
 ::: warning Experimental
 The Android side is young: names may still change between versions. It was tested on a Pixel 6 with
@@ -57,8 +57,8 @@ Android 17, and on emulators with Android 14. Apps run on Android 7 and later. F
 | **Emulator** | A phone in a window of your computer |
 | **USB debugging** | A setting of the phone that lets your computer install apps on it |
 | **Permission** | What Android asks the user before an app uses the camera, the location... |
-| **Gradle** | The tool that builds the APK. PyTauri runs it for you |
-| **Kotlin** | The language of Android. Only for what PyTauri does not do yet |
+| **Gradle** | The tool that builds the APK. Pywui runs it for you |
+| **Kotlin** | The language of Android. Only for what Pywui does not do yet |
 
 ## How it works
 
@@ -66,7 +66,7 @@ Your Python code runs on the phone itself, with the official CPython 3.14 for An
 and the app works without internet. The page is shown by the WebView, Android's own browser, and calls
 Python like on a computer.
 
-The native part (Tauri, the plugins) comes already compiled with `pytauri-next-wheel`: nothing native is
+The native part (Tauri, the plugins) comes already compiled with `pywui`: nothing native is
 compiled on your computer, which is why Rust is not needed.
 
 ## Not on Android

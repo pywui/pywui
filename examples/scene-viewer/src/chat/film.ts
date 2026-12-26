@@ -1,5 +1,5 @@
 // A film that the agent made: its first picture, that opens it.
-import { convertFileSrc } from "pytauri-next";
+import { convertFileSrc } from "pywui";
 import * as api from "../client/apiClient";
 import { h } from "../ui/dom";
 import { icon } from "../ui/icons";

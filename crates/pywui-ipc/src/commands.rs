@@ -1,10 +1,10 @@
 use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
-use pytauri_core::ext_mod::ipc::Invoke;
-use pytauri_core::tauri_runtime::Runtime as PyTauriRuntime;
+use pywui_core::ext_mod::ipc::Invoke;
+use pywui_core::tauri_runtime::Runtime as PywuiRuntime;
 use tauri::ipc;
 
-type IpcInvoke = ipc::Invoke<PyTauriRuntime>;
+type IpcInvoke = ipc::Invoke<PywuiRuntime>;
 
 use crate::gil_runtime::task_with_gil;
 use crate::PyInvokeHandlerExt as _;
@@ -31,7 +31,7 @@ fn pyfunc(invoke: IpcInvoke) {
         if let Err(e) = py_invoke_handler.call1((invoke,)) {
             let new_err = PyRuntimeError::new_err("`py_invoke_handler` raised an exception");
             new_err.set_cause(py, Some(e));
-            // TODO: use [pytauri_core::utils::PyResultExt::unwrap_unraisable_py_result]
+            // TODO: use [pywui_core::utils::PyResultExt::unwrap_unraisable_py_result]
             new_err.write_unraisable(py, Some(&py_invoke_handler));
             // TODO: use `log` instead of `panic!`,
             // it's because the joinhandle will never be awaited

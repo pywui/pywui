@@ -1,11 +1,11 @@
-<p align="center"><img src="https://pytauri-next.vercel.app/assets/logo.svg" width="96" alt="PyTauri Next logo"></p>
+<p align="center"><img src="https://pywui.dev/assets/logo.svg" width="96" alt="Pywui logo"></p>
 
 # Showcase
 
-📖 Documentation: <https://pytauri-next.vercel.app/>
+📖 Documentation: <https://pywui.dev/>
 
 A notes app that uses the main features of
-[pytauri-next](https://github.com/tsiresymila1/pytauri), in Python + React, with **no
+[pywui](https://github.com/pywui/pywui), in Python + React, with **no
 Rust toolchain**:
 
 | Feature | Where |
@@ -21,6 +21,6 @@ Rust toolchain**:
 ```bash
 npm install
 uv sync
-uv run pytauri-next dev     # hot reload; the TypeScript client follows the commands
-uv run pytauri-next build   # .app/.dmg, .deb/AppImage or setup.exe
+uv run pywui dev     # hot reload; the TypeScript client follows the commands
+uv run pywui build   # .app/.dmg, .deb/AppImage or setup.exe
 ```

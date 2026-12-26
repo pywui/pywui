@@ -1,4 +1,4 @@
-name = "pytauri-location"
+name = "pywui-location"
 class = "LocationPlugin"
 enabled-by = "location"
 

@@ -7,10 +7,10 @@ from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel
-from pytauri_wheel import Commands, InvokeException
+from pywui import Commands, InvokeException
 from sqlmodel import Session, func, select
 
-# the package directory holds app.toml and the capabilities (pytauri reads them from here)
+# the package directory holds app.toml and the capabilities (pywui reads them from here)
 commands = Commands(Path(__file__).resolve().parent.parent)
 
 
@@ -43,7 +43,7 @@ session = Session()
 
 
 def command(perm: str = "read") -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """A pytauri command that checks the caller's role first.
+    """A pywui command that checks the caller's role first.
 
     perm "public": anyone (sign-in, state); "read": any signed-in user; "write": accountant
     and administrator; "admin": administrator only. Checked before the body runs.

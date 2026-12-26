@@ -1,4 +1,4 @@
-import PytauriHost
+import PywuiHost
 import UIKit
 
 /// What Python calls: finds the plugin and its command.
@@ -24,7 +24,7 @@ enum Bridge {
     center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
       MainActor.assumeIsolated { plugins.values.forEach { $0.onPause() } }
     }
-    pytauri_set_bridge(
+    pywui_set_bridge(
       { plugin, command, args, id in
         strdup(Bridge.call(String(cString: plugin), String(cString: command), String(cString: args), id))
       },

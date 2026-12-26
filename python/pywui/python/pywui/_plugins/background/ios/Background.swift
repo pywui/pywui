@@ -3,7 +3,7 @@ import Network
 import UIKit
 import UserNotifications
 
-/// `pytauri_wheel.background`. Everything runs in the app: iOS has no other process for it.
+/// `pywui.background`. Everything runs in the app: iOS has no other process for it.
 final class BackgroundPlugin: Plugin {
   private struct Task: Codable {
     var interval: Double
@@ -12,6 +12,7 @@ final class BackgroundPlugin: Plugin {
     var next: Date
   }
 
+  /// Its name before Pywui 0.10: the tasks of an app survive its update.
   private static let key = "pytauri.background"
   private var running: [String: UIBackgroundTaskIdentifier] = [:]
   private var due: Call?

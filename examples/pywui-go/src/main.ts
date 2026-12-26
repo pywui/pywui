@@ -1,7 +1,7 @@
-import { pyInvoke } from "pytauri-next";
+import { pyInvoke } from "pywui";
 import "./style.css";
 
-// written by hand: `gen-ts` imports `pytauri_go`, which must not import its commands
+// written by hand: `gen-ts` imports `pywui_go`, which must not import its commands
 type App = { name: string; address: string };
 type Home = { recent: App[]; link: string | null; versions: string };
 const api = {

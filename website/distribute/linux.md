@@ -1,15 +1,15 @@
 # Linux
 
 ```bash
-uv run pytauri-next build                 # .deb + AppImage (+ .rpm with rpmbuild)
-uv run pytauri-next build -b deb          # .deb only
-uv run pytauri-next build -b appimage     # AppImage only
-uv run pytauri-next build -b rpm          # .rpm only
+uv run pywui build                 # .deb + AppImage (+ .rpm with rpmbuild)
+uv run pywui build -b deb          # .deb only
+uv run pywui build -b appimage     # AppImage only
+uv run pywui build -b rpm          # .rpm only
 ```
 
 Requirements: Linux and [uv](https://docs.astral.sh/uv/). `appimagetool` is downloaded
-on first use (into `~/.cache/pytauri-next/`). Build on the oldest distribution you want
-to support: `pytauri-next-wheel` needs glibc 2.35 (Ubuntu 22.04, Debian 12, Fedora 36)
+on first use (into `~/.cache/pywui/`). Build on the oldest distribution you want
+to support: `pywui` needs glibc 2.35 (Ubuntu 22.04, Debian 12, Fedora 36)
 or newer.
 
 ## Output

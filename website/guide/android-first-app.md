@@ -11,7 +11,7 @@ You can copy and paste everything. Allow 20 minutes.
 In a terminal, go to the folder where you keep your projects, then:
 
 ```sh
-uvx pytauri-next-cli new water -m npm -t vanilla-ts --identifier com.example.water -y
+uvx pywui-cli new water -m npm -t vanilla-ts --identifier com.example.water -y
 cd water
 npm install
 uv sync
@@ -33,15 +33,15 @@ Three files matter:
 ## 2. Run it on the phone
 
 ```sh
-uv run pytauri-next android dev
+uv run pywui android dev
 ```
 
 **The first time takes a few minutes**: it downloads Gradle, Python for Android and some libraries. The next
 times, a few seconds. At the end you see:
 
 ```text
-[pytauri-next] started com.example.water on 24021FDA
-[pytauri-next] r: restart the app   q: quit   h: help   b: build the APK again
+[pywui] started com.example.water on 24021FDA
+[pywui] r: restart the app   q: quit   h: help   b: build the APK again
 ```
 
 The app is on your phone, with a clock that comes from Python. **Leave this terminal open**: it sends each change
@@ -61,8 +61,8 @@ Replace **all** of `src-python/water/__init__.py` with:
 from datetime import date
 
 from pydantic import BaseModel
-from pytauri_utils.store import Store
-from pytauri_wheel import AppHandle, Commands, run
+from pywui.store import Store
+from pywui import AppHandle, Commands, run
 
 commands = Commands()
 store = Store()  # a small file on the phone, to remember
@@ -137,7 +137,7 @@ document.querySelector("#drink")!.addEventListener("click", async () => {
 show(await api.today());
 ```
 
-`api.drink()` calls the Python function `drink`. PyTauri writes `src/client/apiClient.ts` for you: your editor
+`api.drink()` calls the Python function `drink`. Pywui writes `src/client/apiClient.ts` for you: your editor
 knows the names and the types.
 
 Then replace **all** of `src/style.css` with:
@@ -193,7 +193,7 @@ The terminal says that it builds the APK again: a new plugin needs it. Wait for 
 In `src-python/water/__init__.py`, add an import under the others:
 
 ```python
-from pytauri_wheel import device, notifications
+from pywui import device, notifications
 ```
 
 Then make `drink` vibrate, and congratulate:
@@ -214,14 +214,14 @@ Save, and tap: the phone vibrates (an emulator cannot). At the goal, Android ask
 then shows yours.
 
 On a computer, the same code runs: there is no vibration, and the notification is the one of the system. Try it with
-`uv run pytauri-next dev`.
+`uv run pywui dev`.
 
 ## 6. Keep the app on the phone
 
 `dev` needs your computer. To have a real app, press `q` in the terminal, then:
 
 ```sh
-uv run pytauri-next android run --release
+uv run pywui android run --release
 ```
 
 Unplug the phone: Water is there, with its icon, and works alone.

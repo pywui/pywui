@@ -4,7 +4,7 @@
 FastAPI has a brief tutorial about `async` that you might find interesting: <https://fastapi.tiangolo.com/async/>
 :::
 
-Runtime model of a PyTauri Next app:
+Runtime model of a Pywui app:
 
 1. The main thread runs the window/webview event loop
 2. The native runtime (Rust) uses a [tokio multi-threaded async runtime] to execute asynchronous code like IPC commands
@@ -16,8 +16,8 @@ Runtime model of a PyTauri Next app:
 
 You might notice that some APIs use synchronous callbacks, such as:
 
-- `Listener` ([Rust](https://docs.rs/tauri/2.6.0/tauri/trait.Listener.html)/[Python](/reference/python/pytauri#pytauri-listener))
-- `AppHandle::on_menu_event` ([Rust](https://docs.rs/tauri/2.6.0/tauri/struct.AppHandle.html#method.on_menu_event)/[Python](/reference/python/pytauri#pytauri-apphandle-on_menu_event))
+- `Listener` ([Rust](https://docs.rs/tauri/2.6.0/tauri/trait.Listener.html)/[Python](/reference/python/pywui#pywui-listener))
+- `AppHandle::on_menu_event` ([Rust](https://docs.rs/tauri/2.6.0/tauri/struct.AppHandle.html#method.on_menu_event)/[Python](/reference/python/pywui#pywui-apphandle-on_menu_event))
 - etc.
 
 These synchronous callbacks execute either in the main thread or in the tokio multi-threaded async runtime of the native runtime. However, one thing is certain: they will never execute in the Python anyio async runtime.
@@ -30,30 +30,30 @@ Unlike the tokio runtime in Rust, Python's async runtimes (`anyio`/`asyncio`/`tr
 - <https://docs.python.org/3/library/asyncio-task.html#asyncio.run_coroutine_threadsafe>
 :::
 
-This means you cannot directly use Python's async APIs (like `anyio.create_task_group`) and async synchronization primitives (like `anyio.Event`) in these synchronous callbacks (i.e., in another thread): [pytauri/pytauri#132].
+This means you cannot directly use Python's async APIs (like `anyio.create_task_group`) and async synchronization primitives (like `anyio.Event`) in these synchronous callbacks (i.e., in another thread): [pywui/pywui#132].
 
-[pytauri/pytauri#132]: https://github.com/pytauri/pytauri/issues/132
+[pywui/pywui#132]: https://github.com/pytauri/pytauri/issues/132
 
 Fortunately, anyio provides some methods to achieve this, such as BlockingPortal.call, etc: <https://anyio.readthedocs.io/en/stable/threads.html#calling-asynchronous-code-from-an-external-thread>.
 
-However, using this approach directly is not very ergonomic. Therefore, `pytauri_utils` provides some utility tools to simplify this process since `v0.7`.
+However, using this approach directly is not very ergonomic. Therefore, `pywui` provides some utility tools to simplify this process since `v0.7`.
 
 ## Async Tools
 
-The [`pytauri_utils.async_tools`](/reference/python/pytauri_utils.async_tools) module provides some tools to simplify the process of using async APIs in synchronous callbacks/contexts.
+The [`pywui.async_tools`](/reference/python/pywui.async_tools) module provides some tools to simplify the process of using async APIs in synchronous callbacks/contexts.
 
 ::: tip
-`pytauri_utils` is distributed as part of the [`pytauri-next`](https://pypi.org/project/pytauri-next/) package on PyPI
-(also installed by `pytauri-next-wheel`). Therefore, running `pip install pytauri-next` will also install it.
+`pywui` is distributed as part of the [`pywui`](https://pypi.org/project/pywui/) package on PyPI
+(also installed by `pywui`). Therefore, running `pip install pywui` will also install it.
 :::
 
-First, let's add [AsyncTools](/reference/python/pytauri_utils.async_tools#pytauri_utils-async_tools-asynctools) to the [App State](../rust/state-management.md):
+First, let's add [AsyncTools](/reference/python/pywui.async_tools#pywui-async_tools-asynctools) to the [App State](../rust/state-management.md):
 
 ```python
 from typing import Annotated
 
 from anyio.from_thread import start_blocking_portal
-from pytauri import (
+from pywui import (
     Commands,
     ImplManager,
     Manager,
@@ -61,7 +61,7 @@ from pytauri import (
     builder_factory,
     context_factory,
 )
-from pytauri_utils.async_tools import AsyncTools
+from pywui.async_tools import AsyncTools
 
 commands = Commands()
 
@@ -101,14 +101,14 @@ Then we can access it through [Manager.state](../rust/state-management.md#managi
 
 ### Run Async Code in Sync Callbacks
 
-The [AsyncTools.to_sync](/reference/python/pytauri_utils.async_tools#pytauri_utils-async_tools-asynctools-to_sync) method allows you to convert an async function to a sync function, so you can use it in/as synchronous callbacks.
+The [AsyncTools.to_sync](/reference/python/pywui.async_tools#pywui-async_tools-asynctools-to_sync) method allows you to convert an async function to a sync function, so you can use it in/as synchronous callbacks.
 
 ```python
 from typing import Annotated
 
 from anyio import create_memory_object_stream
-from pytauri import AppHandle, Commands, Event, Listener, State
-from pytauri_utils.async_tools import AsyncTools
+from pywui import AppHandle, Commands, Event, Listener, State
+from pywui.async_tools import AsyncTools
 
 commands = Commands()
 
@@ -144,14 +144,14 @@ See following [AsyncTools.portal](#access-raw-blockingportal).
 >
 > Practical asynchronous applications occasionally need to run network, file or computationally expensive operations. Such operations would normally block the asynchronous event loop, leading to performance issues. The solution is to run such code in worker threads. Using worker threads lets the event loop continue running other tasks while the worker thread runs the blocking call.
 
-The [AsyncTools.to_async](/reference/python/pytauri_utils.async_tools#pytauri_utils-async_tools-asynctools-to_async) method allows you to convert a sync function to an async function, so you won't block the async event loop.
+The [AsyncTools.to_async](/reference/python/pywui.async_tools#pywui-async_tools-asynctools-to_async) method allows you to convert a sync function to an async function, so you won't block the async event loop.
 
 ```python
 from time import sleep
 from typing import Annotated
 
-from pytauri import Commands, State
-from pytauri_utils.async_tools import AsyncTools
+from pywui import Commands, State
+from pywui.async_tools import AsyncTools
 
 commands = Commands()
 
@@ -183,8 +183,8 @@ from typing import Annotated
 
 from anyio import sleep
 from pydantic import RootModel
-from pytauri import AppHandle, Commands, Emitter, State
-from pytauri_utils.async_tools import AsyncTools
+from pywui import AppHandle, Commands, Emitter, State
+from pywui.async_tools import AsyncTools
 
 commands = Commands()
 
@@ -208,5 +208,5 @@ async def command_handler(
 
 ### Access Raw `BlockingPortal`
 
-You can access the `BlockingPortal` you passed when instantiating `AsyncTools` through [AsyncTools.portal](/reference/python/pytauri_utils.async_tools#pytauri_utils-async_tools-asynctools-portal).
+You can access the `BlockingPortal` you passed when instantiating `AsyncTools` through [AsyncTools.portal](/reference/python/pywui.async_tools#pywui-async_tools-asynctools-portal).
 

@@ -3,14 +3,14 @@
 from pathlib import Path
 
 import pytest
-from pytauri_next_cli import android
-from pytauri_next_cli.plugin import PluginError, new_plugin
+from pywui_cli import android
+from pywui_cli.plugin import PluginError, new_plugin
 
 
 def test_creates_the_project(tmp_path: Path) -> None:
     dest = new_plugin("my-tools", tmp_path / "out")
     pyproject = (dest / "pyproject.toml").read_text("utf-8")
-    assert 'name = "pytauri-my-tools"' in pyproject
+    assert 'name = "pywui-my-tools"' in pyproject
     assert 'my-tools = "my_tools:MyToolsPlugin"' in pyproject
     assert 'packages = ["src/my_tools"]' in pyproject
     init = (dest / "src" / "my_tools" / "__init__.py").read_text("utf-8")

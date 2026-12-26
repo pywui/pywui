@@ -7,7 +7,7 @@ reason = "To add a picture to your report."  # iOS asks for a permission, and sh
 ```
 
 ```python
-from pytauri_wheel import camera
+from pywui import camera
 
 if await camera.take_picture(directory / "photo.jpg"): ...
 ```
@@ -16,11 +16,11 @@ if await camera.take_picture(directory / "photo.jpg"): ...
 from os import PathLike, fspath
 from typing import Union
 
-from pytauri_wheel.mobile import MobilePlugin
+from pywui.mobile import MobilePlugin
 
 __all__ = ["record_video", "take_picture"]
 
-_native = MobilePlugin("pytauri-camera")
+_native = MobilePlugin("pywui-camera")
 
 
 async def take_picture(path: Union[str, "PathLike[str]"]) -> bool:

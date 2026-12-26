@@ -1,7 +1,7 @@
 import UIKit
 import UserNotifications
 
-/// `pytauri_wheel.notifications`
+/// `pywui.notifications`
 final class NotificationPlugin: Plugin, UNUserNotificationCenterDelegate {
   private let center = UNUserNotificationCenter.current()
   private var opened: Call?

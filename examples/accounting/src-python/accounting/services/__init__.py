@@ -1,1 +1,1 @@
-"""Business rules. No pytauri here: plain Python on top of the SQLModel session."""
+"""Business rules. No pywui here: plain Python on top of the SQLModel session."""

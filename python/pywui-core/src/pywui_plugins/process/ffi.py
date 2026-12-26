@@ -8,20 +8,20 @@
 from types import ModuleType
 from typing import TYPE_CHECKING
 
-from pytauri.plugin import Plugin
+from pywui_core.plugin import Plugin
 
-from pytauri_plugins import (
+from pywui_plugins import (
     PLUGIN_PROCESS,
-    _pytauri_plugins_mod,  # pyright: ignore[reportPrivateUsage]
+    _pywui_plugins_mod,  # pyright: ignore[reportPrivateUsage]
 )
 
 __all__ = ["init"]
 
 if PLUGIN_PROCESS:
-    _process_mod: ModuleType = _pytauri_plugins_mod.process
+    _process_mod: ModuleType = _pywui_plugins_mod.process
 else:
     raise ImportError(
-        "Enable the `plugin-process` feature for `pytauri` crate to use this plugin."
+        "Enable the `plugin-process` feature for `pywui` crate to use this plugin."
     )
 
 

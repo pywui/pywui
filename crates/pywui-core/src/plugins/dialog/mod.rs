@@ -19,7 +19,7 @@ use tauri_plugin_dialog::{self as plugin, DialogExt as _};
 use self::mobile::{FileDialogMobile as _, MessageDialogMobile as _};
 use crate::{
     ext_mod::{manager_method_impl, plugin::Plugin, webview::WebviewWindow, ImplManager},
-    pytauri_plugins,
+    pywui_plugins,
     tauri_runtime::Runtime,
     utils::{PyResultExt as _, TauriError},
 };
@@ -40,9 +40,9 @@ impl From<PluginError> for PyErr {
         match value.0 {
             plugin::Error::Tauri(e) => TauriError::from(e).into(),
             plugin::Error::Io(e) => e.into(),
-            plugin::Error::Fs(e) => pytauri_plugins::fs::PluginError::from(e).into(),
+            plugin::Error::Fs(e) => pywui_plugins::fs::PluginError::from(e).into(),
             non_exhaustive => PyRuntimeError::new_err(format!(
-                "Unimplemented plugin error, please report this to the pytauri developers: {non_exhaustive}"
+                "Unimplemented plugin error, please report this to the pywui developers: {non_exhaustive}"
             )),
         }
     }
@@ -57,7 +57,7 @@ impl From<plugin::Error> for PluginError {
 // TODO: support `tauri::window::Window` also, something like:
 //
 // ```rust
-// // TODO: unify/stable this in `pytauri_core::ext_mod`
+// // TODO: unify/stable this in `pywui_core::ext_mod`
 // #[non_exhaustive]
 // #[derive(FromPyObject)]
 // enum HasWindowHandleAndHasDisplayHandle {
@@ -279,7 +279,7 @@ impl<'py> IntoPyObject<'py> for &FilePath {
                 // let pyobj: Bound<'_, PyString> = Url::from(url).into_pyobject(py)?;
                 // pyobj.into_any() // str
                 return Err(PyNotImplementedError::new_err(
-                    "[FilePath::Url] type is only used on Android/iOS, report this to the pytauri developers"
+                    "[FilePath::Url] type is only used on Android/iOS, report this to the pywui developers"
                 ));
             }
             plugin::FilePath::Path(path) => {

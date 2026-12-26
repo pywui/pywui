@@ -1,1 +1,1 @@
-"""Command line for pytauri-next apps."""
+"""Command line for pywui apps."""

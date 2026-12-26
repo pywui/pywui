@@ -1,4 +1,4 @@
-//! Used for embedding Python in a standalone pytauri application.
+//! Used for embedding Python in a standalone pywui application.
 //!
 //! In most cases you will use:
 //!
@@ -437,7 +437,7 @@ where
     /**
     ```rust
     use pyo3::{prelude::*, wrap_pymodule};
-    use pytauri::standalone::{PythonInterpreterBuilder, PythonInterpreterEnv, PythonScript};
+    use pywui::standalone::{PythonInterpreterBuilder, PythonInterpreterEnv, PythonScript};
     use std::path::Path;
 
     // Your extension module
@@ -628,7 +628,7 @@ impl Drop for PythonInterpreter {
 ///
 /**
 ```rust
-use pytauri::standalone::{dunce::simplified, PythonInterpreterEnv};
+use pywui::standalone::{dunce::simplified, PythonInterpreterEnv};
 use tauri::{path::PathResolver, Result, Runtime};
 
 fn py_env<R: Runtime>(path_resolver: &PathResolver<R>) -> Result<PythonInterpreterEnv<'_>> {

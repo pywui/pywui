@@ -2,7 +2,7 @@
 
 import base64
 
-from pytauri_wheel import InvokeException
+from pywui import InvokeException
 
 from scene_viewer.errors import SceneError
 from scene_viewer.registry import commands

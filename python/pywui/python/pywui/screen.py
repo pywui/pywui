@@ -1,7 +1,7 @@
 """The screen of a phone: the color of its bars, fullscreen, orientation.
 
 ```python
-from pytauri_wheel import screen
+from pywui import screen
 
 await screen.set_bars("#17191c")
 await screen.set_fullscreen(True)
@@ -11,13 +11,13 @@ await screen.set_orientation("landscape")
 The page can do it too, without a command of the app:
 
 ```ts
-import { setBars, setFullscreen, setOrientation } from "pytauri-next/screen";
+import { setBars, setFullscreen, setOrientation } from "pywui/screen";
 
 await setBars(); // the background of the page, after a change of theme
 ```
 
 These settings last until the app is closed. Those of its start are in `app.toml`
-(`backgroundColor` of the window) and in `[tool.pytauri-next.android]` of `pyproject.toml`
+(`backgroundColor` of the window) and in `[tool.pywui.android]` of `pyproject.toml`
 (`fullscreen`, `orientation`). Nothing to enable in `app.toml`.
 
 For now on Android; on a computer, `set_fullscreen` changes the windows of the app. The
@@ -27,14 +27,14 @@ others do nothing there, and none of them does on an iPhone.
 import re
 from typing import Literal, Optional, get_args
 
-from pytauri_wheel.mobile import IS_ANDROID, IS_MOBILE, MobilePlugin
+from pywui.mobile import IS_ANDROID, IS_MOBILE, MobilePlugin
 
 __all__ = ["Orientation", "set_bars", "set_fullscreen", "set_orientation"]
 
 Orientation = Literal["auto", "portrait", "landscape"]
 """`auto`: the page turns with the phone."""
 
-_native = MobilePlugin("pytauri-screen")
+_native = MobilePlugin("pywui-screen")
 
 
 async def set_bars(color: Optional[str]) -> None:
@@ -57,9 +57,9 @@ async def set_fullscreen(on: bool) -> None:
     if IS_ANDROID:
         await _native.call("fullscreen", {"on": on})
     elif not IS_MOBILE:
-        from pytauri import Manager  # noqa: PLC0415
+        from pywui_core import Manager  # noqa: PLC0415
 
-        from pytauri_wheel.lib import current_app  # noqa: PLC0415
+        from pywui.lib import current_app  # noqa: PLC0415
 
         for window in Manager.webview_windows(current_app()).values():
             window.set_fullscreen(on)

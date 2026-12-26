@@ -1,10 +1,10 @@
-"""Fixtures of `pytauri_wheel.testing`: run the tests with `uv run pytauri-next test`."""
+"""Fixtures of `pywui.testing`: run the tests with `uv run pywui test`."""
 
 import pytest
-from pytauri_wheel import Commands
+from pywui import Commands
 from ridge_run.api import commands as app_commands
 
-pytest_plugins = ["pytauri_wheel.testing"]
+pytest_plugins = ["pywui.testing"]
 
 
 @pytest.fixture

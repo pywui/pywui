@@ -1,10 +1,10 @@
 from os import environ
 
-# This is an env var that can only be used internally by pytauri to distinguish
+# This is an env var that can only be used internally by pywui to distinguish
 # between different example extension modules.
 # You don't need and shouldn't set this in your own app.
-# Must be set before importing any pytauri module.
-environ["_PYTAURI_DIST"] = "tauri-app"
+# Must be set before importing any pywui module.
+environ["_PYWUI_DIST"] = "tauri-app"
 
 import sys
 from datetime import datetime
@@ -16,7 +16,7 @@ from anyio import sleep
 from anyio.from_thread import start_blocking_portal
 from pydantic import BaseModel, ConfigDict, RootModel
 from pydantic.alias_generators import to_camel
-from pytauri import (
+from pywui import (
     AppHandle,
     Commands,
     Manager,
@@ -24,9 +24,9 @@ from pytauri import (
     builder_factory,
     context_factory,
 )
-from pytauri.ipc import Channel, JavaScriptChannelId
-from pytauri.webview import WebviewWindow
-from pytauri_plugins import (
+from pywui.async_tools import AsyncTools
+from pywui.ipc import Channel, JavaScriptChannelId
+from pywui.plugins import (
     autostart,
     clipboard_manager,
     deep_link,
@@ -47,16 +47,16 @@ from pytauri_plugins import (
     websocket,
     window_state,
 )
-from pytauri_plugins.dialog import DialogExt, MessageDialogButtons, MessageDialogKind
-from pytauri_plugins.notification import NotificationExt
-from pytauri_utils.async_tools import AsyncTools
+from pywui.plugins.dialog import DialogExt, MessageDialogButtons, MessageDialogKind
+from pywui.plugins.notification import NotificationExt
+from pywui.webview import WebviewWindow
 
 from tauri_app.private import private_algorithm
 
-PYTAURI_GEN_TS = environ.get("PYTAURI_GEN_TS") != "0"
+PYWUI_GEN_TS = environ.get("PYWUI_GEN_TS") != "0"
 
 
-commands = Commands(experimental_gen_ts=PYTAURI_GEN_TS)
+commands = Commands(experimental_gen_ts=PYWUI_GEN_TS)
 
 
 Time = RootModel[datetime]
@@ -147,7 +147,7 @@ def main() -> int:
         start_blocking_portal("asyncio") as portal,  # or `trio`
         AsyncTools(portal) as async_tools,
     ):
-        if PYTAURI_GEN_TS:
+        if PYWUI_GEN_TS:
             output_dir = Path(__file__).parent.parent.parent.parent / "src" / "client"
             json2ts_cmd = "pnpm json2ts --format=false"
             portal.start_task_soon(

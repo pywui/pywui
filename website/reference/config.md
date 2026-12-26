@@ -1,6 +1,6 @@
 # Configuration Reference
 
-## `[tool.pytauri-next]`
+## `[tool.pywui]`
 
 In the project's `pyproject.toml`.
 
@@ -13,9 +13,9 @@ In the project's `pyproject.toml`.
 | `python` | `str` | running Python, e.g. `"3.12"` | Python version embedded in the bundles. |
 | `ts-client` | path | | Directory of the generated [TypeScript client](../guide/typescript.md), relative to `pyproject.toml`. |
 | `json2ts` | `str` | `node_modules/.bin/json2ts` | Command converting JSON schemas to TypeScript. |
-| `updater-url` | `str` | | Where update payloads are hosted: the URLs of `latest.json` (or `PYTAURI_NEXT_UPDATER_URL`). |
+| `updater-url` | `str` | | Where update payloads are hosted: the URLs of `latest.json` (or `PYWUI_UPDATER_URL`). |
 
-### `[tool.pytauri-next.android]`
+### `[tool.pywui.android]`
 
 See the [Android guide](../guide/android.md).
 
@@ -44,9 +44,9 @@ the CLI reads these keys:
 | `build.beforeBuildCommand` | `build` | `str` or `{ script, cwd, wait }` |
 | `build.frontendDist` | app | Built frontend, relative to `app.toml` |
 | `app.windows` | app | Windows created at startup (`title`, `width`, `height`, `label`...) |
-| `app.windows[].devtools` | app | the web inspector (right click → Inspect): on in `pytauri-next dev`, off in built apps unless `true` |
+| `app.windows[].devtools` | app | the web inspector (right click → Inspect): on in `pywui dev`, off in built apps unless `true` |
 | `app.security.assetProtocol` | app | `enable = true` and a `scope` of directories: `convertFileSrc()` serves those files to the page; see [Files & Assets](../guide/files-assets.md) |
-| `app.security.csp` | app | Content Security Policy of the built page (`pytauri-next new` sets a strict one). See [Security](../guide/security.md) |
+| `app.security.csp` | app | Content Security Policy of the built page (`pywui new` sets a strict one). See [Security](../guide/security.md) |
 | `commands.windows` | app | Python commands each window may call: `label = ["cmd", "store:*"]`, `"*"` for the others; unlisted windows call all. See [Security](../guide/security.md) |
 | `app.security.capabilities` | app | Capabilities to use (default: all files of `capabilities/`) |
 | `plugins.<name>` | app, `add`, `remove` | Enables a [built-in plugin](../guide/plugins.md); its keys configure it |
@@ -67,12 +67,12 @@ Projects with a `Tauri.toml` or `tauri.conf.json` instead of `app.toml` keep wor
 ```toml
 identifier = "default"
 windows = ["main"]
-permissions = ["core:default", "pytauri-next:default"]
+permissions = ["core:default", "pywui:default"]
 ```
 
 | Permission | Allows |
 |---|---|
 | `core:default` | core APIs: events, windows, app, path... |
-| `pytauri-next:default` | `pyInvoke()` |
+| `pywui:default` | `pyInvoke()` |
 | `<plugin>:default` | a built-in plugin's default set, e.g. `dialog:default` (granted automatically when the plugin is enabled in `app.toml`) |
 

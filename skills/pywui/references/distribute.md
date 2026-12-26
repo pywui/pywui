@@ -12,10 +12,10 @@
 ## Build
 
 ```bash
-uv run pytauri-next build                # frontend → target/wheels/ → target/bundle/
-uv run pytauri-next build -b dmg         # only some bundles
-uv run pytauri-next build --no-bundle    # wheel + sdist only
-uv run pytauri-next bundle               # bundles again from the last wheel
+uv run pywui build                # frontend → target/wheels/ → target/bundle/
+uv run pywui build -b dmg         # only some bundles
+uv run pywui build --no-bundle    # wheel + sdist only
+uv run pywui bundle               # bundles again from the last wheel
 ```
 
 | OS | `-b` values | Output in `target/bundle/` | Extra tools |
@@ -29,13 +29,13 @@ uv run pytauri-next bundle               # bundles again from the last wheel
 - A machine builds only its own OS's bundles (no cross-compiling): use CI.
 - Linux: build on the oldest distro to support; the runtime needs glibc ≥ 2.35
   (Ubuntu 22.04+).
-- `uv run pytauri-next info` checks the build tools of the current OS; run it first when
+- `uv run pywui info` checks the build tools of the current OS; run it first when
   a build fails.
 
 ## Icons
 
 ```bash
-uv run pytauri-next icon my-logo.png    # square, 1024×1024 PNG recommended
+uv run pywui icon my-logo.png    # square, 1024×1024 PNG recommended
 ```
 
 Writes `icons/` next to `app.toml` (PNGs, `icon.ico`, `icon.icns`). Keep `bundle.icon` in
@@ -68,7 +68,7 @@ variables or CI secrets.
 
 ## Auto-updates
 
-1. Key pair: `uv run pytauri-next signer generate` → `~/.pytauri-next/<project>.key`
+1. Key pair: `uv run pywui signer generate` → `~/.pywui/<project>.key`
    (+ `.pub`). The secret key must stay private and must not be lost: installed apps only
    accept updates signed with it.
 2. Config:
@@ -85,26 +85,26 @@ variables or CI secrets.
 
    ```toml
    # pyproject.toml
-   [tool.pytauri-next]
+   [tool.pywui]
    updater-url = "https://github.com/me/my-app/releases/latest/download"
    ```
 
 3. In the app:
 
    ```ts
-   import { checkForUpdate } from "pytauri-next/updater";
+   import { checkForUpdate } from "pywui/updater";
    const update = await checkForUpdate();     // null if up to date / offline
    if (update && confirm(`Install ${update.version}?`)) await update.install((p) => setPct(p));
    // or in the background: await update.download(); later: await update.restart();
-   // update.notes: PYTAURI_NEXT_UPDATER_NOTES, else the version's section of CHANGELOG.md
+   // update.notes: PYWUI_UPDATER_NOTES, else the version's section of CHANGELOG.md
    ```
 
 4. Release: bump `version` in `app.toml`, then
 
    ```bash
-   export PYTAURI_NEXT_SIGNING_PRIVATE_KEY=~/.pytauri-next/my-app.key
-   export PYTAURI_NEXT_SIGNING_PRIVATE_KEY_PASSWORD=...
-   uv run pytauri-next build
+   export PYWUI_SIGNING_PRIVATE_KEY=~/.pywui/my-app.key
+   export PYWUI_SIGNING_PRIVATE_KEY_PASSWORD=...
+   uv run pywui build
    ```
 
    Upload the payloads (`.app.tar.gz`, `.AppImage`, `-setup.exe` with their `.sig`) and
@@ -127,7 +127,7 @@ jobs:
         with: { node-version: 22 }
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0
-      - run: npm install && uv sync && uv run pytauri-next build
+      - run: npm install && uv sync && uv run pywui build
       - uses: actions/upload-artifact@v4
         with: { name: "bundles-${{ matrix.os }}", path: target/bundle/ }
 ```
@@ -136,7 +136,7 @@ NSIS is preinstalled on GitHub's Windows runners. Pass signing secrets as `env:`
 
 ## Publishing the wheel
 
-`target/wheels/*.whl` is a normal package (depends on `pytauri-next-wheel`, which brings
+`target/wheels/*.whl` is a normal package (depends on `pywui`, which brings
 the platform binary): `uv publish`, then users run `uvx my-app` or `pipx install my-app`.
 
 ## Sidecars
@@ -160,7 +160,7 @@ binaries/node-x86_64-unknown-linux-gnu
 
 `bundle` copies it next to the app's executable without the triple (`node`, `node.exe`)
 and signs it (macOS, Windows). It is not stripped or modified. A missing file stops the
-build and names the file to add. `pytauri-next dev` links the same files, so the code is
+build and names the file to add. `pywui dev` links the same files, so the code is
 the same in dev and in a bundle. On macOS a sidecar must be a Mach-O binary (not a
 script): turn a Node script into one with `bun build --compile` or `@yao-pkg/pkg`.
 
@@ -169,7 +169,7 @@ From Python:
 ```python
 import subprocess
 
-from pytauri_wheel import sidecar_path
+from pywui import sidecar_path
 
 subprocess.run([sidecar_path("binaries/ffmpeg"), "-i", src, dst], check=True)
 ```
@@ -177,7 +177,7 @@ subprocess.run([sidecar_path("binaries/ffmpeg"), "-i", src, dst], check=True)
 From the frontend, enable the shell plugin (`[plugins.shell]` in `app.toml`) and allow the
 sidecar in a capability, like in Tauri: nothing is allowed by default, and `args` lists
 what it may receive (`true` for anything, or fixed values and `{ validator = "regex" }`).
-Keep scoped permissions in a `.json` capability (`pytauri-next capability grant/revoke`
+Keep scoped permissions in a `.json` capability (`pywui capability grant/revoke`
 keep them intact):
 
 ```json title="capabilities/sidecar.json"
@@ -194,7 +194,7 @@ keep them intact):
 ```
 
 ```ts
-import { Command } from "pytauri-next/shell";
+import { Command } from "pywui/shell";
 
 const out = await Command.sidecar("binaries/node", ["script.js", "x"]).execute();
 ```

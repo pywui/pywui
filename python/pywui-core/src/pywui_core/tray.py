@@ -1,6 +1,6 @@
 """[tauri::tray](https://docs.rs/tauri/latest/tauri/tray/index.html)"""
 
-from pytauri.ffi.tray import (
+from pywui_core.ffi.tray import (
     MouseButton,
     MouseButtonState,
     TrayIcon,

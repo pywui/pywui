@@ -8,12 +8,12 @@
 from types import ModuleType
 from typing import TYPE_CHECKING, Callable, Optional
 
-from pytauri import AppHandle
-from pytauri.plugin import Plugin
+from pywui_core import AppHandle
+from pywui_core.plugin import Plugin
 
-from pytauri_plugins import (
+from pywui_plugins import (
     PLUGIN_SINGLE_INSTANCE,
-    _pytauri_plugins_mod,  # pyright: ignore[reportPrivateUsage]
+    _pywui_plugins_mod,  # pyright: ignore[reportPrivateUsage]
 )
 
 __all__ = [
@@ -21,10 +21,10 @@ __all__ = [
 ]
 
 if PLUGIN_SINGLE_INSTANCE:
-    _single_instance_mod: ModuleType = _pytauri_plugins_mod.single_instance
+    _single_instance_mod: ModuleType = _pywui_plugins_mod.single_instance
 else:
     raise ImportError(
-        "Enable the `plugin-single-instance` feature for `pytauri` crate to use this plugin."
+        "Enable the `plugin-single-instance` feature for `pywui` crate to use this plugin."
     )
 
 

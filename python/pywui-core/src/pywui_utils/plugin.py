@@ -1,8 +1,8 @@
 """Python plugins: reusable groups of commands, named `<plugin>:<command>`.
 
 ```python
-from pytauri import Commands
-from pytauri_utils.plugin import Plugin
+from pywui_core import Commands
+from pywui_utils.plugin import Plugin
 
 counter = Plugin("counter")
 
@@ -20,7 +20,7 @@ counter.install(commands)  # JS: `pyInvoke("counter:increment", 41)`
 import re
 from typing import Any, Callable, Optional, TypeVar
 
-from pytauri.ipc import Commands
+from pywui_core.ipc import Commands
 
 __all__ = ["Plugin"]
 
@@ -43,7 +43,7 @@ class Plugin:
                 f"invalid plugin name {name!r}: use lowercase letters, digits and '-'"
             )
         self.name = name
-        # records input/output types, for the TypeScript client of `pytauri-next gen-ts`
+        # records input/output types, for the TypeScript client of `pywui gen-ts`
         self.commands = Commands(experimental_gen_ts=True)
 
     def command(self, command: Optional[str] = None, /) -> Callable[[_F], _F]:

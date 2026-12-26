@@ -53,7 +53,7 @@ jobs:
         run: |
           npm ci
           uv sync
-          uv run pytauri-next build -b "${{ matrix.bundles }}"
+          uv run pywui build -b "${{ matrix.bundles }}"
           find target/bundle -maxdepth 2
 
       # no GPU here: the processor draws

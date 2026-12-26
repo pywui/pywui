@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "pytauri-host",
+  "productName": "pywui-host",
   "version": "0.1.0",
-  "identifier": "pytauri.host",
+  "identifier": "pywui.host",
   "build": {
     "frontendDist": "./dist"
   },

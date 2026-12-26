@@ -62,7 +62,9 @@ def set_rate(s: Session, currency: str, day: str, rate: float) -> ExchangeRate:
     if micro <= 0:
         raise LedgerError("the rate is too small to store (6 decimals at most)")
     row = s.exec(
-        select(ExchangeRate).where(ExchangeRate.currency == currency, ExchangeRate.day == day)
+        select(ExchangeRate).where(
+            ExchangeRate.currency == currency, ExchangeRate.day == day
+        )
     ).first()
     if row is None:
         row = ExchangeRate(currency=currency, day=day, rate_micro=micro)
@@ -157,27 +159,43 @@ def reverse_revaluations(s: Session, year: str) -> int:
     check_date(f"{year}-01-01")
     prev = str(int(year) - 1)
     entries = s.exec(
-        select(Entry).where(
+        select(Entry)
+        .where(
             Entry.label.startswith(REVAL_LABEL),
             Entry.date >= f"{prev}-01-01",
             Entry.date < f"{year}-01-01",
-        ).order_by(Entry.id)
+        )
+        .order_by(Entry.id)
     ).all()
     count = 0
     for entry in entries:
         lines = s.exec(
-            select(Line, Account).join(Account, Account.id == Line.account_id).where(Line.entry_id == entry.id)
+            select(Line, Account)
+            .join(Account, Account.id == Line.account_id)
+            .where(Line.entry_id == entry.id)
         ).all()
         reversed_lines = [
-            LineIn(account.code, debit=line.credit, credit=line.debit, currency=line.currency)
+            LineIn(
+                account.code,
+                debit=line.credit,
+                credit=line.debit,
+                currency=line.currency,
+            )
             for line, account in lines
         ]
-        post(s, f"{year}-01-01", f"Reprise {entry.label.lower()} {prev}", reversed_lines)
+        post(
+            s, f"{year}-01-01", f"Reprise {entry.label.lower()} {prev}", reversed_lines
+        )
         count += 1
     return count
 
 
 def list_rates(s: Session) -> list[dict]:
     """Every stored rate, newest first (base units per unit)."""
-    rows = s.exec(select(ExchangeRate).order_by(ExchangeRate.day.desc(), ExchangeRate.currency))
-    return [{"currency": r.currency, "day": r.day, "rate": r.rate_micro / MICRO} for r in rows]
+    rows = s.exec(
+        select(ExchangeRate).order_by(ExchangeRate.day.desc(), ExchangeRate.currency)
+    )
+    return [
+        {"currency": r.currency, "day": r.day, "rate": r.rate_micro / MICRO}
+        for r in rows
+    ]

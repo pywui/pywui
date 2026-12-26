@@ -1,17 +1,17 @@
-"""Test helpers for pytauri apps: call commands without a window, and drive a bundled app.
+"""Test helpers for pywui apps: call commands without a window, and drive a bundled app.
 
 Enable the fixtures in `conftest.py`:
 
-    pytest_plugins = ["pytauri_wheel.testing"]
+    pytest_plugins = ["pywui.testing"]
 
 Then in a test:
 
-    from pytauri_wheel.testing import invoke
+    from pywui.testing import invoke
 
     def test_greet(commands, app_handle):
         assert invoke(commands, "greet", {"name": "Ada"}, app_handle=app_handle) == "Hello, Ada!"
 
-`commands` is your app's `pytauri.Commands` instance; provide it with a fixture in your `conftest.py`.
+`commands` is your app's `pywui_core.Commands` instance; provide it with a fixture in your `conftest.py`.
 """
 
 import json
@@ -25,7 +25,7 @@ from unittest.mock import MagicMock
 import anyio
 import pytest
 
-from pytauri_wheel.lib import AppHandle, Commands
+from pywui.lib import AppHandle, Commands
 
 __all__ = ["E2EReport", "app_handle", "e2e_run", "invoke", "run_bundled_app"]
 
@@ -101,7 +101,7 @@ def run_bundled_app(
 def e2e_run() -> Callable[..., E2EReport]:
     """Fixture: `run(package=..., executable=None, driver=None)` for a bundled app.
 
-    Defaults come from the env vars `PYTAURI_E2E_APP` (executable) and `PYTAURI_E2E_DRIVER` (driver script).
+    Defaults come from the env vars `PYWUI_E2E_APP` (executable) and `PYWUI_E2E_DRIVER` (driver script).
     """
 
     def run(
@@ -111,12 +111,10 @@ def e2e_run() -> Callable[..., E2EReport]:
         *,
         timeout: float = 120,
     ) -> E2EReport:
-        exe = executable or os.environ.get("PYTAURI_E2E_APP")
-        drv = driver or os.environ.get("PYTAURI_E2E_DRIVER")
+        exe = executable or os.environ.get("PYWUI_E2E_APP")
+        drv = driver or os.environ.get("PYWUI_E2E_DRIVER")
         if not exe or not drv:
-            pytest.skip(
-                "set PYTAURI_E2E_APP and PYTAURI_E2E_DRIVER to run the e2e test"
-            )
+            pytest.skip("set PYWUI_E2E_APP and PYWUI_E2E_DRIVER to run the e2e test")
         return run_bundled_app(exe, drv, package, timeout=timeout)
 
     return run

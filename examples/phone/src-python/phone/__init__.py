@@ -1,4 +1,4 @@
-"""Phone: what a phone can do, from Python only (pytauri-next example).
+"""Phone: what a phone can do, from Python only (pywui example).
 
 The sensors, the camera, notifications, and a service that goes on when the app is closed.
 On a computer, the same app runs and says what is missing.
@@ -9,7 +9,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from pydantic import BaseModel
-from pytauri_wheel import (
+from pywui import (
     AppHandle,
     Commands,
     Emitter,
@@ -22,7 +22,7 @@ from pytauri_wheel import (
     run,
     sensors,
 )
-from pytauri_wheel.mobile import MobilePluginError
+from pywui.mobile import MobilePluginError
 
 from phone.poster import poster
 

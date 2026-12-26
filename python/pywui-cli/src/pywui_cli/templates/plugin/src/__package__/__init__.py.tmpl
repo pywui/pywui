@@ -1,11 +1,11 @@
-"""{{name}}: a pytauri-next plugin. The frontend calls `pyInvoke("{{name}}:hello", "Ada")`."""
+"""{{name}}: a pywui plugin. The frontend calls `pyInvoke("{{name}}:hello", "Ada")`."""
 
-from pytauri.ipc import Commands
-from pytauri_utils.plugin import Plugin
+from pywui.ipc import Commands
+from pywui.plugin import Plugin
 
 
 class {{class}}:
-    """Created by pytauri-next from `[plugins.{{name}}]` in app.toml: its keys are the arguments."""
+    """Created by pywui from `[plugins.{{name}}]` in app.toml: its keys are the arguments."""
 
     def __init__(self, greeting: str = "Hello") -> None:
         self._plugin = Plugin("{{name}}")
@@ -16,5 +16,5 @@ class {{class}}:
             return f"{greeting}, {body}!"
 
     def install(self, commands: Commands) -> None:
-        """Add the commands to the app's `commands` (called by pytauri-next)."""
+        """Add the commands to the app's `commands` (called by pywui)."""
         self._plugin.install(commands)

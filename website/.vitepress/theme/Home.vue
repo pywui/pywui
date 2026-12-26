@@ -5,7 +5,7 @@ import Helio from "./Helio.vue";
 import { minute } from "./helio";
 import type { Platform } from "./scene";
 
-const CREATE = "uvx pytauri-next-cli new my-app";
+const CREATE = "uvx pywui-cli new my-app";
 
 // ---------------------------------------------------------------- copy
 const copied = ref("");
@@ -26,8 +26,8 @@ const plugins = [
   ["Shell", "/guide/plugins"], ["Updater", "/distribute/updates"], ["Clipboard", "/guide/plugins"],
   ["Global shortcut", "/guide/plugins"], ["Autostart", "/guide/plugins"], ["Deep link", "/guide/plugins"],
   ["HTTP", "/guide/plugins"], ["Window state", "/guide/plugins"], ["Single instance", "/guide/plugins"],
-  ["Store", "/guide/store"], ["SQLite", "/guide/sql"], ["Keyring", "/reference/python/pytauri_utils.keyring"],
-  ["Logging", "/reference/python/pytauri_utils.log"], ["Camera", "/guide/android-hardware#camera"],
+  ["Store", "/guide/store"], ["SQLite", "/guide/sql"], ["Keyring", "/reference/python/pywui.keyring"],
+  ["Logging", "/reference/python/pywui.log"], ["Camera", "/guide/android-hardware#camera"],
   ["Location", "/guide/android-hardware#location"], ["Sensors", "/guide/android-hardware#sensors"],
   ["Fingerprint, Face ID", "/guide/android-hardware#fingerprint"], ["Background work", "/guide/android-background"],
 ];
@@ -85,7 +85,7 @@ onBeforeUnmount(() => { gone = true; clearInterval(clock); hero?.stop(); });
       </button>
       <div class="actions">
         <a class="btn metal" :href="withBase('/guide/quick-start')">Documentation</a>
-        <a class="btn dark" :href="withBase('/reference/python/pytauri')">API Reference</a>
+        <a class="btn dark" :href="withBase('/reference/python/pywui')">API Reference</a>
       </div>
       <div class="stage" :class="state">
         <canvas v-show="state !== 'no3d'" ref="canvas" role="img"
@@ -155,7 +155,7 @@ onBeforeUnmount(() => { gone = true; clearInterval(clock); hero?.stop(); });
       </p>
       <div class="actions">
         <a class="btn metal" href="https://github.com/tsiresymila1/pytauri/releases/tag/demo/video-downloader/v0.3.0">Download the app</a>
-        <a class="btn dark" href="https://github.com/tsiresymila1/pytauri/tree/main/examples/video-downloader">Read the code</a>
+        <a class="btn dark" href="https://github.com/pywui/pywui/tree/main/examples/video-downloader">Read the code</a>
       </div>
     </section>
 
@@ -163,13 +163,13 @@ onBeforeUnmount(() => { gone = true; clearInterval(clock); hero?.stop(); });
     <section class="block oss">
       <h2 class="title">Independent, open source.</h2>
       <p>
-        PyTauri Next is Apache-2.0 licensed, a community fork of
-        <a href="https://github.com/pytauri/pytauri">pytauri</a> by Sean Wang, built on
+        Pywui is Apache-2.0 licensed, a community fork of
+        <a href="https://github.com/pytauri/pytauri">pywui</a> by Sean Wang, built on
         <a href="https://tauri.app">Tauri</a> and <a href="https://pyo3.rs">PyO3</a>.
         A star or a pull request keeps it moving.
       </p>
       <div class="actions">
-        <a class="btn metal" href="https://github.com/tsiresymila1/pytauri">Star on GitHub</a>
+        <a class="btn metal" href="https://github.com/pywui/pywui">Star on GitHub</a>
         <a class="btn dark" :href="withBase('/advanced/contributing')">Contribute</a>
       </div>
     </section>
@@ -197,23 +197,23 @@ onBeforeUnmount(() => { gone = true; clearInterval(clock); hero?.stop(); });
         <h3>Reference</h3>
         <a :href="withBase('/reference/cli')">CLI</a>
         <a :href="withBase('/reference/config')">Configuration</a>
-        <a :href="withBase('/reference/python/pytauri')">Python API</a>
+        <a :href="withBase('/reference/python/pywui')">Python API</a>
         <a :href="withBase('/reference/rust')">Rust API</a>
       </div>
       <div>
         <h3>For agents</h3>
         <a :href="withBase('/guide/ai-agents')">Agent skill</a>
-        <a href="/skills/pytauri-next/SKILL.md" target="_self">SKILL.md</a>
+        <a href="/skills/pywui/SKILL.md" target="_self">SKILL.md</a>
         <a href="/llms.txt" target="_self">llms.txt</a>
       </div>
       <div>
         <h3>Community</h3>
-        <a href="https://github.com/tsiresymila1/pytauri">GitHub</a>
-        <a href="https://github.com/tsiresymila1/pytauri/issues">Issues</a>
-        <a href="https://pypi.org/project/pytauri-next/">PyPI</a>
-        <a href="https://www.npmjs.com/package/pytauri-next">npm</a>
+        <a href="https://github.com/pywui/pywui">GitHub</a>
+        <a href="https://github.com/pywui/pywui/issues">Issues</a>
+        <a href="https://pypi.org/project/pywui/">PyPI</a>
+        <a href="https://www.npmjs.com/package/pywui">npm</a>
       </div>
-      <p class="copyright">© 2026 PyTauri Next · Apache-2.0 · Not affiliated with the Tauri project.</p>
+      <p class="copyright">© 2026 Pywui · Apache-2.0 · Not affiliated with the Tauri project.</p>
     </footer>
   </div>
 </template>

@@ -1,10 +1,10 @@
 from os import environ
 
-# This is an env var that can only be used internally by pytauri to distinguish
+# This is an env var that can only be used internally by pywui to distinguish
 # between different example extension modules.
 # You don't need and shouldn't set this in your own app.
-# Must be set before importing any pytauri module.
-environ["_PYTAURI_DIST"] = "pytauri-next-wheel"
+# Must be set before importing any pywui module.
+environ["_PYWUI_DIST"] = "pywui"
 
 ################################################################################
 
@@ -18,14 +18,14 @@ from anyio.abc import TaskGroup
 from anyio.from_thread import start_blocking_portal
 from pydantic import BaseModel, ConfigDict, RootModel
 from pydantic.alias_generators import to_camel
-from pytauri import (
+from pywui import (
     AppHandle,
     Commands,
     Manager,
 )
-from pytauri.ipc import Channel, JavaScriptChannelId
-from pytauri.webview import WebviewWindow
-from pytauri_plugins import (
+from pywui.ipc import Channel, JavaScriptChannelId
+from pywui.lib import builder_factory, context_factory
+from pywui.plugins import (
     autostart,
     clipboard_manager,
     deep_link,
@@ -45,7 +45,7 @@ from pytauri_plugins import (
     websocket,
     window_state,
 )
-from pytauri_wheel.lib import builder_factory, context_factory
+from pywui.webview import WebviewWindow
 
 SRC_TAURI_DIR = Path(__file__).parent.absolute()
 
@@ -133,7 +133,7 @@ def main() -> int:
         start_blocking_portal("asyncio") as portal,  # or `trio`
         portal.wrap_async_context_manager(portal.call(create_task_group)) as task_group,
     ):
-        # `pytauri-next dev` points `frontendDist` to `build.devUrl` of `Tauri.toml`
+        # `pywui dev` points `frontendDist` to `build.devUrl` of `Tauri.toml`
         app = builder_factory().build(
             context=context_factory(SRC_TAURI_DIR),
             invoke_handler=commands.generate_handler(portal),

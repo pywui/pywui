@@ -1,9 +1,9 @@
-"""A developer at work with `pytauri-next dev`, or `android dev` and `ios dev` on a device.
+"""A developer at work with `pywui dev`, or `android dev` and `ios dev` on a device.
 
-    python dev_session.py {desktop,android,ios}     (in a project made by `pytauri-next new app`)
+    python dev_session.py {desktop,android,ios}     (in a project made by `pywui new app`)
 
 It overwrites the app, then edits it like a person would, and checks what the app prints.
-`CLI`: the directory of pytauri-next-cli. It uses the ports 5190 and 5191.
+`CLI`: the directory of pywui-cli. It uses the ports 5190 and 5191.
 """
 
 import os
@@ -32,7 +32,7 @@ def greeting(name: str) -> str:
 )
 INIT.write_text(
     """import asyncio
-from pytauri_wheel import AppHandle, Commands, run
+from pywui import AppHandle, Commands, run
 from app.services import Person, greeting, state
 commands = Commands()
 last = []
@@ -72,7 +72,7 @@ other.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 other.bind(("127.0.0.1", PORT))
 other.listen()
 
-command = ["uv", "run", "--with-editable", os.environ["CLI"], "pytauri-next"]
+command = ["uv", "run", "--with-editable", os.environ["CLI"], "pywui"]
 dev = subprocess.Popen(
     [*command, *([PHONE] if PHONE else []), "dev", *sys.argv[2:]],
     stdin=subprocess.PIPE,
@@ -199,7 +199,7 @@ at = len(log)
 CONFIG.write_text(good + "\n[plugins.device]\n")
 expect("a plugin", "restarting: .*app.toml", "CALL five", since=at, timeout=600)
 at = edit(
-    INIT, "from app.services", "from pytauri_wheel import device\nfrom app.services"
+    INIT, "from app.services", "from pywui import device\nfrom app.services"
 )
 edit(INIT, 'print("TICK two")', 'print("TICK", await device.info())')
 expect("the plugin", r"DeviceInfo\(model=", since=at)

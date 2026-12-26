@@ -39,7 +39,9 @@ class PurchasePayIn(BaseModel):
 def purchases(body: YearOpt) -> dict[str, Any]:
     """One page of supplier invoices (latest first)."""
     with db.session() as s:
-        q = select(PurchaseInvoice).order_by(PurchaseInvoice.date.desc(), PurchaseInvoice.id.desc())
+        q = select(PurchaseInvoice).order_by(
+            PurchaseInvoice.date.desc(), PurchaseInvoice.id.desc()
+        )
         if body.year:
             q = q.where(
                 PurchaseInvoice.date >= f"{body.year}-01-01",
@@ -47,7 +49,13 @@ def purchases(body: YearOpt) -> dict[str, Any]:
             )
         rows, total = paginate(s, q, body.page, body.size)
         names = {c.id: c.name for c in s.exec(select(Contact))}
-        return {"rows": [{**p.model_dump(), "supplier": names.get(p.contact_id, "?")} for p in rows], "total": total}
+        return {
+            "rows": [
+                {**p.model_dump(), "supplier": names.get(p.contact_id, "?")}
+                for p in rows
+            ],
+            "total": total,
+        }
 
 
 @command(perm="write")
@@ -55,8 +63,17 @@ def purchase_create(body: PurchaseIn) -> dict[str, Any]:
     try:
         with db.write_lock, db.session() as s:
             p = service.create_purchase(
-                s, body.contact_id, body.date, body.due, body.number, body.label,
-                body.account_code, body.ht, body.vat_rate, body.currency, body.rate,
+                s,
+                body.contact_id,
+                body.date,
+                body.due,
+                body.number,
+                body.label,
+                body.account_code,
+                body.ht,
+                body.vat_rate,
+                body.currency,
+                body.rate,
             )
             return {"id": p.id, "number": p.number}
     except LedgerError as e:

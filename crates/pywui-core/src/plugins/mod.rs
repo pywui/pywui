@@ -41,9 +41,9 @@ use pyo3::prelude::*;
 
 /// See also: [tauri-apps/plugins-workspace](https://github.com/tauri-apps/plugins-workspace)
 ///
-/// You can access this module in Python via `pytuari.EXT_MOD.pytauri_plugins`.
+/// You can access this module in Python via `pytuari.EXT_MOD.pywui_plugins`.
 #[pymodule(submodule, gil_used = false)]
-pub mod pytauri_plugins {
+pub mod pywui_plugins {
     #[allow(unused_imports)] // if none of pymodule exported
     use super::*;
 

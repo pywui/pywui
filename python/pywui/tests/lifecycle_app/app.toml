@@ -1,6 +1,6 @@
 productName = "lifecycle test"
 version = "0.1.0"
-identifier = "dev.pytauri-next.lifecycle-test"
+identifier = "dev.pywui.lifecycle-test"
 
 [build]
 frontendDist = "./frontend"

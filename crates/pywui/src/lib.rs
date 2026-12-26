@@ -23,10 +23,10 @@ use pyo3_utils::{
     from_py_dict::{derive_from_py_dict, FromPyDict as _, NotRequired},
     py_wrapper::{PyWrapper, PyWrapperT2},
 };
-use pytauri_core::{ext_mod::PyAppHandleExt as _, tauri_runtime::Runtime, utils::TauriError};
+use pywui_core::{ext_mod::PyAppHandleExt as _, tauri_runtime::Runtime, utils::TauriError};
 
-/// Use [pymodule_export] instead of this [ext_mod] and [pytauri_plugins] directly.
-pub use pytauri_core::{ext_mod, pytauri_plugins};
+/// Use [pymodule_export] instead of this [ext_mod] and [pywui_plugins] directly.
+pub use pywui_core::{ext_mod, pywui_plugins};
 
 type TauriBuilder = tauri::Builder<Runtime>;
 type TauriContext = tauri::Context<Runtime>;
@@ -34,7 +34,7 @@ type TauriContext = tauri::Context<Runtime>;
 /// See also: [tauri::Builder]. And please refer to the Python-side documentation.
 #[non_exhaustive]
 pub struct BuilderArgs {
-    /// see [`tauri_plugin_pytauri::init`] for `invoke_handler`.
+    /// see [`pywui_ipc::init`] for `invoke_handler`.
     invoke_handler: Option<Py<PyAny>>,
     /// see [tauri::Builder::setup] and python side type hint.
     setup: NotRequired<Py<PyAny>>,
@@ -72,7 +72,7 @@ impl BuilderArgs {
         } = self;
 
         if let Some(invoke_handler) = invoke_handler {
-            builder = builder.plugin(tauri_plugin_pytauri::init(invoke_handler.clone_ref(py)));
+            builder = builder.plugin(pywui_ipc::init(invoke_handler.clone_ref(py)));
         }
         if let Some(setup) = setup.0 {
             builder = builder.setup(move |app| {
@@ -129,10 +129,10 @@ impl Builder {
     }
 }
 
-/// Exports the [ext_mod] and [pytauri_plugins] module to the `parent_module`.
+/// Exports the [ext_mod] and [pywui_plugins] module to the `parent_module`.
 ///
 /// `context_factory` and `builder_factory` will be exported as the
-/// `pytauri.context_factory` and `pytauri.builder_factory` functions on the
+/// `pywui.context_factory` and `pywui.builder_factory` functions on the
 /// Python side.
 ///
 /// # Example
@@ -147,7 +147,7 @@ pub mod _ext_mod {
 
     #[pymodule_init]
     fn init(module: &Bound<'_, PyModule>) -> PyResult<()> {
-        pytauri::pymodule_export(
+        pywui::pymodule_export(
             module,
             |_args, _kwargs| Ok(tauri::generate_context!()),
             |_args, _kwargs| {
@@ -186,17 +186,17 @@ pub fn pymodule_export(
 
     // TODO, FIXME: The return type of `wrap_pymodule` is a private detail.
     // We should file an issue with pyo3 to inquire about this matter.
-    let pytauri_module: Py<PyModule> = wrap_pymodule!(ext_mod)(py);
-    let pytauri_module = pytauri_module.bind(py);
+    let pywui_module: Py<PyModule> = wrap_pymodule!(ext_mod)(py);
+    let pywui_module = pywui_module.bind(py);
 
-    pytauri_module.add_function(builder_factory)?;
-    pytauri_module.add_function(context_factory)?;
-    pytauri_module.add_class::<Builder>()?;
+    pywui_module.add_function(builder_factory)?;
+    pywui_module.add_function(context_factory)?;
+    pywui_module.add_class::<Builder>()?;
 
-    let pytauri_plugins_module = wrap_pymodule!(pytauri_plugins)(py);
-    let pytauri_plugins_module = pytauri_plugins_module.bind(py);
+    let pywui_plugins_module = wrap_pymodule!(pywui_plugins)(py);
+    let pywui_plugins_module = pywui_plugins_module.bind(py);
 
-    parent_module.add_submodule(pytauri_module)?;
-    parent_module.add_submodule(pytauri_plugins_module)?;
+    parent_module.add_submodule(pywui_module)?;
+    parent_module.add_submodule(pywui_plugins_module)?;
     Ok(())
 }

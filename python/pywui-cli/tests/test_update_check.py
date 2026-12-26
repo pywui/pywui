@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import pytest
-from pytauri_next_cli import update_check
+from pywui_cli import update_check
 
 
 def test_outdated_names_what_to_upgrade_and_asks_once_a_day(
@@ -13,13 +13,13 @@ def test_outdated_names_what_to_upgrade_and_asks_once_a_day(
 
     def fetch(package: str) -> str:
         asked.append(package)
-        return "0.9.10" if package == "pytauri-next-cli" else "0.9.3"
+        return "0.9.10" if package == "pywui-cli" else "0.9.3"
 
     for _ in range(2):
         message = update_check.outdated(fetch)
         assert message is not None
-        assert "pytauri-next-cli 0.9.3 -> 0.9.10" in message
-        assert "--upgrade-package pytauri-next-wheel" not in message
+        assert "pywui-cli 0.9.3 -> 0.9.10" in message
+        assert "--upgrade-package pywui " not in f"{message} "
     assert asked == list(update_check.PACKAGES)  # the second run used the cache
 
 

@@ -1,8 +1,8 @@
-<p align="center"><img src="https://pytauri-next.vercel.app/assets/logo.svg" width="96" alt="PyTauri Next logo"></p>
+<p align="center"><img src="https://pywui.dev/assets/logo.svg" width="96" alt="Pywui logo"></p>
 
-# PyTauri + Vanilla TS
+# Pywui + Vanilla TS
 
-📖 Documentation: <https://pytauri-next.vercel.app/>
+📖 Documentation: <https://pywui.dev/>
 
 ```bash
 cd examples/tauri-app
@@ -20,7 +20,7 @@ or you are hurry, just wanna see/run the demo:
 
 ```bash
 git clone https://github.com/pytauri/pytauri.git
-cd pytauri
+cd pywui
 
 cd examples/tauri-app
 

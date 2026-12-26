@@ -1,4 +1,4 @@
-r"""Log files for pytauri-next apps: Python's `logging` and the frontend, in one file.
+r"""Log files for pywui apps: Python's `logging` and the frontend, in one file.
 
 Enable it in `app.toml`:
 
@@ -27,11 +27,11 @@ from typing import Any, Literal, Optional, Union
 from anyio import to_thread
 from pydantic import BaseModel
 
-from pytauri_utils.plugin import Plugin
+from pywui_utils.plugin import Plugin
 
 __all__ = ["Log", "LogLine", "Tail", "app_log_dir"]
 
-_HANDLER_NAME = "pytauri-next-log"
+_HANDLER_NAME = "pywui-log"
 
 Level = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 _LEVELS = {
@@ -86,7 +86,7 @@ class Log(Plugin):
             name: the command prefix.
             level: the level of the root logger.
             dir: where the log files go; default: the app's log directory, from the
-                `identifier` of `app_config` (passed by `pytauri_wheel.lib.plugins`).
+                `identifier` of `app_config` (passed by `pywui.lib.plugins`).
             file: the log file name.
             max_bytes: rotate the file at this size.
             backups: rotated files to keep (`app.log.1`, ...).

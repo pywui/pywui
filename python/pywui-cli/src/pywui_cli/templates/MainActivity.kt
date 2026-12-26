@@ -1,6 +1,6 @@
-package pytauri.host
+package pywui.host
 
-import pytauri.HostActivity
+import pywui.HostActivity
 
 class MainActivity : HostActivity() {
   override val backgroundColor: String? = {{color}}

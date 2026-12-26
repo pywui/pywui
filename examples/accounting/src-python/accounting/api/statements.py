@@ -38,7 +38,9 @@ def statement_csv(body: StatementIn) -> str:
         contact = s.get(Contact, body.contact_id)
     out_dir = Path.home() / "Documents" / "Accounting"
     out_dir.mkdir(parents=True, exist_ok=True)
-    safe = "".join(c if c.isalnum() else "_" for c in (contact.name if contact else "tiers"))
+    safe = "".join(
+        c if c.isalnum() else "_" for c in (contact.name if contact else "tiers")
+    )
     path = out_dir / f"releve-{safe}-{body.year}.csv"
 
     def amount(cents: int) -> str:
@@ -48,5 +50,13 @@ def statement_csv(body: StatementIn) -> str:
         w = csv.writer(f, delimiter=";")
         w.writerow(["Date", "Libellé", "Débit", "Crédit", "Solde"])
         for r in st["rows"]:
-            w.writerow([r["date"], r["label"], amount(r["debit"]), amount(r["credit"]), amount(r["balance"])])
+            w.writerow(
+                [
+                    r["date"],
+                    r["label"],
+                    amount(r["debit"]),
+                    amount(r["credit"]),
+                    amount(r["balance"]),
+                ]
+            )
     return str(path)

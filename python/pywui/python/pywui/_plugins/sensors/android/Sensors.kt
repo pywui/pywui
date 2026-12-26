@@ -1,14 +1,14 @@
-package pytauri.sensors
+package pywui.sensors
 
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import java.util.concurrent.CopyOnWriteArrayList
-import pytauri.Call
-import pytauri.Command
-import pytauri.Plugin
-import pytauri.PluginException
+import pywui.Call
+import pywui.Command
+import pywui.Plugin
+import pywui.PluginException
 
 private val KINDS = mapOf(
   "accelerometer" to Sensor.TYPE_ACCELEROMETER,
@@ -20,7 +20,7 @@ private val KINDS = mapOf(
   "proximity" to Sensor.TYPE_PROXIMITY,
 )
 
-/** `pytauri_wheel.sensors` */
+/** `pywui.sensors` */
 class SensorsPlugin : Plugin() {
   private val manager get() = context.getSystemService(SensorManager::class.java)
 

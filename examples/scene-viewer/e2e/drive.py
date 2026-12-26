@@ -1,7 +1,7 @@
 """Use Scene Viewer like an architect, then report: `<python or app> e2e/drive.py scene_viewer [dir]`.
 
 What is done in the page is in `steps.js`. Its files are temporary, and its pictures go to
-`dir` when given. Bundled app: `pytauri-next build --smoke e2e/drive.py` (macOS).
+`dir` when given. Bundled app: `pywui build --smoke e2e/drive.py` (macOS).
 """
 
 import base64
@@ -25,8 +25,8 @@ os.environ["SCENE_VIEWER_DATA"] = str(TMP)
 package = sys.argv[1] if len(sys.argv) > 1 else "scene_viewer"
 app_module: Any = importlib.import_module(package)
 
-from pytauri import Listener, Manager  # noqa: E402
-from pytauri_wheel import lib as wheel_lib  # noqa: E402
+from pywui import Listener, Manager  # noqa: E402
+from pywui import lib as wheel_lib  # noqa: E402
 
 OUT, PHOTO, FILM = TMP / "e2e.mp4", TMP / "été.jpg", TMP / "visit.mp4"
 

@@ -1,7 +1,7 @@
 // A film: watch it, then keep it or not. One of the chat is kept already.
-import { convertFileSrc } from "pytauri-next";
-import { save } from "pytauri-next/dialog";
-import { revealItemInDir } from "pytauri-next/opener";
+import { convertFileSrc } from "pywui";
+import { save } from "pywui/dialog";
+import { revealItemInDir } from "pywui/opener";
 import * as api from "../client/apiClient";
 import { byId, status } from "./dom";
 

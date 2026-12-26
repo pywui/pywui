@@ -1,7 +1,7 @@
 # Work on Your App
 
 ```sh
-uv run pytauri-next android dev
+uv run pywui android dev
 ```
 
 Leave it running while you work. When you save a file, the phone follows.
@@ -77,11 +77,11 @@ your app, and click **inspect**. You have the elements, the styles, the console,
 
 ## Several phones
 
-With a phone and an emulator at the same time, choose. `uv run pytauri-next info` gives their names, in
+With a phone and an emulator at the same time, choose. `uv run pywui info` gives their names, in
 parentheses:
 
 ```sh
-uv run pytauri-next android dev --device emulator-5554
+uv run pywui android dev --device emulator-5554
 ```
 
 ## The connection is lost
@@ -91,7 +91,7 @@ your last changes.
 
 ## On the computer first
 
-Most of an app has nothing to do with the phone. `uv run pytauri-next dev` opens it in a window of your computer,
+Most of an app has nothing to do with the phone. `uv run pywui dev` opens it in a window of your computer,
 which is faster still. What only exists on a phone does nothing there, or says so: see the
 [table](phone.md).
 

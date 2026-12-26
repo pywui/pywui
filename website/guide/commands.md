@@ -6,7 +6,7 @@ Frontend code calls Python **commands** with `pyInvoke()`. A command is an `asyn
 ## Your first command
 
 ```python [src-python/my_app/__init__.py]
-from pytauri import Commands
+from pywui import Commands
 
 commands = Commands()
 
@@ -17,7 +17,7 @@ async def hello() -> str:
 ```
 
 ```ts [src/main.ts]
-import { pyInvoke } from "pytauri-next";
+import { pyInvoke } from "pywui";
 
 const message = await pyInvoke<string>("hello");
 ```
@@ -26,7 +26,7 @@ The command name is the function name. Pass another one with
 `@commands.command("other_name")`.
 
 ::: info
-`pyInvoke` needs the `"pytauri-next:default"` permission in
+`pyInvoke` needs the `"pywui:default"` permission in
 `capabilities/default.toml` (already there in new projects).
 :::
 
@@ -85,7 +85,7 @@ def waveform() -> bytes:
 ```
 
 ```ts
-import { pyInvokeBinary } from "pytauri-next";
+import { pyInvokeBinary } from "pywui";
 
 const bytes = await pyInvokeBinary("waveform"); // Uint8Array
 const samples = new Float32Array(bytes.buffer);
@@ -96,7 +96,7 @@ It takes the same arguments as `pyInvoke()`.
 A call costs about half a millisecond, most of it in the web view's IPC: prefer one call
 doing more work to many small ones. For large data, `bytes` in and out is about twice as
 fast as JSON; to stream (progress, chunks), use a channel (see
-[the IPC benchmark](https://github.com/tsiresymila1/pytauri/tree/main/benchmarks/ipc)).
+[the IPC benchmark](https://github.com/pywui/pywui/tree/main/benchmarks/ipc)).
 
 ## Injected arguments
 
@@ -104,13 +104,13 @@ Besides `body`, a command can ask for these parameters **by name**:
 
 | Parameter | Type | What |
 |---|---|---|
-| `app_handle` | `pytauri.AppHandle` | the app: windows, paths, events, state |
-| `webview_window` | `pytauri.webview.WebviewWindow` | the window that called |
-| `headers` | `pytauri.ipc.Headers` | the request headers |
+| `app_handle` | `pywui.AppHandle` | the app: windows, paths, events, state |
+| `webview_window` | `pywui.webview.WebviewWindow` | the window that called |
+| `headers` | `pywui.ipc.Headers` | the request headers |
 | any name | `Annotated[T, State()]` | a [managed state](state.md) |
 
 ```python
-from pytauri import AppHandle, Manager
+from pywui import AppHandle, Manager
 
 
 @commands.command()
@@ -123,7 +123,7 @@ async def data_dir(app_handle: AppHandle) -> str:
 Raise `InvokeException` to reject the JS promise with a message:
 
 ```python
-from pytauri.ipc import InvokeException
+from pywui.ipc import InvokeException
 
 
 @commands.command()

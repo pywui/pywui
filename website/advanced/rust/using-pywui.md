@@ -1,4 +1,4 @@
-# Using PyTauri Next
+# Using Pywui
 
 ::: info
 The dependency versions specified in the following tutorial are the versions at the time of writing. There may be newer versions available when you use it.
@@ -41,9 +41,9 @@ name = "tauri-app"
 version = "0.1.0"
 description = "Add your description here"
 requires-python = ">=3.9"
-dependencies = ["pytauri-next == 0.9.*"]
+dependencies = ["pywui == 0.9.*"]
 
-[project.entry-points.pytauri]
+[project.entry-points.pywui]
 ext_mod = "tauri_app.ext_mod"
 
 [build-system]
@@ -55,7 +55,7 @@ find = { where = ["python"] }
 ```
 
 1. your python package name.
-2. The PyPI package `pytauri-next` provides the `pytauri`, `pytauri_plugins` and `pytauri_utils` modules. Keep its minor version the same as the `pytauri-next` crate below. This is the version at the time of writing this tutorial; there may be a newer one when you use it.
+2. The PyPI package `pywui` provides the `pywui`, `pywui.plugins` and `pywui` modules. Keep its minor version the same as the `pywui` crate below. This is the version at the time of writing this tutorial; there may be a newer one when you use it.
 3. the folder where your python code is stored, i.e., `src-tauri/python`.
 
 ::: tip
@@ -75,7 +75,7 @@ Add following code:
 ```python [src-tauri/python/tauri_app/__init__.py]
 """The tauri-app."""
 
-from pytauri import (
+from pywui import (
     builder_factory,
     context_factory,
 )
@@ -121,23 +121,23 @@ ref: <https://doc.rust-lang.org/cargo/reference/cargo-targets.html#binaries>
 # the same as the package name
 name = "tauri-app"
 path = "src/main.rs"
-required-features = ["pytauri/standalone"]
+required-features = ["pywui/standalone"]
 
 [dependencies]
 # ...
-pytauri = { package = "pytauri-next", version = "0.9" }
+pywui = { package = "pywui", version = "0.9" }
 pyo3 = { version = "0.29" }
 ```
 
-1. The crate is published on crates.io as `pytauri-next`; `package = "pytauri-next"` keeps the dependency (and library) name `pytauri`, so you write `use pytauri::...` and `pytauri/<feature>`. This is the version at the time of writing this tutorial; there may be a newer one when you use it.
-2. Use the same `pyo3` version as the `pytauri-next` crate.
+1. The crate is published on crates.io as `pywui`; `package = "pywui"` keeps the dependency (and library) name `pywui`, so you write `use pywui::...` and `pywui/<feature>`. This is the version at the time of writing this tutorial; there may be a newer one when you use it.
+2. Use the same `pyo3` version as the `pywui` crate.
 
-Also, enable the `pytauri/standalone` feature when `tauri-cli` builds the app:
+Also, enable the `pywui/standalone` feature when `tauri-cli` builds the app:
 
 ```json [src-tauri/tauri.conf.json]
 {
     "build": {
-        "features": ["pytauri/standalone"]
+        "features": ["pywui/standalone"]
     }
 }
 ```
@@ -168,7 +168,7 @@ pub mod ext_mod {
 
     #[pymodule_init]
     fn init(module: &Bound<'_, PyModule>) -> PyResult<()> {
-        pytauri::pymodule_export(
+        pywui::pymodule_export(
             module,
             // i.e., `context_factory` function of python binding
             |_args, _kwargs| Ok(tauri_generate_context()),
@@ -191,7 +191,7 @@ pub mod ext_mod {
 use std::{convert::Infallible, env::var, error::Error, path::PathBuf};
 
 use pyo3::wrap_pymodule;
-use pytauri::standalone::{
+use pywui::standalone::{
     dunce::simplified, PythonInterpreterBuilder, PythonInterpreterEnv, PythonScript,
 };
 use tauri::utils::platform::resource_dir;
@@ -271,7 +271,7 @@ Run `pnpm tauri dev`, and after recompiling, you will see a window similar to th
 Try modifying the Python code, and you will notice that the Python code is quickly reloaded **without needing to recompile the Rust code**.
 
 ::: tip
-The `pytauri-next dev` command of the Python-only path gives the same hot reload without any of this setup: see [`pytauri-next dev`](../../reference/cli.md#dev).
+The `pywui dev` command of the Python-only path gives the same hot reload without any of this setup: see [`pywui dev`](../../reference/cli.md#dev).
 :::
 
 ## Next Steps

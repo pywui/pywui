@@ -2,7 +2,7 @@
 
 ## Test the commands, without a window
 
-`pytauri_wheel.testing` calls a command the way the frontend's `pyInvoke` does: the body
+`pywui.testing` calls a command the way the frontend's `pyInvoke` does: the body
 is sent as JSON and the reply is decoded. No window, no app: plain pytest.
 
 ```python
@@ -10,7 +10,7 @@ is sent as JSON and the reply is decoded. No window, no app: plain pytest.
 import pytest
 from my_app import commands as app_commands
 
-pytest_plugins = ["pytauri_wheel.testing"]  # the `app_handle` fixture
+pytest_plugins = ["pywui.testing"]  # the `app_handle` fixture
 
 
 @pytest.fixture
@@ -21,8 +21,8 @@ def commands():
 ```python
 # tests/test_commands.py
 import pytest
-from pytauri.ipc import InvokeException
-from pytauri_wheel.testing import invoke
+from pywui.ipc import InvokeException
+from pywui.testing import invoke
 
 
 def test_greet(commands):
@@ -45,8 +45,8 @@ events) is tested in the bundled app, below.
 Run the tests:
 
 ```bash
-uv run pytauri-next test        # pytest, added for this run only
-uv run pytauri-next test -k greet -x   # pytest's own options
+uv run pywui test        # pytest, added for this run only
+uv run pywui test -k greet -x   # pytest's own options
 ```
 
 ## Test the bundled app
@@ -59,13 +59,13 @@ prints its checks as one JSON object on its last line and exits 0 when all pass.
 ```
 
 The boolean values are the checks; other values are kept as information.
-[`.github/e2e/drive.py`](https://github.com/tsiresymila1/pytauri/blob/main/.github/e2e/drive.py)
-is a complete driver for the app of `pytauri-next new`.
+[`.github/e2e/drive.py`](https://github.com/pywui/pywui/blob/main/.github/e2e/drive.py)
+is a complete driver for the app of `pywui new`.
 
 **After a build** (macOS `.app`): the build fails when a check fails.
 
 ```bash
-uv run pytauri-next build --smoke tests/drive.py
+uv run pywui build --smoke tests/drive.py
 ```
 
 **From pytest**, on any OS, with the `e2e_run` fixture:
@@ -78,6 +78,6 @@ def test_bundled_app(e2e_run):
 ```
 
 ```bash
-PYTAURI_E2E_APP=path/to/the/app/executable PYTAURI_E2E_DRIVER=tests/drive.py \
-  uv run pytauri-next test
+PYWUI_E2E_APP=path/to/the/app/executable PYWUI_E2E_DRIVER=tests/drive.py \
+  uv run pywui test
 ```

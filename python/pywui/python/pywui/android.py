@@ -1,10 +1,10 @@
-"""Android features written in Kotlin, called from Python: see [pytauri_wheel.mobile][].
+"""Android features written in Kotlin, called from Python: see [pywui.mobile][].
 
-An `AndroidPlugin` is a [MobilePlugin][pytauri_wheel.mobile.MobilePlugin], which also works on
+An `AndroidPlugin` is a [MobilePlugin][pywui.mobile.MobilePlugin], which also works on
 iOS, with the permissions of Android.
 """
 
-from pytauri_wheel.mobile import IS_ANDROID, MobilePlugin, MobilePluginError
+from pywui.mobile import IS_ANDROID, MobilePlugin, MobilePluginError
 
 __all__ = ["IS_ANDROID", "AndroidPlugin", "AndroidPluginError"]
 

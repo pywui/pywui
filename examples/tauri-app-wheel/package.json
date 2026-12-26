@@ -12,7 +12,7 @@
     "@tauri-apps/api": "catalog:",
     "@tauri-apps/plugin-opener": "catalog:",
     "@tauri-apps/plugin-dialog": "catalog:",
-    "tauri-plugin-pytauri-next-api": "workspace:*"
+    "pywui": "workspace:*"
   },
   "devDependencies": {
     "vite": "^6.4.4",

@@ -1,8 +1,8 @@
 //! The native side of every Android app made without Rust: CPython embedded in the Tauri
-//! app, Python owns the Tauri event loop, `pytauri_wheel.ext_mod` linked in.
+//! app, Python owns the Tauri event loop, `pywui.ext_mod` linked in.
 //!
-//! The same library is in all the apps: what differs is in `pytauri.json`, at the top of
-//! the Python root. Its Java classes are in the package `pytauri.host`, whatever the
+//! The same library is in all the apps: what differs is in `pywui.json`, at the top of
+//! the Python root. Its Java classes are in the package `pywui.host`, whatever the
 //! application id is.
 
 mod native;
@@ -16,21 +16,21 @@ use std::{
 };
 
 use pyo3::wrap_pymodule;
-use pytauri::standalone::{PythonInterpreterBuilder, PythonInterpreterEnv, PythonScript};
+use pywui::standalone::{PythonInterpreterBuilder, PythonInterpreterEnv, PythonScript};
 
-/// `pytauri.json`, written by `pytauri-next android`.
+/// `pywui.json`, written by `pywui android`.
 #[derive(serde::Deserialize)]
 pub(crate) struct AppConfig {
-    /// `module:function` of the app (`[tool.pytauri-next] app`).
+    /// `module:function` of the app (`[tool.pywui] app`).
     main: String,
-    /// A debug build: `pytauri-next android dev` may replace the app's code.
+    /// A debug build: `pywui android dev` may replace the app's code.
     debug: bool,
     /// The Kotlin plugins of the app: name -> class.
     plugins: HashMap<String, String>,
 }
 
 fn read_config(root: &Path) -> Result<AppConfig, Box<dyn std::error::Error>> {
-    Ok(serde_json::from_slice(&fs::read(root.join("pytauri.json"))?)?)
+    Ok(serde_json::from_slice(&fs::read(root.join("pywui.json"))?)?)
 }
 
 const INFO: i32 = 4;
@@ -42,18 +42,18 @@ fn log(prio: i32, msg: &str) {
     }
     let text = format!("{}\0", msg.replace('\0', " "));
     // SAFETY: both strings are NUL-terminated and outlive the call
-    unsafe { __android_log_write(prio, b"pytauri\0".as_ptr(), text.as_ptr()) };
+    unsafe { __android_log_write(prio, b"pywui\0".as_ptr(), text.as_ptr()) };
 }
 
-/// The extension module of `pytauri_wheel`, with the native plugins of the app.
+/// The extension module of `pywui`, with the native plugins of the app.
 #[pyo3::pymodule(gil_used = false)]
-#[pyo3(name = "android_ext_mod")] // not `ext_mod`: that symbol is in `pytauri_wheel_lib`
+#[pyo3(name = "android_ext_mod")] // not `ext_mod`: that symbol is in `pywui_wheel_lib`
 pub mod ext_mod {
     use pyo3::prelude::*;
 
     #[pymodule_init]
     fn init(module: &Bound<'_, PyModule>) -> PyResult<()> {
-        pytauri::pymodule_export(module, pytauri_wheel_lib::context_factory, |_, _| {
+        pywui::pymodule_export(module, pywui_wheel_lib::context_factory, |_, _| {
             Ok(crate::native::register(tauri::Builder::default()))
         })?;
         module.add_function(wrap_pyfunction!(crate::native::android_call, module)?)?;
@@ -78,7 +78,7 @@ fn app_files_dir() -> io::Result<PathBuf> {
 pub(crate) enum Mode {
     /// The app and its window.
     App,
-    /// `pytauri_wheel.background`: the services and the periodic tasks, without a window.
+    /// `pywui.background`: the services and the periodic tasks, without a window.
     Background,
 }
 
@@ -133,7 +133,7 @@ fn try_start(mode: Mode) -> Result<i32, String> {
     if python_root::ensure(&root).map_err(|e| format!("extracting the Python root failed: {e}"))? {
         log(INFO, &format!("Python root extracted in {:?}", start.elapsed()));
     }
-    let config = read_config(&root).map_err(|e| format!("reading pytauri.json failed: {e}"))?;
+    let config = read_config(&root).map_err(|e| format!("reading pywui.json failed: {e}"))?;
     let code = main_code(&files, &config, mode);
     native::set_plugins(config.plugins);
 

@@ -231,7 +231,7 @@ impl Invoke {
                 InvokeBody::Json(_) => {
                     resolver.reject(
                         "Please use `ArrayBuffer` or `Uint8Array` for `InvokeBody::Raw`. \
-                        If you are using `pyInvoke`, please report this as bug to pytauri developers.",
+                        If you are using `pyInvoke`, please report this as bug to pywui developers.",
                     );
                     return Ok(None);
                 }
@@ -287,7 +287,7 @@ impl Invoke {
                 .filter(|(key, _)| **key != Self::PYFUNC_HEADER_KEY)
                 .map(|(key, value)| (key.as_ref(), value.as_bytes()))
                 .collect();
-            // TODO: Unify and export this type in [crate::ext_mod::ipc], see Python [pytauri.ipc.Headers] type.
+            // TODO: Unify and export this type in [crate::ext_mod::ipc], see Python [pywui.ipc.Headers] type.
             let py_headers = PyList::new(py, headers)?;
             arguments.set_item(headers_key, py_headers)?;
         }

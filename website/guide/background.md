@@ -72,7 +72,7 @@ async def export(body: Report) -> None:
 
 Rule of thumb: if the call can be written with `await`, use 1; otherwise 2 or 3.
 
-::: tip `pytauri-next dev` points at it
+::: tip `pywui dev` points at it
 In `dev`, when the event loop stays blocked for more than 0.25 s, the terminal shows
 the line that blocks it:
 
@@ -89,7 +89,7 @@ waits. Blocking code in an `async def`? Make it a `def` command, or
   `channel.send_model(Progress(percent=...))` as the work advances.
 - **Heavy Python computation**: a thread keeps the app responsive but runs one thread
   of Python at a time (the GIL); libraries such as NumPy or Pillow release it while they
-  compute. The free-threaded build of `pytauri-next-wheel` (Python 3.14t) runs threads
+  compute. The free-threaded build of `pywui` (Python 3.14t) runs threads
   in parallel.
 - **The app closes while a command runs**: the command is cancelled (see below).
 
@@ -100,7 +100,7 @@ function given to `run()`. It starts with the app and is cancelled when it close
 
 ```python
 from anyio import sleep
-from pytauri_wheel import AppHandle, Emitter, run
+from pywui import AppHandle, Emitter, run
 
 
 async def ticker(app: AppHandle) -> None:
@@ -128,7 +128,7 @@ exited after the background tasks have stopped: its cleanup can `await`.
 from contextlib import asynccontextmanager
 
 import httpx
-from pytauri_wheel import AppHandle, Manager, run
+from pywui import AppHandle, Manager, run
 
 
 @asynccontextmanager
@@ -152,7 +152,7 @@ tray and menus are created in `setup`, not in `lifespan`.
 ## A FastAPI server
 
 ::: tip Start with it
-`pytauri-next new my-app --fastapi` creates `server.py`: FastAPI on `127.0.0.1` with
+`pywui new my-app --fastapi` creates `server.py`: FastAPI on `127.0.0.1` with
 a free port and a token per run (other programs and web pages cannot call it), and
 an `api` command that gives the frontend its URL and token.
 :::
@@ -164,7 +164,7 @@ so its routes and the commands can share objects without locks.
 import uvicorn
 from anyio import CancelScope, get_cancelled_exc_class
 from fastapi import FastAPI
-from pytauri_wheel import AppHandle, run
+from pywui import AppHandle, run
 
 api = FastAPI()
 
@@ -238,7 +238,7 @@ back. `relaunch()` from the frontend has no such limit.
 When the process is killed (`kill -9`, the task manager), every thread stops with it and
 nothing runs. Child processes (`subprocess`, `multiprocessing`) and threads you start
 yourself are yours to stop: in a `finally`, or in `lifespan`. Hot reload
-(`pytauri-next dev`) does not restart background tasks or `lifespan`: use `dev --cold`
+(`pywui dev`) does not restart background tasks or `lifespan`: use `dev --cold`
 while you work on them.
 
 ## When something fails

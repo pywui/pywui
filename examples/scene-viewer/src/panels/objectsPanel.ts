@@ -1,5 +1,5 @@
 // The library of what can be put in and around the building.
-import { open } from "pytauri-next/dialog";
+import { open } from "pywui/dialog";
 import { FILE, GROUPS, nameOf, pictureOf } from "../scene/library";
 import type { BrushTool, Stroke } from "../tools/brushTool";
 import { byId, h } from "../ui/dom";

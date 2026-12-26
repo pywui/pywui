@@ -28,7 +28,7 @@ impl From<PluginError> for PyErr {
                 PyRuntimeError::new_err(e.to_string())
             }
             non_exhaustive => PyRuntimeError::new_err(format!(
-                "Unimplemented plugin error, please report this to the pytauri developers: {non_exhaustive}"
+                "Unimplemented plugin error, please report this to the pywui developers: {non_exhaustive}"
             )),
         }
     }

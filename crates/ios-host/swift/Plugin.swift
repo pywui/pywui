@@ -1,4 +1,4 @@
-import PytauriHost
+import PywuiHost
 import UIKit
 
 /// An error for Python: `MobilePluginError`.
@@ -46,7 +46,7 @@ final class Call: @unchecked Sendable {
   /// Send an event to Python: `on_event`, or `async for` over `stream()`. From any thread.
   func send(_ event: Any?) {
     guard id != 0, !lock.withLock({ closed }) else { return }
-    pytauri_event(id, encode(event))
+    pywui_event(id, encode(event))
   }
 
   /// What to do when Python no longer listens to the events: stop a sensor...

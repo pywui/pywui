@@ -4,7 +4,7 @@ import tarfile
 from pathlib import Path
 
 import pytest
-from pytauri_next_cli import bundle, signer
+from pywui_cli import bundle, signer
 
 
 def test_scrypt_params_match_libsodium() -> None:

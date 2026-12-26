@@ -2,7 +2,7 @@ import AVFoundation
 import UIKit
 import UniformTypeIdentifiers
 
-/// `pytauri_wheel.camera`
+/// `pywui.camera`
 final class CameraPlugin: Plugin, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
   private var answer: CheckedContinuation<[UIImagePickerController.InfoKey: Any]?, Never>?
 

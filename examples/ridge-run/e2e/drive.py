@@ -2,7 +2,7 @@
 
 The autopilot drives a full lap (faster than real time); the lap must be saved by
 Python. Pictures of the run are written to `dir` when given. Records go to a temporary
-file, not the player's. Bundled app: `pytauri-next build --smoke e2e/drive.py` (macOS).
+file, not the player's. Bundled app: `pywui build --smoke e2e/drive.py` (macOS).
 """
 
 import base64
@@ -19,8 +19,8 @@ from typing import Any
 package = sys.argv[1] if len(sys.argv) > 1 else "ridge_run"
 app_module: Any = importlib.import_module(package)
 
-from pytauri import Listener, Manager  # noqa: E402
-from pytauri_wheel import lib as wheel_lib  # noqa: E402
+from pywui import Listener, Manager  # noqa: E402
+from pywui import lib as wheel_lib  # noqa: E402
 
 db = importlib.import_module(f"{package}.db")
 RECORDS = Path(tempfile.mkdtemp()) / "records.sqlite"

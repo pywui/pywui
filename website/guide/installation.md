@@ -1,7 +1,7 @@
 # Installation
 
 You need **Python**, **Node.js** (for the frontend) and **uv** (recommended). With
-`pytauri-next-wheel` you do **not** need Rust.
+`pywui` you do **not** need Rust.
 
 ## Python
 
@@ -10,7 +10,7 @@ install it for you.
 
 ## uv
 
-[uv](https://docs.astral.sh/uv/) manages the virtual environment, and `pytauri-next build`
+[uv](https://docs.astral.sh/uv/) manages the virtual environment, and `pywui build`
 uses it to fetch the relocatable Python embedded in your app.
 
 :::tabs
@@ -26,13 +26,13 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 ```
 :::
 
-`pip` works too: replace `uv sync` with `pip install -e . pytauri-next-cli` and drop the
+`pip` works too: replace `uv sync` with `pip install -e . pywui-cli` and drop the
 `uv run` prefix.
 
 ## Node.js
 
 The frontend is a [Vite](https://vite.dev) project: install [Node.js](https://nodejs.org)
-LTS, which ships `npm`. `pnpm`, `yarn` and `bun` work as well: `pytauri-next new` asks
+LTS, which ships `npm`. `pnpm`, `yarn` and `bun` work as well: `pywui new` asks
 which one to use and writes the matching commands in `app.toml`.
 
 ## System webview
@@ -60,7 +60,7 @@ On Fedora: `sudo dnf install webkit2gtk4.1 gtk3 libappindicator-gtk3`; on Arch:
 
 ## Supported platforms
 
-`pytauri-next-wheel` ships precompiled **abi3** wheels (one per platform, for every
+`pywui` ships precompiled **abi3** wheels (one per platform, for every
 Python >= 3.10):
 
 | OS | Architectures |
@@ -76,7 +76,7 @@ Android 7 and later is experimental, and needs more tools: see [Install the Andr
 
 ## To build installers
 
-`pytauri-next build` makes the installers of the OS it runs on:
+`pywui build` makes the installers of the OS it runs on:
 
 - **macOS**: nothing more (`hdiutil`, `codesign` and `sips` come with macOS).
 - **Linux**: nothing more; `appimagetool` is downloaded on first use.

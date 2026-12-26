@@ -2,10 +2,16 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_{{SERVICE_TYPE}}" />
     <application>
         <service
-            android:name="pytauri.background.PythonService"
+            android:name="pywui.background.PythonService"
             android:process=":python"
             android:exported="false"
             android:foregroundServiceType="{{service_type}}" />
+        <service
+            android:name="pywui.background.PythonJob"
+            android:process=":python"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- tasks planned before the update of an app to Pywui 0.10: see Legacy.kt -->
         <service
             android:name="pytauri.background.PythonJob"
             android:process=":python"

@@ -4,7 +4,7 @@ What a frontend ↔ Python call costs: latency, payload throughput (JSON vs raw 
 and channel streaming.
 
 ```bash
-uv run --isolated --no-project --with pytauri-next-wheel python -u benchmarks/ipc/bench.py [--json out.json]
+uv run --isolated --no-project --with pywui python -u benchmarks/ipc/bench.py [--json out.json]
 ```
 
 A window opens, runs the measures (`frontend/index.html`, no bundler), prints the table
@@ -12,7 +12,7 @@ and closes. Keep the window visible: macOS slows down hidden web views.
 
 ## Results
 
-macOS 26, Apple M-series, Python 3.12, pytauri-next-wheel 0.9.8:
+macOS 26, Apple M-series, Python 3.12, pywui 0.9.8:
 
 | Measure | Result |
 |---|---|
@@ -29,7 +29,7 @@ macOS 26, Apple M-series, Python 3.12, pytauri-next-wheel 0.9.8:
 Where the time of a Python call goes (`ping`, median 160–220 µs on the Python side):
 about 45 µs to hand the call from the IPC thread to the event loop (anyio portal, same
 as `asyncio.run_coroutine_threadsafe`), about 110 µs in Tauri sending the response back
-to the web view (`InvokeResolver.resolve`, GIL released), a few µs in pytauri itself.
+to the web view (`InvokeResolver.resolve`, GIL released), a few µs in pywui itself.
 
 ## Takeaways
 

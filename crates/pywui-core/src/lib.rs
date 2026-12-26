@@ -12,12 +12,12 @@ pub mod utils;
 
 use pyo3::prelude::*;
 
-pub use plugins::pytauri_plugins;
+pub use plugins::pywui_plugins;
 
 /// See also: [tauri]
 ///
 /// You can access this module in Python via `pytuari.EXT_MOD.pytuari`.
-#[pymodule(submodule, gil_used = false, name = "pytauri")]
+#[pymodule(submodule, gil_used = false, name = "pywui")]
 pub mod ext_mod {
     use super::*;
 

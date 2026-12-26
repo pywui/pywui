@@ -1,4 +1,4 @@
-"""`app.toml` (pytauri_wheel.lib) and the Store plugin (pytauri_utils.store)."""
+"""`app.toml` (pywui.lib) and the Store plugin (pywui_utils.store)."""
 
 import json
 import logging
@@ -7,12 +7,12 @@ from pathlib import Path
 
 import anyio
 import pytest
-from pytauri import Commands
-from pytauri.ipc import InvokeException
-from pytauri_utils.keyring import Keyring, Secret, SecretKey
-from pytauri_utils.log import Log, LogLine, Tail, app_log_dir
-from pytauri_utils.store import Store
-from pytauri_wheel import lib
+from pywui import lib
+from pywui_core import Commands
+from pywui_core.ipc import InvokeException
+from pywui_utils.keyring import Keyring, Secret, SecretKey
+from pywui_utils.log import Log, LogLine, Tail, app_log_dir
+from pywui_utils.store import Store
 
 
 def _project(tmp_path: Path, app_toml: str) -> Path:
@@ -128,15 +128,15 @@ def test_log_and_keyring_plugins(tmp_path: Path) -> None:
     assert {"log:write", "log:tail", "keyring:get", "keyring:set"} <= set(commands)
 
     log = Log(dir=logs, level="DEBUG")  # the handler is replaced, not added twice
-    logging.getLogger("pytauri-next-test").debug("from python")
+    logging.getLogger("pywui-test").debug("from python")
     anyio.run(log.write, LogLine(message="from the frontend", level="WARNING"))
     lines = anyio.run(log.tail, Tail(lines=10))
-    assert any(line.endswith("DEBUG pytauri-next-test: from python") for line in lines)
+    assert any(line.endswith("DEBUG pywui-test: from python") for line in lines)
     assert any(line.endswith("WARNING frontend: from the frontend") for line in lines)
     assert app_log_dir("com.x").name in {"com.x", "logs"}
 
-    keyring = Keyring(app_config={"identifier": "com.pytauri-next.test"})
-    assert keyring.service == "com.pytauri-next.test"
+    keyring = Keyring(app_config={"identifier": "com.pywui.test"})
+    assert keyring.service == "com.pywui.test"
     with pytest.raises(ValueError, match="identifier"):
         Keyring()
     if sys.platform == "darwin":  # the real OS keychain
@@ -169,10 +169,10 @@ def test_devtools_only_in_dev(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
         '[[app.windows]]\ntitle = "b"\ndevtools = true\n',
     )
     app_config = lib.load_app_config(src) or {}
-    monkeypatch.delenv("PYTAURI_NEXT_DEV", raising=False)
+    monkeypatch.delenv("PYWUI_DEV", raising=False)
     windows = lib._tauri_config(src, app_config)["app"]["windows"]  # pyright: ignore[reportPrivateUsage]
     assert [w["devtools"] for w in windows] == [False, True]  # an explicit value wins
-    monkeypatch.setenv("PYTAURI_NEXT_DEV", "1")
+    monkeypatch.setenv("PYWUI_DEV", "1")
     windows = lib._tauri_config(src, app_config)["app"]["windows"]  # pyright: ignore[reportPrivateUsage]
     assert [w["devtools"] for w in windows] == [True, True]
 
@@ -203,7 +203,7 @@ def test_single_instance_first(tmp_path: Path) -> None:
     ],
 )
 def test_frontend_paths_stay_inside(path: str, leaves: bool) -> None:
-    from pytauri_utils._paths import leaves_directory  # noqa: PLC0415
+    from pywui_utils._paths import leaves_directory  # noqa: PLC0415
 
     assert leaves_directory(path) is leaves
 
@@ -240,7 +240,7 @@ def test_windows_without_python(tmp_path: Path) -> None:
     )
     (src / "capabilities").mkdir(exist_ok=True)
     (src / "capabilities" / "default.toml").write_text(
-        'identifier = "default"\nwindows = ["main"]\npermissions = ["pytauri-next:default"]\n',
+        'identifier = "default"\nwindows = ["main"]\npermissions = ["pywui:default"]\n',
         "utf-8",
     )
     config = lib.load_app_config(src) or {}

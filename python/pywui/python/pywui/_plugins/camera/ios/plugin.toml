@@ -1,4 +1,4 @@
-name = "pytauri-camera"
+name = "pywui-camera"
 class = "CameraPlugin"
 enabled-by = "camera"
 

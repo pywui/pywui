@@ -26,7 +26,11 @@ def set_exchange_rate(body: RateIn) -> dict[str, Any]:
     try:
         with db.session() as s:
             row = cur.set_rate(s, body.currency, body.day, body.rate)
-            return {"currency": row.currency, "day": row.day, "rate": row.rate_micro / cur.MICRO}
+            return {
+                "currency": row.currency,
+                "day": row.day,
+                "rate": row.rate_micro / cur.MICRO,
+            }
     except LedgerError as e:
         raise fail(e) from e
 

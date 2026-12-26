@@ -3,7 +3,7 @@
 import asyncio
 
 from pydantic import BaseModel
-from pytauri_wheel import (
+from pywui import (
     AppHandle,
     Commands,
     background,

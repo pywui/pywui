@@ -1,7 +1,7 @@
 """The Python side of an Android app: CPython, the packages, and the archive in the APK.
 
 Packages are resolved by uv for Android (`sys_platform == "android"`), as wheels: from
-PyPI, the `index-urls` of `[tool.pytauri-next.android]`, and a local cache. A package
+PyPI, the `index-urls` of `[tool.pywui.android]`, and a local cache. A package
 without an Android wheel is built from its source, once: pure Python on this computer,
 Rust with maturin, C with cibuildwheel.
 """
@@ -25,7 +25,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from pytauri_next_cli._ios_python import Slice
+    from pywui_cli._ios_python import Slice
+
+from pywui_cli import legacy
 
 if sys.version_info >= (3, 11):
     import tomllib
@@ -38,7 +40,7 @@ CPYTHON = "3.14.9"
 API = 24
 """Android 7: the oldest version CPython 3.14 supports."""
 CACHE = Path(
-    os.environ.get("PYTAURI_ANDROID_CACHE", Path.home() / ".cache" / "pytauri-android")
+    os.environ.get("PYWUI_ANDROID_CACHE", Path.home() / ".cache" / "pywui-android")
 )
 """Downloads, wheels built from source, and the Rust build of the hosts."""
 MATURIN = "maturin>=1.9,<2"
@@ -60,9 +62,9 @@ class Abi:
 
     system = "Android"
     side = "android"
-    """The directory of a plugin, the table in `[tool.pytauri-next]`."""
+    """The directory of a plugin, the table in `[tool.pywui]`."""
     needs = "0.9.19"
-    """The first `pytauri-next-wheel` with what this CLI wants."""
+    """The first `pywui` with what this CLI wants."""
 
     @property
     def env(self) -> dict[str, str]:
@@ -101,7 +103,7 @@ ABIS = {
 
 @dataclass(frozen=True)
 class Settings:
-    """`[tool.pytauri-next.android]` in `pyproject.toml`."""
+    """`[tool.pywui.android]` in `pyproject.toml`."""
 
     index_urls: list[str] = field(default_factory=list)
     """More package indexes with Android wheels, e.g. `https://pypi.flet.dev`."""
@@ -133,16 +135,16 @@ _SETTINGS = {
 
 
 def settings(root: Path) -> Settings:
-    """Read `[tool.pytauri-next.android]` of the project."""
+    """Read `[tool.pywui.android]` of the project."""
     data: dict[str, Any] = tomllib.loads((root / "pyproject.toml").read_text("utf-8"))
-    table = data.get("tool", {}).get("pytauri-next", {}).get("android", {})
+    table = (legacy.tool_table(data) or {}).get("android", {})
     unknown = sorted(set(table) - _SETTINGS)
     if unknown:
-        raise AndroidError(f"[tool.pytauri-next.android]: unknown settings {unknown}")
+        raise AndroidError(f"[tool.pywui.android]: unknown settings {unknown}")
     orientation = table.get("orientation", "auto")
     if orientation not in ORIENTATIONS:
         raise AndroidError(
-            f"[tool.pytauri-next.android]: `orientation` is one of {', '.join(ORIENTATIONS)}, "
+            f"[tool.pywui.android]: `orientation` is one of {', '.join(ORIENTATIONS)}, "
             f"not {orientation!r}"
         )
     return Settings(
@@ -242,11 +244,9 @@ SRC_WHEELS = "target/android-wheels"
 
 
 def src_wheel(src: Path, abi: Abi | Slice) -> Path:
-    """The wheel for phones of `pytauri-next-wheel` built in the checkout `src`."""
+    """The wheel for phones of `pywui` built in the checkout `src`."""
     found = sorted(
-        (src / SRC_WHEELS.replace("android", abi.side)).glob(
-            f"pytauri_next_wheel-*{abi.tag}.whl"
-        ),
+        (src / SRC_WHEELS.replace("android", abi.side)).glob(f"pywui-*{abi.tag}.whl"),
         key=lambda p: p.stat().st_mtime,
     )
     if not found:
@@ -287,7 +287,7 @@ def download_sdist(name: str, version: str, into: Path) -> Path:
 _NO_WHEEL = """\
 {name} is not on PyPI for Android ({abi}). Take it from an index that has it, in pyproject.toml:
 
-    [tool.pytauri-next.android]
+    [tool.pywui.android]
     index-urls = ["https://pypi.flet.dev"]
 
 or install Rust (https://rustup.rs) and the Android NDK, to build it here"""
@@ -299,7 +299,7 @@ def build_wheel(
     """Build a package from its source, for Android; returns the wheel, in the cache."""
     out = out or CACHE / "wheels"
     out.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="pytauri-android-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="pywui-android-") as tmp:
         src = download_sdist(name, version, Path(tmp))
         pyproject = src / "pyproject.toml"
         text = pyproject.read_text("utf-8") if pyproject.is_file() else ""
@@ -394,7 +394,7 @@ def install(
             raise AndroidError(
                 f"could not install the dependencies for {abi.system} (see above). Wheels "
                 "of many packages are on https://pypi.flet.dev: add it to `index-urls` in "
-                f"[tool.pytauri-next.{abi.side}]"
+                f"[tool.pywui.{abi.side}]"
             )
         if pins is None:  # the versions wanted, whatever their wheels
             pins = _resolve(requirements, python, platform, uv_env, abi.system)
@@ -403,9 +403,9 @@ def install(
         tried.add(name)
         if name not in pins:
             continue
-        if name == "pytauri-next-wheel":
+        if name == "pywui":
             raise AndroidError(
-                f"no {abi.system} version of pytauri-next-wheel fits the dependencies of "
+                f"no {abi.system} version of pywui fits the dependencies of "
                 f"the app: it needs {abi.needs} or later"
             )
         print(f"[{abi.side}] {name} {pins[name]} has no wheel for {abi.name}")
@@ -529,17 +529,17 @@ RUNTIME = "runtime"
 
 
 def _move_runtime(site: Path, lib: Path, runtime: Path) -> None:
-    """What the Android wheel of `pytauri-next-wheel` has more than the others.
+    """What the Android wheel of `pywui` has more than the others.
 
-    `libpytauri_host.so`, the native side of the app, and its Android libraries.
+    `libpywui_host.so`, the native side of the app, and its Android libraries.
     """
-    source = site / "pytauri_wheel" / "_android"
+    source = site / "pywui" / "_android"
     if not (source / "maven").is_dir():
         raise AndroidError(
-            "the app needs pytauri-next-wheel 0.9.19 or later: change it in "
+            "the app needs pywui 0.9.19 or later: change it in "
             "`dependencies` of pyproject.toml, then run `uv sync`"
         )
-    shutil.move(source / "libpytauri_host.so", lib / "libpytauri_host.so")
+    shutil.move(source / "libpywui_host.so", lib / "libpywui_host.so")
     shutil.rmtree(runtime, ignore_errors=True)
     shutil.move(source, runtime)
 
@@ -579,7 +579,7 @@ def build_root(
     config: Settings,
     release: bool,
     wheels: list[Path],
-    pytauri_src: Path | None = None,
+    pywui_src: Path | None = None,
 ) -> Path:
     """The Python root of the APK for `abi`: stdlib, packages, app, all compiled.
 
@@ -591,7 +591,7 @@ def build_root(
     lib = out / "lib"
     site = lib / f"python{PYTHON}" / "site-packages"
     # by its path: another one of the same version may be in a cache
-    ours = [] if pytauri_src is None else [str(src_wheel(pytauri_src, abi))]
+    ours = [] if pywui_src is None else [str(src_wheel(pywui_src, abi))]
     install(
         [*requirements, *ours],
         site,
@@ -600,8 +600,8 @@ def build_root(
         wheels=wheels,
         index_urls=config.index_urls,
     )
-    if pytauri_src is not None:
-        copy_pytauri(pytauri_src, site)
+    if pywui_src is not None:
+        copy_pywui(pywui_src, site)
     _move_shared_libs(site, lib)
     _move_runtime(site, lib, out.parent / RUNTIME)
     prune(site, config.exclude)
@@ -611,11 +611,11 @@ def build_root(
     return out
 
 
-def copy_pytauri(src: Path, site: Path) -> None:
-    """Replace `pytauri-next` by the one of the checkout `src`."""
-    for package in ("pytauri", "pytauri_plugins", "pytauri_utils"):
+def copy_pywui(src: Path, site: Path) -> None:
+    """Replace `pywui` by the one of the checkout `src`."""
+    for package in ("pywui", "pywui_plugins", "pywui_utils"):
         shutil.rmtree(site / package, ignore_errors=True)
-        shutil.copytree(src / "python" / "pytauri" / "src" / package, site / package)
+        shutil.copytree(src / "python" / "pywui" / "src" / package, site / package)
 
 
 def dependencies(root: Path) -> list[str]:
@@ -633,7 +633,7 @@ def new_packages(  # noqa: C901
     env: dict[str, str],
     index_urls: list[str],
     wheels: list[Path],
-    pytauri_src: Path | None,
+    pywui_src: Path | None,
 ) -> list[str] | None:
     """Install in `out` the packages of `requirements` that `installed` does not have.
 
@@ -642,7 +642,7 @@ def new_packages(  # noqa: C901
     """
     if out.exists():
         shutil.rmtree(out)
-    ours = [] if pytauri_src is None else [str(src_wheel(pytauri_src, abi))]
+    ours = [] if pywui_src is None else [str(src_wheel(pywui_src, abi))]
     install(
         [*requirements, *ours],
         out,

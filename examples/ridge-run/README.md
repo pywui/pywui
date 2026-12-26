@@ -1,10 +1,10 @@
-<p align="center"><img src="https://pytauri-next.vercel.app/assets/logo.svg" width="96" alt="PyTauri Next logo"></p>
+<p align="center"><img src="https://pywui.dev/assets/logo.svg" width="96" alt="Pywui logo"></p>
 
 # Ridge Run
 
-📖 Documentation: <https://pytauri-next.vercel.app/guide/3d-webgpu>
+📖 Documentation: <https://pywui.dev/guide/3d-webgpu>
 
-A [pytauri-next](https://github.com/tsiresymila1/pytauri) example: a mountain time trial
+A [pywui](https://github.com/pywui/pywui) example: a mountain time trial
 rendered with **WebGPU**, where **Python** builds the roads and keeps the records.
 
 - **A million roads**: each number gives its own closed road, mountain, forest and town, made
@@ -37,7 +37,7 @@ rendered with **WebGPU**, where **Python** builds the roads and keeps the record
 ```bash
 npm install
 uv sync
-uv run pytauri-next dev
+uv run pywui dev
 ```
 
 ## On Android
@@ -55,11 +55,11 @@ brightness can be changed during a race, in the pause. *Rival* shows a transluce
 drives your best lap again.
 
 ```bash
-uv run pytauri-next android run                # emulator or phone (arm64)
-uv run pytauri-next android dev                # the same, with hot reload
+uv run pywui android run                # emulator or phone (arm64)
+uv run pywui android dev                # the same, with hot reload
 ```
 
-`src-android/` is the Android project made by `pytauri-next android init`. Where the
+`src-android/` is the Android project made by `pywui android init`. Where the
 WebView has no WebGPU (the emulator), three.js draws with WebGL2.
 
 If it crawls in the emulator, it is probably drawing in software (SwiftShader), the default
@@ -141,7 +141,7 @@ tools/car/
 ├── outlines.py    # doors, windows, lamps... drawn flat
 ├── panels.py      # where they are on this car
 ├── body.py        # cuts the skin along them: gaps, folds, recesses
-├── livery.py      # the PyTauri logo on the bonnet, the doors and the boot
+├── livery.py      # the Pywui logo on the bonnet, the doors and the boot
 ├── wheel.py, fittings.py, mirrors.py
 ├── interior.py, dashboard.py, steering.py
 ├── hands.py       # a real hand (models/, MIT), closed on the steering wheel
@@ -159,8 +159,8 @@ To change its look, start with the numbers of `SECTIONS` in `shape.py` and the o
 ## Test
 
 ```bash
-uv run pytauri-next test                         # 25 roads checked, records
+uv run pywui test                         # 25 roads checked, records
 npm run build -- --outDir src-python/ridge_run/frontend --emptyOutDir
 uv run python e2e/drive.py ridge_run             # the real app: a lap by the autopilot
-uv run pytauri-next build --smoke e2e/drive.py   # the same on the bundled app (macOS)
+uv run pywui build --smoke e2e/drive.py   # the same on the bundled app (macOS)
 ```

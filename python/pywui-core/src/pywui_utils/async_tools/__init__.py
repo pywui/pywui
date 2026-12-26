@@ -1,4 +1,4 @@
-"""This module provides a set of asynchronous utilities for pytauri."""
+"""This module provides a set of asynchronous utilities for pywui."""
 
 from collections.abc import Awaitable, Coroutine
 from contextlib import ExitStack
@@ -20,7 +20,7 @@ _T = TypeVar("_T", infer_variance=True)
 
 
 class AsyncTools:
-    """A utility class for asynchronous tasks in pytauri.
+    """A utility class for asynchronous tasks in pywui.
 
     # Example:
 
@@ -117,7 +117,7 @@ class AsyncTools:
 
         ```python
         from anyio import create_memory_object_stream
-        from pytauri import AppHandle, Event, Listener
+        from pywui_core import AppHandle, Event, Listener
 
 
         async def command_handler(

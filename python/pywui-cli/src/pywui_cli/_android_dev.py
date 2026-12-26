@@ -1,9 +1,9 @@
-"""On-device side of `pytauri-next android dev`. Not a public API.
+"""On-device side of `pywui android dev`. Not a public API.
 
 `android dev` copies this file to `files/dev/main.py` in the app's private storage, next to:
 
 - `env.json`: the environment of `_runner` (entry point, dev server URL)
-- `pytauri_next_cli/`: `_runner`, the same hot reload as `pytauri-next dev`
+- `pywui_cli/`: `_runner`, the same hot reload as `pywui dev`
 - the app's package: imported from here instead of the one in the APK
 - `changes`: one JSON array of changed files per line, appended by the CLI after it has
   copied them. A file, not a socket: only `adb run-as` can write there.
@@ -83,7 +83,7 @@ def main() -> int:
     changes = root / "changes"
     changes.touch()
     sys.stdin = Changes(changes)  # type: ignore[assignment] # pyright: ignore[reportAttributeAccessIssue]
-    from pytauri_next_cli import _runner  # noqa: PLC0415
+    from pywui_cli import _runner  # noqa: PLC0415
 
     return _runner.main()
 

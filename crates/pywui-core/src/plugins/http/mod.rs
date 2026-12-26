@@ -6,7 +6,7 @@ use std::{
 use pyo3::{exceptions::PyRuntimeError, prelude::*};
 use tauri_plugin_http::{self as plugin};
 
-use crate::{ext_mod::plugin::Plugin, pytauri_plugins, tauri_runtime::Runtime, utils::TauriError};
+use crate::{ext_mod::plugin::Plugin, pywui_plugins, tauri_runtime::Runtime, utils::TauriError};
 
 #[derive(Debug)]
 struct PluginError(plugin::Error);
@@ -25,7 +25,7 @@ impl From<PluginError> for PyErr {
             plugin::Error::Io(e) => e.into(),
             plugin::Error::Tauri(e) => TauriError::from(e).into(),
             plugin::Error::Utf8(e) => e.into(),
-            plugin::Error::FsError(e) => pytauri_plugins::fs::PluginError::from(e).into(),
+            plugin::Error::FsError(e) => pywui_plugins::fs::PluginError::from(e).into(),
             e @ (plugin::Error::Json(_)
             | plugin::Error::Network(_)
             | plugin::Error::Http(_)

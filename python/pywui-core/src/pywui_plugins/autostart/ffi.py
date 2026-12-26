@@ -10,20 +10,20 @@ from enum import Enum, auto
 from types import ModuleType
 from typing import TYPE_CHECKING, Optional, final
 
-from pytauri.plugin import Plugin
+from pywui_core.plugin import Plugin
 
-from pytauri_plugins import (
+from pywui_plugins import (
     PLUGIN_AUTOSTART,
-    _pytauri_plugins_mod,  # pyright: ignore[reportPrivateUsage]
+    _pywui_plugins_mod,  # pyright: ignore[reportPrivateUsage]
 )
 
 __all__ = ["MacosLauncher", "init"]
 
 if PLUGIN_AUTOSTART:
-    _autostart_mod: ModuleType = _pytauri_plugins_mod.autostart
+    _autostart_mod: ModuleType = _pywui_plugins_mod.autostart
 else:
     raise ImportError(
-        "Enable the `plugin-autostart` feature for `pytauri` crate to use this plugin."
+        "Enable the `plugin-autostart` feature for `pywui` crate to use this plugin."
     )
 
 

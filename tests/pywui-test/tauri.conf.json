@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "pytauri-test",
+  "productName": "pywui-test",
   "version": "0.1.0",
-  "identifier": "com.pytauri-test.app",
+  "identifier": "com.pywui-test.app",
   "app": {
     "withGlobalTauri": true,
     "windows": [

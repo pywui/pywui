@@ -1,11 +1,11 @@
 """What a phone does, written in Kotlin (Android) or Swift (iOS), called from Python.
 
 A Python package with a directory `android/` and a directory `ios/`, or one of them, each with
-a `plugin.toml` and its sources, is a plugin (`pytauri-next plugin new NAME --mobile` creates
-one): `pytauri-next android build` and `pytauri-next ios build` compile it into the app.
+a `plugin.toml` and its sources, is a plugin (`pywui plugin new NAME --mobile` creates
+one): `pywui android build` and `pywui ios build` compile it into the app.
 
 ```python
-from pytauri_wheel.mobile import MobilePlugin
+from pywui.mobile import MobilePlugin
 
 sensors = MobilePlugin("sensors")
 
@@ -20,8 +20,8 @@ async with sensors.stream("gyroscope") as events:
         print(event["x"])
 ```
 
-The usual ones are ready: [pytauri_wheel.notifications][], [pytauri_wheel.background][],
-[pytauri_wheel.device][].
+The usual ones are ready: [pywui.notifications][], [pywui.background][],
+[pywui.device][].
 """
 
 import asyncio
@@ -68,7 +68,7 @@ class MobilePlugin:
             raise MobilePluginError(
                 f"the plugin `{self.name}` only exists on a phone (see `IS_MOBILE`)"
             )
-        from pytauri import EXT_MOD  # noqa: PLC0415
+        from pywui_core import EXT_MOD  # noqa: PLC0415
 
         call = EXT_MOD.ios_call if IS_IOS else EXT_MOD.android_call
         try:
@@ -79,8 +79,8 @@ class MobilePlugin:
             answer = {"error": str(e)}
         if (error := answer.get("error")) is not None:
             missing = f"no {'iOS' if IS_IOS else 'Android'} plugin"
-            if self.name.startswith("pytauri-") and missing in error:
-                table = f"[plugins.{self.name.removeprefix('pytauri-')}]"
+            if self.name.startswith("pywui-") and missing in error:
+                table = f"[plugins.{self.name.removeprefix('pywui-')}]"
                 raise MobilePluginError(f"add {table} to app.toml")
             raise MobilePluginError(f"{self.name}.{command}: {error}")
         return answer["ok"]
@@ -90,12 +90,12 @@ class MobilePlugin:
 
         A method with `@Command` in Kotlin, or `command("name") { call in ... }` in Swift.
         `args` are read with `call.string("name")`, `call.int("name")`... In a coroutine,
-        use [call][pytauri_wheel.mobile.MobilePlugin.call].
+        use [call][pywui.mobile.MobilePlugin.call].
         """
         return self._call(command, args, 0)
 
     async def call(self, command: str, args: Optional[Mapping[str, Any]] = None) -> Any:
-        """Like [call_sync][pytauri_wheel.mobile.MobilePlugin.call_sync], in a coroutine."""
+        """Like [call_sync][pywui.mobile.MobilePlugin.call_sync], in a coroutine."""
         # abandoned: a dialog that the user leaves open must not keep a cancelled task
         return await anyio.to_thread.run_sync(
             self._call, command, args, 0, abandon_on_cancel=True
@@ -113,7 +113,7 @@ class MobilePlugin:
         """
         if not IS_MOBILE:
             self._call(command, args, 0)  # raises
-        from pytauri import EXT_MOD  # noqa: PLC0415
+        from pywui_core import EXT_MOD  # noqa: PLC0415
 
         listen = EXT_MOD.ios_listen if IS_IOS else EXT_MOD.android_listen
         close = EXT_MOD.ios_close if IS_IOS else EXT_MOD.android_close

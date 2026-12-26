@@ -10,7 +10,7 @@ Each part starts with the lines to add at the end of `app.toml`. If it is new fo
 ```
 
 ```python
-from pytauri_wheel import device
+from pywui import device
 
 await device.vibrate(50)  # milliseconds
 await device.torch(True)  # the flashlight; False to turn it off
@@ -44,7 +44,7 @@ await device.share(path=photo)  # a file
 It opens the camera app of the phone, then gives you the picture. There is no permission to ask.
 
 ```python
-from pytauri_wheel import camera, data_dir
+from pywui import camera, data_dir
 
 
 @commands.command()
@@ -87,7 +87,7 @@ with Image.open(path) as picture:
 ```
 
 ```python
-from pytauri_wheel import location
+from pywui import location
 
 
 @commands.command()
@@ -121,7 +121,7 @@ On an emulator, you choose the place: click the **...** of its bar, then **Locat
 ```
 
 ```python
-from pytauri_wheel import sensors
+from pywui import sensors
 
 async with sensors.watch("accelerometer", rate=30) as values:  # 30 times per second
     async for x, y, z in values:
@@ -152,7 +152,7 @@ with `Emitter`, like [here](android-notifications.md#buttons-and-what-the-user-t
 ```
 
 ```python
-from pytauri_wheel import biometric
+from pywui import biometric
 
 
 @commands.command()

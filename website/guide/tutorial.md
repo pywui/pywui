@@ -4,7 +4,7 @@ In this tutorial you build a small app, ship it for macOS, Linux and Windows fro
 GitHub, then publish a second version that installed copies pick up by themselves.
 
 The finished result is the
-[Video Downloader example](https://github.com/tsiresymila1/pytauri/tree/main/examples/video-downloader):
+[Video Downloader example](https://github.com/pywui/pywui/tree/main/examples/video-downloader):
 [download it](https://github.com/tsiresymila1/pytauri/releases/latest) to see where
 you are going.
 
@@ -13,11 +13,11 @@ You need [uv](https://docs.astral.sh/uv/), Node.js and a GitHub repository. No R
 ## 1. Create the app
 
 ```bash
-uvx pytauri-next-cli new my-app -m npm -t react-ts -y
+uvx pywui-cli new my-app -m npm -t react-ts -y
 cd my-app
 npm install
 uv sync
-uv run pytauri-next dev
+uv run pywui dev
 ```
 
 A window opens. Keep it running: every save below reloads it.
@@ -47,7 +47,7 @@ with types:
 
 ```tsx [src/App.tsx]
 import { useEffect, useState } from "react";
-import { pyInvoke } from "pytauri-next";
+import { pyInvoke } from "pywui";
 
 const [info, setInfo] = useState<{ os: string; python: string }>();
 useEffect(() => {
@@ -63,9 +63,9 @@ More: [Commands](/guide/commands),
 ## 3. Make it update itself
 
 ```bash
-uv run pytauri-next add updater     # check and install updates
-uv run pytauri-next add process     # restart after the update
-uv run pytauri-next signer generate # ~/.pytauri-next/my-app.key (+ .pub)
+uv run pywui add updater     # check and install updates
+uv run pywui add process     # restart after the update
+uv run pywui signer generate # ~/.pywui/my-app.key (+ .pub)
 ```
 
 Point the app at your GitHub releases (replace `me/my-app`), with the public key
@@ -81,14 +81,14 @@ endpoints = ["https://github.com/me/my-app/releases/latest/download/latest.json"
 ```
 
 ```toml [pyproject.toml]
-[tool.pytauri-next]
+[tool.pywui]
 updater-url = "https://github.com/me/my-app/releases/latest/download"
 ```
 
 Then offer the update when the app starts:
 
 ```tsx [src/App.tsx]
-import { checkForUpdate, type AppUpdate } from "pytauri-next/updater";
+import { checkForUpdate, type AppUpdate } from "pywui/updater";
 
 const [update, setUpdate] = useState<AppUpdate | null>(null);
 useEffect(() => {
@@ -108,7 +108,7 @@ Store the secret key and its password as repository secrets (Settings → Secret
 variables → Actions):
 
 ```bash
-gh secret set SIGNING_KEY < ~/.pytauri-next/my-app.key
+gh secret set SIGNING_KEY < ~/.pywui/my-app.key
 gh secret set SIGNING_KEY_PASSWORD   # type the password
 ```
 
@@ -126,8 +126,8 @@ jobs:
           - { os: windows-latest, bundles: nsis }
     runs-on: ${{ matrix.os }}
     env:
-      PYTAURI_NEXT_SIGNING_PRIVATE_KEY: ${{ secrets.SIGNING_KEY }}
-      PYTAURI_NEXT_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+      PYWUI_SIGNING_PRIVATE_KEY: ${{ secrets.SIGNING_KEY }}
+      PYWUI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v4
@@ -136,7 +136,7 @@ jobs:
         with: { node-version: 22 }
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0
-      - run: npm ci && uv sync && uv run pytauri-next build -b "${{ matrix.bundles }}"
+      - run: npm ci && uv sync && uv run pywui build -b "${{ matrix.bundles }}"
       - uses: actions/upload-artifact@v4
         with:
           name: bundle-${{ matrix.os }}

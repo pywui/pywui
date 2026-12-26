@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 from pydantic import BaseModel, RootModel
-from pytauri_wheel import AppHandle, Commands, JavaScriptChannelId, WebviewWindow, run
+from pywui import AppHandle, Commands, JavaScriptChannelId, WebviewWindow, run
 
 commands = Commands()
 

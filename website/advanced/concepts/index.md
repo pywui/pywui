@@ -1,7 +1,7 @@
 # Concepts
 
-These pages explain how PyTauri Next works under the hood. They apply to both ways of
-using it: the Python-only path (`pytauri-next-wheel` and the `pytauri-next` CLI) and the
+These pages explain how Pywui works under the hood. They apply to both ways of
+using it: the Python-only path (`pywui` and the `pywui` CLI) and the
 [Advanced (Rust)](../rust/index.md) path.
 
 - [IPC](ipc.md): commands, channels and events between Python and the frontend.

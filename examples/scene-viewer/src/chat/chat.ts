@@ -1,6 +1,6 @@
 // The chat with an agent of the user: Claude, Codex or OpenCode. It works in this window with
 // the tools of `agent/`; here is what is said, and what it is given.
-import { Channel } from "pytauri-next";
+import { Channel } from "pywui";
 import type { Building, Element, Selection } from "../building";
 import * as api from "../client/apiClient";
 import { byId, h } from "../ui/dom";

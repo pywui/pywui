@@ -1,7 +1,7 @@
 # Build Python Wheel distribution
 
 ::: tip Python only?
-`pytauri-next-wheel` is the precompiled result of this page: abi3 wheels for Windows, macOS and Linux (CPython >= 3.10). With it, `pytauri-next build` makes a pure-Python wheel of your app (the platform binary comes from the `pytauri-next-wheel` dependency): see [Distribute](../../distribute/index.md).
+`pywui` is the precompiled result of this page: abi3 wheels for Windows, macOS and Linux (CPython >= 3.10). With it, `pywui build` makes a pure-Python wheel of your app (the platform binary comes from the `pywui` dependency): see [Distribute](../../distribute/index.md).
 :::
 
 Although you have built the sdist in the previous step and can build the wheel using `setuptools-rust`, take a look at the output wheel file name `tauri-app-0.1.0-cp39-cp39-linux_x86_64.whl`.
@@ -43,7 +43,7 @@ Add the following configuration, which is the same as the configuration for `set
 [tool.maturin]
 # the same as [tool.setuptools.packages.find.where]
 python-source = "python"
-# the same as `[project.entry-points.pytauri.ext_mod]`,
+# the same as `[project.entry-points.pywui.ext_mod]`,
 # i.e., `target` in `setup.py`
 module-name = "tauri_app.ext_mod"
 # see `setup.py`
@@ -120,12 +120,12 @@ maturin build --release  # your maturin args
 you will get a wheel file named `*-cp39-abi3-*.whl`, which means that the wheel can run on `CPython >= 3.9`.
 
 ::: info
-The `pytauri/standalone` feature is incompatible with the `pyo3/abi3` feature, which is why we only enable it in `[[bin]]` target.
+The `pywui/standalone` feature is incompatible with the `pyo3/abi3` feature, which is why we only enable it in `[[bin]]` target.
 :::
 
-## What's `project.entry-points.pytauri` mean?
+## What's `project.entry-points.pywui` mean?
 
-Now it's time to explain [`[project.entry-points.pytauri]`](using-pytauri.md#init-pyproject).
+Now it's time to explain [`[project.entry-points.pywui]`](using-pywui.md#init-pyproject).
 
 Looking at the contents of the `.whl`, you will see the following structure:
 
@@ -144,8 +144,8 @@ We indicate the extension module `mod ext_mod` in `lib.rs` to be compiled into t
 - `pyproject.toml (maturin)`: `module-name = "tauri_app.ext_mod"`
 
 ::: info
-`pytauri` does not have any opinion on where you place the extension module, but note that in `lib.rs` we specified the extension module name with `#[pyo3(name = "ext_mod")]`, so your extension module file name must match this name.
+`pywui` does not have any opinion on where you place the extension module, but note that in `lib.rs` we specified the extension module name with `#[pyo3(name = "ext_mod")]`, so your extension module file name must match this name.
 :::
 
-Finally, we tell `pytauri` how to find it through `project.entry-points.pytauri.ext_mod = "tauri_app.ext_mod"` in `pyproject.toml`.
+Finally, we tell `pywui` how to find it through `project.entry-points.pywui.ext_mod = "tauri_app.ext_mod"` in `pyproject.toml`.
 

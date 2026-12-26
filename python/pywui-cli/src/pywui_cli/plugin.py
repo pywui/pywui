@@ -1,8 +1,8 @@
-"""`pytauri-next plugin new`: a Python plugin for pytauri-next apps.
+"""`pywui plugin new`: a Python plugin for pywui apps.
 
-A Python plugin is a package that declares a `pytauri_next.plugins` entry point. The app
+A Python plugin is a package that declares a `pywui.plugins` entry point. The app
 enables it with `[plugins.<name>]` in `app.toml`, and its commands are called from the
-frontend as `pyInvoke("<name>:<command>")` (typed by `pytauri-next gen-ts`).
+frontend as `pyInvoke("<name>:<command>")` (typed by `pywui gen-ts`).
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ def new_plugin(
     mobile: bool = False,
     force: bool = False,
 ) -> Path:
-    """Create a plugin project `directory` (default `pytauri-<name>`); returns its path.
+    """Create a plugin project `directory` (default `pywui-<name>`); returns its path.
 
     `mobile`: with a side in Kotlin and one in Swift, for what only the phones' own API gives.
     """
@@ -40,7 +40,7 @@ def new_plugin(
         raise PluginError(
             f"invalid plugin name {name!r}: use lowercase letters, digits and single '-' between them"
         )
-    dest = directory or Path.cwd() / f"pytauri-{name}"
+    dest = directory or Path.cwd() / f"pywui-{name}"
     if dest.exists() and any(dest.iterdir()) and not force:
         raise PluginError(f"{dest} is not empty (use --force to write into it)")
     package = name.replace("-", "_")

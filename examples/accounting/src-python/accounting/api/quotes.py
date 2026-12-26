@@ -46,7 +46,10 @@ def quotes(body: PageOpt) -> dict[str, Any]:
     with db.session() as session:
         names = {c.id: c.name for c in session.exec(select(Contact))}
         rows, total = paginate(
-            session, select(Quote).order_by(Quote.date.desc(), Quote.id.desc()), body.page, body.size
+            session,
+            select(Quote).order_by(Quote.date.desc(), Quote.id.desc()),
+            body.page,
+            body.size,
         )
         out = []
         for q in rows:

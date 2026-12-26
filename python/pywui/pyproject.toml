@@ -1,42 +1,49 @@
 [project]
-name = "pytauri-next-wheel"
-version = "0.9.22" # ❗ when bumping, remember to update workspace dependencies
+name = "pywui"
+version = "0.10.0" # ❗ when bumping, remember to update workspace dependencies
 readme = "README.md"
 license = "Apache-2.0"
 authors = [
     { name = "Sean Wang", email = "126865849+WSH032@users.noreply.github.com" },
 ]
 requires-python = ">=3.10"
-description = "Precompiled wheels for pytauri"
+description = "Native apps for computers and phones, in Python with a web page"
 
 # <https://iscinumpy.dev/post/bound-version-constraints/>
 dependencies = [
     "typing-extensions >= 4.14",
     "tomli >= 1.1; python_version < '3.11'",  # `app.toml`
     # ❗ workspaces, must use `==`
-    "pytauri-next >= 0.9.8, < 0.10", # NOTE: same minor as crate `pytauri` in `Cargo.toml`
+    "pywui-core >= 0.10, < 0.11", # NOTE: same minor as crate `pywui` in `Cargo.toml`
 ]
+
+[project.optional-dependencies]
+pil = ["pywui-core[pil]"] # `Image.from_pil`...
+keyring = ["pywui-core[keyring]"] # `pywui.keyring`
 
 [project.urls]
 # see: <https://packaging.python.org/en/latest/specifications/well-known-project-urls/#well-known-labels>
-documentation = "https://pytauri.github.io/pytauri/"
-source = "https://github.com/tsiresymila1/pytauri"
+documentation = "https://pywui.dev"
+source = "https://github.com/pywui/pywui"
 upstream = "https://github.com/pytauri/pytauri"
 
 
-[project.entry-points.pytauri]
-# - "pytauri_wheel" -> `python/pytauri_wheel/`
-# - "ext_mod" -> `#[pyo3(name = "ext_mod")]` in rust
-ext_mod = "pytauri_wheel.ext_mod"
+[project.scripts]
+pywui = "pywui._command:main"
 
-# `[plugins.<name>]` of app.toml: the Kotlin side is in `python/pytauri_wheel/_plugins`
-[project.entry-points."pytauri_next.plugins"]
-background = "pytauri_wheel._mobile:Enabled"
-device = "pytauri_wheel._mobile:Enabled"
-sensors = "pytauri_wheel._mobile:Enabled"
-location = "pytauri_wheel._mobile:Enabled"
-camera = "pytauri_wheel._mobile:Enabled"
-biometric = "pytauri_wheel._mobile:Enabled"
+[project.entry-points.pywui]
+# - "pywui" -> `python/pywui/`
+# - "ext_mod" -> `#[pyo3(name = "ext_mod")]` in rust
+ext_mod = "pywui.ext_mod"
+
+# `[plugins.<name>]` of app.toml: the Kotlin side is in `python/pywui/_plugins`
+[project.entry-points."pywui.plugins"]
+background = "pywui._mobile:Enabled"
+device = "pywui._mobile:Enabled"
+sensors = "pywui._mobile:Enabled"
+location = "pywui._mobile:Enabled"
+camera = "pywui._mobile:Enabled"
+biometric = "pywui._mobile:Enabled"
 
 [build-system]
 requires = [
@@ -54,9 +61,9 @@ find = { where = ["python"] }
 [tool.maturin]
 # the same as [tool.setuptools.packages.find.where]
 python-source = "python"
-# the same as `[project.entry-points.pytauri.ext_mod]`,
+# the same as `[project.entry-points.pywui.ext_mod]`,
 # i.e., `target` in `setup.py`
-module-name = "pytauri_wheel.ext_mod"
+module-name = "pywui.ext_mod"
 # see `setup.py`
 features = ["pyo3/extension-module", "tauri/custom-protocol"]
 # equivalent to `setuptools-scm`
@@ -64,4 +71,4 @@ sdist-generator = "git"
 
 
 [tool.uv.sources]
-pytauri-next = { workspace = true }
+pywui-core = { workspace = true }

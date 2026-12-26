@@ -1,6 +1,6 @@
 # SQL
 
-`pytauri_utils.sql.Sql` gives the frontend SQLite databases stored in the app data
+`pywui.sql.Sql` gives the frontend SQLite databases stored in the app data
 directory. It uses the standard library `sqlite3` and runs queries in a worker thread.
 
 ::: warning
@@ -12,14 +12,14 @@ when it ships with your app and loads no remote content).
 ## Install
 
 ```bash
-uv run pytauri-next add sql     # enables `[plugins.sql]` in app.toml
+uv run pywui add sql     # enables `[plugins.sql]` in app.toml
 ```
 
 or, to use the connections from Python too (migrations, background tasks...), create it
 in code:
 
 ```python
-from pytauri_utils.sql import Sql
+from pywui.sql import Sql
 
 sql = Sql()
 sql.install(commands)
@@ -28,7 +28,7 @@ sql.install(commands)
 ## Use from the frontend
 
 ```ts
-import { pyInvoke } from "pytauri-next";
+import { pyInvoke } from "pywui";
 
 const db = "sqlite:app.db"; // relative to the app data directory
 
@@ -81,5 +81,5 @@ Sql(name="db")                     # commands become `db:execute`, ...
 Sql(base_dir=Path("/tmp/my-app"))  # store databases elsewhere
 ```
 
-API: [`pytauri_utils.sql`](/reference/python/pytauri_utils.sql).
+API: [`pywui.sql`](/reference/python/pywui.sql).
 

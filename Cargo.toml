@@ -4,11 +4,11 @@ members = [
     "examples/tauri-app/src-tauri",
     "examples/android-spike/src-tauri",
     "examples/nicegui-app",
-    "tests/pytauri-test",
-    "python/pytauri-wheel",
+    "tests/pywui-test",
+    "python/pywui",
 ]
-# for Android only, with its own pinned versions
-exclude = ["crates/android-host"]
+# for phones only, with their own pinned versions
+exclude = ["crates/android-host", "crates/ios-host"]
 resolver = "2"
 
 
@@ -17,8 +17,8 @@ version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
 rust-version = "1.82"
-repository = "https://github.com/tsiresymila1/pytauri/"
-homepage = "https://github.com/tsiresymila1/pytauri/"
+repository = "https://github.com/pywui/pywui/"
+homepage = "https://github.com/pywui/pywui/"
 authors = ["Sean Wang <126865849+WSH032@users.noreply.github.com>"]
 
 
@@ -61,28 +61,28 @@ dunce = { version = "1", default-features = false }
 tokio = { version = "1", default-features = false }
 
 # ❗ when bumping, remember to update workspace dependencies
-tauri-plugin-pytauri = { package = "tauri-plugin-pytauri-next", path = "crates/tauri-plugin-pytauri", version = "0.9" }
-pytauri-core = { package = "pytauri-next-core", path = "crates/pytauri-core", version = "0.9" }
-pytauri = { package = "pytauri-next", path = "crates/pytauri", version = "0.9" }
-pyo3-utils = { package = "pytauri-next-pyo3-utils", path = "crates/pyo3-utils", version = "0.5" }
+pywui-ipc = { package = "pywui-ipc", path = "crates/pywui-ipc", version = "0.10" }
+pywui-core = { package = "pywui-core", path = "crates/pywui-core", version = "0.10" }
+pywui = { package = "pywui", path = "crates/pywui", version = "0.10" }
+pyo3-utils = { package = "pywui-pyo3-utils", path = "crates/pyo3-utils", version = "0.10" }
 
 [patch.crates-io]
-# 👇 for `pytauri-wheel` workspace dependencies.
+# 👇 for `pywui` workspace dependencies.
 #
-# # Why don't we use `path` directly in `pytauri-wheel/Cargo.toml`:
+# # Why don't we use `path` directly in `pywui/Cargo.toml`:
 #
 # This is because when building `wheel` from `sdist`, Cargo will follow these `path`,
 # but these workspace dependencies are not packaged in `sdist`.
-# By patching outside the `pytauri-wheel` crate, we ensure that `path` is only effective during development.
-pytauri-next = { path = "crates/pytauri" }
-pytauri-next-core = { path = "crates/pytauri-core" }
-tauri-plugin-pytauri-next = { path = "crates/tauri-plugin-pytauri" }
-pytauri-next-pyo3-utils = { path = "crates/pyo3-utils" }
+# By patching outside the `pywui` crate, we ensure that `path` is only effective during development.
+pywui = { path = "crates/pywui" }
+pywui-core = { path = "crates/pywui-core" }
+pywui-ipc = { path = "crates/pywui-ipc" }
+pywui-pyo3-utils = { path = "crates/pyo3-utils" }
 # 👆
 
 
 [profile.release]
-# smaller binaries (the extension module of `pytauri-next-wheel` is in every app)
+# smaller binaries (the extension module of `pywui` is in every app)
 lto = true
 codegen-units = 1
 opt-level = "s"

@@ -1,6 +1,6 @@
 # TypeScript Client
 
-`pytauri-next` generates a **typed TypeScript client** from your Python commands: one
+`pywui` generates a **typed TypeScript client** from your Python commands: one
 function per command, with the types of its body and result, and its docstring. Your
 editor completes the commands and the TypeScript compiler checks every call.
 
@@ -26,11 +26,11 @@ New projects use it from the start.
 
 ## When it is generated
 
-- `pytauri-next dev`: when it starts, then **after every hot reload**: add or change a
+- `pywui dev`: when it starts, then **after every hot reload**: add or change a
   command, save, and the client follows;
-- `pytauri-next build`: before `beforeBuildCommand`, so the frontend is compiled against
+- `pywui build`: before `beforeBuildCommand`, so the frontend is compiled against
   the current commands;
-- `pytauri-next gen-ts`: on demand.
+- `pywui gen-ts`: on demand.
 
 It writes two files in `ts-client` (`src/client/` in new projects), to commit with your
 code:
@@ -43,7 +43,7 @@ code:
 ## Setup
 
 ```toml [pyproject.toml]
-[tool.pytauri-next]
+[tool.pywui]
 ts-client = "src/client"
 json2ts = "npx json2ts"    # optional: found in node_modules/.bin by default
 ```
@@ -62,6 +62,6 @@ JSON schemas of your models to TypeScript (new projects have all three).
 - The commands of [Python plugins](write-a-plugin.md) installed into your `commands`
   are included: `api.storeGet({ path, key })`, `api.sqlSelect({ db, query })`...
 
-Under the hood it uses [`Commands.experimental_gen_ts`](/reference/python/pytauri.ipc#pytauri-ipc-commands-experimental_gen_ts),
+Under the hood it uses [`Commands.experimental_gen_ts`](/reference/python/pywui.ipc#pywui-ipc-commands-experimental_gen_ts),
 which you can also call yourself (see the [advanced guide](../advanced/rust/gen-ts.md)).
 

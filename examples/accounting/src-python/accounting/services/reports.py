@@ -178,7 +178,11 @@ def dashboard(s: Session, year: str) -> dict:
     today = _date.today().isoformat()
     open_invoices = s.exec(select(Invoice).where(Invoice.paid == False)).all()  # noqa: E712
     # a cancelled invoice and a credit note are not money to collect
-    overdue = [i for i in open_invoices if i.due < today and i.kind == "invoice" and not i.credited]
+    overdue = [
+        i
+        for i in open_invoices
+        if i.due < today and i.kind == "invoice" and not i.credited
+    ]
     return {
         "year": year,
         "closed": is_closed(s, year),

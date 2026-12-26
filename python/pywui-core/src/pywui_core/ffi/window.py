@@ -12,7 +12,7 @@ from typing import (
 
 from typing_extensions import NotRequired, TypedDict
 
-from pytauri.ffi._ext_mod import pytauri_mod
+from pywui_core.ffi._ext_mod import pywui_mod
 
 __all__ = [
     "Effect",
@@ -25,15 +25,15 @@ __all__ = [
     "Window",
 ]
 
-_window_mod = pytauri_mod.window
+_window_mod = pywui_mod.window
 
 if TYPE_CHECKING:
-    from pytauri.ffi.lib import (
+    from pywui_core.ffi.lib import (
         PhysicalRect,
         _PhysicalPositionI32,  # pyright: ignore[reportPrivateUsage]
         _PhysicalSizeU32,  # pyright: ignore[reportPrivateUsage]
     )
-    from pytauri.ffi.webview import Color
+    from pywui_core.ffi.webview import Color
 
     @final
     class Window:

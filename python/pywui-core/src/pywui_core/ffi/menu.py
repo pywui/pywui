@@ -13,7 +13,7 @@ from typing import (
 
 from typing_extensions import LiteralString, Self, TypeAliasType
 
-from pytauri.ffi._ext_mod import pytauri_mod
+from pywui_core.ffi._ext_mod import pywui_mod
 
 __all__ = [
     "HELP_SUBMENU_ID",
@@ -33,7 +33,7 @@ __all__ = [
     "Submenu",
 ]
 
-_menu_mod = pytauri_mod.menu
+_menu_mod = pywui_mod.menu
 
 
 MenuID = TypeAliasType("MenuID", str)
@@ -42,9 +42,9 @@ MenuEvent = TypeAliasType("MenuEvent", MenuID)
 """[tauri::menu::MenuEvent](https://docs.rs/tauri/latest/tauri/menu/struct.MenuEvent.html)"""
 
 if TYPE_CHECKING:
-    from pytauri.ffi.image import Image
-    from pytauri.ffi.lib import AppHandle, ImplManager, PositionType
-    from pytauri.ffi.window import Window
+    from pywui_core.ffi.image import Image
+    from pywui_core.ffi.lib import AppHandle, ImplManager, PositionType
+    from pywui_core.ffi.window import Window
 
     @final
     class Menu:

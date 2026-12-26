@@ -1,8 +1,8 @@
 [project]
-name = "pytauri-test"
+name = "pywui-test"
 version = "0.1.0"
 requires-python = ">=3.9"
-dependencies = ["pytauri-next == 0.1.*", "pydantic == 2.*", "anyio == 4.*"]
+dependencies = ["pywui-core == 0.10.*", "pydantic == 2.*", "anyio == 4.*"]
 
 
 [build-system]
@@ -14,4 +14,4 @@ find = { where = ["python"] }
 
 
 [tool.uv.sources]
-pytauri-next = { workspace = true }
+pywui-core = { workspace = true }

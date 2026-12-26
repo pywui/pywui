@@ -7,7 +7,7 @@ from anyio.abc import TaskGroup
 from anyio.from_thread import start_blocking_portal
 from pydantic import BaseModel, ConfigDict, RootModel
 from pydantic.alias_generators import to_camel
-from pytauri import (
+from pywui_core import (
     AppHandle,
     Commands,
     Emitter,
@@ -16,8 +16,8 @@ from pytauri import (
     builder_factory,
     context_factory,
 )
-from pytauri.ipc import Channel, JavaScriptChannelId
-from pytauri.webview import WebviewWindow
+from pywui_core.ipc import Channel, JavaScriptChannelId
+from pywui_core.webview import WebviewWindow
 
 __all__ = ["app_handle_fixture"]
 

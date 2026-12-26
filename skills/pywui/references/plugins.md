@@ -10,8 +10,8 @@
 ## Enabling a plugin
 
 ```bash
-uv run pytauri-next add <name>      # adds [plugins.<name>] to app.toml
-uv run pytauri-next remove <name>
+uv run pywui add <name>      # adds [plugins.<name>] to app.toml
+uv run pywui remove <name>
 ```
 
 ```toml
@@ -29,40 +29,40 @@ again focuses its first window and emits `second-instance` with `{args, cwd}`.
 
 ## Native plugins
 
-Shipped in `pytauri-next-wheel`. Frontend API from the `pytauri-next` npm package; Python
-API in `pytauri_plugins.<name>` (snake_case).
+Shipped in `pywui`. Frontend API from the `pywui` npm package; Python
+API in `pywui.plugins.<name>` (snake_case).
 
 | Plugin | Frontend import | Typical use |
 |---|---|---|
-| `dialog` | `pytauri-next/dialog` | `open`, `save`, `message`, `ask`, `confirm` |
-| `notification` | `pytauri-next/notification` | `sendNotification`, `requestPermission` |
-| `fs` | `pytauri-next/fs` | `readTextFile`, `writeFile`, `BaseDirectory.AppData` |
-| `opener` | `pytauri-next/opener` | `openUrl`, `openPath`, `revealItemInDir` |
-| `clipboard-manager` | `pytauri-next/clipboard-manager` | `writeText`, `readText` |
-| `http` | `pytauri-next/http` | `fetch` without CORS (allow URLs in capabilities) |
-| `shell` | `pytauri-next/shell` | `Command.create(...)` for allowed programs |
-| `os` | `pytauri-next/os` | `platform()`, `locale()`, `version()` |
-| `process` | `pytauri-next/process` | `exit()`, `relaunch()` |
-| `updater` | `pytauri-next/updater` | `checkForUpdate()`, see distribute.md |
-| `autostart` | `pytauri-next/autostart` | `enable()`, `isEnabled()` |
-| `deep-link` | `pytauri-next/deep-link` | `onOpenUrl` for `my-app://` links |
-| `global-shortcut` | `pytauri-next/global-shortcut` | `register("CommandOrControl+Shift+K", cb)` |
-| `window-state` | `pytauri-next/window-state` | restores size/position automatically |
-| `positioner` | `pytauri-next/positioner` | `moveWindow(Position.TopRight)` |
-| `upload` | `pytauri-next/upload` | `upload`, `download` with progress |
-| `websocket` | `pytauri-next/websocket` | `WebSocket.connect(url)` |
+| `dialog` | `pywui/dialog` | `open`, `save`, `message`, `ask`, `confirm` |
+| `notification` | `pywui/notification` | `sendNotification`, `requestPermission` |
+| `fs` | `pywui/fs` | `readTextFile`, `writeFile`, `BaseDirectory.AppData` |
+| `opener` | `pywui/opener` | `openUrl`, `openPath`, `revealItemInDir` |
+| `clipboard-manager` | `pywui/clipboard-manager` | `writeText`, `readText` |
+| `http` | `pywui/http` | `fetch` without CORS (allow URLs in capabilities) |
+| `shell` | `pywui/shell` | `Command.create(...)` for allowed programs |
+| `os` | `pywui/os` | `platform()`, `locale()`, `version()` |
+| `process` | `pywui/process` | `exit()`, `relaunch()` |
+| `updater` | `pywui/updater` | `checkForUpdate()`, see distribute.md |
+| `autostart` | `pywui/autostart` | `enable()`, `isEnabled()` |
+| `deep-link` | `pywui/deep-link` | `onOpenUrl` for `my-app://` links |
+| `global-shortcut` | `pywui/global-shortcut` | `register("CommandOrControl+Shift+K", cb)` |
+| `window-state` | `pywui/window-state` | restores size/position automatically |
+| `positioner` | `pywui/positioner` | `moveWindow(Position.TopRight)` |
+| `upload` | `pywui/upload` | `upload`, `download` with progress |
+| `websocket` | `pywui/websocket` | `WebSocket.connect(url)` |
 | `persisted-scope` | none | remembers file access the user granted |
 
 The APIs match the official Tauri 2 plugins (<https://v2.tauri.app/plugin/>), only the
 import path differs. Example, both sides:
 
 ```ts
-import { open } from "pytauri-next/dialog";
+import { open } from "pywui/dialog";
 const file = await open({ filters: [{ name: "Images", extensions: ["png", "jpg"] }] });
 ```
 
 ```python
-from pytauri_plugins.dialog import DialogExt
+from pywui.plugins.dialog import DialogExt
 DialogExt.file(app_handle).pick_file(lambda path: print(path))
 ```
 
@@ -72,7 +72,7 @@ UI-driven things (pickers, notifications, clipboard).
 
 ## Python plugins
 
-Shipped in `pytauri-next`; enabled the same way; their commands are namespaced
+Shipped in `pywui`; enabled the same way; their commands are namespaced
 `<plugin>:<command>` and appear in the generated client in camelCase
 (`store:get` → `api.storeGet`).
 
@@ -96,7 +96,7 @@ Shipped in `pytauri-next`; enabled the same way; their commands are namespaced
 stores from Python, create it in code instead of `app.toml`:
 
 ```python
-from pytauri_utils.store import Store
+from pywui.store import Store
 store = Store(); store.install(commands)          # module level
 store.set(app_handle, "settings.json", "theme", "dark")
 store.get(app_handle, "settings.json", "theme")
@@ -115,7 +115,7 @@ bind user input, never format it into SQL). Autocommit; use `BEGIN`/`COMMIT` sta
 for transactions. Python side, e.g. migrations in `setup`:
 
 ```python
-from pytauri_utils.sql import Sql
+from pywui.sql import Sql
 sql = Sql(); sql.install(commands)
 with sql.connection(app_handle, "sqlite:app.db") as conn:
     conn.execute("CREATE TABLE IF NOT EXISTS todo (id INTEGER PRIMARY KEY, title TEXT)")
@@ -138,7 +138,7 @@ File: `<OS log dir>/<identifier>/app.log` (macOS `~/Library/Logs/<identifier>/`)
 
 ### keyring: secrets in the OS keychain
 
-Needs `uv add "pytauri-next[keyring]"`. `[plugins.keyring]` (optional `service`, default
+Needs `uv add "pywui[keyring]"`. `[plugins.keyring]` (optional `service`, default
 the app identifier). Commands `keyring:get {key}` → value or `null`,
 `keyring:set {key, value}`, `keyring:delete {key}`. Use it for tokens and passwords
 instead of store/sql.
@@ -148,7 +148,7 @@ instead of store/sql.
 In-app (group related commands, reuse across apps):
 
 ```python
-from pytauri_utils.plugin import Plugin
+from pywui.plugin import Plugin
 
 counter = Plugin("counter")          # name: lowercase letters, digits, "-"
 
@@ -165,13 +165,13 @@ registered at import time. `install` raises on duplicated command names.
 Configurable plugin: subclass `Plugin`, register bound methods with
 `self.command("get")(self.get)` in `__init__`.
 
-Published on PyPI (`pytauri-next-plugin-<name>`): declare a factory in the
-`pytauri_next.plugins` entry point group; it receives the keys of `[plugins.<name>]` as
+Published on PyPI (`pywui-plugin-<name>`): declare a factory in the
+`pywui.plugins` entry point group; it receives the keys of `[plugins.<name>]` as
 keyword arguments (plus `app_config` if it declares that parameter):
 
 ```toml
-[project.entry-points."pytauri_next.plugins"]
-greeter = "pytauri_next_plugin_greeter:Greeter"
+[project.entry-points."pywui.plugins"]
+greeter = "pywui_plugin_greeter:Greeter"
 ```
 
-Apps then `uv add pytauri-next-plugin-greeter` and `uv run pytauri-next add greeter`.
+Apps then `uv add pywui-plugin-greeter` and `uv run pywui add greeter`.

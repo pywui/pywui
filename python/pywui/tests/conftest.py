@@ -2,6 +2,6 @@
 
 import os
 
-os.environ.setdefault("_PYTAURI_DIST", "pytauri-next-wheel")
+os.environ.setdefault("_PYWUI_DIST", "pywui")
 
-pytest_plugins = ["pytauri_wheel.testing"]
+pytest_plugins = ["pywui.testing"]

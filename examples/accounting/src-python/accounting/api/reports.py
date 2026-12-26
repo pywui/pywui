@@ -166,12 +166,34 @@ def export_csv(body: ExportIn) -> str:
         elif body.report in ("invoices", "purchases"):
             model = Invoice if body.report == "invoices" else PurchaseInvoice
             names = {c.id: c.name for c in s.exec(select(Contact))}
-            w.writerow(["Number", "Date", "Due", "Contact", "Excl. tax", "VAT", "Total", "Paid"])
+            w.writerow(
+                [
+                    "Number",
+                    "Date",
+                    "Due",
+                    "Contact",
+                    "Excl. tax",
+                    "VAT",
+                    "Total",
+                    "Paid",
+                ]
+            )
             for i in s.exec(select(model).order_by(model.date, model.id)):
                 if body.year and not i.date.startswith(body.year):
                     continue
-                amounts = [amount_csv(v) for v in (i.total_ht, i.total_vat, i.total_ttc)]
-                w.writerow([i.number, i.date, i.due, names[i.contact_id], *amounts, "yes" if i.paid else "no"])
+                amounts = [
+                    amount_csv(v) for v in (i.total_ht, i.total_vat, i.total_ttc)
+                ]
+                w.writerow(
+                    [
+                        i.number,
+                        i.date,
+                        i.due,
+                        names[i.contact_id],
+                        *amounts,
+                        "yes" if i.paid else "no",
+                    ]
+                )
         elif body.report == "contacts":
             w.writerow(["Name", "Email", "Tax id", "Customer", "Supplier"])
             for c in s.exec(select(Contact).order_by(Contact.name)):
@@ -218,7 +240,9 @@ def export_fec(body: YearOpt) -> str:
 def dashboard_monthly(body: Year) -> list[dict[str, Any]]:
     """Revenue and expenses of each month of the year (the P&L, year-end closing excluded)."""
     year = int(body.year)
-    months = [{"month": f"{year}-{m:02d}", "revenue": 0, "expense": 0} for m in range(1, 13)]
+    months = [
+        {"month": f"{year}-{m:02d}", "revenue": 0, "expense": 0} for m in range(1, 13)
+    ]
     with db.session() as s:
         q = (
             select(Entry.date, Account.kind, Line.debit, Line.credit)

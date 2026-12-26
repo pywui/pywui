@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Channel, pyInvoke } from "pytauri-next";
-import { checkForUpdate, type AppUpdate } from "pytauri-next/updater";
+import { Channel, pyInvoke } from "pywui";
+import { checkForUpdate, type AppUpdate } from "pywui/updater";
 import "./App.css";
 
 // --- types of the Python commands -------------------------------------------------

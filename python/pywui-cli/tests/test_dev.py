@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from pytauri_next_cli import _android_python, _dev, cli
+from pywui_cli import _android_python, _dev, cli
 
 
 @pytest.fixture
@@ -104,7 +104,7 @@ def test_only_the_new_packages_go_to_the_device(
         env={},
         index_urls=[],
         wheels=[],
-        pytauri_src=None,
+        pywui_src=None,
     )
     if kotlin:
         assert added is None  # it is compiled in the APK

@@ -1,9 +1,9 @@
-"""`dev` says when a newer pytauri-next is out. Not a public API.
+"""`dev` says when a newer pywui is out. Not a public API.
 
 An old CLI in a project's environment silently misses fixes.
 
 One request to PyPI per package and per day, cached; nothing is sent but the request.
-Off in CI and with `PYTAURI_NEXT_NO_UPDATE_CHECK=1`. Never fails and never blocks `dev`.
+Off in CI and with `PYWUI_NO_UPDATE_CHECK=1`. Never fails and never blocks `dev`.
 """
 
 from __future__ import annotations
@@ -18,12 +18,12 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from urllib.request import urlopen
 
-PACKAGES = ("pytauri-next-cli", "pytauri-next-wheel")
+PACKAGES = ("pywui-cli", "pywui")
 _DAY = 24 * 3600
 
 
 def _cache_file() -> Path:
-    return Path.home() / ".cache" / "pytauri-next" / "latest.json"
+    return Path.home() / ".cache" / "pywui" / "latest.json"
 
 
 def _number(v: str) -> tuple[int, ...] | None:
@@ -72,7 +72,7 @@ def outdated(fetch: Callable[[str], str] = _fetch) -> str | None:
 
 def check_in_background(log: Callable[[str], None]) -> None:
     """Log `outdated()` from a thread, when there is something to say."""
-    if os.environ.get("CI") or os.environ.get("PYTAURI_NEXT_NO_UPDATE_CHECK"):
+    if os.environ.get("CI") or os.environ.get("PYWUI_NO_UPDATE_CHECK"):
         return
 
     def run() -> None:

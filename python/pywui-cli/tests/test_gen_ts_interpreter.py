@@ -3,7 +3,7 @@
 import sys
 from pathlib import Path
 
-from pytauri_next_cli import cli
+from pywui_cli import cli
 
 
 def test_uses_project_venv_when_present(tmp_path: Path) -> None:

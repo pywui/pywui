@@ -1,17 +1,17 @@
-"""The page of PyTauri Go: scan a code, or open an app again."""
+"""The page of Pywui Go: scan a code, or open an app again."""
 
 import asyncio
 import platform
 from importlib.metadata import version
 
 from pydantic import BaseModel
-from pytauri_wheel import Commands, InvokeException, run
-from pytauri_wheel.mobile import IS_ANDROID, MobilePlugin, MobilePluginError
+from pywui import Commands, InvokeException, run
+from pywui.mobile import IS_ANDROID, MobilePlugin, MobilePluginError
 
-from pytauri_go import client
+from pywui_go import client
 
 commands = Commands()  # next to app.toml
-_native = MobilePlugin("pytauri-go")
+_native = MobilePlugin("pywui-go")
 
 
 class App(BaseModel):
@@ -26,7 +26,7 @@ class Home(BaseModel):
 
     recent: list[App]
     link: str | None
-    """The address of the link that opened PyTauri Go: the user confirms it."""
+    """The address of the link that opened Pywui Go: the user confirms it."""
     versions: str
     """What an app gets here."""
 
@@ -40,8 +40,8 @@ async def home() -> Home:
     except client.GoError:
         link = None
     versions = (
-        f"PyTauri Go {version('pytauri-go')} · "
-        f"pytauri-next-wheel {version('pytauri-next-wheel')} · "
+        f"Pywui Go {version('pywui-go')} · "
+        f"pywui {version('pywui')} · "
         f"Python {platform.python_version()}"
     )
     recent = [App(**r) for r in client.recent()]
@@ -61,7 +61,7 @@ async def scan() -> str | None:
         text = await _native.call("scan")
         return client.parse(text) if text else None
     except (MobilePluginError, client.GoError) as e:
-        raise InvokeException(str(e).removeprefix("pytauri-go.scan: ")) from e
+        raise InvokeException(str(e).removeprefix("pywui-go.scan: ")) from e
 
 
 @commands.command()
@@ -75,8 +75,8 @@ async def open_app(body: str) -> None:
             cable = address.startswith("127.0.0.1:")
             if not cable and not await _native.call("allowNetwork"):
                 raise InvokeException(
-                    "Android keeps PyTauri Go off the Wi-Fi. Allow `Nearby devices` in "
-                    "Settings > Apps > PyTauri Go > Permissions."
+                    "Android keeps Pywui Go off the Wi-Fi. Allow `Nearby devices` in "
+                    "Settings > Apps > Pywui Go > Permissions."
                 )
         await asyncio.to_thread(client.open_app, address, model)
     except client.GoError as e:

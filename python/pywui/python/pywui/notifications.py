@@ -6,7 +6,7 @@
 ```
 
 ```python
-from pytauri_wheel import notifications
+from pywui import notifications
 
 await notifications.show("Backup", "42 files saved")
 
@@ -36,11 +36,11 @@ from typing import Any, Optional, Union
 
 import anyio
 
-from pytauri_wheel.mobile import IS_MOBILE, MobilePlugin
+from pywui.mobile import IS_MOBILE, MobilePlugin
 
 __all__ = ["Tap", "cancel", "opened", "request_permission", "show"]
 
-_native = MobilePlugin("pytauri-notification")
+_native = MobilePlugin("pywui-notification")
 # not those of the previous run, that may still be shown
 _ids = itertools.count(int(time.time()) % 100_000_000)
 
@@ -76,7 +76,7 @@ async def show(
         channel: a category, that the user can turn off in the settings; a group on iOS.
         important: with a sound, over the screen. Fixed at the first use of a channel.
         actions: up to 3 buttons: name -> label. They open the app.
-        data: a JSON value, for [opened][pytauri_wheel.notifications.opened].
+        data: a JSON value, for [opened][pywui.notifications.opened].
         image: a picture file.
         progress: a bar, from 0 to 1 (Android).
         ongoing: the user cannot swipe it away (Android).
@@ -88,14 +88,14 @@ async def show(
     if not IS_MOBILE:
         if at is not None:
             raise NotImplementedError("`at` only works on a phone")
-        from pytauri_plugins.notification import NotificationExt  # noqa: PLC0415
+        from pywui_plugins.notification import NotificationExt  # noqa: PLC0415
 
-        from pytauri_wheel.lib import current_app  # noqa: PLC0415
+        from pywui.lib import current_app  # noqa: PLC0415
 
         NotificationExt.builder(current_app()).show(title=title, body=body)
         return id
     # from a background task, there is nobody to ask: what the user decided before
-    from pytauri_wheel import background  # noqa: PLC0415
+    from pywui import background  # noqa: PLC0415
 
     if not background._worker:  # pyright: ignore[reportPrivateUsage]
         await request_permission()

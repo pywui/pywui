@@ -4,9 +4,9 @@ The scene commands need a real app (its cache directory): `services/` tests cove
 """
 
 import pytest
-from pytauri.ipc import InvokeException
-from pytauri_wheel import Commands
-from pytauri_wheel.testing import invoke
+from pywui import Commands
+from pywui.ipc import InvokeException
+from pywui.testing import invoke
 
 
 def test_export_without_begin(commands: Commands) -> None:

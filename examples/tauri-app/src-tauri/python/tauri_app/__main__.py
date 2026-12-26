@@ -2,7 +2,7 @@
 
 from os import environ
 
-if environ.get("PYTAURI_DEBUG_PY") == "1":
+if environ.get("PYWUI_DEBUG_PY") == "1":
     import debugpy  # pyright: ignore[reportMissingTypeStubs]
 
     debugpy.listen(5678)
@@ -10,7 +10,7 @@ if environ.get("PYTAURI_DEBUG_PY") == "1":
     # debugpy.wait_for_client()
 
 
-if environ.get("PYTAURI_DEBUG_RS") == "1":
+if environ.get("PYWUI_DEBUG_RS") == "1":
     import codelldb
 
     codelldb.debug(host="localhost", port=9552, token="secret")

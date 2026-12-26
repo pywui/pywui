@@ -1,14 +1,14 @@
 # Accounting
 
 Double-entry accounting for a small business, written in Python (SQLModel + SQLite) with a
-native-looking UI (Windows 11 Fluent, macOS). Built with pytauri-next, to measure what the
+native-looking UI (Windows 11 Fluent, macOS). Built with pywui, to measure what the
 framework handles and where it stops.
 
 ```bash
 npm install
 uv sync
-uv run pytauri-next dev      # hot reload for Python and the UI
-uv run pytauri-next bundle   # a standalone app (macOS)
+uv run pywui dev      # hot reload for Python and the UI
+uv run pywui bundle   # a standalone app (macOS)
 ```
 
 - Plan comptable (simplified French PCG), journal of balanced entries, customers and suppliers,
@@ -23,7 +23,7 @@ src-python/accounting/
   db.py, models.py    SQLModel tables and the SQLite session (WAL)
   chart.py            the chart of accounts seeded at first run
   errors.py           LedgerError (shown as is) and the date rule
-  services/           business rules, plain Python (no pytauri here)
+  services/           business rules, plain Python (no pywui here)
     journal.py        balanced entries, closed years
     invoices.py       numbering, VAT totals, issue and payment entries
     reports.py        sums per account, trial balance, P&L, balance sheet, ledger
@@ -32,7 +32,7 @@ src-python/accounting/
     bank.py           statement CSV, import without duplicates, matching
     accounts.py       add or rename an account
     pdf.py            the invoice PDF (fpdf2)
-  api/                pytauri commands, one module per domain
+  api/                pywui commands, one module per domain
 frontend: src/
   App.tsx             shell: sidebar, toolbar, sections
   api.ts              typed calls to the commands, formats
@@ -41,10 +41,10 @@ frontend: src/
   styles.css          tokens per OS (Fluent / Aqua) and light / dark
 ```
 
-## Limits measured (pytauri-next 0.9.x + SQLModel)
+## Limits measured (pywui 0.9.x + SQLModel)
 
 - **Startup**: 0.5 to 1.1 s to open the database, create the schema and seed the chart (bundled app).
-- **Bundle**: 55 MB, of which SQLAlchemy 11 MB, pytauri 13 MB, pydantic 6 MB.
+- **Bundle**: 55 MB, of which SQLAlchemy 11 MB, pywui 13 MB, pydantic 6 MB.
 - **Writes**: one commit per entry, about 3 ms each. Reports on 2 000 entries: about 2 ms.
 - **Typing**: `pyright` strict reports ~230 errors, mostly "Unknown" types from SQLModel's `select()`
   (the `video-downloader` example is clean). It runs fine, but strict typing does not work with SQLModel yet.

@@ -10,13 +10,13 @@ from types import ModuleType
 from typing import Any
 
 import pytest
-from pytauri_next_cli._hot_reload import Reloader, Result
+from pywui_cli._hot_reload import Reloader, Result
 
 Command = namedtuple("Command", "handler")
 
 
 class Commands(UserDict[str, Any]):
-    """Like `pytauri.ipc.Commands`."""
+    """Like `pywui.ipc.Commands`."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -31,7 +31,7 @@ class Commands(UserDict[str, Any]):
 
 
 class Plugin:
-    """Like `pytauri_utils.plugin.Plugin`."""
+    """Like `pywui_utils.plugin.Plugin`."""
 
     def __init__(self) -> None:
         self.commands = Commands()

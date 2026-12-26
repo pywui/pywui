@@ -6,7 +6,6 @@ Run: PYTHONPATH=src-python uv run --with pytest --with sqlmodel --with pydantic 
 from pathlib import Path
 
 import pytest
-
 from accounting import db
 from accounting.errors import LedgerError
 from accounting.services import budget as bd
@@ -14,7 +13,7 @@ from accounting.services import settings as st
 from accounting.services.journal import LineIn, post
 
 
-@pytest.fixture()
+@pytest.fixture
 def s(tmp_path: Path):
     db.init(tmp_path / "budget.db")
     with db.session() as session:
@@ -30,10 +29,15 @@ def test_off_by_default(tmp_path: Path):
 
 
 def test_save_and_compare(s):
-    bd.save_budget(s, 2026, [
-        {"code": "706", "month": m, "amount": 100_000} for m in range(1, 13)
-    ])
-    post(s, "2026-03-10", "Vente", [LineIn("411", debit=120_000), LineIn("706", credit=120_000)])
+    bd.save_budget(
+        s, 2026, [{"code": "706", "month": m, "amount": 100_000} for m in range(1, 13)]
+    )
+    post(
+        s,
+        "2026-03-10",
+        "Vente",
+        [LineIn("411", debit=120_000), LineIn("706", credit=120_000)],
+    )
     r = bd.budget_vs_actual(s, 2026)
     row = next(x for x in r["rows"] if x["code"] == "706")
     assert row["budget"] == 1_200_000

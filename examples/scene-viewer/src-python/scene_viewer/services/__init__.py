@@ -1,1 +1,1 @@
-"""Business code, plain Python: no pytauri import, tested directly."""
+"""Business code, plain Python: no pywui import, tested directly."""

@@ -1,10 +1,10 @@
 [project]
 name = "phone"
 version = "0.1.0"
-description = "The sensors and the camera of a phone, from Python (pytauri-next example)"
+description = "The sensors and the camera of a phone, from Python (pywui example)"
 requires-python = ">=3.10"
 dependencies = [
-    "pytauri-next-wheel >= 0.9.19",  # brings pytauri-next
+    "pywui >= 0.10",
     "pydantic >= 2",
     "anyio >= 4",
     "pillow >= 11",
@@ -14,18 +14,18 @@ dependencies = [
 phone = "phone:main"
 
 [dependency-groups]
-dev = ["pytauri-next-cli >= 0.9.12", "debugpy >= 1.8"]  # debugpy: `pytauri-next dev --debug`
+dev = ["pywui-cli >= 0.10", "debugpy >= 1.8"]  # debugpy: `pywui dev --debug`
 
-[tool.pytauri-next]
+[tool.pywui]
 app = "phone:main"
 # the typed TypeScript client of the commands, updated by `dev` and `build`
 ts-client = "src/client"
 
-[tool.pytauri-next.android]
+[tool.pywui.android]
 # Android wheels that are not on PyPI yet (pillow)
 index-urls = ["https://pypi.flet.dev"]
 
-[tool.pytauri-next.ios]
+[tool.pywui.ios]
 index-urls = ["https://pypi.flet.dev"]
 
 [build-system]

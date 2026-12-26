@@ -1,4 +1,4 @@
-# PyTauri + Vanilla TS
+# Pywui + Vanilla TS
 
 ```bash
 cd examples/nicegui-app
@@ -18,7 +18,7 @@ or you are hurry, just wanna see/run the demo:
 
 ```bash
 git clone https://github.com/pytauri/pytauri.git
-cd pytauri
+cd pywui
 
 cd examples/nicegui-app
 

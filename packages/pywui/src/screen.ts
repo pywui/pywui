@@ -2,19 +2,19 @@
  * The screen of a phone: the color of its bars, fullscreen, orientation.
  *
  * ```ts
- * import { setBars, setFullscreen, setOrientation } from "pytauri-next/screen";
+ * import { setBars, setFullscreen, setOrientation } from "pywui/screen";
  *
  * document.documentElement.dataset.theme = "dark";
  * await setBars(); // the bars take the background of the page
  * ```
  *
  * For now on Android; on a computer, `setFullscreen` changes the windows of the app, the
- * others do nothing. Needs `pytauri-next-wheel` 0.9.22.
+ * others do nothing. Needs `pywui` 0.9.22.
  *
  * @module
  */
 
-import { pyInvoke } from "tauri-plugin-pytauri-next-api";
+import { pyInvoke } from "./ipc.js";
 
 /** `auto`: the page turns with the phone. */
 export type Orientation = "auto" | "portrait" | "landscape";

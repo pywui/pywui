@@ -1,5 +1,5 @@
-import * as pytauri from "./index";
+import * as pywui from "pywui/ipc";
 
 if ("__TAURI__" in window) {
-    Object.defineProperty(window.__TAURI__, "pytauri", { value: pytauri });
+    Object.defineProperty(window.__TAURI__, "pywui", { value: pywui });
 }

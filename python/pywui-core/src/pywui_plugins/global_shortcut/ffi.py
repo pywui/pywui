@@ -10,12 +10,12 @@
 from types import ModuleType
 from typing import TYPE_CHECKING
 
-from pytauri.plugin import Plugin
+from pywui_core.plugin import Plugin
 from typing_extensions import TypedDict, Unpack
 
-from pytauri_plugins import (
+from pywui_plugins import (
     PLUGIN_GLOBAL_SHORTCUT,
-    _pytauri_plugins_mod,  # pyright: ignore[reportPrivateUsage]
+    _pywui_plugins_mod,  # pyright: ignore[reportPrivateUsage]
 )
 
 __all__ = [
@@ -24,10 +24,10 @@ __all__ = [
 ]
 
 if PLUGIN_GLOBAL_SHORTCUT:
-    _global_shortcut_mod: ModuleType = _pytauri_plugins_mod.global_shortcut
+    _global_shortcut_mod: ModuleType = _pywui_plugins_mod.global_shortcut
 else:
     raise ImportError(
-        "Enable the `plugin-global-shortcut` feature for `pytauri` crate to use this plugin."
+        "Enable the `plugin-global-shortcut` feature for `pywui` crate to use this plugin."
     )
 
 

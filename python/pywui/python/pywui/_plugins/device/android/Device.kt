@@ -1,4 +1,4 @@
-package pytauri.device
+package pywui.device
 
 import android.content.ClipData
 import android.content.Context
@@ -15,12 +15,12 @@ import android.view.WindowManager
 import androidx.core.content.FileProvider
 import java.io.File
 import java.util.Locale
-import pytauri.Call
-import pytauri.Command
-import pytauri.Plugin
-import pytauri.PluginException
+import pywui.Call
+import pywui.Command
+import pywui.Plugin
+import pywui.PluginException
 
-/** `pytauri_wheel.device`: what needs no permission of the user. */
+/** `pywui.device`: what needs no permission of the user. */
 class DevicePlugin : Plugin() {
   private inline fun <reified T> service(): T = context.getSystemService(T::class.java)
 

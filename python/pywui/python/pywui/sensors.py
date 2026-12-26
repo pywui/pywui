@@ -6,7 +6,7 @@
 ```
 
 ```python
-from pytauri_wheel import sensors
+from pywui import sensors
 
 async with sensors.watch("gyroscope", rate=60) as values:
     async for x, y, z in values: ...
@@ -19,7 +19,7 @@ from collections.abc import AsyncIterator
 from contextlib import AbstractAsyncContextManager
 from typing import Literal
 
-from pytauri_wheel.mobile import IS_MOBILE, MobilePlugin
+from pywui.mobile import IS_MOBILE, MobilePlugin
 
 __all__ = ["Kind", "available", "watch"]
 
@@ -35,7 +35,7 @@ Kind = Literal[
 """m/s², m/s², rad/s, lux, µT, hPa, cm. The last ones of `light`, `pressure` and `proximity`
 have one value; the others x, y and z. An iPhone does not give `light`."""
 
-_native = MobilePlugin("pytauri-sensors")
+_native = MobilePlugin("pywui-sensors")
 
 
 async def available() -> list[Kind]:

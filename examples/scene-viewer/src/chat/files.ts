@@ -1,5 +1,5 @@
 // The files that go with the next message: chosen, dropped or pasted, of any type.
-import { open } from "pytauri-next/dialog";
+import { open } from "pywui/dialog";
 import * as api from "../client/apiClient";
 import { byId, h } from "../ui/dom";
 import { icon, type IconName } from "../ui/icons";

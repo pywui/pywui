@@ -1,7 +1,7 @@
 # Using Plugins
 
 ::: tip Python only?
-With `pytauri-next-wheel`, the plugins below are **built in**: enable one with a `[plugins.<name>]` table in `app.toml` (or `pytauri-next add <name>`), nothing to compile.
+With `pywui`, the plugins below are **built in**: enable one with a `[plugins.<name>]` table in `app.toml` (or `pywui add <name>`), nothing to compile.
 See [Built-in Plugins](../../guide/plugins.md).
 :::
 
@@ -12,33 +12,33 @@ In the Rust path, plugins are Rust crates (the `tauri-plugin-*` crates of the `t
 
     **We encourage you to distribute plugins written in this way to benefit the entire community 💪.**
 
-In addition, the `pytauri-next` crate ships Python bindings (the `pytauri_plugins` module) for the plugins listed below, behind cargo features. Below, we use [tauri-plugin-notification] as an example.
+In addition, the `pywui` crate ships Python bindings (the `pywui.plugins` module) for the plugins listed below, behind cargo features. Below, we use [tauri-plugin-notification] as an example.
 
 [tauri-plugin-notification]: https://github.com/tauri-apps/tauri-plugin-notification
 
 ## Plugins with Python bindings
 
-| Plugin (cargo feature of `pytauri-next`) | JS Docs | Rust Docs | Python Docs |
+| Plugin (cargo feature of `pywui`) | JS Docs | Rust Docs | Python Docs |
 |:------:|:-------:|:---------:|:-----------:|
-| `plugin-autostart` | [JS docs][autostart-js-docs] | [Rust docs][autostart-rs-docs] | [Python docs](/reference/python/pytauri_plugins.autostart) |
-| `plugin-clipboard-manager` | [JS docs][clipboard-js-docs] | [Rust docs][clipboard-rs-docs] | [Python docs](/reference/python/pytauri_plugins.clipboard_manager) |
-| `plugin-deep-link` | [JS docs][deep-link-js-docs] | [Rust docs][deep-link-rs-docs] | [Python docs](/reference/python/pytauri_plugins.deep_link) |
-| `plugin-dialog` | [JS docs][dialog-js-docs] | [Rust docs][dialog-rs-docs] | [Python docs](/reference/python/pytauri_plugins.dialog) |
-| `plugin-fs` | [JS docs][fs-js-docs] | [Rust docs][fs-rs-docs] | [Python docs](/reference/python/pytauri_plugins.fs) |
-| `plugin-global-shortcut` | [JS docs][global-shortcut-js-docs] | [Rust docs][global-shortcut-rs-docs] | [Python docs](/reference/python/pytauri_plugins.global_shortcut) |
-| `plugin-http` | [JS docs][http-js-docs] | [Rust docs][http-rs-docs] | [Python docs](/reference/python/pytauri_plugins.http) |
-| `plugin-notification` | [JS docs][notification-js-docs] | [Rust docs][notification-rs-docs] | [Python docs](/reference/python/pytauri_plugins.notification) |
-| `plugin-opener` | [JS docs][opener-js-docs] | [Rust docs][opener-rs-docs] | [Python docs](/reference/python/pytauri_plugins.opener) |
-| `plugin-os` | [JS docs][os-js-docs] | [Rust docs][os-rs-docs] | [Python docs](/reference/python/pytauri_plugins.os) |
-| `plugin-persisted-scope` | - | [Rust docs][persisted-scope-rs-docs] | [Python docs](/reference/python/pytauri_plugins.persisted_scope) |
-| `plugin-positioner` | [JS docs][positioner-js-docs] | [Rust docs][positioner-rs-docs] | [Python docs](/reference/python/pytauri_plugins.positioner) |
-| `plugin-process` | [JS docs][process-js-docs] | [Rust docs][process-rs-docs] | [Python docs](/reference/python/pytauri_plugins.process) |
-| `plugin-shell` | [JS docs][shell-js-docs] | [Rust docs][shell-rs-docs] | [Python docs](/reference/python/pytauri_plugins.shell) |
-| `plugin-single-instance` | - | [Rust docs][single-instance-rs-docs] | [Python docs](/reference/python/pytauri_plugins.single_instance) |
-| `plugin-updater` | [JS docs][updater-js-docs] | [Rust docs][updater-rs-docs] | [Python docs](/reference/python/pytauri_plugins.updater) |
-| `plugin-upload` | [JS docs][upload-js-docs] | [Rust docs][upload-rs-docs] | [Python docs](/reference/python/pytauri_plugins.upload) |
-| `plugin-websocket` | [JS docs][websocket-js-docs] | [Rust docs][websocket-rs-docs] | [Python docs](/reference/python/pytauri_plugins.websocket) |
-| `plugin-window-state` | [JS docs][window-state-js-docs] | [Rust docs][window-state-rs-docs] | [Python docs](/reference/python/pytauri_plugins.window_state) |
+| `plugin-autostart` | [JS docs][autostart-js-docs] | [Rust docs][autostart-rs-docs] | [Python docs](/reference/python/pywui.plugins.autostart) |
+| `plugin-clipboard-manager` | [JS docs][clipboard-js-docs] | [Rust docs][clipboard-rs-docs] | [Python docs](/reference/python/pywui.plugins.clipboard_manager) |
+| `plugin-deep-link` | [JS docs][deep-link-js-docs] | [Rust docs][deep-link-rs-docs] | [Python docs](/reference/python/pywui.plugins.deep_link) |
+| `plugin-dialog` | [JS docs][dialog-js-docs] | [Rust docs][dialog-rs-docs] | [Python docs](/reference/python/pywui.plugins.dialog) |
+| `plugin-fs` | [JS docs][fs-js-docs] | [Rust docs][fs-rs-docs] | [Python docs](/reference/python/pywui.plugins.fs) |
+| `plugin-global-shortcut` | [JS docs][global-shortcut-js-docs] | [Rust docs][global-shortcut-rs-docs] | [Python docs](/reference/python/pywui.plugins.global_shortcut) |
+| `plugin-http` | [JS docs][http-js-docs] | [Rust docs][http-rs-docs] | [Python docs](/reference/python/pywui.plugins.http) |
+| `plugin-notification` | [JS docs][notification-js-docs] | [Rust docs][notification-rs-docs] | [Python docs](/reference/python/pywui.plugins.notification) |
+| `plugin-opener` | [JS docs][opener-js-docs] | [Rust docs][opener-rs-docs] | [Python docs](/reference/python/pywui.plugins.opener) |
+| `plugin-os` | [JS docs][os-js-docs] | [Rust docs][os-rs-docs] | [Python docs](/reference/python/pywui.plugins.os) |
+| `plugin-persisted-scope` | - | [Rust docs][persisted-scope-rs-docs] | [Python docs](/reference/python/pywui.plugins.persisted_scope) |
+| `plugin-positioner` | [JS docs][positioner-js-docs] | [Rust docs][positioner-rs-docs] | [Python docs](/reference/python/pywui.plugins.positioner) |
+| `plugin-process` | [JS docs][process-js-docs] | [Rust docs][process-rs-docs] | [Python docs](/reference/python/pywui.plugins.process) |
+| `plugin-shell` | [JS docs][shell-js-docs] | [Rust docs][shell-rs-docs] | [Python docs](/reference/python/pywui.plugins.shell) |
+| `plugin-single-instance` | - | [Rust docs][single-instance-rs-docs] | [Python docs](/reference/python/pywui.plugins.single_instance) |
+| `plugin-updater` | [JS docs][updater-js-docs] | [Rust docs][updater-rs-docs] | [Python docs](/reference/python/pywui.plugins.updater) |
+| `plugin-upload` | [JS docs][upload-js-docs] | [Rust docs][upload-rs-docs] | [Python docs](/reference/python/pywui.plugins.upload) |
+| `plugin-websocket` | [JS docs][websocket-js-docs] | [Rust docs][websocket-rs-docs] | [Python docs](/reference/python/pywui.plugins.websocket) |
+| `plugin-window-state` | [JS docs][window-state-js-docs] | [Rust docs][window-state-rs-docs] | [Python docs](/reference/python/pywui.plugins.window_state) |
 
 [autostart-js-docs]: https://tauri.app/reference/javascript/autostart/
 [autostart-rs-docs]: https://docs.rs/tauri-plugin-autostart/
@@ -99,7 +99,7 @@ In addition, the `pytauri-next` crate ships Python bindings (the `pytauri_plugin
 
 ### Install the plugin
 
-The `pytauri_plugins` modules are only Python bindings, which means you need to [install the underlying Rust plugin as usual](https://github.com/tauri-apps/tauri-plugin-notification/blob/665d8f08bcf2e8af3c0f95af12ca1f06d71a0d6d/README.md#install):
+The `pywui.plugins` modules are only Python bindings, which means you need to [install the underlying Rust plugin as usual](https://github.com/tauri-apps/tauri-plugin-notification/blob/665d8f08bcf2e8af3c0f95af12ca1f06d71a0d6d/README.md#install):
 
 ```bash
 pnpm tauri add notification
@@ -125,14 +125,14 @@ The above command will perform the following steps (which you can also do manual
     ```
 
     ???+ tip "Registering plugins from Python"
-        Since pytauri `v0.8`, you can also register plugins directly from your Python code:
+        Since pywui `v0.8`, you can also register plugins directly from your Python code:
 
         ```python [src-tauri/python/tauri_app/__init__.py]
-        from pytauri import (
+        from pywui import (
             builder_factory,
             context_factory,
         )
-        from pytauri_plugins import notification
+        from pywui.plugins import notification
 
         app = builder_factory().build(
             context=context_factory(),
@@ -141,7 +141,7 @@ The above command will perform the following steps (which you can also do manual
         )
         ```
 
-        This depends on your preference. With [pytauri_wheel][] there is no Rust code: the plugins enabled in `app.toml` are registered with `plugins=pytauri_wheel.lib.plugins(APP_DIR)` (see [Built-in Plugins](../../guide/plugins.md)), and the ones that need code (such as `single-instance`, which takes a callback) are registered this way.
+        This depends on your preference. With [pywui][] there is no Rust code: the plugins enabled in `app.toml` are registered with `plugins=pywui.lib.plugins(APP_DIR)` (see [Built-in Plugins](../../guide/plugins.md)), and the ones that need code (such as `single-instance`, which takes a callback) are registered this way.
 
 - Add the [permissions](https://tauri.app/security/capabilities/) to your capabilities file
 
@@ -157,30 +157,30 @@ The above command will perform the following steps (which you can also do manual
 
 ### Expose the pyo3 bindings to Python
 
-Enable the matching feature of the `pytauri-next` crate:
+Enable the matching feature of the `pywui` crate:
 
 ```diff [src-tauri/Cargo.toml]
 [dependencies]
 # ...
--pytauri = { package = "pytauri-next", version = "0.9" }
-+pytauri = { package = "pytauri-next", version = "0.9", features = ["plugin-notification"] }
+-pywui = { package = "pywui", version = "0.9" }
++pywui = { package = "pywui", version = "0.9", features = ["plugin-notification"] }
 ```
 
 ### Use the plugin API from Python
 
-The Python API maps very well to the original Rust API of the plugin. You can refer to the [JS docs][notification-js-docs], [Rust docs][notification-rs-docs] and [Python docs](/reference/python/pytauri_plugins.notification) to understand how to use it:
+The Python API maps very well to the original Rust API of the plugin. You can refer to the [JS docs][notification-js-docs], [Rust docs][notification-rs-docs] and [Python docs](/reference/python/pywui.plugins.notification) to understand how to use it:
 
 ::: tip
-`pytauri_plugins` is distributed as part of the [`pytauri-next`](https://pypi.org/project/pytauri-next/) package on PyPI.
-Therefore, running `pip install pytauri-next` will also install it.
+`pywui.plugins` is distributed as part of the [`pywui`](https://pypi.org/project/pywui/) package on PyPI.
+Therefore, running `pip install pywui` will also install it.
 :::
 
 ```python [src-tauri/python/tauri_app/__init__.py]
 import sys
 
 from pydantic import BaseModel
-from pytauri import AppHandle, Commands
-from pytauri_plugins.notification import NotificationExt
+from pywui import AppHandle, Commands
+from pywui.plugins.notification import NotificationExt
 
 commands: Commands = Commands()
 

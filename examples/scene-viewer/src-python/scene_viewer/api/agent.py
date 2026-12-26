@@ -4,8 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel
-from pytauri import Emitter
-from pytauri_wheel import AppHandle
+from pywui import AppHandle, Emitter
 
 from scene_viewer.agent.door import Door, Waiting
 from scene_viewer.agent.place import own_door

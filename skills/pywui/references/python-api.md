@@ -1,10 +1,10 @@
 # Python API
 
-`pytauri_wheel` re-exports what an app needs: `AppHandle, Background, Channel, Commands,
+`pywui` re-exports what an app needs: `AppHandle, Background, Channel, Commands,
 Emitter, InvokeException, JavaScriptChannelId, Listener, Manager, WebviewWindow, run`.
-Everything else comes from `pytauri` (`State`, `EventTarget`, `Event`...), `pytauri.ipc`,
-`pytauri.webview`, `pytauri_plugins.*` and `pytauri_utils.*`.
-Full API: <https://pytauri-next.vercel.app/reference/python/pytauri>.
+Everything else comes from `pywui` (`State`, `EventTarget`, `Event`...), `pywui.ipc`,
+`pywui.webview`, `pywui.plugins.*` and `pywui.*`.
+Full API: <https://pywui.dev/reference/python/pywui>.
 
 ## Contents
 
@@ -22,8 +22,8 @@ Full API: <https://pytauri-next.vercel.app/reference/python/pytauri>.
 ```python
 from typing import Annotated
 from pydantic import BaseModel, RootModel
-from pytauri import State
-from pytauri_wheel import AppHandle, Commands, InvokeException, Manager, WebviewWindow
+from pywui import State
+from pywui import AppHandle, Commands, InvokeException, Manager, WebviewWindow
 
 commands = Commands()
 
@@ -60,7 +60,7 @@ def checksum(body: bytes) -> str:        # `def`: runs in a worker thread, may b
 
 - Parameters recognised by name: `body` (payload), `app_handle: AppHandle`,
   `webview_window: WebviewWindow` (the calling window), `headers: Headers`
-  (`pytauri.ipc`). Any other parameter must be `Annotated[T, State()]`.
+  (`pywui.ipc`). Any other parameter must be `Annotated[T, State()]`.
 - Body types: Pydantic `BaseModel`, `RootModel[...]`, plain types the plugin layer wraps
   (`int`, `str`, `dict[str, str]`...), or `bytes` for raw data. Invalid payloads are
   rejected before your function runs.
@@ -82,7 +82,7 @@ passes it as the body, or inside the body:
 ```python
 from anyio import sleep
 from pydantic import BaseModel, RootModel
-from pytauri_wheel import JavaScriptChannelId, WebviewWindow
+from pywui import JavaScriptChannelId, WebviewWindow
 
 Progress = RootModel[int]
 
@@ -101,7 +101,7 @@ async def download(body: Download, webview_window: WebviewWindow) -> None:
 ```
 
 ```ts
-import { Channel } from "pytauri-next";
+import { Channel } from "pywui";
 await api.download({ url, channel: new Channel<number>((pct) => setPct(pct)) });
 ```
 
@@ -114,8 +114,8 @@ Emit from Python (from anywhere holding an `AppHandle`):
 
 ```python
 from pydantic import BaseModel
-from pytauri import EventTarget
-from pytauri_wheel import AppHandle, Emitter
+from pywui import EventTarget
+from pywui import AppHandle, Emitter
 
 
 class Tick(BaseModel):
@@ -130,7 +130,7 @@ def notify(app_handle: AppHandle) -> None:
 The payload must be a Pydantic model (`RootModel` for a bare value).
 
 ```ts
-import { listen, emit } from "pytauri-next";
+import { listen, emit } from "pywui";
 const unlisten = await listen<{ time: string }>("tick", (e) => console.log(e.payload.time));
 // typed: `@commands.event("tick")` on the model, then `gen-ts` writes `events.ts`:
 // import { on } from "./client/events"; await on("tick", (e) => e.payload.time);
@@ -141,8 +141,8 @@ Listen in Python (handler gets an `Event`; `event.payload` is a JSON string). Ha
 on the Tauri main thread: keep them short, and hand longer work to the event loop.
 
 ```python
-from pytauri import Event
-from pytauri_wheel import Listener
+from pywui import Event
+from pywui import Listener
 
 def setup(app_handle: AppHandle) -> None:
     def on_ping(event: Event) -> None:
@@ -173,7 +173,7 @@ was a `def`, or used `to_thread`).
 from contextlib import asynccontextmanager
 
 import anyio
-from pytauri_wheel import AppHandle, Emitter, Manager, run
+from pywui import AppHandle, Emitter, Manager, run
 
 
 async def ticker(app_handle: AppHandle) -> None:      # background task: runs on its own
@@ -204,7 +204,7 @@ def main() -> int:
   raise. `setup` (sync or async, not awaited) runs when the windows exist: put window,
   tray and menu code there, resources in `lifespan`.
 - A task that fails is logged; the others keep running.
-- FastAPI/uvicorn is a background task on the same loop (`pytauri-next new --fastapi`
+- FastAPI/uvicorn is a background task on the same loop (`pywui new --fastapi`
   generates `server.py`: 127.0.0.1, free port, per-run token). On cancellation call
   `await server.shutdown()` inside `CancelScope(shield=True)`. Routes follow the same
   rules (`async def` must not block).
@@ -227,7 +227,7 @@ One object per type, registered in `setup`, injected in commands:
 from dataclasses import dataclass, field
 from typing import Annotated
 import anyio
-from pytauri import State
+from pywui import State
 
 
 @dataclass
@@ -257,27 +257,27 @@ prefer managed state for anything mutable.
   `app_log_dir()`, `resource_dir()`... Store user data under these, never next to the
   code (installed apps are read-only).
 - Windows at startup: `[[app.windows]]` in `app.toml` (see `config.md`). The calling
-  window: `webview_window` parameter. Frontend control of windows: `pytauri-next/window`
+  window: `webview_window` parameter. Frontend control of windows: `pywui/window`
   (`getCurrentWindow().setTitle(...)`).
 - New window from Python: `WebviewWindowBuilder.build(app_handle, "settings",
-  WebviewUrl.App("index.html#settings"), title=...)` (`pytauri.webview`, `pytauri`);
+  WebviewUrl.App("index.html#settings"), title=...)` (`pywui.webview`, `pywui`);
   find one with `Manager.get_webview_window(app_handle, label)`. Add its label to the
   capability's `windows` (or `["*"]`), else its calls to Python are refused silently.
   One window only: `Emitter.emit_to(app_handle, EventTarget.WebviewWindow(label), ...)`.
 - Files: frontend assets go in the frontend (`src/assets`, `public/`); data files of the
   Python code in the package, read with `Path(__file__).parent / ...`; user files in
   `Manager.path(app_handle).app_data_dir()` (the app is read-only). A disk file in the page:
-  `convertFileSrc(path)` from `pytauri-next`, with `[app.security.assetProtocol] enable =
+  `convertFileSrc(path)` from `pywui`, with `[app.security.assetProtocol] enable =
   true, scope = ["$DOWNLOAD/**"]` in `app.toml` (wheel >= 0.9.13).
 - One running app: `[plugins.single-instance]`; launching again focuses the first window
-  and emits `second-instance` (`{args, cwd}`, Python: `pytauri_wheel.lib.SECOND_INSTANCE`).
+  and emits `second-instance` (`{args, cwd}`, Python: `pywui.lib.SECOND_INSTANCE`).
 
 ## Tray and menus (in `setup`)
 
 ```python
-from pytauri import Manager, WindowEvent, WindowEventType
-from pytauri.menu import Menu, MenuEvent, MenuItem, PredefinedMenuItem
-from pytauri.tray import MouseButton, TrayIcon, TrayIconEvent, TrayIconEventType
+from pywui import Manager, WindowEvent, WindowEventType
+from pywui.menu import Menu, MenuEvent, MenuItem, PredefinedMenuItem
+from pywui.tray import MouseButton, TrayIcon, TrayIconEvent, TrayIconEventType
 
 
 def setup(app_handle: AppHandle) -> None:
@@ -328,7 +328,7 @@ tray sends no click events (its menu opens on any click).
 import pytest
 from my_app import commands as app_commands
 
-pytest_plugins = ["pytauri_wheel.testing"]  # `app_handle` (a stub) and `e2e_run` fixtures
+pytest_plugins = ["pywui.testing"]  # `app_handle` (a stub) and `e2e_run` fixtures
 
 
 @pytest.fixture
@@ -337,15 +337,15 @@ def commands():
 ```
 
 ```python
-from pytauri_wheel.testing import invoke
+from pywui.testing import invoke
 
 def test_greet(commands):
     assert invoke(commands, "greet", {"name": "Ada"}) == "Hello, Ada!"  # JSON in/out
-# a rejection raises pytauri.ipc.InvokeException; other params by name: app_handle=app_handle
+# a rejection raises pywui.ipc.InvokeException; other params by name: app_handle=app_handle
 ```
 
-Run with `uv run pytauri-next test`. Bundled-app checks: a driver run as
+Run with `uv run pywui test`. Bundled-app checks: a driver run as
 `<app executable> driver.py <package>` prints one JSON object (boolean checks) as its last
-line and exits 0; `pytauri-next build --smoke driver.py` (macOS) or the `e2e_run` fixture
-(`PYTAURI_E2E_APP`, `PYTAURI_E2E_DRIVER`).
+line and exits 0; `pywui build --smoke driver.py` (macOS) or the `e2e_run` fixture
+(`PYWUI_E2E_APP`, `PYWUI_E2E_DRIVER`).
 

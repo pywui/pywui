@@ -3,14 +3,14 @@
 ## Give the app to a friend
 
 ```sh
-uv run pytauri-next android keystore
-uv run pytauri-next android build --apk
+uv run pywui android keystore
+uv run pywui android build --apk
 ```
 
 The first command makes [your key](#your-key), once. The second one ends with the path of the file:
 
 ```text
-[pytauri-next] built .../src-android/app/build/outputs/apk/release/app-release.apk (21 MB)
+[pywui] built .../src-android/app/build/outputs/apk/release/app-release.apk (21 MB)
 ```
 
 Send this **APK** by a link, by mail, with WhatsApp... On the phone, open it and accept to install an app from this source.
@@ -28,11 +28,11 @@ before you share your app widely.
 A key **signs** your app: it proves that an update comes from you. `android keystore` puts it in your home folder:
 
 ```text
-~/.pytauri-next/water.keystore     the key
-~/.pytauri-next/water.env          its password
+~/.pywui/water.keystore     the key
+~/.pywui/water.env          its password
 ```
 
-(on Windows, `C:\Users\you\.pytauri-next`). `android build` uses it by itself.
+(on Windows, `C:\Users\you\.pywui`). `android build` uses it by itself.
 
 ::: danger Copy these two files somewhere safe, today
 An external disk, a password manager... **Without them, you can no longer update your app.** Never put them in git, never
@@ -49,13 +49,13 @@ identity: allow some days.
 ### 2. The file
 
 ```sh
-uv run pytauri-next android build
+uv run pywui android build
 ```
 
 It makes an **AAB**, the format of Google Play:
 
 ```text
-[pytauri-next] built .../src-android/app/build/outputs/bundle/release/app-release.aab (22 MB)
+[pywui] built .../src-android/app/build/outputs/bundle/release/app-release.aab (22 MB)
 ```
 
 Each phone downloads less than that: Google sends it only its part.
@@ -84,7 +84,7 @@ Google then keeps the final key, and yours only proves that you send the file. I
 ### 5. An update
 
 1. Increase `version` in `app.toml`: `1.0.0` → `1.0.1`.
-2. `uv run pytauri-next android build`
+2. `uv run pywui android build`
 3. A new release in the console, with the new file.
 
 ## Before you publish
@@ -98,7 +98,7 @@ Google then keeps the final key, and yours only proves that you send the file. I
 ## With GitHub Actions
 
 Put the two files of the key in the secrets of your project: `ANDROID_KEYSTORE`, the text given by
-`base64 -i ~/.pytauri-next/water.keystore`, and `ANDROID_KEY_PASSWORD`, the password written in `water.env`.
+`base64 -i ~/.pywui/water.keystore`, and `ANDROID_KEY_PASSWORD`, the password written in `water.env`.
 
 ```yaml
 # .github/workflows/android.yml
@@ -120,12 +120,12 @@ jobs:
       - run: npm install && uv sync
       - run: |
           echo "${{ secrets.ANDROID_KEYSTORE }}" | base64 -d > "$RUNNER_TEMP/app.keystore"
-          uv run pytauri-next android build
+          uv run pywui android build
         env:
-          PYTAURI_ANDROID_KEYSTORE: ${{ runner.temp }}/app.keystore
-          PYTAURI_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          PYTAURI_ANDROID_KEY_ALIAS: upload
-          PYTAURI_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PYWUI_ANDROID_KEYSTORE: ${{ runner.temp }}/app.keystore
+          PYWUI_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PYWUI_ANDROID_KEY_ALIAS: upload
+          PYWUI_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
           name: android

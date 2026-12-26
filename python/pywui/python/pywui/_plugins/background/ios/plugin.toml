@@ -1,4 +1,4 @@
-name = "pytauri-background"
+name = "pywui-background"
 class = "BackgroundPlugin"
 enabled-by = "background"
 

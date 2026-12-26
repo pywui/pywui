@@ -1,4 +1,4 @@
-"""`pytauri-next new` and `pytauri-next init`: create a project, interactively or not.
+"""`pywui new` and `pywui init`: create a project, interactively or not.
 
 `new` works like `create-tauri-app`: it asks for the project name, identifier,
 package manager, UI template and flavor (TypeScript / JavaScript) unless given as
@@ -56,9 +56,9 @@ _STYLES = {
 """The stylesheet that the page of create-vite imports, in `src/`."""
 _JS_DEPENDENCIES = {
     # pyInvoke, Channel, events, windows and the built-in plugins' APIs
-    "pytauri-next": "^0.4.0",
+    "pywui": "^0.10.0",
 }
-_GITIGNORE = "\n# pytauri-next\n.venv/\n__pycache__/\ntarget/\n{frontend}"
+_GITIGNORE = "\n# pywui\n.venv/\n__pycache__/\ntarget/\n{frontend}"
 _ARTIFACTS = (
     "[tool.hatch.build]\n"
     "# the built frontend is not tracked by git, include it explicitly\n"
@@ -333,7 +333,7 @@ def _add_js_dependencies(package_json: Path, name: str | None) -> None:
     if name is not None:
         data["name"] = name
     data.setdefault("dependencies", {}).update(_JS_DEPENDENCIES)
-    # `pytauri-next gen-ts`: JSON schemas of the commands -> TypeScript types
+    # `pywui gen-ts`: JSON schemas of the commands -> TypeScript types
     data.setdefault("devDependencies", {})["json-schema-to-typescript"] = "^15"
     package_json.write_text(json.dumps(data, indent=2) + "\n", "utf-8")
 
@@ -350,7 +350,7 @@ def _create_vite(dest: Path, manager: Manager, template: str) -> None:
         else ["--template", template]
     )
     print(
-        f"\033[36m[pytauri-next]\033[0m creating the {template} frontend with create-vite",
+        f"\033[36m[pywui]\033[0m creating the {template} frontend with create-vite",
         file=sys.stderr,
         flush=True,
     )
@@ -391,9 +391,9 @@ def new(  # noqa: C901, PLR0912
 
     if name is None:
         name = (
-            _ask_text("Project name", "pytauri-app", _validate_name)
+            _ask_text("Project name", "pywui-app", _validate_name)
             if ask
-            else "pytauri-app"
+            else "pywui-app"
         )
     _check(_validate_name(name), "project name", name)
     dest = directory or Path.cwd() / name
@@ -514,9 +514,7 @@ def init(
     """Add the Python app to the existing frontend project in `directory`."""
     package_json = directory / "package.json"
     if not package_json.is_file():
-        raise CreateError(
-            f"no package.json in {directory}: run `pytauri-next new` instead"
-        )
+        raise CreateError(f"no package.json in {directory}: run `pywui new` instead")
     if (directory / "pyproject.toml").exists() and not force:
         raise CreateError(
             f"{directory / 'pyproject.toml'} already exists (use --force)"
@@ -529,7 +527,7 @@ def init(
     ).strip("-")
     if _validate_name(default_name) is not True:
         default_name = (
-            f"{default_name}-app" if _NAME_RE.fullmatch(default_name) else "pytauri-app"
+            f"{default_name}-app" if _NAME_RE.fullmatch(default_name) else "pywui-app"
         )
 
     def value(
@@ -577,8 +575,8 @@ def init(
     pyproject = directory / "pyproject.toml"
     pyproject.write_text(
         pyproject.read_text("utf-8").replace(
-            "[tool.pytauri-next]\n",
-            f"[tool.pytauri-next]\nfrontend-dist = {_toml_str(dist_path.as_posix())}\n",
+            "[tool.pywui]\n",
+            f"[tool.pywui]\nfrontend-dist = {_toml_str(dist_path.as_posix())}\n",
             1,
         ),
         "utf-8",

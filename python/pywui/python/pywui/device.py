@@ -6,7 +6,7 @@
 ```
 
 ```python
-from pytauri_wheel import device
+from pywui import device
 
 if (battery := await device.battery()) and battery.level < 0.2:
     ...
@@ -15,7 +15,7 @@ await device.share(path=report)
 ```
 
 What a device does not have raises
-[MobilePluginError][pytauri_wheel.mobile.MobilePluginError] on a phone. On a computer, the
+[MobilePluginError][pywui.mobile.MobilePluginError] on a phone. On a computer, the
 functions that only make sense on a phone do nothing, but `share()`, which raises
 `NotImplementedError`.
 """
@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from os import PathLike, fspath
 from typing import Literal, Optional, Union
 
-from pytauri_wheel.mobile import IS_MOBILE, MobilePlugin
+from pywui.mobile import IS_MOBILE, MobilePlugin
 
 __all__ = [
     "BatteryState",
@@ -41,7 +41,7 @@ __all__ = [
     "vibrate",
 ]
 
-_native = MobilePlugin("pytauri-device")
+_native = MobilePlugin("pywui-device")
 
 
 @dataclass(frozen=True)

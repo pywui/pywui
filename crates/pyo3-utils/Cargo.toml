@@ -1,6 +1,6 @@
 [package]
-name = "pytauri-next-pyo3-utils"
-version = "0.5.0"
+name = "pywui-pyo3-utils"
+version = "0.10.0"
 edition = { workspace = true }
 license = { workspace = true }
 rust-version = { workspace = true }
@@ -11,7 +11,6 @@ description = "Utilities for PyO3"
 
 
 [lib]
-# keep the original crate name so `use pyo3_utils::...` is unchanged
 name = "pyo3_utils"
 
 [package.metadata.docs.rs]

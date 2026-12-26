@@ -23,7 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 
-# pytauri-next
+# pywui
 .venv/
 __pycache__/
 target/

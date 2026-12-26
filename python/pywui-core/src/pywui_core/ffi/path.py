@@ -8,11 +8,11 @@ from typing import (
     final,
 )
 
-from pytauri.ffi._ext_mod import pytauri_mod
+from pywui_core.ffi._ext_mod import pywui_mod
 
 __all__ = ["PathResolver"]
 
-_path_mod = pytauri_mod.path
+_path_mod = pywui_mod.path
 
 if TYPE_CHECKING:
 
@@ -26,9 +26,9 @@ if TYPE_CHECKING:
         from pathlib import Path
         from typing import Union
 
-        from pytauri import App, AppHandle, Manager
-        from pytauri.path import PathResolver
-        from pytauri.webview import WebviewWindow
+        from pywui_core import App, AppHandle, Manager
+        from pywui_core.path import PathResolver
+        from pywui_core.webview import WebviewWindow
 
 
         def get_resource_dir(manager: Union[App, AppHandle, WebviewWindow]) -> Path:

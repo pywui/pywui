@@ -1,4 +1,4 @@
-// the typed client generated from the Python commands (`pytauri-next gen-ts`)
+// the typed client generated from the Python commands (`pywui gen-ts`)
 import * as api from "./client/apiClient";
 import { on } from "./client/events";
 import "./style.css";

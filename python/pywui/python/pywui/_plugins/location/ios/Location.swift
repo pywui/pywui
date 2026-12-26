@@ -1,7 +1,7 @@
 import CoreLocation
 import UIKit
 
-/// `pytauri_wheel.location`
+/// `pywui.location`
 final class LocationPlugin: Plugin, CLLocationManagerDelegate {
   private let manager = CLLocationManager()
   private var waiting: [CheckedContinuation<Void, Never>] = []

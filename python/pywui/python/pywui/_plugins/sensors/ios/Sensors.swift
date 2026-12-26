@@ -3,7 +3,7 @@ import UIKit
 
 private let gravity = 9.80665
 
-/// `pytauri_wheel.sensors`, with the units and the directions of Android.
+/// `pywui.sensors`, with the units and the directions of Android.
 final class SensorsPlugin: Plugin {
   private let queue = OperationQueue()
   private let probe = CMMotionManager()

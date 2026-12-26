@@ -3,10 +3,10 @@
 <title>IPC benchmark</title>
 <pre id="log">running…</pre>
 <script type="module">
-  // no bundler: the same calls `pyInvoke` and `Channel` from "pytauri-next" make
+  // no bundler: the same calls `pyInvoke` and `Channel` from "pywui" make
   const T = window.__TAURI_INTERNALS__;
   const call = (fn, body) =>
-    T.invoke("plugin:pytauri-next|pyfunc", body, { headers: { pyfunc: fn } });
+    T.invoke("plugin:pywui|pyfunc", body, { headers: { pyfunc: fn } });
   const json = (v) => new TextEncoder().encode(JSON.stringify(v));
   const log = (s) => {
     document.getElementById("log").textContent += "\n" + s;

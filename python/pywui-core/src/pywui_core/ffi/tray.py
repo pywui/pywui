@@ -13,8 +13,8 @@ from typing import (
 
 from typing_extensions import Self, TypeAliasType
 
-from pytauri.ffi._ext_mod import pytauri_mod
-from pytauri.ffi._typing import Pyo3PathFrom
+from pywui_core.ffi._ext_mod import pywui_mod
+from pywui_core.ffi._typing import Pyo3PathFrom
 
 __all__ = [
     "MouseButton",
@@ -26,20 +26,20 @@ __all__ = [
 ]
 
 
-_tray_mod = pytauri_mod.tray
+_tray_mod = pywui_mod.tray
 
 TrayIconId = TypeAliasType("TrayIconId", str)
 """[tauri::tray::TrayIconId](https://docs.rs/tauri/latest/tauri/tray/struct.TrayIconId.html)"""
 
 if TYPE_CHECKING:
-    from pytauri.ffi.image import Image
-    from pytauri.ffi.lib import (
+    from pywui_core.ffi.image import Image
+    from pywui_core.ffi.lib import (
         AppHandle,
         ImplManager,
         Rect,
         _PhysicalPositionF64,  # pyright: ignore[reportPrivateUsage]
     )
-    from pytauri.ffi.menu import ImplContextMenu, MenuEvent
+    from pywui_core.ffi.menu import ImplContextMenu, MenuEvent
 
     @final
     class TrayIcon:
@@ -52,7 +52,7 @@ if TYPE_CHECKING:
         def on_menu_event(
             self, handler: Callable[[AppHandle, MenuEvent], None], /
         ) -> None:
-            """This is an alias for [pytauri.ffi.AppHandle.on_menu_event][]."""
+            """This is an alias for [pywui_core.ffi.AppHandle.on_menu_event][]."""
             ...
 
         def on_tray_icon_event(
@@ -61,7 +61,7 @@ if TYPE_CHECKING:
             """Set a handler for this tray icon events.
 
             !!! warning
-                `handler` has the same restrictions as [App.run][pytauri.App.run].
+                `handler` has the same restrictions as [App.run][pywui_core.App.run].
             """
             ...
 
@@ -152,7 +152,7 @@ if TYPE_CHECKING:
         """[tauri::tray::MouseButton](https://docs.rs/tauri/latest/tauri/tray/enum.MouseButton.html)
 
         !!! warning
-            See [pytauri.ffi.menu.NativeIcon][].
+            See [pywui_core.ffi.menu.NativeIcon][].
         """
 
         Left = auto()
@@ -164,7 +164,7 @@ if TYPE_CHECKING:
         """[tauri::tray::MouseButtonState](https://docs.rs/tauri/latest/tauri/tray/enum.MouseButtonState.html)
 
         !!! warning
-            See [pytauri.ffi.menu.NativeIcon][].
+            See [pywui_core.ffi.menu.NativeIcon][].
         """
 
         Up = auto()
@@ -188,4 +188,4 @@ TrayIconEventType = TypeAliasType(
         TrayIconEvent._NonExhaustive,  # pyright: ignore[reportPrivateUsage]
     ],
 )
-"""See [TrayIconEvent][pytauri.ffi.tray.TrayIconEvent] for details."""
+"""See [TrayIconEvent][pywui_core.ffi.tray.TrayIconEvent] for details."""

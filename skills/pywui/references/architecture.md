@@ -13,7 +13,7 @@ be tested without a window.
 | more commands, a database, several domains | **layered**: the layout below |
 
 Move from small to layered as soon as `__init__.py` mixes commands with business logic
-or storage. Keep `main` exported by the package so `[tool.pytauri-next] app =
+or storage. Keep `main` exported by the package so `[tool.pywui] app =
 "my_app:main"` does not change.
 
 ## Layered layout
@@ -24,7 +24,7 @@ src-python/my_app/
 ├── __main__.py          # `python -m my_app` (from the template, untouched)
 ├── app.py               # wiring only: run(commands, lifespan=, setup=, background=)
 ├── registry.py          # `commands = Commands()`: the one registry (next to app.toml)
-├── api/                 # pytauri commands, one module per domain
+├── api/                 # pywui commands, one module per domain
 │   ├── __init__.py      # imports every domain module (this registers the commands)
 │   ├── invoices.py      # body models (InvoiceIn...) + commands invoice_list, invoice_create
 │   └── contacts.py
@@ -36,12 +36,12 @@ src-python/my_app/
 ├── errors.py            # AppError: a rule the user must fix (message shown in the UI)
 ├── settings.py          # optional: constants, paths derived from app_data_dir
 ├── tasks.py             # optional: background loops passed to run(background=[...])
-├── server.py            # optional: in-app FastAPI/uvicorn (`pytauri-next new --fastapi`)
+├── server.py            # optional: in-app FastAPI/uvicorn (`pywui new --fastapi`)
 ├── app.toml, capabilities/, icons/   # unchanged
 └── frontend/            # built frontend (generated, git-ignored)
 
 tests/
-├── conftest.py          # pytest_plugins = ["pytauri_wheel.testing"], `commands` fixture
+├── conftest.py          # pytest_plugins = ["pywui.testing"], `commands` fixture
 ├── services/test_invoices.py   # business rules, called directly
 └── api/test_invoices.py        # commands through invoke(commands, "invoice_create", ...)
 ```
@@ -55,7 +55,7 @@ app.py ──> api/ ──> services/ ──> models.py, db.py, errors.py
    └──> registry.py <── api/
 ```
 
-- **`services/` never imports `pytauri_wheel` nor `api/`.** It takes what it needs as
+- **`services/` never imports `pywui` nor `api/`.** It takes what it needs as
   arguments (a DB session, a path, a client) and raises `AppError`. This keeps the rules
   testable with plain pytest and reusable from a CLI or a server.
 - **`api/` is thin**: validate `body` (Pydantic), call one service function, turn the
@@ -68,7 +68,7 @@ app.py ──> api/ ──> services/ ──> models.py, db.py, errors.py
 
 ```python
 # registry.py
-from pytauri_wheel import Commands
+from pywui import Commands
 
 commands = Commands()  # in the package root: finds app.toml next to this file
 ```
@@ -79,7 +79,7 @@ inside `api/`, it would look in `api/`: then pass the directory,
 
 ```python
 # api/__init__.py
-"""The pytauri commands, one module per domain. Importing them registers the commands."""
+"""The pywui commands, one module per domain. Importing them registers the commands."""
 
 from my_app.api import contacts, invoices
 from my_app.registry import commands
@@ -95,7 +95,7 @@ runtime and from the generated TypeScript client.
 """Invoices: list and create."""
 
 from pydantic import BaseModel
-from pytauri_wheel import InvokeException
+from pywui import InvokeException
 
 from my_app import db
 from my_app.errors import AppError
@@ -145,7 +145,7 @@ def create(s: Session, contact_id: int, amount_cents: int) -> Invoice:
 
 from pathlib import Path
 
-from pytauri_wheel import AppHandle, Manager, run
+from pywui import AppHandle, Manager, run
 
 from my_app import db
 from my_app.api import commands

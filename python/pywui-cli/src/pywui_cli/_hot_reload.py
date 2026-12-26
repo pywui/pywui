@@ -195,7 +195,7 @@ class Reloader:
     """Reloads the modules of an app, whose sources it knows since they were loaded."""
 
     def __init__(self, live_types: tuple[type[Any], ...] = ()) -> None:
-        """`live_types`: the registries of commands (`pytauri.ipc.Commands`)."""
+        """`live_types`: the registries of commands (`pywui.ipc.Commands`)."""
         self.live_types = live_types
         self.sources: dict[str, str] = {}
 

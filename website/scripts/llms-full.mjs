@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
 const site = new URL("..", import.meta.url).pathname;
 const config = readFileSync(`${site}.vitepress/config.ts`, "utf8");
-const base = "https://pytauri-next.vercel.app";
+const base = "https://pywui.dev";
 // ponytail: the user docs only; the Rust route (advanced/) and changelogs stay out
 const links = [...new Set([...config.matchAll(/link: "(\/(?:guide|distribute|reference)\/[^"]*)"/g)].map((m) => m[1]))]
   .filter((link) => link !== "/reference/rust");

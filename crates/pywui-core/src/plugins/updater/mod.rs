@@ -55,7 +55,7 @@ impl From<PluginError> for PyErr {
             #[cfg(target_os = "windows")]
             e @ plugin::Error::Extract(_) => PyRuntimeError::new_err(e.to_string()),
             non_exhaustive => PyRuntimeError::new_err(format!(
-                "Unimplemented plugin error, please report this to the pytauri developers: {non_exhaustive}"
+                "Unimplemented plugin error, please report this to the pywui developers: {non_exhaustive}"
             )),
         }
     }

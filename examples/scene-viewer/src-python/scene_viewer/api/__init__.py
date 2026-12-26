@@ -1,4 +1,4 @@
-"""The pytauri commands, one module per domain. Importing them registers the commands."""
+"""The pywui commands, one module per domain. Importing them registers the commands."""
 
 from scene_viewer.api import (
     agent,

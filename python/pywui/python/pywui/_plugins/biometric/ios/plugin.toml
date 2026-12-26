@@ -1,4 +1,4 @@
-name = "pytauri-biometric"
+name = "pywui-biometric"
 class = "BiometricPlugin"
 enabled-by = "biometric"
 

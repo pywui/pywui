@@ -8,14 +8,14 @@ Make sure you have installed `Rust`, `Python`, `uv`, `Node.js`, `pnpm`, `tauri-c
 
 Also, you need `bash`. If you are on Windows, you can use [Git for Windows](https://gitforwindows.org/).
 
-Fork the pytauri repository on GitHub.
+Fork the pywui repository on GitHub.
 
 ```bash
 #!/bin/bash
 
 # clone your fork locally
-git clone git@github.com:your_name_here/pytauri.git
-cd pytauri
+git clone git@github.com:your_name_here/pywui.git
+cd pywui
 # create a branch for local development
 git checkout -b branch-name
 
@@ -122,7 +122,7 @@ You can run these checks locally by executing `pre-commit run --all-files` in **
 
 ## Deploy Docs
 
-The docs are hosted on Vercel (<https://pytauri-next.vercel.app>):
+The docs are hosted on Vercel (<https://pywui.dev>):
 
 ```bash
 scripts/deploy-docs.sh         # preview deployment
@@ -194,24 +194,24 @@ publish workflow (`publish-py.yml`, `publish-rs.yml`, `publish-js.yml`):
 2. tag and push:
 
     ```bash
-    python scripts/tag-release.py pytauri-next-wheel --push fork        # py/pytauri-next-wheel/v0.9.7
-    python scripts/tag-release.py pytauri-next --kind js --push fork    # js/pytauri-next/v0.1.0 (npm)
+    python scripts/tag-release.py pywui --push fork        # py/pywui/v0.9.7
+    python scripts/tag-release.py pywui --kind js --push fork    # js/pywui/v0.1.0 (npm)
     ```
 
 `publish-py.yml` checks that the tag matches the version, builds (the wheels of
-`pytauri-next-wheel` for Linux and Windows, abi3 and free-threaded `cp314t`; one build
+`pywui` for Linux and Windows, abi3 and free-threaded `cp314t`; one build
 for pure Python packages), publishes to PyPI and drafts a GitHub release. To try it
 without publishing, run it manually with `publish: false`.
 
-The macOS wheels of `pytauri-next-wheel` are built on a Mac, from the tagged commit
+The macOS wheels of `pywui` are built on a Mac, from the tagged commit
 (GitHub's macOS runners rarely start for this repository):
 
 ```bash
 scripts/build-macos-wheels.sh --publish   # arm64, x86_64, arm64 cp314t; needs UV_PUBLISH_TOKEN
 ```
 
-`pytauri-next-wheel` is built from its sdist, against the crates published on
-crates.io: release `pytauri-next-core` first when the Rust code changed.
+`pywui` is built from its sdist, against the crates published on
+crates.io: release `pywui-core` first when the Rust code changed.
 
 | Workflow | Repository secret |
 |---|---|
@@ -219,6 +219,6 @@ crates.io: release `pytauri-next-core` first when the Rust code changed.
 | `publish-rs.yml` | `CARGO_REGISTRY_TOKEN` (crates.io API token) |
 | `publish-js.yml` | `NODE_AUTH_TOKEN` (npm *automation* or granular token: it skips 2FA) |
 
-Release dependencies first: `pytauri-next-core` before `tauri-plugin-pytauri-next` and
-`pytauri-next`; `pytauri-next` before a `pytauri-next-wheel` or `pytauri-next-cli` that
+Release dependencies first: `pywui-core` before `pywui-ipc` and
+`pywui`; `pywui` before a `pywui` or `pywui-cli` that
 requires its new version.

@@ -4,9 +4,9 @@ Ref:
 
 - [State Management](../../guide/state.md): the task-oriented guide
 - <https://tauri.app/develop/state-management/>: state management of the Rust `tauri` crate, which this API mirrors
-- [`pytauri.State`](/reference/python/pytauri#pytauri-state)
-- [`pytauri.Manager.state`](/reference/python/pytauri#pytauri-manager-state)
-- [`pytauri.Manager.manage`](/reference/python/pytauri#pytauri-manager-manage)
+- [`pywui.State`](/reference/python/pywui#pywui-state)
+- [`pywui.Manager.state`](/reference/python/pywui#pywui-manager-state)
+- [`pywui.Manager.manage`](/reference/python/pywui#pywui-manager-manage)
 
 The Python state management API follows the one of the Rust `tauri` crate, so its documentation applies as well.
 
@@ -16,8 +16,8 @@ The Python state management API follows the one of the Rust `tauri` crate, so it
 from dataclasses import dataclass
 from typing import Union
 
-from pytauri import App, AppHandle, Manager
-from pytauri.webview import WebviewWindow
+from pywui import App, AppHandle, Manager
+from pywui.webview import WebviewWindow
 
 
 # ⭐ `Manager` uses `type(state)` as the key to store state,
@@ -44,7 +44,7 @@ def manage_and_access_state(manager: Union[App, AppHandle, WebviewWindow]) -> No
 You can inject state into any Command, with any type and any parameter name, as long as you use `Annotated[T, State()]` as its type annotation.
 
 ::: info
-You must [Manager.manage](/reference/python/pytauri#pytauri-manager-manage) these states before you invoke the command, or the invocation will be rejected.
+You must [Manager.manage](/reference/python/pywui#pywui-manager-manage) these states before you invoke the command, or the invocation will be rejected.
 :::
 
 ```python
@@ -53,7 +53,7 @@ You must [Manager.manage](/reference/python/pytauri#pytauri-manager-manage) thes
 
 from typing import Annotated
 
-from pytauri import AppHandle, Commands, State
+from pywui import AppHandle, Commands, State
 
 commands = Commands()
 

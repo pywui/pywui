@@ -56,7 +56,9 @@ def budget_vs_actual(s: Session, year: int) -> dict:
     _check_enabled(s)
     budget_by_account: dict[int, int] = {}
     for row in s.exec(select(BudgetLine).where(BudgetLine.year == year)):
-        budget_by_account[row.account_id] = budget_by_account.get(row.account_id, 0) + row.amount
+        budget_by_account[row.account_id] = (
+            budget_by_account.get(row.account_id, 0) + row.amount
+        )
     data = totals_by_account(s, str(year), closing=False)
     rows = []
     for code, (account, t) in data.items():
@@ -83,7 +85,11 @@ def budget_grid(s: Session, year: int) -> dict[str, list[int]]:
     """{account code: 12 monthly amounts (cents)} for the budget screen."""
     _check_enabled(s)
     grid: dict[str, list[int]] = {}
-    for row in s.exec(select(BudgetLine, Account).join(Account, Account.id == BudgetLine.account_id).where(BudgetLine.year == year)):
+    for row in s.exec(
+        select(BudgetLine, Account)
+        .join(Account, Account.id == BudgetLine.account_id)
+        .where(BudgetLine.year == year)
+    ):
         line, account = row
         grid.setdefault(account.code, [0] * 12)[line.month - 1] = line.amount
     return grid

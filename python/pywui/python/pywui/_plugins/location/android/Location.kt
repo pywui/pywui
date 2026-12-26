@@ -1,4 +1,4 @@
-package pytauri.location
+package pywui.location
 
 import android.Manifest.permission.ACCESS_COARSE_LOCATION
 import android.Manifest.permission.ACCESS_FINE_LOCATION
@@ -7,12 +7,12 @@ import android.location.Location
 import android.location.LocationManager
 import android.os.Bundle
 import android.os.Looper
-import pytauri.Call
-import pytauri.Command
-import pytauri.Plugin
-import pytauri.PluginException
+import pywui.Call
+import pywui.Command
+import pywui.Plugin
+import pywui.PluginException
 
-/** `pytauri_wheel.location`, without Google's services. */
+/** `pywui.location`, without Google's services. */
 @SuppressLint("MissingPermission")
 class LocationPlugin : Plugin() {
   private val manager get() = context.getSystemService(LocationManager::class.java)

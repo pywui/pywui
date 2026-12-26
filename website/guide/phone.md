@@ -13,7 +13,7 @@ What a phone can do, from Python. There is no Kotlin to write.
 **2. Import its module** in Python:
 
 ```python
-from pytauri_wheel import device
+from pywui import device
 ```
 
 **3. Use it** in a command, with `await`:
@@ -58,7 +58,7 @@ reason = "To show the shops around you."
 
 Files, SQL, HTTP, opening a link and the clipboard are the [usual plugins](plugins.md): they work on phones too.
 
-::: tip Needs pytauri-next-wheel 0.9.18
+::: tip Needs pywui 0.9.18
 0.9.20 on iPhones.
 :::
 
@@ -67,7 +67,7 @@ Files, SQL, HTTP, opening a link and the clipboard are the [usual plugins](plugi
 To know where the app runs:
 
 ```python
-from pytauri_wheel.mobile import IS_ANDROID, IS_IOS, IS_MOBILE
+from pywui.mobile import IS_ANDROID, IS_IOS, IS_MOBILE
 
 if IS_MOBILE:  # Android or iOS
     ...
@@ -77,8 +77,8 @@ When a feature fails (no flashlight, no camera app...), it raises `MobilePluginE
 page, raise an `InvokeException`:
 
 ```python
-from pytauri_wheel import InvokeException, device
-from pytauri_wheel.mobile import MobilePluginError
+from pywui import InvokeException, device
+from pywui.mobile import MobilePluginError
 
 
 @commands.command()
@@ -99,5 +99,5 @@ try {
 
 ## A complete example
 
-[`examples/phone`](https://github.com/tsiresymila1/pytauri/tree/main/examples/phone) uses the gyroscope, the camera, a
+[`examples/phone`](https://github.com/pywui/pywui/tree/main/examples/phone) uses the gyroscope, the camera, a
 service and notifications, in one Python file. Something else? [Write it in Kotlin](android-kotlin.md), or [in Swift](ios-swift.md).

@@ -1,12 +1,12 @@
-"""PyTauri Go: try your apps on a phone, by scanning the QR code of `pytauri-next go`.
+"""Pywui Go: try your apps on a phone, by scanning the QR code of `pywui go`.
 
-At its start, it runs the app just opened, or else its own page (`home`). Nothing of PyTauri
+At its start, it runs the app just opened, or else its own page (`home`). Nothing of Pywui
 is imported before that choice: the app may bring its own versions of the packages.
 """
 
 from pathlib import Path
 
-from pytauri_go import client
+from pywui_go import client
 
 
 def main() -> int:
@@ -14,7 +14,7 @@ def main() -> int:
     session = client.load()
     if session is not None and session.get("run"):
         return client.run(session)
-    from pytauri_go.home import main as home  # noqa: PLC0415
+    from pywui_go.home import main as home  # noqa: PLC0415
 
     return home()
 

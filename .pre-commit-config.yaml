@@ -90,14 +90,14 @@ repos:
       - id: cargo-clippy # rustup component add clippy
         name: cargo clippy
         language: system
-        entry: cargo clippy --workspace --exclude=pytauri-test --all-features -- -D warnings
+        entry: cargo clippy --workspace --exclude=pywui-test --all-features -- -D warnings
         pass_filenames: false
         types: [rust]
         stages: [manual] # because it's slow
 
       # 1. Check if TypeScript can compile successfully (typescript check).
       # 2. Check if the JS build dist snapshot tracked for the crate is updated,
-      #    such as `tauri-plugin-pytauri/guest-js/dist/api-iife.*.js`.
+      #    such as `pywui-ipc/guest-js/dist/api-iife.*.js`.
       # NOTE: Keep this step after `cargo build/clippy` to check that
       # all dist snapshot required for the crate are tracked
       # (because if something missing, the compile will fail, then we will know).
@@ -119,17 +119,17 @@ repos:
       - id: rust-unit-test
         name: rust unit test
         language: system
-        entry: cargo test --workspace --exclude=pytauri-test --all-features
+        entry: cargo test --workspace --exclude=pywui-test --all-features
         pass_filenames: false
         types: [rust]
         stages: [manual] # because it's slow
-      # NOTE: we cannot run this test when the `pytauri/__no_test` feature is enabled
+      # NOTE: we cannot run this test when the `pywui/__no_test` feature is enabled
       # (i.e., with --all-features), so we separate it into a standalone hook.
       # See `required-features` section of its `Cargo.toml` also.
       - id: rust-integration-test
         name: rust integration test
         language: system
-        entry: cargo test -p pytauri-test --features="test"
+        entry: cargo test -p pywui-test --features="test"
         pass_filenames: false
         types: [rust]
         stages: [manual] # because it's slow

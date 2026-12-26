@@ -1,7 +1,7 @@
-"""`python -m pytauri_go`."""
+"""`python -m pywui_go`."""
 
 import sys
 
-from pytauri_go import main
+from pywui_go import main
 
 sys.exit(main())

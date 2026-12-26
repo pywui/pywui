@@ -1,4 +1,4 @@
-"""Drive an app made by `pytauri-next new` like a user, then report.
+"""Drive an app made by `pywui new` like a user, then report.
 
 Run it with the bundled Python: `<app executable> drive.py <package>`. It types a
 name and submits the form (command), reads the time pushed by the background task
@@ -18,7 +18,7 @@ T0 = time.monotonic()  # Python is up: startup time counts from here
 package = sys.argv[1]
 app_module: Any = importlib.import_module(package)
 
-from pytauri import Listener, Manager  # noqa: E402
+from pywui import Listener, Manager  # noqa: E402
 
 JS = r"""
 (async () => {
@@ -80,8 +80,8 @@ def drive(handle: Any) -> None:
     handle.exit(1)  # error or timeout: never leave the app running
 
 
-# `run()` builds the app with `pytauri_wheel.lib.builder_factory`; older apps import it
-from pytauri_wheel import lib as wheel_lib  # noqa: E402
+# `run()` builds the app with `pywui.lib.builder_factory`; older apps import it
+from pywui import lib as wheel_lib  # noqa: E402
 
 real_factory = wheel_lib.builder_factory
 

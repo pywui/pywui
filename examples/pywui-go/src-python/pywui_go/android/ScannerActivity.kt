@@ -1,4 +1,4 @@
-package pytauri.go
+package pywui.go
 
 import android.content.Context
 import android.content.Intent
@@ -62,7 +62,7 @@ class ScannerActivity : ComponentActivity() {
       addView(close, FrameLayout.LayoutParams(dp(48), dp(48)).apply { marginStart = dp(4) })
       addView(text("Scan QR code", 16f), centered(Gravity.TOP, dp(13)))
       addView(
-        text("Point at the code that pytauri-next go shows", 13f),
+        text("Point at the code that pywui go shows", 13f),
         centered(Gravity.BOTTOM, dp(32)),
       )
     }

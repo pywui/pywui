@@ -13,7 +13,7 @@ use pyo3_utils::{
     from_py_dict::{derive_from_py_dict, FromPyDict as _, NotRequired},
     serde::PySerde,
 };
-use pytauri_core::{tauri_runtime::Runtime, utils::TauriError};
+use pywui_core::{tauri_runtime::Runtime, utils::TauriError};
 use tauri::{
     image::Image,
     ipc::RuntimeCapability,
@@ -21,7 +21,8 @@ use tauri::{
         self as tauri_utils,
         acl::{
             build::parse_capabilities,
-            capability::{Capability, CapabilityFile},
+            capability::{Capability, CapabilityFile, PermissionEntry},
+            identifier::Identifier,
         },
         assets::{AssetKey, AssetsIter, CspHash},
         config::{CapabilityEntry, FrontendDist},
@@ -151,7 +152,7 @@ fn load_default_window_icon(
 
 #[derive(Default)]
 struct ContextFactoryKwargs {
-    // TODO: use `pytauri::ext_mod::ConfigFrom` (`tauri::Config`) as the type
+    // TODO: use `pywui::ext_mod::ConfigFrom` (`tauri::Config`) as the type
     tauri_config: NotRequired<Option<PySerde<serde_json::Value>>>,
 }
 
@@ -265,7 +266,8 @@ pub fn context_factory(
         // Patch `capabilities` from `config`.
         // ref: <https://github.com/tauri-apps/tauri/blob/339a075e33292dab67766d56a8b988e46640f490/crates/tauri-codegen/src/context.rs#L388-L416>
         //      <https://tauri.app/security/capabilities/>
-        let capabilities: Vec<Capability> = if ctx.config().app.security.capabilities.is_empty() {
+        let mut capabilities: Vec<Capability> = if ctx.config().app.security.capabilities.is_empty()
+        {
             capabilities_from_files.into_values().collect()
         } else {
             let mut capabilities = Vec::new();
@@ -286,6 +288,16 @@ pub fn context_factory(
             }
             capabilities
         };
+
+        // `pytauri-next:default`: its name before Pywui 0.10.
+        for entry in capabilities.iter_mut().flat_map(|c| &mut c.permissions) {
+            if let PermissionEntry::PermissionRef(id) = entry {
+                if let Some(name) = id.get().strip_prefix("pytauri-next:") {
+                    *id = Identifier::try_from(format!("pywui:{name}"))
+                        .map_err(|e| PyValueError::new_err(format!("invalid permission: {e}")))?;
+                }
+            }
+        }
 
         // Add capabilities to `ctx`.
         // TODO, FIXME: `runtime_authority_mut` currently is not public API,
@@ -376,7 +388,7 @@ pub mod ext_mod {
 
     #[pymodule_init]
     fn init(module: &Bound<'_, PyModule>) -> PyResult<()> {
-        pytauri::pymodule_export(
+        pywui::pymodule_export(
             module,
             // i.e., `context_factory` function of python binding
             context_factory,

@@ -23,14 +23,14 @@ dist-ssr
 *.sln
 *.sw?
 
-# pytauri-next
+# pywui
 .venv/
 __pycache__/
 src-python/video_downloader/frontend/
 target/
 
-# pytauri-next android: build outputs
-src-android/.pytauri/
+# pywui android: build outputs
+src-android/.pywui/
 src-android/.gradle/
 src-android/.kotlin/
 src-android/**/build/

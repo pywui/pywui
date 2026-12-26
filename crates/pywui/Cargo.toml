@@ -1,6 +1,6 @@
 [package]
-name = "pytauri-next"
-version = "0.9.1"
+name = "pywui"
+version = "0.10.0"
 edition = { workspace = true }
 license = { workspace = true }
 rust-version = { workspace = true }
@@ -11,8 +11,7 @@ description = "Tauri binding for Python through Pyo3"
 
 
 [lib]
-# keep the original crate name so `use pytauri::...` is unchanged
-name = "pytauri"
+name = "pywui"
 
 [package.metadata.docs.rs]
 # See: https://docs.rs/about/metadata
@@ -28,33 +27,33 @@ rustdoc-args = ["--cfg", "docsrs"]
 standalone = ["dep:libc", "dep:dunce"]
 
 
-tauri-devtools = ["pytauri-core/tauri-devtools"]
-tauri-macos-private-api = ["pytauri-core/tauri-macos-private-api"]
+tauri-devtools = ["pywui-core/tauri-devtools"]
+tauri-macos-private-api = ["pywui-core/tauri-macos-private-api"]
 
-plugin-notification = ["pytauri-core/plugin-notification"]
-plugin-dialog = ["pytauri-core/plugin-dialog"]
-plugin-clipboard-manager = ["pytauri-core/plugin-clipboard-manager"]
-plugin-fs = ["pytauri-core/plugin-fs"]
-plugin-opener = ["pytauri-core/plugin-opener"]
-plugin-autostart = ["pytauri-core/plugin-autostart"]
-plugin-deep-link = ["pytauri-core/plugin-deep-link"]
-plugin-http = ["pytauri-core/plugin-http"]
-plugin-os = ["pytauri-core/plugin-os"]
-plugin-persisted-scope = ["pytauri-core/plugin-persisted-scope"]
-plugin-positioner = ["pytauri-core/plugin-positioner"]
-plugin-process = ["pytauri-core/plugin-process"]
-plugin-shell = ["pytauri-core/plugin-shell"]
-plugin-single-instance = ["pytauri-core/plugin-single-instance"]
-plugin-updater = ["pytauri-core/plugin-updater"]
-plugin-upload = ["pytauri-core/plugin-upload"]
-plugin-websocket = ["pytauri-core/plugin-websocket"]
-plugin-window-state = ["pytauri-core/plugin-window-state"]
-plugin-global-shortcut = ["pytauri-core/plugin-global-shortcut"]
+plugin-notification = ["pywui-core/plugin-notification"]
+plugin-dialog = ["pywui-core/plugin-dialog"]
+plugin-clipboard-manager = ["pywui-core/plugin-clipboard-manager"]
+plugin-fs = ["pywui-core/plugin-fs"]
+plugin-opener = ["pywui-core/plugin-opener"]
+plugin-autostart = ["pywui-core/plugin-autostart"]
+plugin-deep-link = ["pywui-core/plugin-deep-link"]
+plugin-http = ["pywui-core/plugin-http"]
+plugin-os = ["pywui-core/plugin-os"]
+plugin-persisted-scope = ["pywui-core/plugin-persisted-scope"]
+plugin-positioner = ["pywui-core/plugin-positioner"]
+plugin-process = ["pywui-core/plugin-process"]
+plugin-shell = ["pywui-core/plugin-shell"]
+plugin-single-instance = ["pywui-core/plugin-single-instance"]
+plugin-updater = ["pywui-core/plugin-updater"]
+plugin-upload = ["pywui-core/plugin-upload"]
+plugin-websocket = ["pywui-core/plugin-websocket"]
+plugin-window-state = ["pywui-core/plugin-window-state"]
+plugin-global-shortcut = ["pywui-core/plugin-global-shortcut"]
 
 
 [dependencies]
 tauri = { workspace = true }
-tauri-plugin-pytauri = { workspace = true }
+pywui-ipc = { workspace = true }
 
 pyo3 = { workspace = true }
 
@@ -62,5 +61,5 @@ libc = { workspace = true, optional = true }
 dunce = { workspace = true, optional = true }
 
 # workspace dependencies
-pytauri-core = { workspace = true, features = ["__private"] }
+pywui-core = { workspace = true, features = ["__private"] }
 pyo3-utils = { workspace = true, features = ["unstable"] }

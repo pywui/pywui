@@ -5,11 +5,11 @@ from typing import (
     final,
 )
 
-from pytauri.ffi._ext_mod import pytauri_mod
+from pywui_core.ffi._ext_mod import pywui_mod
 
 __all__ = ["Plugin"]
 
-_plugin_mod = pytauri_mod.plugin
+_plugin_mod = pywui_mod.plugin
 
 if TYPE_CHECKING:
 

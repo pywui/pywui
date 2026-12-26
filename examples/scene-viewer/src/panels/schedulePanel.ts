@@ -1,6 +1,6 @@
 // The schedule: what to check, how much of each thing, and the rooms. Computed and written by Python.
-import { save } from "pytauri-next/dialog";
-import { revealItemInDir } from "pytauri-next/opener";
+import { save } from "pywui/dialog";
+import { revealItemInDir } from "pywui/opener";
 import { type Building, type Issue, readable } from "../building";
 import * as api from "../client/apiClient";
 import { button, byId, h, status } from "../ui/dom";

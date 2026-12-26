@@ -6,17 +6,17 @@ const steps = [
     tab: "Create",
     file: "zsh",
     lang: "shellsession",
-    code: `$ uvx pytauri-next-cli new my-app -t react-ts -y
+    code: `$ uvx pywui-cli new my-app -t react-ts -y
 created ./my-app (React + TypeScript, Python in src-python/)
 $ cd my-app && npm install && uv sync
-+ pytauri-next  + pytauri-next-wheel  + pytauri-next-cli`,
++ pywui  + pywui  + pywui-cli`,
   },
   {
     tab: "Command",
     file: "src-python/my_app/__init__.py",
     lang: "python",
     code: `from pydantic import BaseModel
-from pytauri_wheel import Commands, run
+from pywui import Commands, run
 
 commands = Commands()
 
@@ -51,26 +51,26 @@ export function Greet() {
     tab: "Dev",
     file: "zsh",
     lang: "shellsession",
-    code: `$ uv run pytauri-next dev
-[pytauri-next] running \`npm run dev\` · waiting for http://localhost:1420
-[pytauri-next] starting my_app:main
-[pytauri-next] watching ./ (hot reload on .py, cold restart on app config)
-[pytauri-next] reloaded my_app  ← you saved __init__.py`,
+    code: `$ uv run pywui dev
+[pywui] running \`npm run dev\` · waiting for http://localhost:1420
+[pywui] starting my_app:main
+[pywui] watching ./ (hot reload on .py, cold restart on app config)
+[pywui] reloaded my_app  ← you saved __init__.py`,
   },
   {
     tab: "Phone",
     file: "zsh",
     lang: "shellsession",
-    code: `$ uv run pytauri-next android dev
-[pytauri-next] started com.my-app.app on emulator-5554
-$ uv run pytauri-next ios dev      # on a Mac
-[pytauri-next] started com.my-app.app on iPhone 17`,
+    code: `$ uv run pywui android dev
+[pywui] started com.my-app.app on emulator-5554
+$ uv run pywui ios dev      # on a Mac
+[pywui] started com.my-app.app on iPhone 17`,
   },
   {
     tab: "Build",
     file: "zsh",
     lang: "shellsession",
-    code: `$ uv run pytauri-next build
+    code: `$ uv run pywui build
 target/wheels/my_app-0.1.0-py3-none-any.whl
 target/bundle/macos/my-app.app   target/bundle/macos/my-app_0.1.0.dmg
 target/bundle/deb/  target/bundle/appimage/      # on Linux

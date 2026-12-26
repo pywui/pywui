@@ -58,7 +58,10 @@ def _fx_tag(s: Session, currency: str) -> str:
     """The currency to tag a receivable line with: a managed foreign currency, if multi-currency is on."""
     from accounting.services import settings as settings_service  # noqa: PLC0415
 
-    if currency == settings_service.get_settings(s)["currency"] or currency not in settings_service.CURRENCIES:
+    if (
+        currency == settings_service.get_settings(s)["currency"]
+        or currency not in settings_service.CURRENCIES
+    ):
         return ""
     if settings_service.get_settings(s)["multi_currency"] != "true":
         return ""
@@ -254,7 +257,9 @@ def issue_credit_note(
     already = credited_ttc(s, original)
     if lines is None:
         if already:
-            raise LedgerError(f"{original.number} is partly credited: give the lines to credit")
+            raise LedgerError(
+                f"{original.number} is partly credited: give the lines to credit"
+            )
         ht, vat = original.total_ht, original.total_vat
         fx_ttc = original.total_ttc_fx
         source_lines = list(

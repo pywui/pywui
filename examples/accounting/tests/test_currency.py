@@ -6,17 +6,16 @@ Run: PYTHONPATH=src-python uv run --with pytest --with sqlmodel --with pydantic 
 from pathlib import Path
 
 import pytest
-from sqlmodel import select
-
 from accounting import db
 from accounting.errors import LedgerError
 from accounting.models import Account, Line
 from accounting.services import currency as cur
 from accounting.services import settings as st
 from accounting.services.journal import LineIn, post
+from sqlmodel import select
 
 
-@pytest.fixture()
+@pytest.fixture
 def s(tmp_path: Path):
     db.init(tmp_path / "cur.db")
     with db.session() as session:
@@ -34,7 +33,15 @@ def test_foreign_lines_refused_while_off(tmp_path: Path):
     db.init(tmp_path / "off.db")
     with db.session() as session:
         with pytest.raises(LedgerError, match="multi-currency is off"):
-            post(session, "2026-01-05", "x", [LineIn("411", debit=100, currency="USD", fx=100), LineIn("706", credit=100)])
+            post(
+                session,
+                "2026-01-05",
+                "x",
+                [
+                    LineIn("411", debit=100, currency="USD", fx=100),
+                    LineIn("706", credit=100),
+                ],
+            )
 
 
 def test_rates_latest_on_or_before(s):
@@ -59,16 +66,25 @@ def test_conversion_rounds_half_away_from_zero():
     assert cur.to_base(10_050, 920_000) == 9_246  # 100,50 USD × 0,92 = 92,46 EUR
     assert cur.to_base(-10_000, 920_000) == -9_200
     # MGA as base: 1 USD = 4 500 MGA
-    assert cur.to_base(10_000, 4_500_000_000) == 45_000_000  # 100 USD = 450 000 MGA (in cents)
+    assert (
+        cur.to_base(10_000, 4_500_000_000) == 45_000_000
+    )  # 100 USD = 450 000 MGA (in cents)
 
 
 def test_receivable_loss_goes_to_476(s):
     cur.set_rate(s, "USD", "2026-01-01", 1 / 1.10)
-    post(s, "2026-01-05", "Vente USD", [
-        LineIn("411", debit=90_909, currency="USD", fx=100_000),
-        LineIn("706", credit=90_909),
-    ])
-    cur.set_rate(s, "USD", "2026-12-31", 1 / 1.20)  # USD weaker: receivable worth less in EUR
+    post(
+        s,
+        "2026-01-05",
+        "Vente USD",
+        [
+            LineIn("411", debit=90_909, currency="USD", fx=100_000),
+            LineIn("706", credit=90_909),
+        ],
+    )
+    cur.set_rate(
+        s, "USD", "2026-12-31", 1 / 1.20
+    )  # USD weaker: receivable worth less in EUR
     cur.revalue(s, "2026-12-31", "USD")
     assert balance(s, "411") == 83_333
     assert balance(s, "476") == 7_576  # loss, asset side
@@ -77,10 +93,15 @@ def test_receivable_loss_goes_to_476(s):
 
 def test_payable_gain_goes_to_477(s):
     cur.set_rate(s, "USD", "2026-01-01", 1 / 1.10)
-    post(s, "2026-01-05", "Achat USD", [
-        LineIn("601", debit=90_909),
-        LineIn("401", credit=90_909, currency="USD", fx=100_000),
-    ])
+    post(
+        s,
+        "2026-01-05",
+        "Achat USD",
+        [
+            LineIn("601", debit=90_909),
+            LineIn("401", credit=90_909, currency="USD", fx=100_000),
+        ],
+    )
     cur.set_rate(s, "USD", "2026-12-31", 1 / 1.20)  # payable worth less in EUR: gain
     cur.revalue(s, "2026-12-31", "USD")
     assert balance(s, "401") == -83_333
@@ -90,10 +111,15 @@ def test_payable_gain_goes_to_477(s):
 
 def test_revaluation_is_not_repeated(s):
     cur.set_rate(s, "USD", "2026-01-01", 1 / 1.10)
-    post(s, "2026-01-05", "Vente USD", [
-        LineIn("411", debit=90_909, currency="USD", fx=100_000),
-        LineIn("706", credit=90_909),
-    ])
+    post(
+        s,
+        "2026-01-05",
+        "Vente USD",
+        [
+            LineIn("411", debit=90_909, currency="USD", fx=100_000),
+            LineIn("706", credit=90_909),
+        ],
+    )
     cur.set_rate(s, "USD", "2026-12-31", 1 / 1.20)
     assert cur.revalue(s, "2026-12-31", "USD") is not None
     assert cur.revalue(s, "2026-12-31", "USD") is None

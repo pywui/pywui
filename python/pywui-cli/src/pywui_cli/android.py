@@ -4,8 +4,8 @@ The Python root is a cross-compiled CPython prepared beforehand (`--python-root`
 `lib/python3.14/` and `lib/libpython3.14.so`). It is packed as `assets/python.zip` (one stored
 zip: aapt drops `_*` directories from loose assets) and `libpython` goes to `jniLibs`.
 
-Signing reads the env vars `PYTAURI_ANDROID_KEYSTORE`, `PYTAURI_ANDROID_KEYSTORE_PASSWORD`,
-`PYTAURI_ANDROID_KEY_ALIAS` and `PYTAURI_ANDROID_KEY_PASSWORD`, written to `gen/android/keystore.properties`.
+Signing reads the env vars `PYWUI_ANDROID_KEYSTORE`, `PYWUI_ANDROID_KEYSTORE_PASSWORD`,
+`PYWUI_ANDROID_KEY_ALIAS` and `PYWUI_ANDROID_KEY_PASSWORD`, written to `gen/android/keystore.properties`.
 Without them the release build stays unsigned.
 """
 
@@ -28,7 +28,8 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
 
-from pytauri_next_cli._android_python import (
+from pywui_cli import legacy
+from pywui_cli._android_python import (
     ABIS,
     CACHE,
     ORIENTATIONS,
@@ -45,7 +46,7 @@ else:
     import tomli as tomllib  # pyright: ignore[reportMissingImports]
 
 ABI = ABIS["aarch64"].name
-_MARK = "// pytauri-next: release signing"
+_MARK = "// pywui: release signing"
 _SIGNING = f"""
     {_MARK}
     signingConfigs {{
@@ -60,10 +61,10 @@ _SIGNING = f"""
     }}
 """
 _ENV = {
-    "storeFile": "PYTAURI_ANDROID_KEYSTORE",
-    "password": "PYTAURI_ANDROID_KEYSTORE_PASSWORD",
-    "keyAlias": "PYTAURI_ANDROID_KEY_ALIAS",
-    "keyPassword": "PYTAURI_ANDROID_KEY_PASSWORD",
+    "storeFile": "PYWUI_ANDROID_KEYSTORE",
+    "password": "PYWUI_ANDROID_KEYSTORE_PASSWORD",
+    "keyAlias": "PYWUI_ANDROID_KEY_ALIAS",
+    "keyPassword": "PYWUI_ANDROID_KEY_PASSWORD",
 }
 
 
@@ -193,7 +194,7 @@ def build(
     """
     gen = tauri_dir / "gen" / "android"
     if not gen.is_dir():
-        raise AndroidError("no gen/android: run `pytauri-next android init` first")
+        raise AndroidError("no gen/android: run `pywui android init` first")
     patch_gradle(gen / "app" / "build.gradle.kts")
     stage_python_root(python_root, gen)
     write_keystore_properties(gen, env)
@@ -209,26 +210,26 @@ def build(
     return found[-1]
 
 
-# --- apps without Rust (`pytauri_wheel`): the Gradle project --------------------
+# --- apps without Rust (`pywui`): the Gradle project --------------------
 
 HOST_DIR = "src-android"
 """The Android project of an app, next to its `pyproject.toml`."""
-GENERATED = ".pytauri"
+GENERATED = ".pywui"
 """In the project: what each build writes again."""
 TEMPLATE = Path(__file__).parent / "templates" / "android-project"
 MAVEN = "maven"
 """In the Android wheel and `GENERATED`: the Android libraries, a Maven repository."""
-ACTIVITY = "pytauri.host.MainActivity"
+ACTIVITY = "pywui.host.MainActivity"
 """The same Java package in every app: the native library is built for it. What Android
 and Google Play know an app by is its `applicationId`."""
 
 
-def find_pytauri_src() -> Path | None:
-    """`PYTAURI_NEXT_SRC`: a checkout of pytauri-next to use, instead of the releases.
+def find_pywui_src() -> Path | None:
+    """`PYWUI_SRC`: a checkout of pywui to use, instead of the releases.
 
     Its Android wheels are made by `scripts/android/build_host.py`.
     """
-    env = os.environ.get("PYTAURI_NEXT_SRC")
+    env = os.environ.get("PYWUI_SRC")
     return Path(env).resolve() if env else None
 
 
@@ -285,7 +286,7 @@ def _need_java() -> Path:
 
 
 def report() -> list[str]:
-    """For `pytauri-next info`: what building for Android needs."""
+    """For `pywui info`: what building for Android needs."""
     ok = "✔"
     try:
         env = sdk_env()
@@ -321,12 +322,15 @@ def report() -> list[str]:
 
 
 def saved_key(name: str) -> tuple[Path, dict[str, str]] | None:
-    """The key made by `android keystore` for the app `name`: its file, its environment."""
-    path = Path.home() / ".pytauri-next" / f"{name}.env"
+    """What `android keystore` wrote for the app `name`: its file, and the variables in it."""
+    path = legacy.home_file(f"{name}.env")
     if not path.is_file():
         return None
-    pairs = (line.partition("=") for line in path.read_text("utf-8").splitlines())
-    values = {k: "".join(shlex.split(v)) for k, _, v in pairs if k in _ENV.values()}
+    # `set -a; . file`: written by `android keystore`, quoted for a shell
+    lines = [shlex.split(line) for line in path.read_text("utf-8").splitlines()]
+    values = dict(words[0].split("=", 1) for words in lines if words)
+    legacy.read_environment(values)
+    values = {k: v for k, v in values.items() if k in _ENV.values()}
     return (path, values) if len(values) == len(_ENV) else None
 
 
@@ -409,21 +413,52 @@ def version_code(config: dict[str, Any]) -> int:
     return max(1, major * 1_000_000 + minor * 1000 + patch)
 
 
+_LAUNCHER = """
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <!-- AndroidTV support -->
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>"""
+# the home screen of the phones that have the app knows its activity by this name
+_ALIAS = f"""
+        <!-- the name before Pywui 0.10: the icon stays on the home screens after an update -->
+        <activity-alias
+            android:name="pytauri.host.MainActivity"
+            android:targetActivity=".MainActivity"
+            android:label="${{appName}}"
+            android:exported="true">{_LAUNCHER}
+        </activity-alias>
+"""
+
+
 def _upgrade(host: Path) -> None:
-    """Bring a project made by the version 0.9.10 of this CLI up to date."""
+    """Bring a project made by an older version of this CLI up to date."""
     gradle = host / "app" / "build.gradle.kts"
+    manifest = host / "app" / "src" / "main" / "AndroidManifest.xml"
     text = gradle.read_text("utf-8")
-    if "pytauri.compress" not in text:
+    if 'namespace = "pytauri.host"' in text:  # before Pywui 0.10
+        for path in (host, host / "app"):
+            for file in (*path.glob("*.kts"), *path.glob("*.gradle")):
+                write(file, legacy.rename(file.read_text("utf-8")))
+        for file in (host / "app" / "src" / "main" / "java").rglob("*.kt"):
+            write(file, legacy.rename(file.read_text("utf-8")))
+        content = manifest.read_text("utf-8")
+        if _LAUNCHER in content:
+            head, _, tail = content.replace(_LAUNCHER, "").partition("</activity>\n")
+            write(manifest, f"{head}</activity>\n{_ALIAS}{tail}")
+        shutil.rmtree(host / ".pytauri", ignore_errors=True)
+        text = gradle.read_text("utf-8")
+    if "pywui.compress" not in text:  # before the version 0.9.11
         new = (TEMPLATE / "app" / "build.gradle.kts").read_text("utf-8")
         block = new[new.index("// the permissions and services of the plugins") :]
         write(gradle, text.replace(_APPLY, "").rstrip() + "\n" + block)
-    manifest = host / "app" / "src" / "main" / "AndroidManifest.xml"
     old = r"\n    <!-- pytauri-next: Kotlin plugins -->.*?<!-- /pytauri-next -->\n"
     text = manifest.read_text("utf-8")
     write(manifest, re.sub(old, "", text, flags=re.DOTALL))
 
 
-_APPLY = 'apply(from = rootProject.file(".pytauri/app.gradle.kts"))'
+_APPLY = 'apply(from = rootProject.file(".pywui/app.gradle.kts"))'
 
 
 def sync_host(
@@ -435,9 +470,9 @@ def sync_host(
 ) -> Path:
     """Make `src-android/`, the Gradle project of the app, follow `app.toml`.
 
-    The project is copied once, and then belongs to the app. `.pytauri/` is written again
+    The project is copied once, and then belongs to the app. `.pywui/` is written again
     when something changes: the name and version, the Android libraries
-    (`runtime`, from the Android wheel of `pytauri-next-wheel`) and the Kotlin plugins.
+    (`runtime`, from the Android wheel of `pywui`) and the Kotlin plugins.
     `None` leaves these two as they are.
     """
     config = app_config(app_dir)
@@ -483,7 +518,7 @@ def sync_host(
     return host
 
 
-_ACTIVITY_MARK = "// Generated by pytauri-next. To write your own: remove this line"
+_ACTIVITY_MARK = "// Generated by pywui. To write your own: remove this line"
 
 
 def bars_color(config: dict[str, Any]) -> str | None:
@@ -522,7 +557,7 @@ class NativePlugin:
     """A Kotlin plugin: `android/plugin.toml` in a Python package, next to its `.kt`."""
 
     name: str
-    """For `pytauri_wheel.android.AndroidPlugin(name)`."""
+    """For `pywui.android.AndroidPlugin(name)`."""
     class_path: str
     """The Kotlin class, with its package."""
     sources: list[Path]
@@ -579,8 +614,8 @@ def find_native(site: Path, config: dict[str, Any]) -> list[NativePlugin]:  # no
         for source in sources:
             if "app.tauri." in source.read_text("utf-8"):
                 raise AndroidError(
-                    f"{source}: plugins now extend `pytauri.Plugin`, not Tauri's classes. "
-                    "See https://pytauri-next.vercel.app/guide/android"
+                    f"{source}: plugins now extend `pywui.Plugin`, not Tauri's classes. "
+                    "See https://pywui.dev/guide/android"
                 )
         manifest = path.with_name("AndroidManifest.xml")
         name = str(data["name"])
@@ -645,20 +680,20 @@ def write_native(
     enabled = {f"tauri-plugin-{name}" for name in config.get("plugins", {})}
     libraries = sorted(
         (p.parent.parent.name, p.parent.name)
-        for p in (generated / MAVEN / "pytauri" / "debug").glob("*/*/*.aar")
-        if p.parent.parent.name in {"pytauri-host", "tauri-android", *enabled}
+        for p in (generated / MAVEN / "pywui" / "debug").glob("*/*/*.aar")
+        if p.parent.parent.name in {"pywui-host", "tauri-android", *enabled}
     )
     dependencies = sorted({d for p in plugins for d in p.dependencies})
     lines = [
         "repositories {",
         "    exclusiveContent {  // these two groups are never looked for elsewhere",
         f'        forRepository {{ maven(rootProject.file("{GENERATED}/{MAVEN}")) }}',
-        '        filter { includeGroup("pytauri.debug"); includeGroup("pytauri.release") }',
+        '        filter { includeGroup("pywui.debug"); includeGroup("pywui.release") }',
         "    }",
         "}",
         "dependencies {",
         *(
-            f'    add("{variant}Implementation", "pytauri.{variant}:{name}:{version}")'
+            f'    add("{variant}Implementation", "pywui.{variant}:{name}:{version}")'
             for name, version in libraries
             for variant in ("debug", "release")
         ),
@@ -715,7 +750,7 @@ def merged_manifest(plugins: list[NativePlugin], *, orientation: str = "auto") -
     return ET.tostring(root, "unicode") + "\n"
 
 
-_IGNORE_MARK = "# pytauri-next android: build outputs"
+_IGNORE_MARK = "# pywui android: build outputs"
 _IGNORED = (
     f"{HOST_DIR}/{GENERATED}/",
     f"{HOST_DIR}/.gradle/",
@@ -729,7 +764,7 @@ def ignore_build_outputs(root: Path) -> bool:
     """List the host's build outputs in the project's `.gitignore`. Idempotent.
 
     Not in a `.gitignore` of the Android project: the sdist of the app (hatchling) only
-    reads the root one. Without this, `pytauri-next build` would pack
+    reads the root one. Without this, `pywui build` would pack
     the APK's native libraries and Python root (hundreds of MB) into the sdist.
     """
     path = root / ".gitignore"
@@ -834,7 +869,7 @@ def build_host(
         "plugins": {p.name: p.class_path for p in native},
     }
     for target, root in roots.items():
-        (root / "pytauri.json").write_text(json.dumps(config), "utf-8")
+        (root / "pywui.json").write_text(json.dumps(config), "utf-8")
         stage(root, ABIS[target], jni)
     for target, abi in ABIS.items():  # an architecture built before, not this time
         if target not in roots:
@@ -850,7 +885,7 @@ def build_host(
     # Gradle updates a package in place and leaves holes in it: 346 MB for 120 of content
     for previous in outputs.rglob(f"*-{kind}*.{suffix}"):
         previous.unlink()
-    options = ["-Ppytauri.compress"] if release and not aab else []
+    options = ["-Ppywui.compress"] if release and not aab else []
     gradle(host, f"{'bundle' if aab else 'assemble'}{kind.capitalize()}", env, *options)
     found = sorted(outputs.rglob(f"*-{kind}*.{suffix}"))
     if not found:
@@ -864,10 +899,10 @@ def _debug_key(env: dict[str, str]) -> dict[str, str]:
     if not path.is_file():
         make_key(path, "androiddebugkey", "android", "CN=Android Debug,O=Android,C=US")
     return {
-        "PYTAURI_ANDROID_KEYSTORE": str(path),
-        "PYTAURI_ANDROID_KEYSTORE_PASSWORD": "android",
-        "PYTAURI_ANDROID_KEY_ALIAS": "androiddebugkey",
-        "PYTAURI_ANDROID_KEY_PASSWORD": "android",
+        "PYWUI_ANDROID_KEYSTORE": str(path),
+        "PYWUI_ANDROID_KEYSTORE_PASSWORD": "android",
+        "PYWUI_ANDROID_KEY_ALIAS": "androiddebugkey",
+        "PYWUI_ANDROID_KEY_PASSWORD": "android",
     }
 
 
@@ -883,11 +918,11 @@ def make_key(path: Path, alias: str, password: str, name: str) -> None:
     result = subprocess.run(
         [
             *(keytool, "-genkeypair", "-keystore", str(path), "-alias", alias),
-            *("-storepass:env", "PYTAURI_KEY", "-keypass:env", "PYTAURI_KEY"),
+            *("-storepass:env", "PYWUI_KEY", "-keypass:env", "PYWUI_KEY"),
             *("-keyalg", "RSA", "-keysize", "4096", "-validity", "10950"),
             *("-dname", name),
         ],
-        env={**os.environ, "PYTAURI_KEY": password},
+        env={**os.environ, "PYWUI_KEY": password},
         capture_output=True,
         text=True,
         check=False,
@@ -1047,7 +1082,7 @@ class Device:
             "-v",
             "brief",
             "python:V",
-            "pytauri:V",
+            "pywui:V",
             "Tauri/Console:V",
             "AndroidRuntime:E",
             "libc:F",  # a crash in native code
@@ -1092,10 +1127,10 @@ def dev_files(package_dir: Path, env: dict[str, str]) -> dict[str, bytes]:
         "main.py": (here / "_android_dev.py").read_bytes(),
         "env.json": json.dumps(env).encode(),
         "changes": b"",
-        "pytauri_next_cli/__init__.py": b"",
-        "pytauri_next_cli/_runner.py": (here / "_runner.py").read_bytes(),
-        "pytauri_next_cli/_hot_reload.py": (here / "_hot_reload.py").read_bytes(),
-        "pytauri_next_cli/_red_screen.py": (here / "_red_screen.py").read_bytes(),
+        "pywui_cli/__init__.py": b"",
+        "pywui_cli/_runner.py": (here / "_runner.py").read_bytes(),
+        "pywui_cli/_hot_reload.py": (here / "_hot_reload.py").read_bytes(),
+        "pywui_cli/_red_screen.py": (here / "_red_screen.py").read_bytes(),
     }
     for path in app_files(package_dir):
         files[path.relative_to(package_dir.parent).as_posix()] = path.read_bytes()
@@ -1147,12 +1182,12 @@ def push_packages(device: Device, site: Path | None) -> None:
 
 
 def build_fingerprint(
-    root: Path, app_dir: Path, wheels: list[Path], pytauri_src: Path | None
+    root: Path, app_dir: Path, wheels: list[Path], pywui_src: Path | None
 ) -> str:
     """What the dev APK is built from, but the app's code, its frontend and its packages.
 
     `android dev` copies these to the device: the APK is only built again when a Kotlin
-    file, a plugin of `app.toml`, the Android project or pytauri itself (a checkout) changes.
+    file, a plugin of `app.toml`, the Android project or pywui itself (a checkout) changes.
     """
     host = root / HOST_DIR
     paths = [host / "build.gradle.kts", host / "app" / "build.gradle.kts"]
@@ -1161,9 +1196,9 @@ def build_fingerprint(
     paths += sorted(p for p in app_dir.rglob("*") if _is_native(p))
     for directory in wheels:
         paths += sorted(directory.glob("*.whl"))
-    if pytauri_src is not None:
-        paths += sorted((pytauri_src / SRC_WHEELS).glob("*.whl"))
-        paths += sorted((pytauri_src / "python/pytauri/src").rglob("*.py"))
+    if pywui_src is not None:
+        paths += sorted((pywui_src / SRC_WHEELS).glob("*.whl"))
+        paths += sorted((pywui_src / "python/pywui/src").rglob("*.py"))
     config = app_config(app_dir) if (app_dir / "app.toml").is_file() else {}
     windows = config.get("app", {}).get("windows", [])
     used = {

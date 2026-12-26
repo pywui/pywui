@@ -130,9 +130,7 @@ def generate(password: str = "") -> tuple[str, str]:
         + encrypted
     )
     key_hex = key_id[::-1].hex().upper()
-    secret_text = (
-        f"untrusted comment: pytauri-next encrypted secret key\n{_b64(secret)}\n"
-    )
+    secret_text = f"untrusted comment: pywui encrypted secret key\n{_b64(secret)}\n"
     public_text = f"untrusted comment: minisign public key: {key_hex}\n{_b64(_SIG_ALG + key_id + public)}\n"
     return _b64(secret_text.encode()), _b64(public_text.encode())
 
@@ -152,7 +150,7 @@ def sign_file(path: Path, key: SecretKey) -> str:
     trusted = f"timestamp:{int(time.time())}\tfile:{path.name}\tprehashed"
     global_signature = private.sign(signature + trusted.encode())
     text = (
-        "untrusted comment: signature from pytauri-next secret key\n"
+        "untrusted comment: signature from pywui-next secret key\n"
         f"{_b64(_PREHASHED + key.key_id + signature)}\n"
         f"trusted comment: {trusted}\n"
         f"{_b64(global_signature)}\n"
@@ -185,10 +183,10 @@ def verify(path: Path, signature: str, public_key: str) -> bool:
 
 
 def secret_key_from_env() -> SecretKey | None:
-    """`PYTAURI_NEXT_SIGNING_PRIVATE_KEY` (base64 or a path) and its `_PASSWORD`."""
-    encoded = os.environ.get("PYTAURI_NEXT_SIGNING_PRIVATE_KEY")
+    """`PYWUI_SIGNING_PRIVATE_KEY` (base64 or a path) and its `_PASSWORD`."""
+    encoded = os.environ.get("PYWUI_SIGNING_PRIVATE_KEY")
     if not encoded:
         return None
     return SecretKey.load(
-        encoded, os.environ.get("PYTAURI_NEXT_SIGNING_PRIVATE_KEY_PASSWORD", "")
+        encoded, os.environ.get("PYWUI_SIGNING_PRIVATE_KEY_PASSWORD", "")
     )

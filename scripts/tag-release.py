@@ -1,4 +1,4 @@
-"""Tag a release: `python scripts/tag-release.py pytauri-next-cli [--push REMOTE]`.
+"""Tag a release: `python scripts/tag-release.py pywui-cli [--push REMOTE]`.
 
 Reads the package's version (python/*/pyproject.toml, crates/*/Cargo.toml or a
 package.json), creates the tag the publish workflows run on
@@ -40,7 +40,7 @@ def find(package: str, kind: str = "") -> tuple[str, str]:
 def main() -> int:
     """Tag the release of a package and push the tag."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("package", help="e.g. pytauri-next-cli, pytauri-next-wheel")
+    parser.add_argument("package", help="e.g. pywui-cli, pywui")
     parser.add_argument(
         "--push", default="origin", metavar="REMOTE", help="default: origin"
     )

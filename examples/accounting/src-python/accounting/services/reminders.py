@@ -4,9 +4,8 @@ from datetime import date as _date
 
 from sqlmodel import Session, col, select
 
-from accounting.services.invoices import remaining_ttc
-
 from accounting.models import Company, Contact, Invoice
+from accounting.services.invoices import remaining_ttc
 
 LEVELS = (
     (30, "Relance amiable"),

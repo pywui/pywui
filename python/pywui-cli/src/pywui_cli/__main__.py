@@ -1,7 +1,7 @@
-"""`python -m pytauri_next_cli`."""
+"""`python -m pywui_cli`."""
 
 import sys
 
-from pytauri_next_cli.cli import main
+from pywui_cli.cli import main
 
 sys.exit(main())

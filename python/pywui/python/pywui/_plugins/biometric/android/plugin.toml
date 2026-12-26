@@ -1,5 +1,5 @@
-name = "pytauri-biometric"
-class = "pytauri.biometric.BiometricPlugin"
+name = "pywui-biometric"
+class = "pywui.biometric.BiometricPlugin"
 enabled-by = "biometric"
 permissions = ["android.permission.USE_BIOMETRIC"]
 dependencies = ["androidx.biometric:biometric:1.1.0"]

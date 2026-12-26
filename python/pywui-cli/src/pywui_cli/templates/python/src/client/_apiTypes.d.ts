@@ -35,7 +35,7 @@ export interface Commands {
     output: About;
   };
   count: {
-    input: import("pytauri-next").Channel<any> | string;
+    input: import("pywui").Channel<any> | string;
     output: RootModelNoneType;
   };
 }

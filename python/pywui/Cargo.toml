@@ -2,10 +2,10 @@
 # or sdist will not work properly.
 
 [package]
-name = "pytauri-wheel"
+name = "pywui-wheel"
 # ❗ when bumping, remember to update workspace dependencies
 version = "0.9.1"
-description = "Precompiled wheels for PyTauri"
+description = "Precompiled wheels for Pywui"
 authors = ["Sean Wang <126865849+WSH032@users.noreply.github.com>"]
 edition = "2021"
 
@@ -15,14 +15,14 @@ edition = "2021"
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
-name = "pytauri_wheel_lib"
+name = "pywui_wheel_lib"
 # `cdylib` is required for building python extension modules files
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 
 [features]
 # Every plugin, like the wheels. The Android host of an app only takes the ones its
-# `app.toml` enables: `pytauri_plugins.<name>` is missing for the others.
+# `app.toml` enables: `pywui_plugins.<name>` is missing for the others.
 default = [
     "plugin-opener",
     "plugin-clipboard-manager",
@@ -38,19 +38,19 @@ default = [
     "plugin-upload",
     "plugin-websocket",
 ]
-plugin-opener = ["dep:tauri-plugin-opener", "pytauri/plugin-opener"]
-plugin-clipboard-manager = ["dep:tauri-plugin-clipboard-manager", "pytauri/plugin-clipboard-manager"]
-plugin-dialog = ["dep:tauri-plugin-dialog", "pytauri/plugin-dialog"]
-plugin-fs = ["dep:tauri-plugin-fs", "pytauri/plugin-fs"]
-plugin-notification = ["dep:tauri-plugin-notification", "pytauri/plugin-notification"]
-plugin-deep-link = ["dep:tauri-plugin-deep-link", "pytauri/plugin-deep-link"]
-plugin-http = ["dep:tauri-plugin-http", "pytauri/plugin-http"]
-plugin-os = ["dep:tauri-plugin-os", "pytauri/plugin-os"]
-plugin-persisted-scope = ["dep:tauri-plugin-persisted-scope", "pytauri/plugin-persisted-scope"]
-plugin-process = ["dep:tauri-plugin-process", "pytauri/plugin-process"]
-plugin-shell = ["dep:tauri-plugin-shell", "pytauri/plugin-shell"]
-plugin-upload = ["dep:tauri-plugin-upload", "pytauri/plugin-upload"]
-plugin-websocket = ["dep:tauri-plugin-websocket", "pytauri/plugin-websocket"]
+plugin-opener = ["dep:tauri-plugin-opener", "pywui/plugin-opener"]
+plugin-clipboard-manager = ["dep:tauri-plugin-clipboard-manager", "pywui/plugin-clipboard-manager"]
+plugin-dialog = ["dep:tauri-plugin-dialog", "pywui/plugin-dialog"]
+plugin-fs = ["dep:tauri-plugin-fs", "pywui/plugin-fs"]
+plugin-notification = ["dep:tauri-plugin-notification", "pywui/plugin-notification"]
+plugin-deep-link = ["dep:tauri-plugin-deep-link", "pywui/plugin-deep-link"]
+plugin-http = ["dep:tauri-plugin-http", "pywui/plugin-http"]
+plugin-os = ["dep:tauri-plugin-os", "pywui/plugin-os"]
+plugin-persisted-scope = ["dep:tauri-plugin-persisted-scope", "pywui/plugin-persisted-scope"]
+plugin-process = ["dep:tauri-plugin-process", "pywui/plugin-process"]
+plugin-shell = ["dep:tauri-plugin-shell", "pywui/plugin-shell"]
+plugin-upload = ["dep:tauri-plugin-upload", "pywui/plugin-upload"]
+plugin-websocket = ["dep:tauri-plugin-websocket", "pywui/plugin-websocket"]
 
 [build-dependencies]
 tauri-build = { version = "2.4" }
@@ -95,16 +95,16 @@ pyo3 = { version = "0.29" }
 # ❗ when bumping, remember to update workspace dependencies.
 # 👇 when adding new workspace dependencies,
 # remember update `[patch.crates-io]` in root `/Cargo.toml` as well.
-pytauri = { package = "pytauri-next", version = "0.9", features = [
+pywui = { package = "pywui", version = "0.10", features = [
     "tauri-devtools",
     "tauri-macos-private-api",
 ] }
-pytauri-core = { package = "pytauri-next-core", version = "0.9" }
-tauri-plugin-pytauri = { package = "tauri-plugin-pytauri-next", version = "0.9" }
-pyo3-utils = { package = "pytauri-next-pyo3-utils", version = "0.5", features = ["unstable"] }
+pywui-core = { package = "pywui-core", version = "0.10" }
+pywui-ipc = { package = "pywui-ipc", version = "0.10" }
+pyo3-utils = { package = "pywui-pyo3-utils", version = "0.10", features = ["unstable"] }
 # 👆
 
-# Desktop-only plugins: they do not build for Android/iOS (`pytauri_plugins.<name>`
+# Desktop-only plugins: they do not build for Android/iOS (`pywui_plugins.<name>`
 # is then missing, and `app.toml` cannot enable them there).
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-autostart = { version = "2.5" }
@@ -113,7 +113,7 @@ tauri-plugin-positioner = { version = "2.3", features = ["tray-icon"] }
 tauri-plugin-single-instance = { version = "2.3", features = ["deep-link"] }
 tauri-plugin-window-state = { version = "2.4" }
 tauri-plugin-updater = { version = "2.9" }
-pytauri = { package = "pytauri-next", version = "0.9", features = [
+pywui = { package = "pywui", version = "0.10", features = [
     "plugin-autostart",
     "plugin-global-shortcut",
     "plugin-positioner",

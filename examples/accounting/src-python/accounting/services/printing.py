@@ -14,8 +14,12 @@ def printers() -> dict:
         return {"default": None, "printers": []}
     names, default = [], None
     try:
-        names = subprocess.run(["lpstat", "-e"], capture_output=True, text=True, timeout=5).stdout.split()
-        line = subprocess.run(["lpstat", "-d"], capture_output=True, text=True, timeout=5).stdout
+        names = subprocess.run(
+            ["lpstat", "-e"], check=False, capture_output=True, text=True, timeout=5
+        ).stdout.split()
+        line = subprocess.run(
+            ["lpstat", "-d"], check=False, capture_output=True, text=True, timeout=5
+        ).stdout
         if ":" in line:
             default = line.split(":", 1)[1].strip() or None
     except (OSError, subprocess.TimeoutExpired):
@@ -32,7 +36,9 @@ def print_pdf(path: Path, printer: str | None) -> None:
         return
     cmd = ["lp"] + (["-d", printer] if printer else []) + [str(path)]
     try:
-        done = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        done = subprocess.run(
+            cmd, check=False, capture_output=True, text=True, timeout=30
+        )
     except (OSError, subprocess.TimeoutExpired) as e:
         raise LedgerError(f"printing failed: {e}") from e
     if done.returncode != 0:

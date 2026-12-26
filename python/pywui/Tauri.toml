@@ -2,8 +2,8 @@
 # otherwise `tauri-build` will report an error.
 
 "$schema" = "https://schema.tauri.app/config/2"
-productName = "pytauri-wheel"
-identifier = "com.pytauri-wheel.app"
+productName = "pywui"
+identifier = "com.pywui.app"
 
 [app]
 # NOTE: IMPORTANT! We must enable `withGlobalTauri` when compile-time,

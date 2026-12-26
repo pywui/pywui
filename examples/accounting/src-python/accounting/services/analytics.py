@@ -7,7 +7,13 @@ up to the line itself, signed like the line (debit − credit), so nothing is lo
 from sqlmodel import Session, select
 
 from accounting.errors import LedgerError
-from accounting.models import AnalyticAllocation, AnalyticAxis, AnalyticSection, Line, Account
+from accounting.models import (
+    Account,
+    AnalyticAllocation,
+    AnalyticAxis,
+    AnalyticSection,
+    Line,
+)
 from accounting.services import settings as settings_service
 
 
@@ -38,7 +44,11 @@ def create_section(s: Session, axis_code: str, code: str, name: str) -> Analytic
     code, name = code.strip(), name.strip()
     if not code or not name:
         raise LedgerError("a section needs a code and a name")
-    if s.exec(select(AnalyticSection).where(AnalyticSection.axis_id == axis.id, AnalyticSection.code == code)).first():
+    if s.exec(
+        select(AnalyticSection).where(
+            AnalyticSection.axis_id == axis.id, AnalyticSection.code == code
+        )
+    ).first():
         raise LedgerError(f"section {code} already exists on axis {axis_code}")
     section = AnalyticSection(axis_id=axis.id, code=code, name=name)
     s.add(section)
@@ -61,18 +71,27 @@ def allocate(s: Session, line_id: int, axis_code: str, parts: list[dict]) -> int
     if axis is None:
         raise LedgerError(f"unknown axis {axis_code}")
     total = line.debit - line.credit
-    sections = {x.id: x for x in s.exec(select(AnalyticSection).where(AnalyticSection.axis_id == axis.id))}
+    sections = {
+        x.id: x
+        for x in s.exec(
+            select(AnalyticSection).where(AnalyticSection.axis_id == axis.id)
+        )
+    }
     by_code = {x.code: x for x in sections.values()}
     rows = []
     for part in parts:
         section = by_code.get(str(part.get("section", "")))
         if section is None:
-            raise LedgerError(f"unknown section {part.get('section')} on axis {axis_code}")
+            raise LedgerError(
+                f"unknown section {part.get('section')} on axis {axis_code}"
+            )
         rows.append((section, int(part.get("amount", 0))))
     if sum(a for _, a in rows) != total:
         raise LedgerError(f"the parts must add up to the line ({total} cents)")
     # replace the existing split of this line on this axis
-    for old in s.exec(select(AnalyticAllocation).where(AnalyticAllocation.line_id == line.id)):
+    for old in s.exec(
+        select(AnalyticAllocation).where(AnalyticAllocation.line_id == line.id)
+    ):
         if old.section_id in sections:
             s.delete(old)
     for section, amount in rows:
@@ -87,11 +106,16 @@ def section_report(s: Session, axis_code: str, year: str | None = None) -> dict:
     axis = s.exec(select(AnalyticAxis).where(AnalyticAxis.code == axis_code)).first()
     if axis is None:
         raise LedgerError(f"unknown axis {axis_code}")
-    from accounting.services.reports import year_filter  # noqa: PLC0415
     from accounting.models import Entry  # noqa: PLC0415
+    from accounting.services.reports import year_filter  # noqa: PLC0415
 
     q = (
-        select(AnalyticSection.code, AnalyticSection.name, AnalyticAllocation.amount, Account.kind)
+        select(
+            AnalyticSection.code,
+            AnalyticSection.name,
+            AnalyticAllocation.amount,
+            Account.kind,
+        )
         .join(AnalyticAllocation, AnalyticAllocation.section_id == AnalyticSection.id)
         .join(Line, Line.id == AnalyticAllocation.line_id)
         .join(Entry, Entry.id == Line.entry_id)
@@ -105,7 +129,10 @@ def section_report(s: Session, axis_code: str, year: str | None = None) -> dict:
     for code, name, amount, _kind in s.exec(q):
         row = out.setdefault(code, {"code": code, "name": name, "amount": 0})
         row["amount"] += amount
-    return {"axis": axis.code, "sections": sorted(out.values(), key=lambda r: r["code"])}
+    return {
+        "axis": axis.code,
+        "sections": sorted(out.values(), key=lambda r: r["code"]),
+    }
 
 
 def list_axes(s: Session) -> list[dict]:
@@ -114,13 +141,17 @@ def list_axes(s: Session) -> list[dict]:
     out = []
     for axis in s.exec(select(AnalyticAxis).order_by(AnalyticAxis.code)):
         sections = s.exec(
-            select(AnalyticSection).where(AnalyticSection.axis_id == axis.id).order_by(AnalyticSection.code)
+            select(AnalyticSection)
+            .where(AnalyticSection.axis_id == axis.id)
+            .order_by(AnalyticSection.code)
         )
-        out.append({
-            "code": axis.code,
-            "name": axis.name,
-            "sections": [{"code": x.code, "name": x.name} for x in sections],
-        })
+        out.append(
+            {
+                "code": axis.code,
+                "name": axis.name,
+                "sections": [{"code": x.code, "name": x.name} for x in sections],
+            }
+        )
     return out
 
 

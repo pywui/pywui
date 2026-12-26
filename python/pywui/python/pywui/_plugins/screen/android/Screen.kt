@@ -1,13 +1,13 @@
-package pytauri.screen
+package pywui.screen
 
 import android.content.pm.ActivityInfo
-import pytauri.Call
-import pytauri.Command
-import pytauri.HostActivity
-import pytauri.Plugin
-import pytauri.PluginException
+import pywui.Call
+import pywui.Command
+import pywui.HostActivity
+import pywui.Plugin
+import pywui.PluginException
 
-/** `pytauri_wheel.screen`: in every app, it needs no permission. */
+/** `pywui.screen`: in every app, it needs no permission. */
 class ScreenPlugin : Plugin() {
   private val host get() = activity as HostActivity
 

@@ -1,15 +1,15 @@
 # iOS
 
 The app without Rust (`app.toml`) runs on iPhones as it is. Same Python, same page, same phone modules as Android: read
-`android.md` for the recipes, and this file for what differs. Needs `pytauri-next-wheel >= 0.9.20`,
-`pytauri-next-cli >= 0.9.13`, a Mac with an Apple processor and Xcode ≥ 16.
+`android.md` for the recipes, and this file for what differs. Needs `pywui >= 0.9.20`,
+`pywui-cli >= 0.9.13`, a Mac with an Apple processor and Xcode ≥ 16.
 
 ## Facts to know
 
-- **Never write Rust, never run `tauri ios` or `cargo`.** `src-ios/` is made by the CLI: commit it. `src-ios/.pytauri/` is
+- **Never write Rust, never run `tauri ios` or `cargo`.** `src-ios/` is made by the CLI: commit it. `src-ios/.pywui/` is
   written again at each build (git-ignored): never edit it.
 - CPython 3.14 on the device, `sys.platform == "ios"`. No `subprocess`. The app itself is read-only: write in `data_dir()`.
-- `from pytauri_wheel.mobile import IS_IOS, IS_ANDROID, IS_MOBILE, MobilePlugin, MobilePluginError`.
+- `from pywui.mobile import IS_IOS, IS_ANDROID, IS_MOBILE, MobilePlugin, MobilePluginError`.
 - **A permission needs a sentence in `Info.plist`, or iOS kills the app.** The `[plugins.x]` tables add them; write a real one
   with `reason = "..."` in `camera`, `location`, `sensors`, `biometric`. Other keys: `src-ios/App/Info.plist`.
 - Background is weak: a service goes on ~30 s after the user leaves (longer only with `service_type = "location"` or
@@ -20,12 +20,12 @@ The app without Rust (`app.toml`) runs on iPhones as it is. Same Python, same pa
 ## Commands
 
 ```bash
-uv run pytauri-next info                                  # Xcode, simulators
-uv run pytauri-next ios dev                               # hot reload; keys r q h b as in dev.md
-uv run pytauri-next ios dev --device "iPhone 16e"         # name or UDID; a wrong name lists them
-uv run pytauri-next ios run --release --no-logs           # what a user gets
-uv run pytauri-next ios build --simulator                 # check a release build without signing
-uv run pytauri-next ios build                             # signed .ipa for the App Store
+uv run pywui info                                  # Xcode, simulators
+uv run pywui ios dev                               # hot reload; keys r q h b as in dev.md
+uv run pywui ios dev --device "iPhone 16e"         # name or UDID; a wrong name lists them
+uv run pywui ios run --release --no-logs           # what a user gets
+uv run pywui ios build --simulator                 # check a release build without signing
+uv run pywui ios build                             # signed .ipa for the App Store
 ```
 
 Ask the user before anything on their real iPhone or with their Apple account: `ios build` and `--device <iPhone>` register
@@ -39,11 +39,11 @@ Look at the result: `xcrun simctl io booted screenshot /tmp/s.png`. Files of the
 
 ```toml
 # pyproject.toml
-[tool.pytauri-next.ios]
+[tool.pywui.ios]
 index-urls = ["https://pypi.flet.dev"]   # iOS wheels; pydantic needs it
 orientation = "auto"                     # portrait, landscape
 fullscreen = false
-team = "ABCDE12345"                      # signs for iPhones; or PYTAURI_IOS_TEAM
+team = "ABCDE12345"                      # signs for iPhones; or PYWUI_IOS_TEAM
 exclude = []                             # patterns in site-packages
 sources = false
 ```
@@ -90,7 +90,7 @@ final class VolumePlugin: Plugin {                  // no import: Plugin, Call a
 - Called like Kotlin: `MobilePlugin("volume")`, `call`, `stream`.
 - `try viewController` to present a screen; override `onLaunch()`, `onResume()`, `onPause()`.
 - Delegates that iOS calls must use the versions with a completion handler, not `async` ones.
-- `uv run pytauri-next plugin new NAME --mobile` makes a package with both sides.
+- `uv run pywui plugin new NAME --mobile` makes a package with both sides.
 
 ## Errors
 

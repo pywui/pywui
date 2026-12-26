@@ -1,12 +1,6 @@
-"""PyTauri precompiled wheels.
+"""What `pywui` exports: the app (`Commands`, `run`), its configuration and its plugins.
 
-# Usage
-
-`pytauri-wheel` provides precompiled [pytauri.EXT_MOD][] for [pytauri][],
-which means you can normally use the `pytauri` API, except for the following APIs provided by `pytauri-wheel`:
-
-- [pytauri.builder_factory][] -> [pytauri_wheel.lib.builder_factory][]
-- [pytauri.context_factory][] -> [pytauri_wheel.lib.context_factory][]
+It wraps [pywui_core][], the binding of Tauri, with the compiled module `pywui.ext_mod`.
 """
 
 import asyncio
@@ -33,7 +27,7 @@ from anyio import TASK_STATUS_IGNORED, CancelScope, create_task_group
 from anyio.abc import TaskStatus
 from anyio.from_thread import BlockingPortal
 from pydantic import BaseModel
-from pytauri import (
+from pywui_core import (
     RESTART_EXIT_CODE,
     AppHandle,
     Builder,
@@ -44,16 +38,16 @@ from pytauri import (
     RunEvent,
     RunEventType,
 )
-from pytauri import Commands as _PyCommands
-from pytauri import (
-    builder_factory as pytauri_builder_factory,
+from pywui_core import Commands as _PyCommands
+from pywui_core import (
+    builder_factory as pywui_builder_factory,
 )
-from pytauri import (
-    context_factory as pytauri_context_factory,
+from pywui_core import (
+    context_factory as pywui_context_factory,
 )
-from pytauri.ipc import Channel, Invoke, InvokeException, JavaScriptChannelId
-from pytauri.plugin import Plugin
-from pytauri.webview import WebviewWindow
+from pywui_core.ipc import Channel, Invoke, InvokeException, JavaScriptChannelId
+from pywui_core.plugin import Plugin
+from pywui_core.webview import WebviewWindow
 from typing_extensions import TypeAliasType, TypeVar
 
 if sys.version_info >= (3, 11):
@@ -90,7 +84,7 @@ __all__ = [
 APP_CONFIG = "app.toml"
 """The app config file, next to `capabilities/`: the config schema of
 <https://schema.tauri.app/config/2>, where each `[plugins.<name>]` table also
-enables that built-in plugin (see [pytauri_wheel.lib.plugins][])."""
+enables that built-in plugin (see [pywui.lib.plugins][])."""
 
 _NO_DEFAULT_PERMISSION = frozenset({"persisted-scope", "single-instance"})
 _CAPABILITY = "app-plugins"
@@ -100,7 +94,7 @@ _CAPABILITY = "app-plugins"
 def sidecar_path(name: str) -> Path:
     """Where the sidecar `name` (a `bundle.externalBin` entry) is installed.
 
-    Next to the app's executable, in a bundle and under `pytauri-next dev` alike:
+    Next to the app's executable, in a bundle and under `pywui dev` alike:
     `subprocess.run([sidecar_path("ffmpeg"), ...])`. Same file as the frontend's
     `Command.sidecar("binaries/ffmpeg")`.
     """
@@ -111,21 +105,21 @@ def sidecar_path(name: str) -> Path:
 _T = TypeVar("_T", infer_variance=True)
 _M = TypeVar("_M", bound=type[BaseModel])
 
-# TODO: move this to `pytauri.ffi._typing`
+# TODO: move this to `pywui_core.ffi._typing`
 _PySerdeFrom = TypeAliasType("_PySerdeFrom", Union[str, bytes, _T], type_params=(_T,))
 """If `str` or `bytes` is provided, it will be JSON-deserialized into object `T`."""
 
-# TODO: move this to `pytauri.ffi.lib`
+# TODO: move this to `pywui_core.ffi.lib`
 _ConfigFrom = TypeAliasType("_ConfigFrom", Mapping[str, Any])
 """[tauri::Config](https://docs.rs/tauri/latest/tauri/struct.Config.html)"""
 
 
 def builder_factory() -> Builder:
-    """A factory function for creating a [pytauri.Builder][] instance.
+    """A factory function for creating a [pywui_core.Builder][] instance.
 
-    This is a type-hinted wrapper function for [pytauri.builder_factory][].
+    This is a type-hinted wrapper function for [pywui_core.builder_factory][].
     """
-    return pytauri_builder_factory()
+    return pywui_builder_factory()
 
 
 def context_factory(
@@ -136,12 +130,12 @@ def context_factory(
 ) -> Context:
     """Generate a `Context` based on `tauri.conf.json`, `capabilities/` and etc in the `src_tauri_dir` directory.
 
-    This type-hinted wrapper function for [pytauri.context_factory][].
+    This type-hinted wrapper function for [pywui_core.context_factory][].
 
     Args:
-        src_tauri_dir: The **absolute** path of the pytauri project directory.
+        src_tauri_dir: The **absolute** path of the pywui project directory.
             In a typical Tauri project, it exists as the `src-tauri` directory;
-            in the `pytauri-wheel` project, you only need to provide a similar file layout to `src-tauri`:
+            in the `pywui` project, you only need to provide a similar file layout to `src-tauri`:
                 ```text
                 src-tauri/
                     __init__.py
@@ -188,12 +182,12 @@ def context_factory(
         _check_frontend(src_tauri_dir, config)
         for label in _windows_without_python(src_tauri_dir, config):
             _logger.warning(
-                "window `%s` is in no capability with `pytauri-next:default`: its calls "
+                "window `%s` is in no capability with `pywui:default`: its calls "
                 "to Python will be refused. Add it to `windows` in capabilities/default.toml",
                 label,
             )
         tauri_config = config
-    return pytauri_context_factory(src_tauri_dir, tauri_config=tauri_config)
+    return pywui_context_factory(src_tauri_dir, tauri_config=tauri_config)
 
 
 def _check_frontend(src_dir: Path, config: Mapping[str, Any]) -> None:
@@ -205,7 +199,7 @@ def _check_frontend(src_dir: Path, config: Mapping[str, Any]) -> None:
     if not (directory / "index.html").is_file():
         raise FileNotFoundError(
             f"the frontend is not built: {directory} has no index.html. "
-            "Run the app with `pytauri-next dev`, or build it with `pytauri-next build`."
+            "Run the app with `pywui dev`, or build it with `pywui build`."
         )
 
 
@@ -237,7 +231,7 @@ _PLUGINS: dict[str, str] = {
     "websocket": "websocket:init",
     "window-state": "window_state:Builder.build",
 }
-"""Built-in plugin name -> `pytauri_plugins.<module>:<factory>`."""
+"""Built-in plugin name -> `pywui_plugins.<module>:<factory>`."""
 
 
 def _plugin_factories() -> dict[str, Callable[[], Plugin]]:
@@ -252,14 +246,14 @@ def _plugin_factories() -> dict[str, Callable[[], Plugin]]:
     for name, target in _PLUGINS.items():
         module_name, attr = target.split(":")
         try:
-            obj: Any = import_module(f"pytauri_plugins.{module_name}")
+            obj: Any = import_module(f"pywui_plugins.{module_name}")
         except ImportError:  # feature not built (mobile)
             continue
         for part in attr.split("."):
             obj = getattr(obj, part)
         factories[name] = obj
     try:
-        import_module("pytauri_plugins.single_instance")
+        import_module("pywui_plugins.single_instance")
         factories["single-instance"] = _single_instance
     except ImportError:
         pass
@@ -273,7 +267,7 @@ while `[plugins.single-instance]` is enabled."""
 
 def _single_instance() -> Plugin:
     """Launching the app again focuses its first window and emits `SECOND_INSTANCE`."""
-    from pytauri_plugins import single_instance  # noqa: PLC0415
+    from pywui_plugins import single_instance  # noqa: PLC0415
 
     def on_second_instance(app: AppHandle, args: list[str], cwd: str) -> None:
         windows = Manager.webview_windows(app)
@@ -291,7 +285,7 @@ _app: Optional[AppHandle] = None
 
 
 def current_app() -> AppHandle:
-    """The app started by [run][pytauri_wheel.lib.run]; an error before."""
+    """The app started by [run][pywui.lib.run]; an error before."""
     if _app is None:
         raise RuntimeError("the app is not started")
     return _app
@@ -300,7 +294,7 @@ def current_app() -> AppHandle:
 def data_dir() -> Path:
     """The directory for the files of the app, that only it can read on a phone.
 
-    The same in the app and in its [background tasks][pytauri_wheel.background], which have no
+    The same in the app and in its [background tasks][pywui.background], which have no
     `app_handle`. It is `Manager.path(app_handle).app_data_dir()`, made if missing; on a
     computer, only once the app is started.
     """
@@ -311,15 +305,17 @@ def data_dir() -> Path:
     return directory
 
 
-PLUGIN_ENTRY_POINTS = "pytauri_next.plugins"
+PLUGIN_ENTRY_POINTS = "pywui.plugins"
 """Entry point group of Python plugins: `name = "module:factory"`, where `factory(**config)`
-returns a [pytauri_utils.plugin.Plugin][] (e.g. `store = "pytauri_utils.store:Store"`)."""
+returns a [pywui_utils.plugin.Plugin][] (e.g. `store = "pywui_utils.store:Store"`)."""
 
 
 def _python_plugins() -> dict[str, Any]:
     from importlib.metadata import entry_points  # noqa: PLC0415
 
-    return {ep.name: ep for ep in entry_points(group=PLUGIN_ENTRY_POINTS)}
+    # the plugins written for PyTauri Next, the name before 0.10, then those of Pywui
+    groups = ("pytauri_next.plugins", PLUGIN_ENTRY_POINTS)
+    return {ep.name: ep for group in groups for ep in entry_points(group=group)}
 
 
 def _enabled(app_config: Mapping[str, Any]) -> tuple[list[str], list[str]]:
@@ -355,10 +351,10 @@ def plugins(src_dir: Path, commands: Optional[_PyCommands] = None, /) -> list[Pl
 
     Built-in plugins are returned, for `builder.build(plugins=...)`; their
     `<name>:default` permissions are granted to every window (see
-    [pytauri_wheel.lib.context_factory][]). Python plugins (packages declaring a
-    `pytauri_next.plugins` entry point, like `store` and `sql`) are created with the
+    [pywui.lib.context_factory][]). Python plugins (packages declaring a
+    `pywui.plugins` entry point, like `store` and `sql`) are created with the
     table as keyword arguments and installed into `commands`: call this where
-    `commands` is created, so that hot reload and `pytauri-next gen-ts` see them.
+    `commands` is created, so that hot reload and `pywui gen-ts` see them.
     """
     app_config = load_app_config(src_dir)
     if app_config is None:
@@ -410,7 +406,8 @@ def _windows_without_python(src_dir: Path, config: Mapping[str, Any]) -> list[st
     patterns = [
         str(w)
         for c in _capabilities(src_dir)
-        if "pytauri-next:default" in c.get("permissions", [])
+        if {"pywui:default", "pytauri-next:default"}
+        & {str(p) for p in c.get("permissions", [])}
         for w in c.get("windows", [])
     ]
     labels = [
@@ -427,7 +424,7 @@ def _tauri_config(src_dir: Path, app_config: Mapping[str, Any]) -> dict[str, Any
     config.pop("commands", None)  # read by `run()`, not a Tauri key
     # the wheel is built with devtools, for `dev`: shipped apps get no web inspector
     # unless a window asks for it (`devtools = true` in `[[app.windows]]`)
-    dev = os.environ.get("PYTAURI_NEXT_DEV") == "1"
+    dev = os.environ.get("PYWUI_DEV") == "1"
     # behind the editor, the page must go on: hot reload, timers (macOS 14)
     throttling = {"backgroundThrottling": "disabled"} if dev else {}
     if "app" in config:
@@ -472,8 +469,8 @@ def _merge(target: Any, patch: Any) -> Any:
 
 # --- the app: `Commands` and `run` ---------------------------------------------
 
-from pytauri_wheel import screen  # noqa: E402
-from pytauri_wheel.mobile import IS_ANDROID, IS_IOS, IS_MOBILE  # noqa: E402
+from pywui import screen  # noqa: E402
+from pywui.mobile import IS_ANDROID, IS_IOS, IS_MOBILE  # noqa: E402
 
 _logger = logging.getLogger(__name__)
 
@@ -485,7 +482,7 @@ class Commands(_PyCommands):
     """The commands of an app, with the plugins of its `app.toml`.
 
     ```python
-    from pytauri_wheel import Commands, run
+    from pywui import Commands, run
 
     commands = Commands()  # next to app.toml
 
@@ -501,8 +498,8 @@ class Commands(_PyCommands):
 
     It finds `app.toml` next to the module creating it (or in `app_dir`), adds the
     commands of the Python plugins enabled there (`[plugins.store]`...) and keeps the
-    native ones for [run][pytauri_wheel.lib.run]. It records the types of the commands
-    for the TypeScript client (`pytauri-next gen-ts`).
+    native ones for [run][pywui.lib.run]. It records the types of the commands
+    for the TypeScript client (`pywui gen-ts`).
     """
 
     app_dir: Path
@@ -510,7 +507,7 @@ class Commands(_PyCommands):
     native_plugins: list[Plugin]
     """The native plugins enabled in `app.toml`, passed to the app by `run`."""
     events: dict[str, type[BaseModel]]
-    """The events declared with [event][pytauri_wheel.lib.Commands.event]."""
+    """The events declared with [event][pywui.lib.Commands.event]."""
 
     def __init__(
         self, app_dir: Optional[Path] = None, *, experimental_gen_ts: bool = True
@@ -525,7 +522,7 @@ class Commands(_PyCommands):
         self.native_plugins = plugins(self.app_dir, self)
 
     def event(self, name: str) -> Callable[[_M], _M]:
-        """Declare the event `name` and its payload, typed by `pytauri-next gen-ts`.
+        """Declare the event `name` and its payload, typed by `pywui gen-ts`.
 
         ```python
         @commands.event("tick")
@@ -607,7 +604,7 @@ def run(  # noqa: C901, PLR0915
         config = load_app_config(commands.app_dir) or {}
         allowed = _command_rules(config)
         if IS_IOS and "background" in config.get("plugins", {}):
-            from pytauri_wheel import background as tasks  # noqa: PLC0415
+            from pywui import background as tasks  # noqa: PLC0415
 
             background = (*background, tasks._run_due)  # pyright: ignore[reportPrivateUsage]
 
@@ -688,7 +685,7 @@ def run(  # noqa: C901, PLR0915
         restore_signals = _on_signals(lambda signum: handle.exit(128 + signum))
         stop_watchdog = (
             _watch_event_loop(loop, loop_thread)
-            if os.environ.get("PYTAURI_NEXT_DEV") == "1"
+            if os.environ.get("PYWUI_DEV") == "1"
             else lambda: None
         )
         try:
@@ -713,7 +710,7 @@ def run(  # noqa: C901, PLR0915
 
 
 def _built_in_commands() -> _PyCommands:
-    """What `pytauri-next/screen` calls; not in the TypeScript client of the app."""
+    """What `pywui/screen` calls; not in the TypeScript client of the app."""
     built_in = _PyCommands()
 
     @built_in.command("screen:set_bars")
@@ -745,7 +742,7 @@ _LOOP_FILES = {"selectors.py", "base_events.py", "events.py", "windows_events.py
 def _watch_event_loop(
     loop: asyncio.AbstractEventLoop, thread: threading.Thread
 ) -> Callable[[], None]:
-    """In `pytauri-next dev`: warn, with the line running, when the event loop is blocked.
+    """In `pywui dev`: warn, with the line running, when the event loop is blocked.
 
     Blocking code in an `async def` (`time.sleep`, `requests`, a long computation) stops
     every command, background task and server: it cannot be moved to a thread
@@ -781,9 +778,7 @@ def _watch_event_loop(
             )
 
     loop.call_soon_threadsafe(tick)
-    threading.Thread(
-        target=watch, name="pytauri-next loop watchdog", daemon=True
-    ).start()
+    threading.Thread(target=watch, name="pywui loop watchdog", daemon=True).start()
     return stopped.set
 
 
@@ -822,7 +817,7 @@ def _on_signals(callback: Callable[[int], None]) -> Callable[[], None]:
                 if signum in signums:
                     callback(signum)
 
-    threading.Thread(target=watch, name="pytauri-next signals", daemon=True).start()
+    threading.Thread(target=watch, name="pywui signals", daemon=True).start()
 
     def restore() -> None:
         signal.set_wakeup_fd(old_fd)
@@ -890,9 +885,7 @@ def _start_portal() -> tuple[BlockingPortal, threading.Thread]:
             if not ready.done():
                 ready.set_exception(e)
 
-    thread = threading.Thread(
-        target=target, name="pytauri-next event loop", daemon=True
-    )
+    thread = threading.Thread(target=target, name="pywui event loop", daemon=True)
     thread.start()
     return ready.result(), thread
 
@@ -905,7 +898,7 @@ _restart: Optional[
 def restart_background(
     replaced: Mapping[Any, Any], removed: Sequence[Any] = ()
 ) -> list[str]:
-    """After a hot reload (`pytauri-next dev`): run the new code of the background tasks.
+    """After a hot reload (`pywui dev`): run the new code of the background tasks.
 
     `replaced`: old function -> new function; `removed`: they stop. Returns the names of the
     tasks that restart.

@@ -1,9 +1,9 @@
-<p align="center"><img src="https://pytauri-next.vercel.app/assets/logo.svg" width="96" alt="PyTauri Next logo"></p>
+<p align="center"><img src="https://pywui.dev/assets/logo.svg" width="96" alt="Pywui logo"></p>
 
-# pytauri-next-wheel
+# pywui
 
-📖 Documentation: <https://pytauri-next.vercel.app/>
+📖 Documentation: <https://pywui.dev/>
 
-Precompiled wheels for pytauri-next.
+Precompiled wheels for pywui.
 
-> **pytauri-next** is a community-maintained fork of [pytauri](https://github.com/pytauri/pytauri) by Sean Wang (WSH032), published under new package names (`pytauri-next`, `pytauri-next-wheel`, `pytauri-next-core`, `tauri-plugin-pytauri-next`, `tauri-plugin-pytauri-next-api`). Import names are unchanged (`import pytauri`, `use pytauri::...`); the Tauri plugin identifier is `pytauri-next` (use the `"pytauri-next:default"` permission). Source: <https://github.com/tsiresymila1/pytauri>.
+> **pywui** is a community-maintained fork of [pywui](https://github.com/pytauri/pytauri) by Sean Wang (WSH032), published under new package names (`pywui`, `pywui`, `pywui-core`, `pywui-ipc`, `pywui`). Import names are unchanged (`import pywui`, `use pywui::...`); the Tauri plugin identifier is `pywui` (use the `"pywui:default"` permission). Source: <https://github.com/pywui/pywui>.

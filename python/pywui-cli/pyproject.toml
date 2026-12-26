@@ -3,9 +3,9 @@ requires = ["hatchling >= 1.26"]
 build-backend = "hatchling.build"
 
 [project]
-name = "pytauri-next-cli"
-version = "0.9.17"
-description = "Command line for pytauri-next apps: new, init, dev with hot reload, build, bundle, add, info, icon"
+name = "pywui-cli"
+version = "0.10.0"
+description = "Command line for pywui apps: new, init, dev with hot reload, build, bundle, add, info, icon"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.9"
@@ -19,9 +19,8 @@ dependencies = [
 ]
 
 [project.urls]
-source = "https://github.com/tsiresymila1/pytauri"
+source = "https://github.com/pywui/pywui"
 
 [project.scripts]
-pytauri-next = "pytauri_next_cli.cli:main"
-# so that `uvx pytauri-next-cli new` works (uvx runs the command named like the package)
-pytauri-next-cli = "pytauri_next_cli.cli:main"
+# the command `pywui` is in the package `pywui`, that every project has: it runs this one
+pywui-cli = "pywui_cli.cli:main"

@@ -32,6 +32,11 @@ def ca3_fr(body: Ca3In) -> dict[str, Any]:
                 excise_credit=body.excise_credit,
                 taxes_assimilees=body.taxes_assimilees,
             )
-            return {"start": r.start, "end": r.end, "lines": r.lines, "unconfirmed": r.unconfirmed}
+            return {
+                "start": r.start,
+                "end": r.end,
+                "lines": r.lines,
+                "unconfirmed": r.unconfirmed,
+            }
     except LedgerError as e:
         raise fail(e) from e

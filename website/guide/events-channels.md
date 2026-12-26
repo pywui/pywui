@@ -14,8 +14,8 @@ The frontend passes a `Channel` as the command body; Python sends values into it
 ```python
 from anyio import sleep
 from pydantic import RootModel
-from pytauri.ipc import JavaScriptChannelId
-from pytauri.webview import WebviewWindow
+from pywui.ipc import JavaScriptChannelId
+from pywui.webview import WebviewWindow
 
 Progress = RootModel[int]
 
@@ -31,7 +31,7 @@ async def count(
 ```
 
 ```ts
-import { Channel, pyInvoke } from "pytauri-next";
+import { Channel, pyInvoke } from "pywui";
 
 const onProgress = new Channel<number>((n) => console.log(`progress: ${n}`));
 await pyInvoke("count", onProgress);
@@ -63,7 +63,7 @@ Use `channel.send(bytes)` for raw binary data.
 
 ```python
 from pydantic import BaseModel
-from pytauri import AppHandle, Emitter, EventTarget
+from pywui import AppHandle, Emitter, EventTarget
 
 
 class Tick(BaseModel):
@@ -80,7 +80,7 @@ def notify(app_handle: AppHandle) -> None:
 ### Listen in the frontend
 
 ```ts
-import { listen } from "pytauri-next";
+import { listen } from "pywui";
 
 const unlisten = await listen<{ time: string }>("tick", (e) => {
   console.log(e.payload.time);
@@ -90,7 +90,7 @@ const unlisten = await listen<{ time: string }>("tick", (e) => {
 
 ### Typed events
 
-Declare the event on your `Commands` and `pytauri-next gen-ts` types it for the frontend:
+Declare the event on your `Commands` and `pywui gen-ts` types it for the frontend:
 
 ```python
 @commands.event("tick")
@@ -109,7 +109,7 @@ await on("tick", (e) => console.log(e.payload.time)); // `e.payload` is a `Tick`
 The frontend can `emit()` too, and Python can listen with `Listener`:
 
 ```python
-from pytauri import Event, Listener
+from pywui import Event, Listener
 
 
 def on_ping(event: Event) -> None:
@@ -120,12 +120,12 @@ Listener.listen(app_handle, "ping", on_ping)
 ```
 
 ```ts
-import { emit } from "pytauri-next";
+import { emit } from "pywui";
 await emit("ping", { hello: "python" });
 ```
 
 ::: warning
-Listener handlers have the same restrictions as [App.run](/reference/python/pytauri#pytauri-app-run)
+Listener handlers have the same restrictions as [App.run](/reference/python/pywui#pywui-app-run)
 callbacks: keep them short and non-blocking, and hand longer work over to the
 event loop with the portal (see below).
 :::

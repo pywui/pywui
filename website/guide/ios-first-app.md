@@ -17,7 +17,7 @@ a computer app.
 **Check it**, in a terminal:
 
 ```sh
-uvx pytauri-next-cli info
+uvx pywui-cli info
 ```
 
 At the end, you must see a `✔` before iOS:
@@ -33,7 +33,7 @@ At the end, you must see a `✔` before iOS:
 You already have one? Go to its folder, and to the next step. Otherwise:
 
 ```sh
-uvx pytauri-next-cli new water -m npm -t vanilla-ts --identifier com.example.water -y
+uvx pywui-cli new water -m npm -t vanilla-ts --identifier com.example.water -y
 cd water
 npm install
 uv sync
@@ -43,14 +43,14 @@ uv sync
 `com.ada-lovelace.water`. It can never change once the app is published.
 
 ::: details A project made before the version 0.9.13?
-Update PyTauri, then add three lines to `pyproject.toml`: they say where the packages for iOS are.
+Update Pywui, then add three lines to `pyproject.toml`: they say where the packages for iOS are.
 
 ```sh
-uv sync --upgrade-package pytauri-next-wheel --upgrade-package pytauri-next-cli
+uv sync --upgrade-package pywui --upgrade-package pywui-cli
 ```
 
 ```toml
-[tool.pytauri-next.ios]
+[tool.pywui.ios]
 index-urls = ["https://pypi.flet.dev"]
 ```
 :::
@@ -58,15 +58,15 @@ index-urls = ["https://pypi.flet.dev"]
 ## 3. Run it
 
 ```sh
-uv run pytauri-next ios dev
+uv run pywui ios dev
 ```
 
 The first time takes a few minutes: it downloads Python for iOS, and starts the simulator. The next times, some seconds.
 At the end you see:
 
 ```text
-[pytauri-next] started com.example.water on iPhone 17
-[pytauri-next] r: restart the app   q: quit   h: help   b: build the app again
+[pywui] started com.example.water on iPhone 17
+[pywui] r: restart the app   q: quit   h: help   b: build the app again
 ```
 
 An iPhone is on your screen, with your app and a clock that comes from Python. **Leave this terminal open.**
@@ -93,8 +93,8 @@ Python code and its page work here **without any change**: use `ios dev` where i
 `ios dev` uses the simulator that is open, else it opens the most recent iPhone. To choose:
 
 ```sh
-uv run pytauri-next ios dev --device "iPhone 16e"
-uv run pytauri-next ios dev --device "iPad mini (A17 Pro)"
+uv run pywui ios dev --device "iPhone 16e"
+uv run pywui ios dev --device "iPad mini (A17 Pro)"
 ```
 
 A wrong name gives the list. More models and older systems: Xcode → **Window → Devices and Simulators**.
@@ -103,7 +103,7 @@ Look at your app on a small iPhone, on an iPad, and in dark mode (**Features →
 
 ## The folder `src-ios`
 
-It is made the first time. **Add it to git**, but do not write in `src-ios/.pytauri/`: it is made again each time.
+It is made the first time. **Add it to git**, but do not write in `src-ios/.pywui/`: it is made again each time.
 
 | You want to | Where |
 | --- | --- |
@@ -118,7 +118,7 @@ It is made the first time. **Add it to git**, but do not write in `src-ios/.pyta
 
 ```toml
 # pyproject.toml
-[tool.pytauri-next.ios]
+[tool.pywui.ios]
 index-urls = ["https://pypi.flet.dev"]  # packages made for iOS
 orientation = "portrait"                # or "landscape"; "auto" follows the phone
 fullscreen = true                       # without the bar at the top (games)

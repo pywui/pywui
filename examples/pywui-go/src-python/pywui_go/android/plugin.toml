@@ -1,5 +1,5 @@
-name = "pytauri-go"
-class = "pytauri.go.GoPlugin"
+name = "pywui-go"
+class = "pywui.go.GoPlugin"
 dependencies = ["com.journeyapps:zxing-android-embedded:4.3.0"]
 permissions = [
     "android.permission.CAMERA",
