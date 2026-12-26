@@ -46,6 +46,7 @@ API in `pywui.plugins.<name>` (snake_case).
 | `updater` | `pywui/updater` | `checkForUpdate()`, see distribute.md |
 | `autostart` | `pywui/autostart` | `enable()`, `isEnabled()` |
 | `deep-link` | `pywui/deep-link` | `onOpenUrl` for `my-app://` links |
+| `documents` | none (Python: `from pywui import documents`) | `extensions = ["csv"]` in its table: the installed app is in *Open with*. `async with documents.opened() as paths` in a background task gives each `Path`, also the one that started the app. Computers only; phones: `share_target` |
 | `global-shortcut` | `pywui/global-shortcut` | `register("CommandOrControl+Shift+K", cb)` |
 | `window-state` | `pywui/window-state` | restores size/position automatically |
 | `positioner` | `pywui/positioner` | `moveWindow(Position.TopRight)` |

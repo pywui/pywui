@@ -4,6 +4,7 @@
 
 ### Added
 
+- **`pywui.documents`**, with `[plugins.documents] extensions = ["csv"]`: the files that the user opens with the app, by a double click or *Open with*, on computers.
 - **`pywui.files`**, with `[plugins.files]`: `save()` puts a file where the user finds it (Downloads, or the app Files of an iPhone), and `show()` opens it. `pick()` lets the user choose pictures, videos or files.
 - **`pywui.scanner`**, with `[plugins.scanner]`: reads QR codes and bar codes with the camera of the phone.
 - **`pywui.links`**: `[plugins.deep-link] schemes = ["my-app"]` is now enough for `my-app://` links to open the app, on every system.

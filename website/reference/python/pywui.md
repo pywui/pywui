@@ -31,6 +31,7 @@ These names come from [`pywui.lib`](/reference/python/pywui.lib) and [pywui_core
 - [pywui.biometric](/reference/python/pywui.biometric)
 - [pywui.camera](/reference/python/pywui.camera)
 - [pywui.device](/reference/python/pywui.device)
+- [pywui.documents](/reference/python/pywui.documents)
 - [pywui.ext_mod](/reference/python/pywui.ext_mod)
 - [pywui.files](/reference/python/pywui.files)
 - [pywui.image](/reference/python/pywui.image)

@@ -25,6 +25,7 @@ Key facts:
 - [Project Structure](https://pywui.vercel.app/guide/project-structure): `src-python/<pkg>/` with `__init__.py`, `app.toml`, `capabilities/`, `icons/`
 - [Stability](https://pywui.vercel.app/guide/stability): computers stable, Android beta, iPhone preview (never on a real device); renames keep the old name for one minor version
 - [Links and Sign-In](https://pywui.vercel.app/guide/links): `[plugins.deep-link] schemes`, `pywui.links`, OAuth with PKCE in the browser, tokens in `pywui.keyring`
+- [Open Documents](https://pywui.vercel.app/guide/documents): `[plugins.documents] extensions = ["csv"]`, `documents.opened()` gives the path of a file opened by a double click (computers, installed app)
 - [AI Agents](https://pywui.vercel.app/guide/ai-agents): the agent skill and these files
 
 ## Essentials

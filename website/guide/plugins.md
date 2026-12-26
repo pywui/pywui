@@ -41,6 +41,7 @@ with `pywui.plugins`.
 | `updater` | in-app updates (see [Updates](../distribute/updates.md)) |
 | `autostart` | launch the app at login |
 | `deep-link` | [open the app from `my-app://` links](links.md) |
+| `documents` | [open files with the app](documents.md), by a double click |
 | `global-shortcut` | system-wide keyboard shortcuts |
 | `window-state` | restore window sizes and positions |
 | `positioner` | move windows to well-known places |

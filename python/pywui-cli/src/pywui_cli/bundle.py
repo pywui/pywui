@@ -876,7 +876,7 @@ def _linux_share(
         shutil.copyfile(png, icon_dir / f"{slug}.png")
 
 
-def bundle_linux(  # noqa: C901  # noqa: PLR0915
+def bundle_linux(
     *,
     entry: str,
     wheel: Path,

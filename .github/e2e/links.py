@@ -24,6 +24,7 @@ SECOND = f"{SCHEME}://deux/42"
 BACKEND = """
 import os
 import sys
+import unicodedata
 from pathlib import Path
 
 from pywui import AppHandle, Commands, documents, links, run
@@ -51,7 +52,8 @@ async def open_links(_: AppHandle) -> None:
 async def open_documents(_: AppHandle) -> None:
     async with documents.opened() as paths:
         async for path in paths:
-            write(f"document {path.name} {path.read_text('utf-8')}")
+            name = unicodedata.normalize("NFC", path.name)  # a Mac splits the accents
+            write(f"document {name} {path.read_text('utf-8')}")
 
 
 def main() -> int:
@@ -82,13 +84,16 @@ def registered() -> bool:
     return subprocess.run(query, capture_output=True, check=False).returncode == 0
 
 
-def main() -> None:
+def main() -> None:  # noqa: PLR0915
     """See the module."""
     at = sys.argv.index("--")
     project, command = Path(sys.argv[1]).resolve(), sys.argv[at + 1 :]
     work = project.parent / "links-e2e"
     shutil.rmtree(work, ignore_errors=True)
     where = work / "installed"
+    if sys.platform == "darwin":  # not in a temporary folder: macOS does not look there
+        where = Path.home() / "Applications" / "pywui-links-e2e"
+        shutil.rmtree(where, ignore_errors=True)
     where.mkdir(parents=True)
     update.LOG.unlink(missing_ok=True)
 
@@ -155,6 +160,7 @@ def main() -> None:
             assert time.monotonic() < end, "the scheme is still in the registry"
             time.sleep(1)
     update.LOG.unlink()
+    shutil.rmtree(where, ignore_errors=True)
     print("links: OK")
 
 
