@@ -1,9 +1,8 @@
 name: Desktop tests
 
 # The wheel's Python code on a real app: shutdown (exit codes, lifespan, signals, no
-# hang), windows, menus and tray. It runs on the published wheel with this repository's
-# Python files laid over it: no Rust build. macOS: run them locally,
-# `PYWUI_DESKTOP_TESTS=1 uv run pytest python/pywui/tests`.
+# hang), windows, menus and tray. It runs on the packages of this checkout, with the native
+# module of the last release: no Rust build.
 
 on:
   workflow_dispatch:
@@ -25,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-2022]
+        os: [ubuntu-22.04, windows-2022, macos-15]
     env:
       PYWUI_DESKTOP_TESTS: "1"
       WEBKIT_DISABLE_DMABUF_RENDERER: "1"
@@ -40,18 +39,14 @@ jobs:
           # a fresh VM builds the font cache on the first WebKit start: do it now, not
           # inside the first test's time limit
           fc-cache -f >/dev/null
-      - name: The published wheel, with this repository's Python files
+      - uses: ./.github/actions/packages
+      - name: Install them
         run: |
           uv venv --python 3.12 .test-venv
           py=.test-venv/bin/python
           [ -x "$py" ] || py=.test-venv/Scripts/python.exe
-          uv pip install --python "$py" pywui pytest
-          site="$("$py" -c 'import pywui, pathlib; print(pathlib.Path(pywui.__file__).parent)')"
-          cp python/pywui/python/pywui/*.py "$site/"
-          # the pywui package too (pure Python): pywui_core, pywui_utils, pywui_plugins
-          for pkg in pywui_core pywui_utils pywui_plugins; do
-            cp -R python/pywui-core/src/$pkg/. "$site/../$pkg/"
-          done
+          uv pip install --python "$py" "pywui[keyring]" pytest pytest-timeout
+          uv pip list --python "$py" | grep pywui
           echo "PY=$py" >> "$GITHUB_ENV"
       - name: Test
         run: |

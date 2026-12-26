@@ -17,13 +17,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS: run locally (GitHub's macOS runners rarely start for this repo)
-        os: [ubuntu-22.04, windows-2022]
+        os: [ubuntu-22.04, windows-2022, macos-15]
         python: ["3.10", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: >
           uv run --isolated --no-project --python ${{ matrix.python }}
-          --with ./python/pywui-cli --with pytest
+          --with ./python/pywui-cli --with pytest --with pytest-timeout
           pytest -q python/pywui-cli/tests

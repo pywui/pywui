@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import socket
+import threading
 from collections.abc import Iterator
 from pathlib import Path
 from types import ModuleType
@@ -175,10 +176,16 @@ def test_share(node: bool, monkeypatch: pytest.MonkeyPatch) -> None:
             with local:
                 assert local.recv(10) == b"hello"
                 assert local.recv(10) == b""
-                local.sendall(content)
-            received = b""
-            while data := phone.recv(65536):
-                received += data
+                # in a thread: it waits for the phone to read
+                sending = threading.Thread(target=local.sendall, args=(content,))
+                sending.start()
+                received = b""
+                while len(received) < len(content):
+                    data = phone.recv(65536)
+                    assert data, "the relay closed before the end"
+                    received += data
+                sending.join()
+            assert phone.recv(1) == b""
     assert received == content
     # taken: another one
     assert _lan.share("127.0.0.1", 1, port) not in (0, port)

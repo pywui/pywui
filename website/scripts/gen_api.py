@@ -22,14 +22,30 @@ SEARCH_PATHS = [
     ROOT / "python/pyo3-utils/src",
     ROOT / "python/codelldb/src",
 ]
-PACKAGES = ["pywui", "pywui_core", "pywui_plugins", "pywui_utils", "pyo3_utils", "codelldb"]
+PACKAGES = [
+    "pywui",
+    "pywui_core",
+    "pywui_plugins",
+    "pywui_utils",
+    "pyo3_utils",
+    "codelldb",
+]
 
-ADMON = {"note": "info", "info": "info", "tip": "tip", "warning": "warning",
-         "danger": "danger", "example": "details", "see also": "info"}
+ADMON = {
+    "note": "info",
+    "info": "info",
+    "tip": "tip",
+    "warning": "warning",
+    "danger": "danger",
+    "example": "details",
+    "see also": "info",
+}
 
 
 def is_public(name: str) -> bool:
-    return not name.startswith("_") or (name.startswith("__") and name.endswith("__") and name == "__init__")
+    return not name.startswith("_") or (
+        name.startswith("__") and name.endswith("__") and name == "__init__"
+    )
 
 
 def anchor(path: str) -> str:
@@ -85,7 +101,9 @@ def xrefs(line: str, modules: list[str]) -> str:
 def link(ref: str, modules: list[str]) -> str | None:
     for mod in modules:  # longest first
         if ref == mod or ref.startswith(mod + "."):
-            return f"/reference/python/{mod}" + ("" if ref == mod else f"#{anchor(ref)}")
+            return f"/reference/python/{mod}" + (
+                "" if ref == mod else f"#{anchor(ref)}"
+            )
     return None
 
 
@@ -98,14 +116,23 @@ def admonitions(text: str) -> str:
             i += 1
             continue
         ind = m.group(1)
-        kind = "details" if m.group(2).startswith("?") else ADMON.get(m.group(3), "info")
+        kind = (
+            "details" if m.group(2).startswith("?") else ADMON.get(m.group(3), "info")
+        )
         body, i = [], i + 1
-        while i < len(lines) and (lines[i].startswith(ind + "    ") or not lines[i].strip()):
-            body.append(lines[i][len(ind) + 4:])
+        while i < len(lines) and (
+            lines[i].startswith(ind + "    ") or not lines[i].strip()
+        ):
+            body.append(lines[i][len(ind) + 4 :])
             i += 1
         while body and not body[-1].strip():
             body.pop()
-        out += [f"{ind}::: {kind} {m.group(4) or ''}".rstrip(), admonitions("\n".join(body)), f"{ind}:::", ""]
+        out += [
+            f"{ind}::: {kind} {m.group(4) or ''}".rstrip(),
+            admonitions("\n".join(body)),
+            f"{ind}:::",
+            "",
+        ]
     return "\n".join(out)
 
 
@@ -122,7 +149,10 @@ def signature(obj: griffe.Object, name: str) -> str:
     if isinstance(obj, griffe.Function):
         prefix = "async def" if "async" in obj.labels else "def"
         ret = ann(obj.returns)
-        return f"{prefix} {name}{fmt_params(obj.parameters, skip_self=isinstance(obj.parent, griffe.Class))}" + (f" -> {ret}" if ret else "")
+        return (
+            f"{prefix} {name}{fmt_params(obj.parameters, skip_self=isinstance(obj.parent, griffe.Class))}"
+            + (f" -> {ret}" if ret else "")
+        )
     if isinstance(obj, griffe.Attribute):
         s = name + (f": {ann(obj.annotation)}" if obj.annotation else "")
         if obj.value is not None and len(str(obj.value)) < 80:
@@ -176,23 +206,42 @@ def docstring(obj: griffe.Object, modules: list[str]) -> str:
             out.append(escape(s.value, modules))
         elif kind in {"parameters", "other parameters", "attributes"}:
             title = "Parameters" if kind == "parameters" else kind.capitalize()
-            rows = [f"| `{p.name}` | {cell(ann(p.annotation))} | {cell(escape(p.description, modules))} |" for p in s.value]
-            out.append(f"**{title}**\n\n| Name | Type | Description |\n|---|---|---|\n" + "\n".join(rows))
+            rows = [
+                f"| `{p.name}` | {cell(ann(p.annotation))} | {cell(escape(p.description, modules))} |"
+                for p in s.value
+            ]
+            out.append(
+                f"**{title}**\n\n| Name | Type | Description |\n|---|---|---|\n"
+                + "\n".join(rows)
+            )
         elif kind in {"returns", "yields", "receives"}:
-            items = [f"- {code(ann(r.annotation))}{' — ' if r.description else ''}{escape(r.description, modules)}" for r in s.value]
+            items = [
+                f"- {code(ann(r.annotation))}{' — ' if r.description else ''}{escape(r.description, modules)}"
+                for r in s.value
+            ]
             out.append(f"**{kind.capitalize()}**\n\n" + "\n".join(items))
         elif kind in {"raises", "warns"}:
-            items = [f"- {code(ann(r.annotation))}: {escape(r.description, modules)}" for r in s.value]
+            items = [
+                f"- {code(ann(r.annotation))}: {escape(r.description, modules)}"
+                for r in s.value
+            ]
             out.append(f"**{kind.capitalize()}**\n\n" + "\n".join(items))
         elif kind == "examples":
             parts = []
             for sub_kind, text in s.value:
-                parts.append(f"```python\n{text}\n```" if sub_kind.value == "examples" else escape(text, modules))
+                parts.append(
+                    f"```python\n{text}\n```"
+                    if sub_kind.value == "examples"
+                    else escape(text, modules)
+                )
             out.append("**Examples**\n\n" + "\n\n".join(parts))
         elif kind == "admonition":
             a = s.value
             box = ADMON.get(str(a.annotation).lower(), "info")
-            out.append(f"::: {box} {s.title or ''}".rstrip() + f"\n{escape(a.description, modules)}\n:::")
+            out.append(
+                f"::: {box} {s.title or ''}".rstrip()
+                + f"\n{escape(a.description, modules)}\n:::"
+            )
         else:
             out.append(escape(str(s.value), modules))
     return "\n\n".join(out)
@@ -204,7 +253,15 @@ def code(s: str) -> str:
 
 def cell(s: str) -> str:
     s = s.replace("\n", " ").replace("|", "\\|")
-    return f"`{s}`" if s and not s.startswith("`") and "[" not in s and "**" not in s and " " not in s.strip() else s
+    return (
+        f"`{s}`"
+        if s
+        and not s.startswith("`")
+        and "[" not in s
+        and "**" not in s
+        and " " not in s.strip()
+        else s
+    )
 
 
 def kind_of(obj: griffe.Object) -> str:
@@ -243,15 +300,24 @@ def public_members(obj: griffe.Object) -> list[tuple[str, griffe.Object]]:
     return out
 
 
-def render_member(path: str, name: str, obj: griffe.Object, level: int, modules: list[str]) -> str:
+def render_member(
+    path: str, name: str, obj: griffe.Object, level: int, modules: list[str]
+) -> str:
     h = "#" * level
     kind = kind_of(obj)
-    labels = [lb for lb in sorted(obj.labels) if lb in {"property", "classmethod", "staticmethod", "async", "abstractmethod"}]
+    labels = [
+        lb
+        for lb in sorted(obj.labels)
+        if lb in {"property", "classmethod", "staticmethod", "async", "abstractmethod"}
+    ]
     badges = " ".join(f'<Badge type="info" text="{t}" />' for t in [kind, *labels])
     deprecated = getattr(obj, "deprecated", None)
     if deprecated:
         badges += ' <Badge type="danger" text="deprecated" />'
-    parts = [f"{h} {name} {badges} {{#{anchor(path)}}}", f"```python\n{signature(obj, name)}\n```"]
+    parts = [
+        f"{h} {name} {badges} {{#{anchor(path)}}}",
+        f"```python\n{signature(obj, name)}\n```",
+    ]
     if isinstance(obj, griffe.Class) and obj.bases:
         parts.append("**Bases:** " + ", ".join(f"`{b}`" for b in obj.bases))
     doc = docstring(obj, modules)
@@ -259,9 +325,15 @@ def render_member(path: str, name: str, obj: griffe.Object, level: int, modules:
         parts.append(doc)
     if isinstance(obj, griffe.Class) and level < 4:
         for sub_name, sub in public_members(obj):
-            if sub.docstring is None and isinstance(sub, griffe.Function) and sub_name.startswith("__"):
+            if (
+                sub.docstring is None
+                and isinstance(sub, griffe.Function)
+                and sub_name.startswith("__")
+            ):
                 continue
-            parts.append(render_member(f"{path}.{sub_name}", sub_name, sub, level + 1, modules))
+            parts.append(
+                render_member(f"{path}.{sub_name}", sub_name, sub, level + 1, modules)
+            )
     return "\n\n".join(parts)
 
 
@@ -271,16 +343,25 @@ def render_module(module: griffe.Module, modules: list[str]) -> str:
     doc = docstring(module, modules)
     if doc:
         out.append(doc)
-    subs = [m for n, m in sorted(module.modules.items()) if not n.startswith("_") and not m.is_alias]
+    subs = [
+        m
+        for n, m in sorted(module.modules.items())
+        if not n.startswith("_") and not m.is_alias
+    ]
     if subs:
-        out.append("**Submodules**\n\n" + "\n".join(f"- [{m.path}](/reference/python/{m.path})" for m in subs))
+        out.append(
+            "**Submodules**\n\n"
+            + "\n".join(f"- [{m.path}](/reference/python/{m.path})" for m in subs)
+        )
     for name, obj in public_members(module):
         out.append(render_member(f"{path}.{name}", name, obj, 2, modules))
     return "\n\n".join(out) + "\n"
 
 
 def main() -> int:
-    loader = griffe.GriffeLoader(search_paths=[str(p) for p in SEARCH_PATHS], docstring_parser="google")
+    loader = griffe.GriffeLoader(
+        search_paths=[str(p) for p in SEARCH_PATHS], docstring_parser="google"
+    )
     roots = [loader.load(p) for p in PACKAGES]
     loader.resolve_aliases(implicit=False, external=False)
     modules = [m for root in roots for m in walk(root)]  # type: ignore[arg-type]
@@ -289,7 +370,9 @@ def main() -> int:
     for old in OUT.glob("*.md"):
         old.unlink()
     pages = {m.path: render_module(m, names) for m in modules}
-    anchors = {path: set(re.findall(r"\{#([^}]+)\}", text)) for path, text in pages.items()}
+    anchors = {
+        path: set(re.findall(r"\{#([^}]+)\}", text)) for path, text in pages.items()
+    }
 
     def existing(m: re.Match[str]) -> str:  # a link to nothing is only its text
         label, page, section = m.groups()
@@ -297,10 +380,22 @@ def main() -> int:
         return m.group(0) if found else label
 
     for path, text in pages.items():
-        text = re.sub(r"\[([^\]]+)\]\(/reference/python/([\w.]+)(?:#([^)]+))?\)", existing, text)
+        text = re.sub(
+            r"\[([^\]]+)\]\(/reference/python/([\w.]+)(?:#([^)]+))?\)", existing, text
+        )
         (OUT / f"{path}.md").write_text(text, "utf-8")
     # sidebar data for .vitepress/config.ts; the raw bindings (`ffi`) are only linked to
-    tree = [{"text": r.path, "items": [{"text": m.path, "link": f"/reference/python/{m.path}"} for m in walk(r) if ".ffi" not in m.path]} for r in roots]  # type: ignore[arg-type]
+    tree = [
+        {
+            "text": r.path,
+            "items": [
+                {"text": m.path, "link": f"/reference/python/{m.path}"}
+                for m in walk(r)
+                if ".ffi" not in m.path
+            ],
+        }
+        for r in roots
+    ]  # type: ignore[arg-type]
     (OUT / "sidebar.json").write_text(json.dumps(tree, indent=2), "utf-8")
     print(f"{len(modules)} modules -> {OUT}", file=sys.stderr)
     return 0

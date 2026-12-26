@@ -1,0 +1,32 @@
+name: Lint
+
+# The quick checks, on every push: `lint-test.yml` has the slow ones, for the pull requests.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    name: Python and the page
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uvx ruff@0.12.4 check python scripts tests .github
+      - name: Real errors only, in the examples
+        run: uvx ruff@0.12.4 check . --select E9,F
+      - run: uvx ruff@0.12.4 format --check .
+      - run: python3 -m compileall -q python scripts .github/e2e
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The package of the page
+        run: npm install --no-package-lock --no-save typescript@5 && npm run build
+        working-directory: packages/pywui
+      - name: The site, and its links
+        run: npm ci && npm run build
+        working-directory: website

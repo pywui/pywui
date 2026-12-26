@@ -57,17 +57,16 @@ jobs:
         # WiX 7 requires accepting a paid maintenance fee EULA (WIX7015): use WiX 6
         run: dotnet tool install --global wix --version 6.0.2
 
+      - uses: ./.github/actions/packages
+
       - name: Create a project
         working-directory: ${{ runner.temp }}
-        run: uvx --from "$CLI" pywui new e2e-app -m npm -t vanilla-ts -y
+        run: uvx --from "$CLI" pywui-cli new e2e-app -m npm -t vanilla-ts -y
 
       - name: Update signing key, updater artifacts on
         working-directory: ${{ runner.temp }}/e2e-app
         run: |
-          # before a release, the versions the template asks for are not on PyPI yet
-          uv run --no-project python -c "import pathlib, re; p = pathlib.Path('pyproject.toml'); p.write_text(re.sub(r'(\"pywui-(cli|wheel)) >= [0-9.]+', r'\1', p.read_text('utf-8')), 'utf-8')"
-          # a release published minutes ago may not be on PyPI's index yet
-          for i in 1 2 3 4 5 6; do uv sync --refresh && break; sleep 30; done
+          uv sync
           uv run --with "$CLI" pywui signer generate -w "$RUNNER_TEMP/upd.key" --ci
           uv run python -c "import pathlib; p = pathlib.Path('src-python/e2e_app/app.toml'); p.write_text(p.read_text().replace('[bundle]\n', '[bundle]\ncreateUpdaterArtifacts = true\n'))"
           echo "PYWUI_SIGNING_PRIVATE_KEY=$RUNNER_TEMP/upd.key" >> "$GITHUB_ENV"
@@ -85,8 +84,7 @@ jobs:
       - name: Build the wheel and the bundles
         working-directory: ${{ runner.temp }}/e2e-app
         run: |
-          npm install
-          uv sync
+          npm install "$PYWUI_NPM"
           # macOS: the build runs the driver on the .app itself (`--smoke`), fails on a bad check
           smoke=()
           if [ "$RUNNER_OS" = macOS ]; then smoke=(--smoke "$DRIVE"); fi

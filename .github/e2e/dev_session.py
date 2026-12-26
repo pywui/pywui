@@ -198,9 +198,7 @@ expect("app.toml with an error", r"app\.toml.*goes on", since=at)
 at = len(log)
 CONFIG.write_text(good + "\n[plugins.device]\n")
 expect("a plugin", "restarting: .*app.toml", "CALL five", since=at, timeout=600)
-at = edit(
-    INIT, "from app.services", "from pywui import device\nfrom app.services"
-)
+at = edit(INIT, "from app.services", "from pywui import device\nfrom app.services")
 edit(INIT, 'print("TICK two")', 'print("TICK", await device.info())')
 expect("the plugin", r"DeviceInfo\(model=", since=at)
 (APP / "data.txt").write_text("v1")

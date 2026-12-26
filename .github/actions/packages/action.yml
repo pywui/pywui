@@ -1,0 +1,18 @@
+name: The packages of this checkout
+description: >
+  Builds pywui, pywui-core, pywui-cli and the npm package of this checkout, and lets uv find
+  them: a project then installs them like those of a release. PYWUI_NPM is the npm one.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        out="$RUNNER_TEMP/packages"
+        for i in 1 2 3; do
+          uv run --no-project --python 3.13 python scripts/ci_packages.py "$out" && break
+          [ $i = 3 ] && exit 1
+          git checkout -q python/*/pyproject.toml; rm -rf "$out"; sleep 20
+        done
+        echo "UV_FIND_LINKS=$out" >> "$GITHUB_ENV"
+        echo "PYWUI_NPM=$out/pywui.tgz" >> "$GITHUB_ENV"

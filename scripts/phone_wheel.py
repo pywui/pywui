@@ -52,10 +52,15 @@ def python_files() -> tuple[dict[str, bytes], str]:
 
 
 def write_wheel(
-    out: Path, platform: str, files: dict[str, bytes], version: str
+    out: Path,
+    platform: str,
+    files: dict[str, bytes],
+    version: str,
+    *,
+    python: str = "cp314-cp314",
 ) -> Path:
     """Write the wheel of `platform` into `out`."""
-    tag = f"cp314-cp314-{platform}"
+    tag = f"{python}-{platform}"
     info = f"pywui-{version}.dist-info"
     files = {
         **files,
