@@ -4,7 +4,7 @@ version = "0.3.0"
 description = "Download videos with yt-dlp: a pywui example app"
 requires-python = ">=3.11"
 dependencies = [
-    "pywui >= 0.10",
+    "pywui >= 0.10.1",
     "pydantic >= 2",
     "anyio >= 4",
     # `default`: yt-dlp-ejs (YouTube JS challenges), certifi, brotli, websockets...
@@ -19,7 +19,7 @@ dev = ["pywui-cli >= 0.10"]
 
 [tool.pywui]
 app = "video_downloader:main"
-updater-url = "https://github.com/tsiresymila1/pytauri/releases/latest/download"
+updater-url = "https://github.com/pywui/pywui/releases/latest/download"
 
 [tool.pywui.android]
 # Android wheels that are not on PyPI yet (brotli, pycryptodomex...)

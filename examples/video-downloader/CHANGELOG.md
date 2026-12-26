@@ -2,6 +2,10 @@
 
 The section of a version becomes the release notes shown in the app when it updates.
 
+## [0.4.0]
+
+- Made with Pywui, the new name of PyTauri Next. The next updates come from its new address.
+
 ## [0.3.0]
 
 - Updates download in the background: restart when you are ready.
