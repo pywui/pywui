@@ -28,6 +28,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import urllib.request
 import zipfile
 from collections.abc import Generator, Sequence
@@ -359,11 +360,13 @@ class BundleError(Exception):
 
 
 def _run(args: Sequence[str], *, cwd: Path | None = None, quiet: bool = False) -> None:
-    code = subprocess.run(
-        list(args), cwd=cwd, capture_output=quiet, check=False
-    ).returncode
-    if code != 0:
-        raise BundleError(f"`{' '.join(args)}` failed with code {code}")
+    result = subprocess.run(list(args), cwd=cwd, capture_output=quiet, check=False)
+    if result.returncode != 0:
+        error = (result.stderr or b"").decode("utf-8", "replace").strip()
+        raise BundleError(
+            f"`{' '.join(args)}` failed with code {result.returncode}"
+            + (f": {error}" if error else "")
+        )
 
 
 def _free_threaded(python: Path) -> bool:
@@ -578,21 +581,19 @@ def _dmg(
         staging = Path(tmp)
         shutil.copytree(app, staging / app.name, symlinks=True)
         (staging / "Applications").symlink_to("/Applications")
-        _run(
-            [
-                "hdiutil",
-                "create",
-                "-volname",
-                product,
-                "-srcfolder",
-                str(staging),
-                "-ov",
-                "-format",
-                "ULMO",  # lzma: smallest image, macOS 10.15+
-                str(image),
-            ],
-            quiet=True,
-        )
+        command = [
+            *("hdiutil", "create", "-volname", product, "-srcfolder", str(staging)),
+            *("-ov", "-format", "ULMO"),  # lzma: smallest image, macOS 10.15+
+            str(image),
+        ]
+        for wait in (3, 10, 0):  # "Resource busy": macOS still reads the new files
+            try:
+                _run(command, quiet=True)
+                break
+            except BundleError:
+                if not wait:
+                    raise
+                time.sleep(wait)
     if not signing.adhoc:
         signing.sign([image])
     return image

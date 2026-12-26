@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `pywui build` on macOS tries the disk image again when `hdiutil` says "Resource busy", and shows its error (CLI).
+
 ## [0.10.2]
 
 ### Added
