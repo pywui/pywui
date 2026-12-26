@@ -148,10 +148,18 @@ def test_the_client_compiles(tmp_path: Path) -> None:
     for _ in range(2):  # it can run again
         anyio.run(lambda: commands.gen_ts(tmp_path / "client", json2ts))
     (tmp_path / "usage.ts").write_text(USAGE)
-    tsc = str(tmp_path / "node_modules" / ".bin" / "tsc")
+    tsc = str(tmp_path / "node_modules" / "typescript" / "bin" / "tsc")
     result = subprocess.run(
         [
-            *(tsc, "--noEmit", "--strict", "--skipLibCheck", "--target", "es2022"),
+            *(
+                "node",
+                tsc,
+                "--noEmit",
+                "--strict",
+                "--skipLibCheck",
+                "--target",
+                "es2022",
+            ),
             *("--module", "esnext", "--moduleResolution", "bundler", "usage.ts"),
         ],
         cwd=tmp_path,

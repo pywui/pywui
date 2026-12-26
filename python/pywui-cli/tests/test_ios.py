@@ -3,6 +3,7 @@
 import http.server
 import plistlib
 import shutil
+import socketserver
 import subprocess
 import sys
 import threading
@@ -200,9 +201,10 @@ def test_an_iphone_reaches_the_server_of_the_mac() -> None:
         def log_message(self, *_: object) -> None:
             pass
 
-    server = http.server.HTTPServer(("127.0.0.1", 0), Page)
+    # not HTTPServer: it asks the DNS for its name, slow on a Mac
+    server = socketserver.TCPServer(("127.0.0.1", 0), Page)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    url = _lan.share_url(f"http://localhost:{server.server_port}/")
+    url = _lan.share_url(f"http://localhost:{server.server_address[1]}/")
     assert "localhost" not in url
     port = url.rpartition(":")[2]  # by this address: a firewall may stop the other
     with urllib.request.urlopen(f"http://127.0.0.1:{port}") as page:

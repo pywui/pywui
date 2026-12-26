@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.10.2]
+
 ### Added
 
 - **`pywui ci`** (CLI 0.10.3): writes the GitHub or GitLab file that builds the app for macOS, Windows, Linux and Android when a version is tagged, and puts the installers in a release. `pywui new --ci github` too.
