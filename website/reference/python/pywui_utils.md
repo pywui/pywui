@@ -15,5 +15,6 @@ Therefore, running `pip install pywui` will also install this module.
 - [pywui_utils.keyring](/reference/python/pywui_utils.keyring)
 - [pywui_utils.log](/reference/python/pywui_utils.log)
 - [pywui_utils.plugin](/reference/python/pywui_utils.plugin)
+- [pywui_utils.reports](/reference/python/pywui_utils.reports)
 - [pywui_utils.sql](/reference/python/pywui_utils.sql)
 - [pywui_utils.store](/reference/python/pywui_utils.store)
