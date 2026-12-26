@@ -5,8 +5,9 @@ import re
 import shutil
 import subprocess
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
+from socketserver import TCPServer  # not HTTPServer: it asks the DNS, slow on a Mac
 from typing import Any
 
 import pytest
@@ -171,7 +172,7 @@ def test_gitlab_release(project: Path) -> None:
     files.mkdir()
     (files / "app.deb").write_bytes(b"deb")
     (files / "latest.json").write_bytes(b"{}")
-    with HTTPServer(("127.0.0.1", 0), Server) as server:
+    with TCPServer(("127.0.0.1", 0), Server) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         env = {
             "CI_API_V4_URL": f"http://127.0.0.1:{server.server_port}/api/v4",
