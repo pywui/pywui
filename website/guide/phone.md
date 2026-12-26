@@ -55,6 +55,7 @@ reason = "To show the shops around you."
 | [Receive what the user shares](files-assets.md#be-in-the-share-sheet) | `[plugins.share-target]` | `share_target` | nothing comes |
 | [QR codes and bar codes](android-hardware.md#scan-a-code) | `[plugins.scanner]` | `scanner` | an error |
 | [Camera](android-hardware.md#camera) | `[plugins.camera]` | `camera` | an error |
+| [Music and podcasts](audio.md) | `[plugins.audio]` | `audio` | an error |
 | [Record a sound](android-hardware.md#microphone) | `[plugins.microphone]` | `microphone` | an error |
 | [Links that open the app](links.md) | `[plugins.deep-link]` | `links` | the same |
 | [Tokens and passwords](links.md#keep-the-token) | `[plugins.keyring]` | `keyring` | the same |

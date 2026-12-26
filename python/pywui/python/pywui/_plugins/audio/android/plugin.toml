@@ -1,0 +1,13 @@
+name = "pywui-audio"
+class = "pywui.audio.AudioPlugin"
+enabled-by = "audio"
+permissions = [
+    "android.permission.INTERNET",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+    "android.permission.WAKE_LOCK",
+]
+dependencies = [
+    "androidx.media3:media3-exoplayer:1.11.2",
+    "androidx.media3:media3-session:1.11.2",
+]

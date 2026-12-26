@@ -212,7 +212,7 @@ uv run pywui ios dev               # in the iPhone simulator
 ```
 
 `pywui` has `notifications`, `background` (services, periodic tasks), `device`, `sensors`, `location`, `camera`,
-`biometric`, `files` (`pick("image", multiple=True)` -> list of `Path`, `save(path, name)` to Downloads or the iPhone app Files, `show(saved)`), `scanner` (`scan(hint, kinds=)` -> `Code(text, kind)` or `None`), `microphone` (`start(path)`, `stop()` -> seconds, `level()`), `share_target` (`[plugins.share-target] accept = ["image", "text"]`, `received()` in a background task -> `Shared(files, text, title)`), and `data_dir()`. Each one needs its `[plugins.x]` table.
+`biometric`, `files` (`pick("image", multiple=True)` -> list of `Path`, `save(path, name)` to Downloads or the iPhone app Files, `show(saved)`), `scanner` (`scan(hint, kinds=)` -> `Code(text, kind)` or `None`), `microphone` (`start(path)`, `stop()` -> seconds, `level()`), `share_target` (`[plugins.share-target] accept = ["image", "text"]`, `received()` in a background task -> `Shared(files, text, title)`), `audio` (`play([Track(source, title=, artist=, artwork=)])`, `pause/resume/stop/seek/set_speed`, `state()`, `changes()`), and `data_dir()`. Each one needs its `[plugins.x]` table.
 
 ### 9. Test
 

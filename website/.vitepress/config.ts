@@ -57,6 +57,7 @@ const guide: DefaultTheme.SidebarItem[] = [
           { text: "Notifications", link: "/guide/android-notifications" },
           { text: "When the App Is Closed", link: "/guide/android-background" },
           { text: "Camera, GPS, Sensors", link: "/guide/android-hardware" },
+          { text: "Music and Podcasts", link: "/guide/audio" },
         ],
       },
       { text: "Name, Icon, Colors", link: "/guide/android-customize" },

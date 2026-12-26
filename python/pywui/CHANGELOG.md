@@ -11,6 +11,7 @@
 - **`keyring` on phones**: the Keychain of an iPhone, the Keystore of Android. And `pywui.keyring.get()`, `set()`, `delete()` from Python.
 - **`pywui.microphone`**, with `[plugins.microphone]`: records a sound on a phone.
 - **`pywui.share_target`**, with `[plugins.share-target]`: the app is in the share sheet of the phone, and receives pictures, files and texts.
+- **`pywui.audio`**, with `[plugins.audio]`: music and podcasts on a phone, with the screen off, the lock screen and the buttons of the headsets.
 - **`screen` on an iPhone**: the text of the status bar, fullscreen and orientation, from Python and from the page.
 
 ### Fixed

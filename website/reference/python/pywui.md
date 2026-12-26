@@ -27,6 +27,7 @@ These names come from [`pywui.lib`](/reference/python/pywui.lib) and [pywui_core
 
 - [pywui.android](/reference/python/pywui.android)
 - [pywui.async_tools](/reference/python/pywui.async_tools)
+- [pywui.audio](/reference/python/pywui.audio)
 - [pywui.background](/reference/python/pywui.background)
 - [pywui.biometric](/reference/python/pywui.biometric)
 - [pywui.camera](/reference/python/pywui.camera)

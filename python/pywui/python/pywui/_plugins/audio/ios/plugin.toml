@@ -1,0 +1,6 @@
+name = "pywui-audio"
+class = "AudioPlugin"
+enabled-by = "audio"
+
+[info]
+UIBackgroundModes = ["audio"]
