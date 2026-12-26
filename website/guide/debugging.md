@@ -42,6 +42,10 @@ ZeroDivisionError: division by zero
 Built apps only send `repr(exception)`, so that users don't see your code. Raise
 [InvokeException](/reference/python/pywui.ipc#pywui-ipc-invokeexception) for errors meant for the frontend.
 
+## Errors of your users
+
+The installed app keeps them on the device: see [Error Reports](reports.md).
+
 ## Logs
 
 Enable the `log` plugin (`uv run pywui add log`) to keep a log file of the

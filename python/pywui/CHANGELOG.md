@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.10.1]
+
+### Added
+
+- **Error reports**: `[plugins.reports]` keeps the errors of the app on the device: Python, the page (`pywui/reports`), and native crashes on computers. Nothing is sent. New projects have it.
+
+### Fixed
+
+- `log` on an iPhone writes in a folder that exists there.
+
 ## [0.9.22]
 
 ### Added

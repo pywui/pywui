@@ -1,6 +1,6 @@
 [project]
 name = "pywui-core"
-version = "0.10.0"
+version = "0.10.1"
 readme = "README.md"
 license = "Apache-2.0"
 authors = [
@@ -33,6 +33,7 @@ keyring = ["keyring >= 25"]
 store = "pywui_utils.store:Store"
 sql = "pywui_utils.sql:Sql"
 log = "pywui_utils.log:Log"
+reports = "pywui_utils.reports:Reports"
 keyring = "pywui_utils.keyring:Keyring"
 
 [project.urls]

@@ -24,8 +24,7 @@ from unittest.mock import MagicMock
 
 import anyio
 import pytest
-
-from pywui.lib import AppHandle, Commands
+from pywui_core import AppHandle, Commands
 
 __all__ = ["E2EReport", "app_handle", "e2e_run", "invoke", "run_bundled_app"]
 

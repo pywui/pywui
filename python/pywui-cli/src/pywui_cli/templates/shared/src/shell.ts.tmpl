@@ -1,4 +1,7 @@
 /** What makes the page an app: its pages, its shortcuts, and the look of each system. */
+import { watchErrors } from "pywui/reports";
+
+watchErrors(); // kept on the device: `[plugins.reports]` in app.toml
 
 // each one is a tab on a phone, and a line of the sidebar on a computer
 export const pages = [

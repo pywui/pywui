@@ -10,6 +10,36 @@ import { pyInvoke, type InvokeOptions } from "pywui";
 import type { Commands } from "./_apiTypes.d.ts";
 
 /**
+ * `reports:page`: an error of the page (`watchErrors()` calls it).
+ */
+export async function reportsPage(
+    body: Commands["reports:page"]["input"],
+    options?: InvokeOptions
+): Promise<Commands["reports:page"]["output"]> {
+    return await pyInvoke("reports:page", body, options);
+}
+
+/**
+ * `reports:list`: the reports, the last one first.
+ */
+export async function reportsList(
+    body: Commands["reports:list"]["input"],
+    options?: InvokeOptions
+): Promise<Commands["reports:list"]["output"]> {
+    return await pyInvoke("reports:list", body, options);
+}
+
+/**
+ * `reports:clear`: remove them all.
+ */
+export async function reportsClear(
+    body: Commands["reports:clear"]["input"],
+    options?: InvokeOptions
+): Promise<Commands["reports:clear"]["output"]> {
+    return await pyInvoke("reports:clear", body, options);
+}
+
+/**
  * `pyInvoke("greet", { name })`. Hot reloaded by `pywui dev`: edit and save.
  */
 export async function greet(

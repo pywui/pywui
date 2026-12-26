@@ -45,7 +45,7 @@ _LEVELS = {
 
 def app_log_dir(identifier: str) -> Path:
     """The OS's log directory of the app `identifier` (like Tauri's `app_log_dir`)."""
-    if sys.platform == "darwin":
+    if sys.platform in ("darwin", "ios"):
         return Path.home() / "Library" / "Logs" / identifier
     if sys.platform == "win32":
         return Path(os.environ.get("LOCALAPPDATA", Path.home())) / identifier / "logs"

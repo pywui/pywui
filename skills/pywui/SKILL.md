@@ -155,7 +155,7 @@ uv run pywui add dialog      # writes [plugins.dialog] in app.toml
 Each `[plugins.<name>]` table enables a plugin, grants its default permissions and
 passes its keys as config. Native: `dialog notification fs opener clipboard-manager
 http shell os process updater autostart deep-link global-shortcut window-state
-positioner upload websocket persisted-scope single-instance`. Python: `store sql log keyring`
+positioner upload websocket persisted-scope single-instance`. Python: `store sql log reports keyring`
 (`keyring` needs `uv add "pywui[keyring]"`). Commands of Python plugins appear in
 the client (`api.storeGet`, `api.sqlSelect`...). Usage of each, and writing your own:
 `references/plugins.md`.

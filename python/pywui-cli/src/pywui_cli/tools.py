@@ -31,6 +31,7 @@ PLUGINS: dict[str, str | None] = {
     "store": None,  # Python plugins: called through the generated TypeScript client
     "sql": None,
     "log": None,
+    "reports": None,
     "keyring": None,
     "positioner": "@tauri-apps/plugin-positioner",
     "process": "@tauri-apps/plugin-process",

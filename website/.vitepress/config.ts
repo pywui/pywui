@@ -31,6 +31,7 @@ const guide: DefaultTheme.SidebarItem[] = [
       { text: "Configuration", link: "/guide/configuration" },
       { text: "TypeScript Client", link: "/guide/typescript" },
       { text: "Debugging", link: "/guide/debugging" },
+      { text: "Error Reports", link: "/guide/reports" },
       { text: "Testing", link: "/guide/testing" },
     ],
   },

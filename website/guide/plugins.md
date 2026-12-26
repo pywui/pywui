@@ -57,6 +57,7 @@ with `pywui.plugins`.
 | [`store`](store.md) | persistent settings (JSON key-value stores) |
 | [`sql`](sql.md) | SQLite databases |
 | `log` | a log file for Python's `logging` and the frontend (`log:write`, `log:tail`) |
+| [`reports`](reports.md) | the errors of the app, kept on the device for you |
 | `keyring` | secrets in the OS keychain (needs `pywui[keyring]`) |
 
 Python plugins published on PyPI work the same way: `uv add` the package, then

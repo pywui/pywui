@@ -4,7 +4,7 @@
 
 - Enabling a plugin
 - Native plugins (frontend import paths, Python usage)
-- Python plugins: store, sql, log, keyring
+- Python plugins: store, sql, log, reports, keyring
 - Writing a plugin (in-app, or published on PyPI)
 
 ## Enabling a plugin
@@ -135,6 +135,14 @@ level = "INFO"      # root logger level; also dir, file, max_bytes, backups
 Python: just use `logging.getLogger(__name__)`. Frontend: `log:write`
 `{ message, level? }` (level `DEBUG`…`CRITICAL`) and `log:tail` `{ lines? }` → `string[]`.
 File: `<OS log dir>/<identifier>/app.log` (macOS `~/Library/Logs/<identifier>/`).
+
+### reports: the errors of installed apps
+
+`[plugins.reports]` (optional `keep`, default 20), and `watchErrors()` from `pywui/reports` once in the page: both are
+in new projects. Errors of commands, tasks, threads, `logger.exception`, the page, and native crashes (at the next
+start, computers only) become JSON files in `<log dir>/reports/`. Python: `from pywui import reports` →
+`reports.saved()`, `reports.clear()`, `reports.capture(error)`. Page: `savedReports()`, `clearReports()`. Nothing is
+sent: never upload them without asking the user. Needs pywui >= 0.10.1.
 
 ### keyring: secrets in the OS keychain
 

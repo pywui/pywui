@@ -159,7 +159,7 @@ of the terminal.
 **Can people read my code?** Partly: anyone can open an APK. It contains compiled Python, which can be read with some
 effort. Keep the secrets on a server.
 
-**And the iPhone?** Not yet.
+**And the iPhone?** Yes, with the same code, on a Mac: see [iPhone and iPad](ios.md).
 
 **Old phones?** Android 7 and later, with a 64-bit processor.
 

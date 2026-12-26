@@ -91,6 +91,10 @@
       "types": "./dist/process.d.ts",
       "import": "./dist/process.js"
     },
+    "./reports": {
+      "types": "./dist/reports.d.ts",
+      "import": "./dist/reports.js"
+    },
     "./screen": {
       "types": "./dist/screen.d.ts",
       "import": "./dist/screen.js"
