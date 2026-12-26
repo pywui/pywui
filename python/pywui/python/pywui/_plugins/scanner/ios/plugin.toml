@@ -1,0 +1,6 @@
+name = "pywui-scanner"
+class = "ScannerPlugin"
+enabled-by = "scanner"
+
+[info]
+NSCameraUsageDescription = "To scan a code."

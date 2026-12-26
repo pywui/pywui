@@ -51,3 +51,8 @@ def test_only_saved_files_are_shown(tmp_path: Path, folder: Path) -> None:
             asyncio.run(files.show(path))
     with pytest.raises(FileNotFoundError):
         asyncio.run(files.show(str(folder / "removed.pdf")))
+
+
+def test_a_kind_is_checked() -> None:
+    with pytest.raises(ValueError, match="any, image, video, not 'pdf'"):
+        asyncio.run(files.pick("pdf"))  # pyright: ignore[reportArgumentType]

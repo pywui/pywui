@@ -36,7 +36,7 @@ What matters is the moment you **use** it:
 | `notifications`, `background`, `store`, `sql`, `log`, `reports`, `files`, dialogs, files, HTTP | works | works |
 | `screen` | fullscreen only, the rest does nothing | works |
 | `device` | does nothing; sharing raises `MobilePluginError` | works |
-| `camera`, `location` | raises `MobilePluginError` | works |
+| `camera`, `scanner`, `location` | raises `MobilePluginError` | works |
 | `sensors`, `biometric` | `available()` says that there is none; the rest raises `MobilePluginError` | works |
 | `tray`, `menu` | works | raises `RuntimeError`: *only exists on a computer* |
 | the page: `pywui/global-shortcut`, `pywui/autostart`, `pywui/window-state`, `pywui/positioner` | works | the promise is rejected |

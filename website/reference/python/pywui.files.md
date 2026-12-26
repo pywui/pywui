@@ -4,7 +4,7 @@ outline: [2, 3]
 
 # pywui.files
 
-Give a file to the user: save it where they find it, and show it.
+Exchange files with the user: ask for one, save one where they find it, show it.
 
 ```toml
 # app.toml
@@ -13,6 +13,9 @@ Give a file to the user: save it where they find it, and show it.
 
 ```python
 from pywui import files
+
+for picture in await files.pick("image", multiple=True):
+    ...  # a `Path`
 
 saved = await files.save(report, "May.pdf")
 await files.show(saved)
@@ -25,6 +28,28 @@ await files.show(saved)
 | iPhone | the app Files, in the folder of your app | a preview, with a button to share |
 
 To send a file to another app: [`pywui.device.share`](/reference/python/pywui.device#pywui-device-share).
+
+## Kind <Badge type="info" text="attribute" /> {#pywui-files-kind}
+
+```python
+Kind = Literal['any', 'image', 'video']
+```
+
+What the user can choose.
+
+## pick <Badge type="info" text="function" /> <Badge type="info" text="async" /> {#pywui-files-pick}
+
+```python
+async def pick(kind: Kind = 'any', *, multiple: bool = False) -> list[Path]
+```
+
+Let the user choose a file, or several; `[]` if they gave up.
+
+`"image"` and `"video"` open the gallery on a phone. It asks for no permission: the app
+only gets what is chosen.
+
+On a phone, these are copies, in the temporary folder of the app: move those to keep. On a
+computer, they are the files themselves.
 
 ## save <Badge type="info" text="function" /> <Badge type="info" text="async" /> {#pywui-files-save}
 

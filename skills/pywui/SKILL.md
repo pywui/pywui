@@ -211,7 +211,7 @@ uv run pywui ios dev               # in the iPhone simulator
 ```
 
 `pywui` has `notifications`, `background` (services, periodic tasks), `device`, `sensors`, `location`, `camera`,
-`biometric`, `files` (`save(path, name)` to Downloads or the iPhone app Files, `show(saved)`), and `data_dir()`. Each one needs its `[plugins.x]` table.
+`biometric`, `files` (`pick("image", multiple=True)` -> list of `Path`, `save(path, name)` to Downloads or the iPhone app Files, `show(saved)`), `scanner` (`scan(hint, kinds=)` -> `Code(text, kind)` or `None`), and `data_dir()`. Each one needs its `[plugins.x]` table.
 
 ### 9. Test
 

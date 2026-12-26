@@ -45,6 +45,7 @@ location = "pywui._mobile:Enabled"
 camera = "pywui._mobile:Enabled"
 biometric = "pywui._mobile:Enabled"
 files = "pywui._mobile:Enabled"
+scanner = "pywui._mobile:Enabled"
 
 [build-system]
 requires = [

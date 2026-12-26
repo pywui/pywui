@@ -1,4 +1,4 @@
-"""Give a file to the user: save it where they find it, and show it.
+"""Exchange files with the user: ask for one, save one where they find it, show it.
 
 ```toml
 # app.toml
@@ -7,6 +7,9 @@
 
 ```python
 from pywui import files
+
+for picture in await files.pick("image", multiple=True):
+    ...  # a `Path`
 
 saved = await files.save(report, "May.pdf")
 await files.show(saved)
@@ -27,16 +30,64 @@ import shutil
 import sys
 from os import PathLike
 from pathlib import Path
-from typing import Optional, Union
+from tempfile import mkdtemp
+from typing import Literal, Optional, Union, get_args
 
 import anyio
 import anyio.to_thread
 
 from pywui.mobile import IS_ANDROID, IS_IOS, MobilePlugin, MobilePluginError
 
-__all__ = ["save", "show"]
+__all__ = ["Kind", "pick", "save", "show"]
+
+Kind = Literal["any", "image", "video"]
+"""What the user can choose."""
 
 _native = MobilePlugin("pywui-files")
+
+
+async def pick(kind: Kind = "any", *, multiple: bool = False) -> list[Path]:
+    """Let the user choose a file, or several; `[]` if they gave up.
+
+    `"image"` and `"video"` open the gallery on a phone. It asks for no permission: the app
+    only gets what is chosen.
+
+    On a phone, these are copies, in the temporary folder of the app: move those to keep. On a
+    computer, they are the files themselves.
+    """
+    if kind not in get_args(Kind):
+        raise ValueError(f"a kind is one of {', '.join(get_args(Kind))}, not {kind!r}")
+    if IS_ANDROID or IS_IOS:
+        folder = mkdtemp(prefix="picked-")
+        args = {"kind": kind, "multiple": multiple, "folder": folder}
+        found = [Path(p) for p in await _native.call("pick", args)]
+        if not found:
+            shutil.rmtree(folder, ignore_errors=True)
+        return found
+    return await anyio.to_thread.run_sync(_dialog, kind, multiple)
+
+
+_SUFFIXES = {
+    "image": "png jpg jpeg gif webp bmp svg tif tiff heic heif avif",
+    "video": "mp4 m4v mov webm mkv avi mpg mpeg",
+}
+
+
+def _dialog(kind: Kind, multiple: bool) -> list[Path]:
+    from pywui_plugins.dialog import DialogExt, FileDialogBuilderArgs  # noqa: PLC0415
+
+    from pywui.lib import current_app  # noqa: PLC0415
+
+    options: FileDialogBuilderArgs = {}
+    if kind != "any":
+        options["add_filter"] = (kind.capitalize(), _SUFFIXES[kind].split())
+    dialog = DialogExt.file(current_app())
+    if multiple:
+        found = dialog.blocking_pick_files(**options) or []
+    else:
+        one = dialog.blocking_pick_file(**options)
+        found = [one] if one else []
+    return [Path(str(p)) for p in found]
 
 
 async def save(

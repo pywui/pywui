@@ -1,0 +1,6 @@
+name = "pywui-scanner"
+class = "pywui.scanner.ScannerPlugin"
+enabled-by = "scanner"
+permissions = ["android.permission.CAMERA"]
+features = ["android.hardware.camera.any"]
+dependencies = ["com.journeyapps:zxing-android-embedded:4.3.0"]

@@ -46,6 +46,7 @@ These names come from [`pywui.lib`](/reference/python/pywui.lib) and [pywui_core
 - [pywui.plugin](/reference/python/pywui.plugin)
 - [pywui.plugins](/reference/python/pywui.plugins)
 - [pywui.reports](/reference/python/pywui.reports)
+- [pywui.scanner](/reference/python/pywui.scanner)
 - [pywui.screen](/reference/python/pywui.screen)
 - [pywui.sensors](/reference/python/pywui.sensors)
 - [pywui.sql](/reference/python/pywui.sql)

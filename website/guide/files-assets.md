@@ -32,14 +32,37 @@ words = (DATA / "words.json").read_text("utf-8")
 Installed apps are read-only: write the user's files to `Manager.path(app_handle)`
 directories (`app_data_dir()`, `app_config_dir()`...), not next to the code.
 
-## Give a file to the user
-
-A report, a picture, an export: `files` puts it where the user looks for it, on every system.
+## Ask the user for a file
 
 ```toml
 # app.toml
 [plugins.files]
 ```
+
+```python
+from pywui import data_dir, files
+
+
+@commands.command()
+async def add_pictures() -> int:
+    chosen = await files.pick("image", multiple=True)  # [] if they gave up
+    for picture in chosen:
+        shutil.move(picture, data_dir() / picture.name)
+    return len(chosen)
+```
+
+`"image"` and `"video"` open the gallery of a phone, `"any"` (the default) its files. There is no permission to ask: your app only gets
+what is chosen. On a phone, the files are copies, in a temporary folder: move the ones to keep. On a computer, they are the files of the user,
+where they are: copy them instead.
+
+::: tip `<input type="file">` works too
+It gives the file to the page, good for a small picture. For a video, prefer `files.pick()`: Python gets a path, and nothing goes through
+the page. On an iPhone, the menu of an `<input>` for pictures also offers *Take Photo*: it needs `[plugins.camera]`, for the sentence that iOS shows.
+:::
+
+## Give a file to the user
+
+A report, a picture, an export: `files` puts it where the user looks for it, on every system. It is the same `[plugins.files]`.
 
 ```python
 from pywui import data_dir, files

@@ -41,7 +41,7 @@ reason = "To scan the bar code of a product."
 reason = "To show the shops around you."
 ```
 
-`camera`, `location`, `sensors` and `biometric` have one.
+`camera`, `scanner`, `location`, `sensors` and `biometric` have one.
 
 ## The list
 
@@ -51,7 +51,8 @@ reason = "To show the shops around you."
 | [Work when the app is closed](android-background.md) | `[plugins.background]` | `background` | while the app is open |
 | [Color of the bars, fullscreen, orientation](android-customize.md#while-the-app-runs) | nothing | `screen` | fullscreen only |
 | [Vibration, battery, network, flashlight, sharing](android-hardware.md#device) | `[plugins.device]` | `device` | does nothing; sharing is an error |
-| [Save a file for the user, and show it](files-assets.md#give-a-file-to-the-user) | `[plugins.files]` | `files` | in Downloads |
+| [Choose a picture or a file](files-assets.md#ask-the-user-for-a-file), [save one, show it](files-assets.md#give-a-file-to-the-user) | `[plugins.files]` | `files` | the same |
+| [QR codes and bar codes](android-hardware.md#scan-a-code) | `[plugins.scanner]` | `scanner` | an error |
 | [Camera](android-hardware.md#camera) | `[plugins.camera]` | `camera` | an error |
 | [GPS](android-hardware.md#location) | `[plugins.location]` | `location` | an error |
 | [Gyroscope, accelerometer, light...](android-hardware.md#sensors) | `[plugins.sensors]` | `sensors` | there is none |

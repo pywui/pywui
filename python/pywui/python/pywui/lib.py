@@ -377,6 +377,9 @@ def plugins(src_dir: Path, commands: Optional[_PyCommands] = None, /) -> list[Pl
                 kwargs["app_config"] = app_config
             factory(**kwargs).install(commands)
     factories = _plugin_factories()
+    # `files.pick()` on a computer; the page gets no permission for it
+    if "files" in python and "dialog" not in native and not IS_MOBILE:
+        native.append("dialog")
     return [factories[name]() for name in native]
 
 

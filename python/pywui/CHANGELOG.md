@@ -4,7 +4,8 @@
 
 ### Added
 
-- **`pywui.files`**, with `[plugins.files]`: `save()` puts a file where the user finds it (Downloads, or the app Files of an iPhone), and `show()` opens it.
+- **`pywui.files`**, with `[plugins.files]`: `save()` puts a file where the user finds it (Downloads, or the app Files of an iPhone), and `show()` opens it. `pick()` lets the user choose pictures, videos or files.
+- **`pywui.scanner`**, with `[plugins.scanner]`: reads QR codes and bar codes with the camera of the phone.
 - **`screen` on an iPhone**: the text of the status bar, fullscreen and orientation, from Python and from the page.
 
 ### Fixed
