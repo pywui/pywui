@@ -45,6 +45,11 @@ async def stubborn(_: AppHandle) -> None:
 
 
 @commands.command()
+async def legacy() -> None:
+    log("called by the old name")
+
+
+@commands.command()
 def blocking() -> None:
     if MODE == "blocking":
         time.sleep(60)

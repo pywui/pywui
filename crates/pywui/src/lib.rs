@@ -73,6 +73,7 @@ impl BuilderArgs {
 
         if let Some(invoke_handler) = invoke_handler {
             builder = builder.plugin(pywui_ipc::init(invoke_handler.clone_ref(py)));
+            builder = builder.plugin(pywui_ipc::init_legacy());
         }
         if let Some(setup) = setup.0 {
             builder = builder.setup(move |app| {

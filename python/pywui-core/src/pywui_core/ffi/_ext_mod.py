@@ -23,8 +23,9 @@ _SPECIFIC_DIST = getenv("_PYWUI_DIST")
 
 def _load_ext_mod() -> ModuleType:
     # See: `crates/pywui/src/_post_init_pyi.py`.
-    if getattr(sys, "_pywui_standalone", False):
-        return sys.modules["__pywui_ext_mod__"]
+    for name in ("pywui", "pytauri"):  # the name before 0.10
+        if getattr(sys, f"_{name}_standalone", False):
+            return sys.modules[f"__{name}_ext_mod__"]
 
     group = "pywui"
     name = "ext_mod"
@@ -34,6 +35,9 @@ def _load_ext_mod() -> ModuleType:
         else distribution(_SPECIFIC_DIST).entry_points.select(group=group, name=name)  # pyright: ignore[reportUnknownMemberType]
     )
     eps = tuple[EntryPoint, ...](eps)
+    if len(eps) == 0 and not _SPECIFIC_DIST:
+        # an app that compiles its own extension with the crate `pytauri-next` (< 0.10)
+        eps = tuple[EntryPoint, ...](entry_points(group="pytauri", name=name))
 
     if len(eps) == 0:
         raise RuntimeError("No `pywui` entry point is found")
@@ -59,7 +63,7 @@ def _load_ext_mod() -> ModuleType:
 
 def _load_pywui_mod(ext_mod: ModuleType) -> ModuleType:
     try:
-        pywui_mod = ext_mod.pywui
+        pywui_mod = getattr(ext_mod, "pywui", None) or ext_mod.pytauri
     except AttributeError as e:
         raise RuntimeError(
             "submodule `pywui` is not found in the extension module"

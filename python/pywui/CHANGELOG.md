@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- A page that still has the npm package `pytauri-next` can call Python: the bridge answers to both names.
 - `log` on an iPhone writes in a folder that exists there.
 
 ## [0.9.22]

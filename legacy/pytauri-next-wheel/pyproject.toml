@@ -5,7 +5,7 @@ description = "Now `pywui`: PyTauri Next became Pywui"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.10"
-dependencies = ["pywui >= 0.10, < 1", "pytauri-next == 0.10.*"]
+dependencies = ["pywui >= 0.10.1, < 1", "pytauri-next == 0.10.*"]
 classifiers = ["Development Status :: 7 - Inactive"]
 
 [project.urls]

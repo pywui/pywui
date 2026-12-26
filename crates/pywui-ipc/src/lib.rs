@@ -17,6 +17,8 @@ use tauri::{Manager, Runtime};
 use crate::commands::invoke_handler;
 
 const PLUGIN_NAME: &str = "pywui";
+/// Its name before Pywui 0.10, for the pages that still have the npm package `pytauri-next`.
+const LEGACY_NAME: &str = "pytauri-next";
 
 type PyInvokeHandlerType = Py<PyAny>;
 
@@ -63,6 +65,15 @@ pub fn init(py_invoke_handler: PyInvokeHandlerType) -> TauriPlugin<PywuiRuntime>
             }
             Ok(())
         })
+        .build()
+}
+
+/// The same commands under the name before Pywui 0.10. It uses the handler given to [init].
+///
+/// To remove with Pywui 1.0.
+pub fn init_legacy() -> TauriPlugin<PywuiRuntime> {
+    Builder::<PywuiRuntime>::new(LEGACY_NAME)
+        .invoke_handler(invoke_handler)
         .build()
 }
 

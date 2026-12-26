@@ -3538,7 +3538,7 @@ dependencies = [
 
 [[package]]
 name = "pywui"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "dunce",
  "libc",
@@ -3599,7 +3599,7 @@ dependencies = [
 
 [[package]]
 name = "pywui-ipc"
-version = "0.10.0"
+version = "0.10.1"
 dependencies = [
  "pyo3",
  "pyo3-build-config",

@@ -12,5 +12,10 @@ fn main() {
         println!("cargo::rustc-link-search=native={dir}");
     }
 
-    tauri_build::build()
+    // `pytauri-next`: the name of the bridge before Pywui 0.10 (`pywui_ipc::init_legacy`)
+    let legacy = tauri_build::InlinedPlugin::new()
+        .commands(&["pyfunc"])
+        .default_permission(tauri_build::DefaultPermissionRule::AllowAllCommands);
+    let attributes = tauri_build::Attributes::new().plugin("pytauri-next", legacy);
+    tauri_build::try_build(attributes).expect("tauri-build failed")
 }

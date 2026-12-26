@@ -701,14 +701,15 @@ def _json2ts(project: Project) -> str:
 
 
 def _ts_api_module(project: Project) -> str:
-    """`pywui` when the frontend uses the npm package of that name, else ""."""
+    """The npm package of Pywui that the frontend uses, by its name of now or before; else ""."""
     package_json = project.frontend_dir / "package.json"
     try:
         data: dict[str, Any] = json.loads(package_json.read_text("utf-8"))
     except (OSError, ValueError):
         return ""
     deps = {**data.get("dependencies", {}), **data.get("devDependencies", {})}
-    return "pywui" if "pywui" in deps else ""
+    # `pytauri-next`: a page that was not migrated
+    return next((name for name in ("pywui", "pytauri-next") if name in deps), "")
 
 
 def _project_interpreter(root: Path) -> str:

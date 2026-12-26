@@ -289,14 +289,24 @@ pub fn context_factory(
             capabilities
         };
 
-        // `pytauri-next:default`: its name before Pywui 0.10.
-        for entry in capabilities.iter_mut().flat_map(|c| &mut c.permissions) {
-            if let PermissionEntry::PermissionRef(id) = entry {
-                if let Some(name) = id.get().strip_prefix("pytauri-next:") {
-                    *id = Identifier::try_from(format!("pywui:{name}"))
-                        .map_err(|e| PyValueError::new_err(format!("invalid permission: {e}")))?;
-                }
+        // The bridge has two names, `pytauri-next` was the one before Pywui 0.10: a window that
+        // may call Python can do it from a page with the old npm package, and the other way.
+        for capability in &mut capabilities {
+            let mut others = Vec::new();
+            for entry in &capability.permissions {
+                let id = entry.identifier().get();
+                let other = if let Some(name) = id.strip_prefix("pytauri-next:") {
+                    format!("pywui:{name}")
+                } else if let Some(name) = id.strip_prefix("pywui:") {
+                    format!("pytauri-next:{name}")
+                } else {
+                    continue;
+                };
+                let other = Identifier::try_from(other)
+                    .map_err(|e| PyValueError::new_err(format!("invalid permission: {e}")))?;
+                others.push(PermissionEntry::PermissionRef(other));
             }
+            capability.permissions.extend(others);
         }
 
         // Add capabilities to `ctx`.

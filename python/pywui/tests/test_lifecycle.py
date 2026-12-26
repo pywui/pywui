@@ -43,6 +43,7 @@ def test_exit_code_and_cleanup_order() -> None:
         line for line in lines if line in ("ready", "task stopped", "lifespan closed")
     ]
     assert order == ["ready", "task stopped", "lifespan closed"]
+    assert "called by the old name" in lines  # a page that was not migrated
 
 
 def test_blocking_command_does_not_keep_the_app_alive() -> None:
