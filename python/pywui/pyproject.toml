@@ -47,6 +47,7 @@ biometric = "pywui._mobile:Enabled"
 files = "pywui._mobile:Enabled"
 scanner = "pywui._mobile:Enabled"
 microphone = "pywui._mobile:Enabled"
+share-target = "pywui._mobile:Enabled"
 
 [build-system]
 requires = [

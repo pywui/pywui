@@ -35,6 +35,7 @@ What matters is the moment you **use** it:
 |---|---|---|
 | `notifications`, `background`, `store`, `sql`, `log`, `reports`, `files`, `links`, `keyring`, dialogs, files, HTTP | works | works |
 | `screen` | fullscreen only, the rest does nothing | works |
+| `share_target` | nothing ever comes | works (iPhone: files only) |
 | `device` | does nothing; sharing raises `MobilePluginError` | works |
 | `camera`, `scanner`, `microphone`, `location` | raises `MobilePluginError` | works |
 | `sensors`, `biometric` | `available()` says that there is none; the rest raises `MobilePluginError` | works |

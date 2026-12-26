@@ -23,12 +23,13 @@ import sys
 import tarfile
 import time
 import zipfile
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
 
-from pywui_cli import legacy, links
+from pywui_cli import legacy, links, share
 from pywui_cli._android_python import (
     ABIS,
     CACHE,
@@ -707,7 +708,10 @@ def write_native(
     write(
         generated / "AndroidManifest.xml",
         merged_manifest(
-            plugins, orientation=orientation, schemes=links.schemes(config)
+            plugins,
+            orientation=orientation,
+            schemes=links.schemes(config),
+            shared=share.mime_types(config),
         ),
     )
 
@@ -716,9 +720,11 @@ _ANDROID_NS = "http://schemas.android.com/apk/res/android"
 _TOOLS_NS = "http://schemas.android.com/tools"
 
 
-def _activity(screen: str | None, schemes: list[str]) -> ET.Element | None:
-    """What the settings and the links add to the activity of the app."""
-    if not screen and not schemes:
+def _activity(
+    screen: str | None, schemes: Sequence[str], shared: Sequence[str]
+) -> ET.Element | None:
+    """What the settings, the links and the share sheet add to the activity of the app."""
+    if not screen and not schemes and not shared:
         return None
     name = f"{{{_ANDROID_NS}}}name"
     activity = ET.Element("activity", {name: ACTIVITY})
@@ -732,6 +738,14 @@ def _activity(screen: str | None, schemes: list[str]) -> ET.Element | None:
             ET.SubElement(view, "category", {name: f"android.intent.category.{kind}"})
         for scheme in schemes:
             ET.SubElement(view, "data", {f"{{{_ANDROID_NS}}}scheme": scheme})
+    if shared:
+        send = ET.SubElement(activity, "intent-filter")
+        for action in ("SEND", "SEND_MULTIPLE"):
+            ET.SubElement(send, "action", {name: f"android.intent.action.{action}"})
+        default = {name: "android.intent.category.DEFAULT"}
+        ET.SubElement(send, "category", default)
+        for mime in shared:
+            ET.SubElement(send, "data", {f"{{{_ANDROID_NS}}}mimeType": mime})
     return activity
 
 
@@ -739,7 +753,8 @@ def merged_manifest(
     plugins: list[NativePlugin],
     *,
     orientation: str = "auto",
-    schemes: list[str] | None = None,
+    schemes: Sequence[str] = (),
+    shared: Sequence[str] = (),
 ) -> str:
     """What the settings and the `plugins` need, that Gradle merges in the manifest of the app."""
     ET.register_namespace("android", _ANDROID_NS)
@@ -747,7 +762,7 @@ def merged_manifest(
     name = f"{{{_ANDROID_NS}}}name"
     root = ET.Element("manifest")
     application = ET.Element("application")
-    if (activity := _activity(ORIENTATIONS[orientation], schemes or [])) is not None:
+    if (activity := _activity(ORIENTATIONS[orientation], schemes, shared)) is not None:
         application.append(activity)
     permissions = {v for p in plugins for v in p.permissions}
     for plugin in plugins:

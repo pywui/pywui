@@ -9,6 +9,7 @@
 - **`pywui.links`**: `[plugins.deep-link] schemes = ["my-app"]` is now enough for `my-app://` links to open the app, on every system.
 - **`keyring` on phones**: the Keychain of an iPhone, the Keystore of Android. And `pywui.keyring.get()`, `set()`, `delete()` from Python.
 - **`pywui.microphone`**, with `[plugins.microphone]`: records a sound on a phone.
+- **`pywui.share_target`**, with `[plugins.share-target]`: the app is in the share sheet of the phone, and receives pictures, files and texts.
 - **`screen` on an iPhone**: the text of the status bar, fullscreen and orientation, from Python and from the page.
 
 ### Fixed

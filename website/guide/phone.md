@@ -52,6 +52,7 @@ reason = "To show the shops around you."
 | [Color of the bars, fullscreen, orientation](android-customize.md#while-the-app-runs) | nothing | `screen` | fullscreen only |
 | [Vibration, battery, network, flashlight, sharing](android-hardware.md#device) | `[plugins.device]` | `device` | does nothing; sharing is an error |
 | [Choose a picture or a file](files-assets.md#ask-the-user-for-a-file), [save one, show it](files-assets.md#give-a-file-to-the-user) | `[plugins.files]` | `files` | the same |
+| [Receive what the user shares](files-assets.md#be-in-the-share-sheet) | `[plugins.share-target]` | `share_target` | nothing comes |
 | [QR codes and bar codes](android-hardware.md#scan-a-code) | `[plugins.scanner]` | `scanner` | an error |
 | [Camera](android-hardware.md#camera) | `[plugins.camera]` | `camera` | an error |
 | [Record a sound](android-hardware.md#microphone) | `[plugins.microphone]` | `microphone` | an error |

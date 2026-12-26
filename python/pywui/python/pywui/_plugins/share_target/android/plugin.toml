@@ -1,0 +1,3 @@
+name = "pywui-share-target"
+class = "pywui.share_target.ShareTargetPlugin"
+enabled-by = "share-target"
