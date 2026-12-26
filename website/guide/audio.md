@@ -55,7 +55,7 @@ def main() -> int:
 `changes()` tells you when it plays, pauses, changes track, moves or ends, whoever asked: your page, the lock screen, a headset. It does not
 tell you each second: to draw a progress bar, ask `state()` once per second while your page is shown.
 
-A `State` has `index`, `playing`, `position`, `duration` (`None` when it is not known, or for a radio), `ended`, and `error` with the
+A `Playback` has `index`, `playing`, `position`, `duration` (`None` when it is not known, or for a radio), `ended`, and `error` with the
 reason when a track cannot be played. After an error, `resume()` tries again.
 
 ## Remember where the user was
