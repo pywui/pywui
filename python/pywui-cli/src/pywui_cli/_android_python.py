@@ -368,6 +368,12 @@ def install(
             if d.is_dir()
             for arg in ("--find-links", str(d))
         ),
+        # the option replaces the variable: keep both
+        *(
+            arg
+            for link in filter(None, env.get("UV_FIND_LINKS", "").split(","))
+            for arg in ("--find-links", link)
+        ),
     ]
     cmd = [uv(), "pip", "install", "--python", python, "--target", str(site)]
     uv_env = {**env, **abi.env}
