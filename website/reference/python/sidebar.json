@@ -27,8 +27,8 @@
         "link": "/reference/python/pywui.camera"
       },
       {
-        "text": "pywui.device",
-        "link": "/reference/python/pywui.device"
+        "text": "pywui.vercel.appice",
+        "link": "/reference/python/pywui.vercel.appice"
       },
       {
         "text": "pywui.ext_mod",

@@ -13,18 +13,18 @@ the current API instead of guessing from older pywui or Tauri examples.
 
 ```bash [Claude Code (this project)]
 mkdir -p .claude/skills
-curl -sL https://pywui.dev/skills/pywui.tar.gz | tar -xz -C .claude/skills
+curl -sL https://pywui.vercel.app/skills/pywui.tar.gz | tar -xz -C .claude/skills
 ```
 
 ```bash [Claude Code (all projects)]
 mkdir -p ~/.claude/skills
-curl -sL https://pywui.dev/skills/pywui.tar.gz | tar -xz -C ~/.claude/skills
+curl -sL https://pywui.vercel.app/skills/pywui.tar.gz | tar -xz -C ~/.claude/skills
 ```
 
 :::
 
 **Claude.ai / Claude desktop**: download
-[pywui.skill](https://pywui.dev/skills/pywui.skill) and upload
+[pywui.skill](https://pywui.vercel.app/skills/pywui.skill) and upload
 it in *Settings → Capabilities → Skills*.
 
 The agent then uses it on its own whenever you ask for something like *"make me a desktop
@@ -36,15 +36,15 @@ project's `AGENTS.md` (or `.cursor/rules`, `.github/copilot-instructions.md`):
 
 ```md
 This is a Pywui app (Python backend, web frontend, Tauri 2).
-Before changing it, read https://pywui.dev/skills/pywui/SKILL.md
-and follow it; the full docs are at https://pywui.dev/llms-full.txt.
+Before changing it, read https://pywui.vercel.app/skills/pywui/SKILL.md
+and follow it; the full docs are at https://pywui.vercel.app/llms-full.txt.
 ```
 
 ## What's inside
 
 | File | Content |
 |---|---|
-| [`SKILL.md`](https://pywui.dev/skills/pywui/SKILL.md) | the workflow: create, write commands, call them, plugins, dev, build, verify |
+| [`SKILL.md`](https://pywui.vercel.app/skills/pywui/SKILL.md) | the workflow: create, write commands, call them, plugins, dev, build, verify |
 | `references/architecture.md` | default layout of the Python package (layers, naming), used when you do not ask for another |
 | `references/python-api.md` | commands, channels, events, concurrency (long commands, background tasks, `lifespan`, FastAPI), state, windows, tray and menus, exit and errors, testing |
 | `references/plugins.md` | native plugins, store / sql / log / keyring, writing plugins |
@@ -62,9 +62,9 @@ The source lives in the repository, in
 
 For agents and tools that read [`llms.txt`](https://llmstxt.org):
 
-- <https://pywui.dev/llms.txt>: an index of this documentation, with the
+- <https://pywui.vercel.app/llms.txt>: an index of this documentation, with the
   facts an agent most often gets wrong;
-- <https://pywui.dev/llms-full.txt>: the whole guide, distribution and
+- <https://pywui.vercel.app/llms-full.txt>: the whole guide, distribution and
   CLI/config reference in one file, to paste into a chat or a context window.
 
 ## Tips

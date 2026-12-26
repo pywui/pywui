@@ -1,6 +1,6 @@
 # pywui
 
-The frontend API of [pywui](https://pywui.dev) apps: desktop apps
+The frontend API of [pywui](https://pywui.vercel.app) apps: desktop apps
 with Python and a web frontend.
 
 ```ts

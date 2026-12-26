@@ -21,7 +21,7 @@ async with sensors.stream("gyroscope") as events:
 ```
 
 The usual ones are ready: [pywui.notifications][], [pywui.background][],
-[pywui.device][].
+[pywui.vercel.appice][].
 """
 
 import asyncio

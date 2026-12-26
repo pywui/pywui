@@ -1,8 +1,8 @@
-<p align="center"><img src="https://pywui.dev/assets/logo.svg" width="96" alt="Pywui logo"></p>
+<p align="center"><img src="https://pywui.vercel.app/assets/logo.svg" width="96" alt="Pywui logo"></p>
 
 # Ridge Run
 
-📖 Documentation: <https://pywui.dev/guide/3d-webgpu>
+📖 Documentation: <https://pywui.vercel.app/guide/3d-webgpu>
 
 A [pywui](https://github.com/pywui/pywui) example: a mountain time trial
 rendered with **WebGPU**, where **Python** builds the roads and keeps the records.

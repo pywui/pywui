@@ -1,8 +1,8 @@
-<p align="center"><img src="https://pywui.dev/assets/logo.svg" width="96" alt="Pywui logo"></p>
+<p align="center"><img src="https://pywui.vercel.app/assets/logo.svg" width="96" alt="Pywui logo"></p>
 
 # Pywui-Wheel+ Vanilla TS
 
-📖 Documentation: <https://pywui.dev/>
+📖 Documentation: <https://pywui.vercel.app/>
 
 `pywui` provides precompiled dynamic libraries, so you no longer need a Rust compiler. You can run Tauri applications with just Python.
 

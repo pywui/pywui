@@ -27,7 +27,7 @@ async with sensors.stream("gyroscope") as events:
 ```
 
 The usual ones are ready: [`pywui.notifications`](/reference/python/pywui.notifications), [`pywui.background`](/reference/python/pywui.background),
-[`pywui.device`](/reference/python/pywui.device).
+[`pywui.vercel.appice`](/reference/python/pywui.vercel.appice).
 
 ## IS_ANDROID <Badge type="info" text="attribute" /> {#pywui-mobile-is_android}
 

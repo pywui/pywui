@@ -32,7 +32,7 @@ class _Alias(MetaPathFinder, Loader):
 
 warnings.warn(
     f"`{_OLD}` is now `{'pywui.plugins' if _NEW == 'pywui_plugins' else 'pywui'}`: "
-    "run `pywui migrate` in your project (https://pywui.dev/guide/migrate)",
+    "run `pywui migrate` in your project (https://pywui.vercel.app/guide/migrate)",
     FutureWarning,
     stacklevel=2,
 )

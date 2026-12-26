@@ -3,7 +3,7 @@
 An app to install once on an Android phone, to try your Pywui apps there without the Android
 SDK, a cable or a build.
 
-[Download the APK](https://github.com/tsiresymila1/pytauri/releases/download/demo/pytauri-go/v0.1.1/PyTauri.Go_0.1.1_aarch64.apk), or read the [guide](https://pywui.dev/guide/android-go).
+[Download the APK](https://github.com/tsiresymila1/pytauri/releases/download/demo/pytauri-go/v0.1.1/PyTauri.Go_0.1.1_aarch64.apk), or read the [guide](https://pywui.vercel.app/guide/android-go).
 
 ```sh
 uv run pywui go   # in the folder of your app

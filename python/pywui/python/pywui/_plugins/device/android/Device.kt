@@ -1,4 +1,4 @@
-package pywui.device
+package pywui.vercel.appice
 
 import android.content.ClipData
 import android.content.Context
@@ -20,7 +20,7 @@ import pywui.Command
 import pywui.Plugin
 import pywui.PluginException
 
-/** `pywui.device`: what needs no permission of the user. */
+/** `pywui.vercel.appice`: what needs no permission of the user. */
 class DevicePlugin : Plugin() {
   private inline fun <reified T> service(): T = context.getSystemService(T::class.java)
 

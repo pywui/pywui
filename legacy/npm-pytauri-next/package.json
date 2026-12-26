@@ -4,7 +4,7 @@
   "description": "Now `pywui`: PyTauri Next became Pywui",
   "license": "Apache-2.0",
   "repository": "github:pywui/pywui",
-  "homepage": "https://pywui.dev/guide/migrate",
+  "homepage": "https://pywui.vercel.app/guide/migrate",
   "type": "module",
   "exports": {
     ".": {

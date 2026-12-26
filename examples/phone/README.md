@@ -3,7 +3,7 @@
 What a phone can do, from Python only: the gyroscope, the camera, notifications with buttons, a service
 that goes on when the app is closed, and an hourly reminder. A
 [pywui](https://github.com/pywui/pywui) example of
-[Phone Features](https://pywui.dev/guide/phone).
+[Phone Features](https://pywui.vercel.app/guide/phone).
 
 ```sh
 npm install

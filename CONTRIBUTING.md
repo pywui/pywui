@@ -122,7 +122,7 @@ You can run these checks locally by executing `pre-commit run --all-files` in **
 
 ## Deploy Docs
 
-The docs are hosted on Vercel (<https://pywui.dev>):
+The docs are hosted on Vercel (<https://pywui.vercel.app>):
 
 ```bash
 scripts/deploy-docs.sh         # preview deployment

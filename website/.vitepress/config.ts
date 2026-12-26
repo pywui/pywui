@@ -177,7 +177,7 @@ export default defineConfig({
   head: [
     ["link", { rel: "icon", type: "image/svg+xml", href: "/assets/logo.svg" }],
     ["meta", { name: "theme-color", content: "#3776ab" }],
-    ["meta", { property: "og:image", content: "https://pywui.dev/assets/banner.png" }],
+    ["meta", { property: "og:image", content: "https://pywui.vercel.app/assets/banner.png" }],
   ],
   markdown: {
     config(md) {

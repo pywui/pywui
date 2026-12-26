@@ -2,7 +2,7 @@
 outline: [2, 3]
 ---
 
-# pywui.device
+# pywui.vercel.appice
 
 The phone, or the computer: battery, network, vibration, flashlight, share sheet.
 

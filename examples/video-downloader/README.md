@@ -1,8 +1,8 @@
-<p align="center"><img src="https://pywui.dev/assets/logo.svg" width="96" alt="Pywui logo"></p>
+<p align="center"><img src="https://pywui.vercel.app/assets/logo.svg" width="96" alt="Pywui logo"></p>
 
 # Video Downloader
 
-📖 Documentation: <https://pywui.dev/>
+📖 Documentation: <https://pywui.vercel.app/>
 
 A [pywui](https://github.com/pywui/pywui) example: a video browser with a
 download button, written in Python + React and packaged as a standalone app with **no

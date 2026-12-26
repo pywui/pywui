@@ -9,7 +9,7 @@ dependencies = ["pywui-core >= 0.10, < 1"]
 classifiers = ["Development Status :: 7 - Inactive"]
 
 [project.urls]
-documentation = "https://pywui.dev/guide/migrate"
+documentation = "https://pywui.vercel.app/guide/migrate"
 source = "https://github.com/pywui/pywui"
 
 [build-system]

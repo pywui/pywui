@@ -21,6 +21,6 @@ def main() -> int:
     return run(commands)
 ```
 
-Documentation: <https://pywui.dev>. This package was `pytauri-next-wheel` before 0.10: [how to move](https://pywui.dev/guide/migrate).
+Documentation: <https://pywui.vercel.app>. This package was `pytauri-next-wheel` before 0.10: [how to move](https://pywui.vercel.app/guide/migrate).
 
 Built on [Tauri](https://tauri.app) and [PyO3](https://pyo3.rs). It started as a fork of [pytauri](https://github.com/pytauri/pytauri) by Sean Wang.

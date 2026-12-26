@@ -12,7 +12,7 @@
 - Errors and what they mean
 
 Needs `pywui >= 0.9.19` and `pywui-cli >= 0.9.12`. The user docs, for people who never made an
-Android app: <https://pywui.dev/guide/android>.
+Android app: <https://pywui.vercel.app/guide/android>.
 
 ## Facts to know
 
@@ -228,7 +228,7 @@ async with _plugin.stream("watch") as events:
 `android keystore` once, then `android build`. The key files are secrets that cannot be made again: tell the user to back them up, never
 print or commit them. For an update, increase `version`. In CI: `PYWUI_ANDROID_KEYSTORE`, `PYWUI_ANDROID_KEYSTORE_PASSWORD`,
 `PYWUI_ANDROID_KEY_ALIAS` (`upload`), `PYWUI_ANDROID_KEY_PASSWORD`. Google Play steps:
-<https://pywui.dev/guide/android-publish>.
+<https://pywui.vercel.app/guide/android-publish>.
 
 ## Errors
 

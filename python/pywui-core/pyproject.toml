@@ -37,7 +37,7 @@ keyring = "pywui_utils.keyring:Keyring"
 
 [project.urls]
 # see: <https://packaging.python.org/en/latest/specifications/well-known-project-urls/#well-known-labels>
-documentation = "https://pywui.dev"
+documentation = "https://pywui.vercel.app"
 source = "https://github.com/pywui/pywui"
 upstream = "https://github.com/pytauri/pytauri"
 

@@ -1,8 +1,8 @@
-<p align="center"><img src="https://pywui.dev/assets/logo.svg" width="96" alt="Pywui logo"></p>
+<p align="center"><img src="https://pywui.vercel.app/assets/logo.svg" width="96" alt="Pywui logo"></p>
 
 # Showcase
 
-📖 Documentation: <https://pywui.dev/>
+📖 Documentation: <https://pywui.vercel.app/>
 
 A notes app that uses the main features of
 [pywui](https://github.com/pywui/pywui), in Python + React, with **no

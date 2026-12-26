@@ -4,7 +4,7 @@
   "description": "The page of a Pywui app: call Python, events, windows and the built-in plugins",
   "license": "Apache-2.0",
   "repository": "github:pywui/pywui",
-  "homepage": "https://pywui.dev",
+  "homepage": "https://pywui.vercel.app",
   "type": "module",
   "exports": {
     ".": {

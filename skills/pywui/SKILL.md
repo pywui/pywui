@@ -8,7 +8,7 @@ description: Build desktop, Android and iPhone apps with Python and a web fronte
 Pywui runs a web frontend in the system webview (Tauri 2) and your app logic in
 **Python, in the same process**: the frontend calls Python functions ("commands") with
 `pyInvoke`, Python pushes data back with events and channels. Users install it with
-`pip`/`uv`; **no Rust toolchain** is needed. Docs: <https://pywui.dev/>.
+`pip`/`uv`; **no Rust toolchain** is needed. Docs: <https://pywui.vercel.app/>.
 
 | Package | Role |
 |---|---|

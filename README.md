@@ -1,4 +1,4 @@
-<p align="center"><img src="https://pywui.dev/assets/logo.svg" width="120" alt="Pywui logo"></p>
+<p align="center"><img src="https://pywui.vercel.app/assets/logo.svg" width="120" alt="Pywui logo"></p>
 
 # Pywui
 
@@ -8,7 +8,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/pywui)](https://pypi.org/project/pywui/)
 [![Desktop tests](https://github.com/pywui/pywui/actions/workflows/desktop-test.yml/badge.svg)](https://github.com/pywui/pywui/actions/workflows/desktop-test.yml)
 [![Bundle e2e](https://github.com/pywui/pywui/actions/workflows/bundle-e2e.yml/badge.svg)](https://github.com/pywui/pywui/actions/workflows/bundle-e2e.yml)
-[![Docs](https://img.shields.io/badge/docs-pywui.dev-blue)](https://pywui.dev/)
+[![Docs](https://img.shields.io/badge/docs-pywui.vercel.app-blue)](https://pywui.vercel.app/)
 
 **Native apps for computers and phones, in Python with a web page.** One project for macOS, Windows, Linux, Android and iOS.
 No Rust, Kotlin or Swift to know. Say "pie-wee".
@@ -17,10 +17,10 @@ No Rust, Kotlin or Swift to know. Say "pie-wee".
 uvx pywui new my-app
 ```
 
-Documentation: <https://pywui.dev>
+Documentation: <https://pywui.vercel.app>
 
 > **PyTauri Next is now Pywui.** `uvx pywui-cli migrate` updates a project, and the old packages still work until Pywui 1.0:
-> see [the guide](https://pywui.dev/guide/migrate).
+> see [the guide](https://pywui.vercel.app/guide/migrate).
 
 Pywui is built on [Tauri] and [PyO3]. It started as a fork of [pytauri](https://github.com/pytauri/pytauri) by Sean Wang
 ([WSH032](https://github.com/WSH032)). Tauri is a trademark of the Tauri Programme within the Commons Conservancy, which does

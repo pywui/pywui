@@ -615,7 +615,7 @@ def find_native(site: Path, config: dict[str, Any]) -> list[NativePlugin]:  # no
             if "app.tauri." in source.read_text("utf-8"):
                 raise AndroidError(
                     f"{source}: plugins now extend `pywui.Plugin`, not Tauri's classes. "
-                    "See https://pywui.dev/guide/android"
+                    "See https://pywui.vercel.app/guide/android"
                 )
         manifest = path.with_name("AndroidManifest.xml")
         name = str(data["name"])

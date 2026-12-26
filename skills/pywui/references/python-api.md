@@ -4,7 +4,7 @@
 Emitter, InvokeException, JavaScriptChannelId, Listener, Manager, WebviewWindow, run`.
 Everything else comes from `pywui` (`State`, `EventTarget`, `Event`...), `pywui.ipc`,
 `pywui.webview`, `pywui.plugins.*` and `pywui.*`.
-Full API: <https://pywui.dev/reference/python/pywui>.
+Full API: <https://pywui.vercel.app/reference/python/pywui>.
 
 ## Contents
 
