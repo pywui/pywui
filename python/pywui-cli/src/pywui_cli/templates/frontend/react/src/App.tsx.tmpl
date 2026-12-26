@@ -61,22 +61,27 @@ export default function App() {
       {page === "home" && (
         <main>
           <h1>{{name}}</h1>
-          <p className="quiet">Python time: {time}</p>
+          <div className="list">
+            <div>
+              Python time <span className="quiet">{time}</span>
+            </div>
+            <a href="#/tasks">
+              <span>Tasks to do</span> <span className="quiet">{tasks.filter((task) => !task.done).length}</span>
+            </a>
+          </div>
+          <h2>Say hello from Python</h2>
           <form onSubmit={greet}>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" aria-label="Your name" />
             <button>Greet</button>
           </form>
-          <p>{greeting}</p>
+          <h2>{greeting}</h2>
         </main>
       )}
 
       {page === "tasks" && (
         <main>
           <h1>Tasks</h1>
-          <form onSubmit={add}>
-            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="New task" aria-label="New task" />
-            <button>Add</button>
-          </form>
+          {tasks.length === 0 && <p className="empty">Nothing to do. Add a first task.</p>}
           <ul className="list">
             {tasks.map((task, i) => (
               <li key={i}>
@@ -88,29 +93,36 @@ export default function App() {
                   />
                   <span>{task.text}</span>
                 </label>
-                <button className="remove" aria-label="Remove" onClick={() => update(tasks.filter((_, j) => j !== i))}>
-                  ✕
-                </button>
+                <button className="remove" aria-label="Remove" onClick={() => update(tasks.filter((_, j) => j !== i))} />
               </li>
             ))}
           </ul>
+          <form className="composer" onSubmit={add}>
+            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="New task" aria-label="New task" />
+            <button>Add</button>
+          </form>
         </main>
       )}
 
       {page === "settings" && (
         <main>
           <h1>Settings</h1>
-          <ul className="list">
-            <li>
+          <h2>This app</h2>
+          <div className="list">
+            <div>
               System <span className="quiet">{about.system}</span>
-            </li>
-            <li>
+            </div>
+            <div>
               Python <span className="quiet">{about.python}</span>
-            </li>
-            <li>
-              Values from Python <button onClick={count}>Count: {progress}</button>
-            </li>
-          </ul>
+            </div>
+          </div>
+          <h2>Values sent by Python</h2>
+          <div className="list">
+            <div>
+              <progress max={10} value={progress} aria-label="Values" />
+              <button onClick={count}>Count: {progress}</button>
+            </div>
+          </div>
         </main>
       )}
     </div>

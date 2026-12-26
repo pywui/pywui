@@ -371,6 +371,17 @@ def _create_vite(dest: Path, manager: Manager, template: str) -> None:
 # --- new ------------------------------------------------------------------------
 
 
+def _behind_the_bars(index: Path) -> None:
+    """The page goes behind the bars of a phone: its style leaves room for them."""
+    if index.is_file():
+        text = re.sub(
+            r'(name="viewport"\s+content=")[^"]*"',
+            r'\1width=device-width, initial-scale=1.0, viewport-fit=cover"',
+            index.read_text("utf-8"),
+        )
+        index.write_text(text, "utf-8")
+
+
 def new(  # noqa: C901, PLR0912
     name: str | None = None,
     directory: Path | None = None,
@@ -481,6 +492,7 @@ def new(  # noqa: C901, PLR0912
         {"name": name, "package": package},
         flavor=flavor,
     )
+    _behind_the_bars(dest / "index.html")
     # the same look for all: a sidebar on a computer, tabs on a phone
     _render(_TEMPLATES / "shared" / "src", dest / "src", {}, flavor=flavor)
     shutil.copyfile(_TEMPLATES / "shared" / "style.css", dest / "src" / _STYLES[base])

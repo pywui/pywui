@@ -104,7 +104,7 @@ text = result.get("text", "")
 checks = {
     "command greet": "Hello, Ada!" in text,
     "channel count": "Count: 10" in text,
-    "event tick": re.search(r"Python time: \d\d:\d\d:\d\d", text) is not None,
+    "event tick": re.search(r"Python time:?\s+\d\d:\d\d:\d\d", text) is not None,
 }
 report = json.dumps({"exit": code, "startup_s": result.get("ready"), **checks})
 if summary := os.environ.get("GITHUB_STEP_SUMMARY"):  # shown on the run's page

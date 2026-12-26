@@ -64,20 +64,23 @@
   {#if page === "home"}
     <main>
       <h1>{{name}}</h1>
-      <p class="quiet">Python time: {time}</p>
+      <div class="list">
+        <div>Python time <span class="quiet">{time}</span></div>
+        <a href="#/tasks">
+          <span>Tasks to do</span> <span class="quiet">{tasks.filter((task) => !task.done).length}</span>
+        </a>
+      </div>
+      <h2>Say hello from Python</h2>
       <form onsubmit={greet}>
         <input bind:value={name} placeholder="Your name" aria-label="Your name" />
         <button>Greet</button>
       </form>
-      <p>{greeting}</p>
+      <h2>{greeting}</h2>
     </main>
   {:else if page === "tasks"}
     <main>
       <h1>Tasks</h1>
-      <form onsubmit={add}>
-        <input bind:value={text} placeholder="New task" aria-label="New task" />
-        <button>Add</button>
-      </form>
+      {#if tasks.length === 0}<p class="empty">Nothing to do. Add a first task.</p>{/if}
       <ul class="list">
         {#each tasks as task, i}
           <li>
@@ -85,19 +88,30 @@
               <input type="checkbox" bind:checked={task.done} onchange={save} />
               <span>{task.text}</span>
             </label>
-            <button class="remove" aria-label="Remove" onclick={() => remove(i)}>✕</button>
+            <button class="remove" aria-label="Remove" onclick={() => remove(i)}></button>
           </li>
         {/each}
       </ul>
+      <form class="composer" onsubmit={add}>
+        <input bind:value={text} placeholder="New task" aria-label="New task" />
+        <button>Add</button>
+      </form>
     </main>
   {:else}
     <main>
       <h1>Settings</h1>
-      <ul class="list">
-        <li>System <span class="quiet">{about.system}</span></li>
-        <li>Python <span class="quiet">{about.python}</span></li>
-        <li>Values from Python <button onclick={count}>Count: {progress}</button></li>
-      </ul>
+      <h2>This app</h2>
+      <div class="list">
+        <div>System <span class="quiet">{about.system}</span></div>
+        <div>Python <span class="quiet">{about.python}</span></div>
+      </div>
+      <h2>Values sent by Python</h2>
+      <div class="list">
+        <div>
+          <progress max="10" value={progress} aria-label="Values"></progress>
+          <button onclick={count}>Count: {progress}</button>
+        </div>
+      </div>
     </main>
   {/if}
 </div>

@@ -61,38 +61,52 @@ async function count() {
 
     <main v-if="page === 'home'">
       <h1>{{name}}</h1>
-      <p class="quiet">Python time: {{ time }}</p>
+      <div class="list">
+        <div>Python time <span class="quiet">{{ time }}</span></div>
+        <a href="#/tasks">
+          <span>Tasks to do</span> <span class="quiet">{{ tasks.filter((task) => !task.done).length }}</span>
+        </a>
+      </div>
+      <h2>Say hello from Python</h2>
       <form @submit.prevent="greet">
         <input v-model="name" placeholder="Your name" aria-label="Your name" />
         <button>Greet</button>
       </form>
-      <p>{{ greeting }}</p>
+      <h2>{{ greeting }}</h2>
     </main>
 
     <main v-if="page === 'tasks'">
       <h1>Tasks</h1>
-      <form @submit.prevent="add">
-        <input v-model="text" placeholder="New task" aria-label="New task" />
-        <button>Add</button>
-      </form>
+      <p v-if="tasks.length === 0" class="empty">Nothing to do. Add a first task.</p>
       <ul class="list">
         <li v-for="(task, i) in tasks" :key="i">
           <label>
             <input v-model="task.done" type="checkbox" @change="save" />
             <span>{{ task.text }}</span>
           </label>
-          <button class="remove" aria-label="Remove" @click="remove(i)">✕</button>
+          <button class="remove" aria-label="Remove" @click="remove(i)" />
         </li>
       </ul>
+      <form class="composer" @submit.prevent="add">
+        <input v-model="text" placeholder="New task" aria-label="New task" />
+        <button>Add</button>
+      </form>
     </main>
 
     <main v-if="page === 'settings'">
       <h1>Settings</h1>
-      <ul class="list">
-        <li>System <span class="quiet">{{ about.system }}</span></li>
-        <li>Python <span class="quiet">{{ about.python }}</span></li>
-        <li>Values from Python <button @click="count">Count: {{ progress }}</button></li>
-      </ul>
+      <h2>This app</h2>
+      <div class="list">
+        <div>System <span class="quiet">{{ about.system }}</span></div>
+        <div>Python <span class="quiet">{{ about.python }}</span></div>
+      </div>
+      <h2>Values sent by Python</h2>
+      <div class="list">
+        <div>
+          <progress max="10" :value="progress" aria-label="Values" />
+          <button @click="count">Count: {{ progress }}</button>
+        </div>
+      </div>
     </main>
   </div>
 </template>

@@ -44,6 +44,7 @@ uvx pywui-cli new my-app --manager pnpm --template react-ts --identifier com.exa
 | `-t`, `--template` | `vanilla`, `react`, `vue`, `svelte`, `solid`, `preact` (JavaScript), each with a `-ts` variant (TypeScript) |
 | `--identifier` | reverse domain name, e.g. `com.example.my-app` (default `com.<name>.app`) |
 | `--fastapi` | add a FastAPI server inside the app (`server.py`: FastAPI on 127.0.0.1, with a token per run) |
+| `--ci` | `github` or `gitlab`: the file that [builds and releases the app](ci.md) on every system |
 | `-y`, `--yes` | do not ask, use the defaults |
 | `-f`, `--force` | overwrite a non-empty directory |
 
@@ -73,7 +74,7 @@ uv run pywui dev
 This starts the Vite dev server, waits for it, then opens your app window. The same project runs on a
 [phone](android.md): `uv run pywui go` with [Pywui Go](android-go.md), `android dev`, or [`ios dev`](ios.md) on a Mac.
 
-![The new app: a sidebar on a computer, tabs at the bottom on an iPhone](/new-app.png)
+![The new app: a sidebar on a computer, tabs at the bottom on an iPhone and on Android](/new-app.png)
 
 Now edit and save:
 
@@ -91,18 +92,21 @@ needed when you change `main()` itself. All options: [CLI reference](../referenc
 
 The new app looks like an app of the system it runs on, with the same page and the same Python code:
 
-| | Computer | Phone |
-|---|---|---|
-| Pages | a sidebar | tabs at the bottom |
-| Controls | small, for the mouse | 48 px high, for a finger |
-| Changing page | Ctrl+1, Ctrl+2... (Cmd on a Mac) | the Back button of Android |
+| | Computer | iPhone | Android |
+|---|---|---|---|
+| Pages | a sidebar | tabs at the bottom, above the home bar | tabs with a pill, as in Material 3 |
+| Lists | in a panel | grouped and inset, with round checks | cards |
+| A new task | at the top | at the bottom, near the thumb | at the bottom, near the thumb |
+| Changing page | Ctrl+1, Ctrl+2... (Cmd on a Mac) | the tabs | the tabs, and the Back button |
 
-Both follow the dark mode of the system. Three files of `src/` do it:
+All follow the dark mode of the system. On phones, the page goes behind the bars of the system and leaves room for them, and the
+tabs make place for the keyboard. Three files of `src/` do it:
 
 - `shell.ts`: the list of the pages. Add yours there, then show it in `App`.
 - `style.css` (or `index.css`, `app.css`: it depends on the template): the colors are at the top, and
   `@media (max-width: 600px)` is the shape of the phone. A narrow window has it too: try it without a phone.
-- `App.tsx` (`App.vue`, `main.ts`...): what the pages show.
+- `App.tsx` (`App.vue`, `main.ts`...): what the pages show. A list is a `div class="list"`, and a form with the class `composer` stays
+  above the tabs.
 
 For a detail of one system, write `[data-platform="ios"]` in the CSS (or `android`, `macos`, `windows`, `linux`).
 
@@ -128,4 +132,7 @@ uv run pywui build
 It builds the frontend, the Python wheel (`target/wheels/`), then the installable app of
 the OS you run it on (`target/bundle/`): `.app` and `.dmg` on macOS, `.deb` and AppImage
 on Linux, an `.exe` and its installer on Windows. See [Distribute](../distribute/index.md).
+
+For the other systems, let GitHub or GitLab build: `pywui ci --github`, then `pywui release patch`. See
+[Release from GitHub or GitLab](ci.md).
 

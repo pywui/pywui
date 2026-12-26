@@ -12,30 +12,42 @@ document.querySelector{{ts:<HTMLDivElement>}}("#app"){{ts:!}}.innerHTML = `
 
     <main id="home">
       <h1>{{name}}</h1>
-      <p class="quiet">Python time: <span id="time"></span></p>
+      <div class="list">
+        <div>Python time <span id="time" class="quiet"></span></div>
+        <a href="#/tasks"><span>Tasks to do</span> <span id="left" class="quiet"></span></a>
+      </div>
+      <h2>Say hello from Python</h2>
       <form id="greet-form">
         <input id="greet-input" placeholder="Your name" aria-label="Your name" />
         <button>Greet</button>
       </form>
-      <p id="greeting"></p>
+      <h2 id="greeting"></h2>
     </main>
 
     <main id="tasks">
       <h1>Tasks</h1>
-      <form id="task-form">
+      <p id="empty" class="empty">Nothing to do. Add a first task.</p>
+      <ul id="task-list" class="list"></ul>
+      <form id="task-form" class="composer">
         <input id="task-input" placeholder="New task" aria-label="New task" />
         <button>Add</button>
       </form>
-      <ul id="task-list" class="list"></ul>
     </main>
 
     <main id="settings">
       <h1>Settings</h1>
-      <ul class="list">
-        <li>System <span id="system" class="quiet"></span></li>
-        <li>Python <span id="python" class="quiet"></span></li>
-        <li>Values from Python <button id="count">Count: 0</button></li>
-      </ul>
+      <h2>This app</h2>
+      <div class="list">
+        <div>System <span id="system" class="quiet"></span></div>
+        <div>Python <span id="python" class="quiet"></span></div>
+      </div>
+      <h2>Values sent by Python</h2>
+      <div class="list">
+        <div>
+          <progress id="progress" max="10" value="0" aria-label="Values"></progress>
+          <button id="count">Count: 0</button>
+        </div>
+      </div>
     </main>
   </div>
 `;
@@ -63,17 +75,19 @@ ${{ts:<HTMLFormElement>}}("#greet-form").addEventListener("submit", async (e) =>
 const { tasks = [] } = await api.loadTasks();
 
 function showTasks() {
+  $("#left").textContent = String(tasks.filter((task) => !task.done).length);
+  $("#empty").hidden = tasks.length > 0;
   $("#task-list").replaceChildren(
     ...tasks.map((task, i) => {
       const line = document.createElement("li");
       line.innerHTML = `
         <label><input type="checkbox" /><span></span></label>
-        <button class="remove" aria-label="Remove">✕</button>`;
+        <button class="remove" aria-label="Remove"></button>`;
       const done = line.querySelector("input"){{ts:!}};
       done.checked = task.done ?? false;
       done.onchange = () => {
         task.done = done.checked;
-        api.saveTasks({ tasks });
+        update();
       };
       line.querySelector("span"){{ts:!}}.textContent = task.text;
       line.querySelector("button"){{ts:!}}.onclick = () => {
@@ -106,5 +120,9 @@ $("#python").textContent = python;
 
 // Python -> frontend: values streamed by the `count` command
 $("#count").addEventListener("click", async () => {
-  await api.count(new Channel{{ts:<number>}}((n) => ($("#count").textContent = `Count: ${n}`)));
+  const show = (n{{ts:: number}}) => {
+    $("#count").textContent = `Count: ${n}`;
+    ${{ts:<HTMLProgressElement>}}("#progress").value = n;
+  };
+  await api.count(new Channel{{ts:<number>}}(show));
 });
