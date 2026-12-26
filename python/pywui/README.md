@@ -1,9 +1,26 @@
-<p align="center"><img src="https://pywui.dev/assets/logo.svg" width="96" alt="Pywui logo"></p>
-
 # pywui
 
-📖 Documentation: <https://pywui.dev/>
+**Native apps for computers and phones, in Python with a web page.** One project for macOS, Windows, Linux, Android and iOS.
 
-Precompiled wheels for pywui.
+```sh
+uvx pywui new my-app
+```
 
-> **pywui** is a community-maintained fork of [pywui](https://github.com/pytauri/pytauri) by Sean Wang (WSH032), published under new package names (`pywui`, `pywui`, `pywui-core`, `pywui-ipc`, `pywui`). Import names are unchanged (`import pywui`, `use pywui::...`); the Tauri plugin identifier is `pywui` (use the `"pywui:default"` permission). Source: <https://github.com/pywui/pywui>.
+```python
+from pywui import Commands, run
+
+commands = Commands()
+
+
+@commands.command()
+async def greet(name: str) -> str:
+    return f"Hello, {name}!"
+
+
+def main() -> int:
+    return run(commands)
+```
+
+Documentation: <https://pywui.dev>. This package was `pytauri-next-wheel` before 0.10: [how to move](https://pywui.dev/guide/migrate).
+
+Built on [Tauri](https://tauri.app) and [PyO3](https://pyo3.rs). It started as a fork of [pytauri](https://github.com/pytauri/pytauri) by Sean Wang.

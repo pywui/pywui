@@ -468,8 +468,8 @@ async def new(body: str) -> None:
 
     - Only the backend can decide whether to return deserialized JSON data or raw `ArrayBuffer` data:
 
-        - If `Command` returns a `bytes` type or [Channel.send](/reference/python/pytauri.ipc#pytauri-ipc-channel-send) sends a `bytes` type, the frontend will receive an `ArrayBuffer`.
-        - If `Command` returns other types (`BaseModel`/`Any`) and [Channel.send](/reference/python/pytauri.ipc#pytauri-ipc-channel-send) sends a `str` type, the frontend will receive automatically deserialized JSON data.
+        - If `Command` returns a `bytes` type or [Channel.send](/reference/python/pywui_core.ipc#pytauri-ipc-channel-send) sends a `bytes` type, the frontend will receive an `ArrayBuffer`.
+        - If `Command` returns other types (`BaseModel`/`Any`) and [Channel.send](/reference/python/pywui_core.ipc#pytauri-ipc-channel-send) sends a `str` type, the frontend will receive automatically deserialized JSON data.
 
     Therefore:
 

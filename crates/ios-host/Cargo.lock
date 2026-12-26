@@ -78,7 +78,7 @@ dependencies = [
  "objc2-foundation 0.3.0",
  "parking_lot",
  "percent-encoding",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
  "wl-clipboard-rs",
  "x11rb",
 ]
@@ -3021,7 +3021,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "54a351c59c9045dfd196da7bc84279dbe6d891c2fc0bb19b988de169dd60f1c9"
 dependencies = [
  "libc",
- "windows-sys 0.45.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3527,42 +3527,34 @@ dependencies = [
 ]
 
 [[package]]
-name = "pytauri-ios-host"
-version = "0.1.0"
+name = "pythonize"
+version = "0.29.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6ec376e1216e0c929a74964ce2020012a1a39f32d80e78aa688721219ea7fb89"
 dependencies = [
- "libc",
  "pyo3",
- "pytauri-next",
- "pytauri-next-core",
- "pytauri-wheel",
  "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-pytauri-next",
- "tauri-runtime",
- "tauri-runtime-wry",
 ]
 
 [[package]]
-name = "pytauri-next"
-version = "0.9.1"
+name = "pywui"
+version = "0.10.0"
 dependencies = [
  "dunce",
  "libc",
  "pyo3",
- "pytauri-next-core",
- "pytauri-next-pyo3-utils",
+ "pywui-core",
+ "pywui-ipc",
+ "pywui-pyo3-utils",
  "tauri",
- "tauri-plugin-pytauri-next",
 ]
 
 [[package]]
-name = "pytauri-next-core"
-version = "0.9.6"
+name = "pywui-core"
+version = "0.10.0"
 dependencies = [
  "pyo3",
- "pytauri-next-pyo3-utils",
+ "pywui-pyo3-utils",
  "serde_json",
  "tauri",
  "tauri-plugin-autostart",
@@ -3587,8 +3579,38 @@ dependencies = [
 ]
 
 [[package]]
-name = "pytauri-next-pyo3-utils"
-version = "0.5.0"
+name = "pywui-ios-host"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "pyo3",
+ "pywui",
+ "pywui-core",
+ "pywui-ipc",
+ "pywui-wheel",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-runtime",
+ "tauri-runtime-wry",
+]
+
+[[package]]
+name = "pywui-ipc"
+version = "0.10.0"
+dependencies = [
+ "pyo3",
+ "pyo3-build-config",
+ "pywui-core",
+ "tauri",
+ "tauri-plugin",
+ "tokio",
+]
+
+[[package]]
+name = "pywui-pyo3-utils"
+version = "0.10.0"
 dependencies = [
  "parking_lot",
  "pyo3",
@@ -3598,14 +3620,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "pytauri-wheel"
+name = "pywui-wheel"
 version = "0.9.1"
 dependencies = [
  "json-patch",
  "pyo3",
- "pytauri-next",
- "pytauri-next-core",
- "pytauri-next-pyo3-utils",
+ "pywui",
+ "pywui-core",
+ "pywui-ipc",
+ "pywui-pyo3-utils",
  "serde",
  "serde_json",
  "tauri",
@@ -3623,7 +3646,6 @@ dependencies = [
  "tauri-plugin-persisted-scope",
  "tauri-plugin-positioner",
  "tauri-plugin-process",
- "tauri-plugin-pytauri-next",
  "tauri-plugin-shell",
  "tauri-plugin-single-instance",
  "tauri-plugin-updater",
@@ -3631,16 +3653,6 @@ dependencies = [
  "tauri-plugin-websocket",
  "tauri-plugin-window-state",
  "tauri-utils",
-]
-
-[[package]]
-name = "pythonize"
-version = "0.29.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6ec376e1216e0c929a74964ce2020012a1a39f32d80e78aa688721219ea7fb89"
-dependencies = [
- "pyo3",
- "serde",
 ]
 
 [[package]]
@@ -5120,18 +5132,6 @@ checksum = "d55511a7bf6cd70c8767b02c97bf8134fa434daf3926cfc1be0a0f94132d165a"
 dependencies = [
  "tauri",
  "tauri-plugin",
-]
-
-[[package]]
-name = "tauri-plugin-pytauri-next"
-version = "0.9.3"
-dependencies = [
- "pyo3",
- "pyo3-build-config",
- "pytauri-next-core",
- "tauri",
- "tauri-plugin",
- "tokio",
 ]
 
 [[package]]

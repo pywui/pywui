@@ -176,3 +176,15 @@ def migrate(root: Path, *, yes: bool = False, check: bool = False) -> int:
         "page's packages again (npm install)."
     )
     return 0
+
+
+def main() -> int:
+    """The commands `pytauri-next` and `pytauri-next-cli`."""
+    from pywui_cli.cli import main as cli  # noqa: PLC0415
+
+    print(
+        "PyTauri Next is now Pywui: this command is `pywui`. "
+        "`pywui migrate` updates your project.",
+        file=sys.stderr,
+    )
+    return cli()

@@ -1,0 +1,372 @@
+[
+  {
+    "text": "pywui",
+    "items": [
+      {
+        "text": "pywui",
+        "link": "/reference/python/pywui"
+      },
+      {
+        "text": "pywui.android",
+        "link": "/reference/python/pywui.android"
+      },
+      {
+        "text": "pywui.async_tools",
+        "link": "/reference/python/pywui.async_tools"
+      },
+      {
+        "text": "pywui.background",
+        "link": "/reference/python/pywui.background"
+      },
+      {
+        "text": "pywui.biometric",
+        "link": "/reference/python/pywui.biometric"
+      },
+      {
+        "text": "pywui.camera",
+        "link": "/reference/python/pywui.camera"
+      },
+      {
+        "text": "pywui.device",
+        "link": "/reference/python/pywui.device"
+      },
+      {
+        "text": "pywui.ext_mod",
+        "link": "/reference/python/pywui.ext_mod"
+      },
+      {
+        "text": "pywui.image",
+        "link": "/reference/python/pywui.image"
+      },
+      {
+        "text": "pywui.ipc",
+        "link": "/reference/python/pywui.ipc"
+      },
+      {
+        "text": "pywui.keyring",
+        "link": "/reference/python/pywui.keyring"
+      },
+      {
+        "text": "pywui.lib",
+        "link": "/reference/python/pywui.lib"
+      },
+      {
+        "text": "pywui.location",
+        "link": "/reference/python/pywui.location"
+      },
+      {
+        "text": "pywui.log",
+        "link": "/reference/python/pywui.log"
+      },
+      {
+        "text": "pywui.menu",
+        "link": "/reference/python/pywui.menu"
+      },
+      {
+        "text": "pywui.mobile",
+        "link": "/reference/python/pywui.mobile"
+      },
+      {
+        "text": "pywui.notifications",
+        "link": "/reference/python/pywui.notifications"
+      },
+      {
+        "text": "pywui.path",
+        "link": "/reference/python/pywui.path"
+      },
+      {
+        "text": "pywui.plugin",
+        "link": "/reference/python/pywui.plugin"
+      },
+      {
+        "text": "pywui.plugins",
+        "link": "/reference/python/pywui.plugins"
+      },
+      {
+        "text": "pywui.plugins.autostart",
+        "link": "/reference/python/pywui.plugins.autostart"
+      },
+      {
+        "text": "pywui.plugins.clipboard_manager",
+        "link": "/reference/python/pywui.plugins.clipboard_manager"
+      },
+      {
+        "text": "pywui.plugins.deep_link",
+        "link": "/reference/python/pywui.plugins.deep_link"
+      },
+      {
+        "text": "pywui.plugins.dialog",
+        "link": "/reference/python/pywui.plugins.dialog"
+      },
+      {
+        "text": "pywui.plugins.fs",
+        "link": "/reference/python/pywui.plugins.fs"
+      },
+      {
+        "text": "pywui.plugins.global_shortcut",
+        "link": "/reference/python/pywui.plugins.global_shortcut"
+      },
+      {
+        "text": "pywui.plugins.http",
+        "link": "/reference/python/pywui.plugins.http"
+      },
+      {
+        "text": "pywui.plugins.notification",
+        "link": "/reference/python/pywui.plugins.notification"
+      },
+      {
+        "text": "pywui.plugins.opener",
+        "link": "/reference/python/pywui.plugins.opener"
+      },
+      {
+        "text": "pywui.plugins.os",
+        "link": "/reference/python/pywui.plugins.os"
+      },
+      {
+        "text": "pywui.plugins.persisted_scope",
+        "link": "/reference/python/pywui.plugins.persisted_scope"
+      },
+      {
+        "text": "pywui.plugins.positioner",
+        "link": "/reference/python/pywui.plugins.positioner"
+      },
+      {
+        "text": "pywui.plugins.process",
+        "link": "/reference/python/pywui.plugins.process"
+      },
+      {
+        "text": "pywui.plugins.shell",
+        "link": "/reference/python/pywui.plugins.shell"
+      },
+      {
+        "text": "pywui.plugins.single_instance",
+        "link": "/reference/python/pywui.plugins.single_instance"
+      },
+      {
+        "text": "pywui.plugins.updater",
+        "link": "/reference/python/pywui.plugins.updater"
+      },
+      {
+        "text": "pywui.plugins.upload",
+        "link": "/reference/python/pywui.plugins.upload"
+      },
+      {
+        "text": "pywui.plugins.websocket",
+        "link": "/reference/python/pywui.plugins.websocket"
+      },
+      {
+        "text": "pywui.plugins.window_state",
+        "link": "/reference/python/pywui.plugins.window_state"
+      },
+      {
+        "text": "pywui.screen",
+        "link": "/reference/python/pywui.screen"
+      },
+      {
+        "text": "pywui.sensors",
+        "link": "/reference/python/pywui.sensors"
+      },
+      {
+        "text": "pywui.sql",
+        "link": "/reference/python/pywui.sql"
+      },
+      {
+        "text": "pywui.store",
+        "link": "/reference/python/pywui.store"
+      },
+      {
+        "text": "pywui.testing",
+        "link": "/reference/python/pywui.testing"
+      },
+      {
+        "text": "pywui.tray",
+        "link": "/reference/python/pywui.tray"
+      },
+      {
+        "text": "pywui.webview",
+        "link": "/reference/python/pywui.webview"
+      },
+      {
+        "text": "pywui.window",
+        "link": "/reference/python/pywui.window"
+      }
+    ]
+  },
+  {
+    "text": "pywui_core",
+    "items": [
+      {
+        "text": "pywui_core",
+        "link": "/reference/python/pywui_core"
+      },
+      {
+        "text": "pywui_core.image",
+        "link": "/reference/python/pywui_core.image"
+      },
+      {
+        "text": "pywui_core.ipc",
+        "link": "/reference/python/pywui_core.ipc"
+      },
+      {
+        "text": "pywui_core.menu",
+        "link": "/reference/python/pywui_core.menu"
+      },
+      {
+        "text": "pywui_core.path",
+        "link": "/reference/python/pywui_core.path"
+      },
+      {
+        "text": "pywui_core.plugin",
+        "link": "/reference/python/pywui_core.plugin"
+      },
+      {
+        "text": "pywui_core.tray",
+        "link": "/reference/python/pywui_core.tray"
+      },
+      {
+        "text": "pywui_core.webview",
+        "link": "/reference/python/pywui_core.webview"
+      },
+      {
+        "text": "pywui_core.window",
+        "link": "/reference/python/pywui_core.window"
+      }
+    ]
+  },
+  {
+    "text": "pywui_plugins",
+    "items": [
+      {
+        "text": "pywui_plugins",
+        "link": "/reference/python/pywui_plugins"
+      },
+      {
+        "text": "pywui_plugins.autostart",
+        "link": "/reference/python/pywui_plugins.autostart"
+      },
+      {
+        "text": "pywui_plugins.clipboard_manager",
+        "link": "/reference/python/pywui_plugins.clipboard_manager"
+      },
+      {
+        "text": "pywui_plugins.deep_link",
+        "link": "/reference/python/pywui_plugins.deep_link"
+      },
+      {
+        "text": "pywui_plugins.dialog",
+        "link": "/reference/python/pywui_plugins.dialog"
+      },
+      {
+        "text": "pywui_plugins.fs",
+        "link": "/reference/python/pywui_plugins.fs"
+      },
+      {
+        "text": "pywui_plugins.global_shortcut",
+        "link": "/reference/python/pywui_plugins.global_shortcut"
+      },
+      {
+        "text": "pywui_plugins.http",
+        "link": "/reference/python/pywui_plugins.http"
+      },
+      {
+        "text": "pywui_plugins.notification",
+        "link": "/reference/python/pywui_plugins.notification"
+      },
+      {
+        "text": "pywui_plugins.opener",
+        "link": "/reference/python/pywui_plugins.opener"
+      },
+      {
+        "text": "pywui_plugins.os",
+        "link": "/reference/python/pywui_plugins.os"
+      },
+      {
+        "text": "pywui_plugins.persisted_scope",
+        "link": "/reference/python/pywui_plugins.persisted_scope"
+      },
+      {
+        "text": "pywui_plugins.positioner",
+        "link": "/reference/python/pywui_plugins.positioner"
+      },
+      {
+        "text": "pywui_plugins.process",
+        "link": "/reference/python/pywui_plugins.process"
+      },
+      {
+        "text": "pywui_plugins.shell",
+        "link": "/reference/python/pywui_plugins.shell"
+      },
+      {
+        "text": "pywui_plugins.single_instance",
+        "link": "/reference/python/pywui_plugins.single_instance"
+      },
+      {
+        "text": "pywui_plugins.updater",
+        "link": "/reference/python/pywui_plugins.updater"
+      },
+      {
+        "text": "pywui_plugins.upload",
+        "link": "/reference/python/pywui_plugins.upload"
+      },
+      {
+        "text": "pywui_plugins.websocket",
+        "link": "/reference/python/pywui_plugins.websocket"
+      },
+      {
+        "text": "pywui_plugins.window_state",
+        "link": "/reference/python/pywui_plugins.window_state"
+      }
+    ]
+  },
+  {
+    "text": "pywui_utils",
+    "items": [
+      {
+        "text": "pywui_utils",
+        "link": "/reference/python/pywui_utils"
+      },
+      {
+        "text": "pywui_utils.async_tools",
+        "link": "/reference/python/pywui_utils.async_tools"
+      },
+      {
+        "text": "pywui_utils.keyring",
+        "link": "/reference/python/pywui_utils.keyring"
+      },
+      {
+        "text": "pywui_utils.log",
+        "link": "/reference/python/pywui_utils.log"
+      },
+      {
+        "text": "pywui_utils.plugin",
+        "link": "/reference/python/pywui_utils.plugin"
+      },
+      {
+        "text": "pywui_utils.sql",
+        "link": "/reference/python/pywui_utils.sql"
+      },
+      {
+        "text": "pywui_utils.store",
+        "link": "/reference/python/pywui_utils.store"
+      }
+    ]
+  },
+  {
+    "text": "pyo3_utils",
+    "items": [
+      {
+        "text": "pyo3_utils",
+        "link": "/reference/python/pyo3_utils"
+      }
+    ]
+  },
+  {
+    "text": "codelldb",
+    "items": [
+      {
+        "text": "codelldb",
+        "link": "/reference/python/codelldb"
+      }
+    ]
+  }
+]

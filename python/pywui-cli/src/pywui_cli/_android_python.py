@@ -612,10 +612,10 @@ def build_root(
 
 
 def copy_pywui(src: Path, site: Path) -> None:
-    """Replace `pywui` by the one of the checkout `src`."""
-    for package in ("pywui", "pywui_plugins", "pywui_utils"):
+    """Replace `pywui-core` by the one of the checkout `src`."""
+    for package in ("pywui_core", "pywui_plugins", "pywui_utils"):
         shutil.rmtree(site / package, ignore_errors=True)
-        shutil.copytree(src / "python" / "pywui" / "src" / package, site / package)
+        shutil.copytree(src / "python" / "pywui-core" / "src" / package, site / package)
 
 
 def dependencies(root: Path) -> list[str]:

@@ -30,9 +30,9 @@ Unlike the tokio runtime in Rust, Python's async runtimes (`anyio`/`asyncio`/`tr
 - <https://docs.python.org/3/library/asyncio-task.html#asyncio.run_coroutine_threadsafe>
 :::
 
-This means you cannot directly use Python's async APIs (like `anyio.create_task_group`) and async synchronization primitives (like `anyio.Event`) in these synchronous callbacks (i.e., in another thread): [pywui/pywui#132].
+This means you cannot directly use Python's async APIs (like `anyio.create_task_group`) and async synchronization primitives (like `anyio.Event`) in these synchronous callbacks (i.e., in another thread): [pytauri/pytauri#132].
 
-[pywui/pywui#132]: https://github.com/pytauri/pytauri/issues/132
+[pytauri/pytauri#132]: https://github.com/pytauri/pytauri/issues/132
 
 Fortunately, anyio provides some methods to achieve this, such as BlockingPortal.call, etc: <https://anyio.readthedocs.io/en/stable/threads.html#calling-asynchronous-code-from-an-external-thread>.
 

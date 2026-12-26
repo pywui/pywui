@@ -11,6 +11,7 @@ on:
       - "python/pywui-cli/**"
       - "python/pywui/python/**"
       - "python/pywui/src/**"
+      - "python/pywui-core/src/**"
       - ".github/e2e/**"
       - ".github/workflows/bundle-e2e.yml"
   # catch an OS-specific breakage before merging
@@ -19,6 +20,7 @@ on:
       - "python/pywui-cli/**"
       - "python/pywui/python/**"
       - "python/pywui/src/**"
+      - "python/pywui-core/src/**"
       - ".github/e2e/**"
       - ".github/workflows/bundle-e2e.yml"
 

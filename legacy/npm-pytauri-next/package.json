@@ -1,0 +1,142 @@
+{
+  "name": "pytauri-next",
+  "version": "0.10.0",
+  "description": "Now `pywui`: PyTauri Next became Pywui",
+  "license": "Apache-2.0",
+  "repository": "github:pywui/pywui",
+  "homepage": "https://pywui.dev/guide/migrate",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    },
+    "./core": {
+      "types": "./core.d.ts",
+      "import": "./core.js"
+    },
+    "./event": {
+      "types": "./event.d.ts",
+      "import": "./event.js"
+    },
+    "./app": {
+      "types": "./app.d.ts",
+      "import": "./app.js"
+    },
+    "./window": {
+      "types": "./window.d.ts",
+      "import": "./window.js"
+    },
+    "./webview": {
+      "types": "./webview.d.ts",
+      "import": "./webview.js"
+    },
+    "./webviewWindow": {
+      "types": "./webviewWindow.d.ts",
+      "import": "./webviewWindow.js"
+    },
+    "./path": {
+      "types": "./path.d.ts",
+      "import": "./path.js"
+    },
+    "./menu": {
+      "types": "./menu.d.ts",
+      "import": "./menu.js"
+    },
+    "./tray": {
+      "types": "./tray.d.ts",
+      "import": "./tray.js"
+    },
+    "./image": {
+      "types": "./image.d.ts",
+      "import": "./image.js"
+    },
+    "./dpi": {
+      "types": "./dpi.d.ts",
+      "import": "./dpi.js"
+    },
+    "./dialog": {
+      "types": "./dialog.d.ts",
+      "import": "./dialog.js"
+    },
+    "./notification": {
+      "types": "./notification.d.ts",
+      "import": "./notification.js"
+    },
+    "./fs": {
+      "types": "./fs.d.ts",
+      "import": "./fs.js"
+    },
+    "./opener": {
+      "types": "./opener.d.ts",
+      "import": "./opener.js"
+    },
+    "./clipboard-manager": {
+      "types": "./clipboard-manager.d.ts",
+      "import": "./clipboard-manager.js"
+    },
+    "./http": {
+      "types": "./http.d.ts",
+      "import": "./http.js"
+    },
+    "./shell": {
+      "types": "./shell.d.ts",
+      "import": "./shell.js"
+    },
+    "./os": {
+      "types": "./os.d.ts",
+      "import": "./os.js"
+    },
+    "./process": {
+      "types": "./process.d.ts",
+      "import": "./process.js"
+    },
+    "./screen": {
+      "types": "./screen.d.ts",
+      "import": "./screen.js"
+    },
+    "./updater": {
+      "types": "./updater.d.ts",
+      "import": "./updater.js"
+    },
+    "./autostart": {
+      "types": "./autostart.d.ts",
+      "import": "./autostart.js"
+    },
+    "./deep-link": {
+      "types": "./deep-link.d.ts",
+      "import": "./deep-link.js"
+    },
+    "./global-shortcut": {
+      "types": "./global-shortcut.d.ts",
+      "import": "./global-shortcut.js"
+    },
+    "./window-state": {
+      "types": "./window-state.d.ts",
+      "import": "./window-state.js"
+    },
+    "./positioner": {
+      "types": "./positioner.d.ts",
+      "import": "./positioner.js"
+    },
+    "./upload": {
+      "types": "./upload.d.ts",
+      "import": "./upload.js"
+    },
+    "./websocket": {
+      "types": "./websocket.d.ts",
+      "import": "./websocket.js"
+    },
+    "./ipc": {
+      "types": "./ipc.d.ts",
+      "import": "./ipc.js"
+    }
+  },
+  "files": [
+    "*.js",
+    "*.d.ts"
+  ],
+  "dependencies": {
+    "pywui": "^0.10.0"
+  }
+}

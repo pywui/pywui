@@ -1,6 +1,6 @@
-<p align="center"><img src="https://pywui.dev/assets/logo.svg" width="120" alt="pywui logo"></p>
+<p align="center"><img src="https://pywui.dev/assets/logo.svg" width="120" alt="Pywui logo"></p>
 
-# pywui
+# Pywui
 
 [![PyPI: pywui](https://img.shields.io/pypi/v/pywui?label=pywui)](https://pypi.org/project/pywui/)
 [![PyPI: pywui-cli](https://img.shields.io/pypi/v/pywui-cli?label=pywui-cli)](https://pypi.org/project/pywui-cli/)
@@ -8,28 +8,33 @@
 [![Python](https://img.shields.io/pypi/pyversions/pywui)](https://pypi.org/project/pywui/)
 [![Desktop tests](https://github.com/pywui/pywui/actions/workflows/desktop-test.yml/badge.svg)](https://github.com/pywui/pywui/actions/workflows/desktop-test.yml)
 [![Bundle e2e](https://github.com/pywui/pywui/actions/workflows/bundle-e2e.yml/badge.svg)](https://github.com/pywui/pywui/actions/workflows/bundle-e2e.yml)
-[![Docs](https://img.shields.io/badge/docs-pywui--next.vercel.app-blue)](https://pywui.dev/)
+[![Docs](https://img.shields.io/badge/docs-pywui.dev-blue)](https://pywui.dev/)
 
-[Tauri] bindings for Python through [PyO3], with a CLI to create, run, test, bundle and ship apps, including Android and iOS.
+**Native apps for computers and phones, in Python with a web page.** One project for macOS, Windows, Linux, Android and iOS.
+No Rust, Kotlin or Swift to know. Say "pie-wee".
 
-pywui is a community fork of [Pywui](https://github.com/pytauri/pytauri) by Sean Wang ([WSH032](https://github.com/WSH032)). It is maintained at <https://github.com/pywui/pywui>. Import names are unchanged (`import pywui`, `use pywui::...`); the packages are published under new names (see [Packages](#packages)).
+```sh
+uvx pywui new my-app
+```
 
-Documentation: <https://pywui.dev/>
+Documentation: <https://pywui.dev>
 
-Source code: <https://github.com/pywui/pywui/>
+> **PyTauri Next is now Pywui.** `uvx pywui-cli migrate` updates a project, and the old packages still work until Pywui 1.0:
+> see [the guide](https://pywui.dev/guide/migrate).
 
-Upstream: <https://github.com/pytauri/pytauri/>
+Pywui is built on [Tauri] and [PyO3]. It started as a fork of [pytauri](https://github.com/pytauri/pytauri) by Sean Wang
+([WSH032](https://github.com/WSH032)). Tauri is a trademark of the Tauri Programme within the Commons Conservancy, which does
+not endorse this project.
 
 ## Packages
 
 | Package | Registry | What it is |
 | --- | --- | --- |
-| `pywui` | PyPI | The Python API (`import pywui`), with the native extension |
-| `pywui` | PyPI | Precompiled wheels: build apps without a Rust toolchain |
-| `pywui-cli` | PyPI | The `pywui` command: new, dev, build, bundle, test, android, ios |
-| `pywui-core` | crates.io | Rust core: bindings between Tauri and Python |
-| `pywui` | crates.io | Rust crate for the Python API |
-| `pywui-ipc` | crates.io | Tauri plugin; permission id `pywui:default` |
+| `pywui` | PyPI | What an app depends on: the Python API, compiled for each system |
+| `pywui-cli` | PyPI | The `pywui` command: new, dev, go, build, bundle, test, android, ios, migrate |
+| `pywui` | npm | The API of the page: call Python, events, windows, plugins |
+| `pywui-core` | PyPI | The pure Python part, for those who compile their own Rust |
+| `pywui`, `pywui-core`, `pywui-ipc`, `pywui-pyo3-utils` | crates.io | The Rust side |
 
 ## Quick start
 

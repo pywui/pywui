@@ -1198,7 +1198,7 @@ def build_fingerprint(
         paths += sorted(directory.glob("*.whl"))
     if pywui_src is not None:
         paths += sorted((pywui_src / SRC_WHEELS).glob("*.whl"))
-        paths += sorted((pywui_src / "python/pywui/src").rglob("*.py"))
+        paths += sorted((pywui_src / "python/pywui-core/src").rglob("*.py"))
     config = app_config(app_dir) if (app_dir / "app.toml").is_file() else {}
     windows = config.get("app", {}).get("windows", [])
     used = {

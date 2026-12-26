@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["python/pywui/python/**", "python/pywui/tests/**", "python/pywui/src/**", ".github/workflows/desktop-test.yml"]
+    paths: ["python/pywui/python/**", "python/pywui/tests/**", "python/pywui-core/src/**", "python/pywui/src/**", ".github/workflows/desktop-test.yml"]
   pull_request:
-    paths: ["python/pywui/python/**", "python/pywui/tests/**", "python/pywui/src/**", ".github/workflows/desktop-test.yml"]
+    paths: ["python/pywui/python/**", "python/pywui/tests/**", "python/pywui-core/src/**", "python/pywui/src/**", ".github/workflows/desktop-test.yml"]
 
 defaults:
   run:
@@ -48,9 +48,9 @@ jobs:
           uv pip install --python "$py" pywui pytest
           site="$("$py" -c 'import pywui, pathlib; print(pathlib.Path(pywui.__file__).parent)')"
           cp python/pywui/python/pywui/*.py "$site/"
-          # the pywui package too (pure Python): pywui, pywui_utils, pywui_plugins
-          for pkg in pywui pywui_utils pywui_plugins; do
-            cp -R python/pywui/src/$pkg/. "$site/../$pkg/"
+          # the pywui package too (pure Python): pywui_core, pywui_utils, pywui_plugins
+          for pkg in pywui_core pywui_utils pywui_plugins; do
+            cp -R python/pywui-core/src/$pkg/. "$site/../$pkg/"
           done
           echo "PY=$py" >> "$GITHUB_ENV"
       - name: Test

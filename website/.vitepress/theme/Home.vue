@@ -164,7 +164,7 @@ onBeforeUnmount(() => { gone = true; clearInterval(clock); hero?.stop(); });
       <h2 class="title">Independent, open source.</h2>
       <p>
         Pywui is Apache-2.0 licensed, a community fork of
-        <a href="https://github.com/pytauri/pytauri">pywui</a> by Sean Wang, built on
+        <a href="https://github.com/pytauri/pytauri">pytauri</a> by Sean Wang, built on
         <a href="https://tauri.app">Tauri</a> and <a href="https://pyo3.rs">PyO3</a>.
         A star or a pull request keeps it moving.
       </p>

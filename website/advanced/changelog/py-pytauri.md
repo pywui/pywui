@@ -207,7 +207,7 @@
         - `def experimental_gen_ts_background`
 - [#178](https://github.com/pytauri/pytauri/pull/178) - feat(plugin-api)!: remove `rawPyInvoke` and `Channel`.
 
-    [Channel.send](/reference/python/pytauri.ipc#pytauri-ipc-channel-send), [Invoke.resolve](/reference/python/pytauri.ipc#pytauri-ipc-invoke-resolve) and [InvokeResolver.resolve](/reference/python/pytauri.ipc#pytauri-ipc-invokeresolver-resolve) now can send `Union[bytes, str]`:
+    [Channel.send](/reference/python/pywui_core.ipc#pytauri-ipc-channel-send), [Invoke.resolve](/reference/python/pywui_core.ipc#pytauri-ipc-invoke-resolve) and [InvokeResolver.resolve](/reference/python/pywui_core.ipc#pytauri-ipc-invokeresolver-resolve) now can send `Union[bytes, str]`:
 
     - If `str`, it will be deserialized as JSON on the frontend.
     - If `bytes`, it will be sent as `ArrayBuffer` to the frontend.

@@ -16,13 +16,21 @@
             android:label="${appName}"
             android:name=".MainActivity"
             android:exported="true">
+        </activity>
+
+        <!-- the name before Pywui 0.10: the icon stays on the home screens after an update -->
+        <activity-alias
+            android:name="pytauri.host.MainActivity"
+            android:targetActivity=".MainActivity"
+            android:label="${appName}"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
                 <!-- AndroidTV support -->
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
 
         <provider
           android:name="androidx.core.content.FileProvider"

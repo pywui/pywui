@@ -1,0 +1,20 @@
+[project]
+name = "pytauri-next-wheel"
+version = "0.10.0"
+description = "Now `pywui`: PyTauri Next became Pywui"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = ["pywui >= 0.10, < 1", "pytauri-next == 0.10.*"]
+classifiers = ["Development Status :: 7 - Inactive"]
+
+[project.urls]
+documentation = "https://pywui.dev/guide/migrate"
+source = "https://github.com/pywui/pywui"
+
+[build-system]
+requires = ["hatchling >= 1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pytauri_wheel"]

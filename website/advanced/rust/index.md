@@ -1,7 +1,7 @@
 # Prerequisites
 
 ::: info Python only? You don't need this section
-The recommended path is Python only: [`pywui`](pywui.md) ships the native runtime precompiled, and the `pywui` CLI creates, runs and bundles the app.
+The recommended path is Python only: [`pywui`](pywui-wheel.md) ships the native runtime precompiled, and the `pywui` CLI creates, runs and bundles the app.
 See [Create a Project](../../guide/quick-start.md).
 
 This **Advanced (Rust)** section is for apps that need their own Rust code or Rust plugins: you write a Rust app (in `src-tauri/`, with the `tauri` crate and `cargo tauri`) and embed Python in it with the `pywui` crate.

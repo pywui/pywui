@@ -745,7 +745,7 @@ def build_fingerprint(
         paths += sorted(
             (pywui_src / phone.SRC_WHEELS.replace("android", "ios")).glob("*.whl")
         )
-        paths += sorted((pywui_src / "python/pywui/src").rglob("*.py"))
+        paths += sorted((pywui_src / "python/pywui-core/src").rglob("*.py"))
     config = android.app_config(app_dir)
     used = {
         k: config.get(k) for k in ("identifier", "productName", "version", "plugins")
