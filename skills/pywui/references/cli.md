@@ -6,7 +6,7 @@ project (it finds the `pyproject.toml` with `[tool.pywui]`).
 
 | Command | Synopsis | Notes |
 |---|---|---|
-| `new` | `new [NAME] [DIR] [-t TEMPLATE] [-m npm\|pnpm\|yarn\|bun] [--identifier ID] [--fastapi\|--no-fastapi] [-y] [-f]` | templates `vanilla react vue svelte solid preact` (+`-ts`, default `vanilla-ts`). Asks for missing values unless `-y`. Needs Node. Name: lowercase, digits, `-`, not a stdlib module name. |
+| `new` | `new [NAME] [DIR] [-t TEMPLATE] [-m npm\|pnpm\|yarn\|bun] [--identifier ID] [--fastapi\|--no-fastapi] [--ci github\|gitlab] [-y] [-f]` | templates `vanilla react vue svelte solid preact` (+`-ts`, default `vanilla-ts`). Asks for missing values unless `-y`. Needs Node. Name: lowercase, digits, `-`, not a stdlib module name. |
 | `init` | `init [-A NAME] [-W TITLE] [-D DIST] [-P DEV_URL] [--before-dev-command C] [--before-build-command C] [--identifier ID] [--ci] [-f] [-d DIR]` | add the Python app to an existing frontend; defaults `dist`, `http://localhost:5173`, `<manager> run dev/build`. `--ci` = no questions. |
 | `dev` | `dev [-c CONFIG]... [--cold] [--no-watch] [--no-dev-server-wait] [--debug [PORT]] [-- ARGS]` | hot reload of `.py`; restart on `app.toml`/capabilities; `-c` merges JSON/TOML into `app.toml` for the run. Closing the window ends it. |
 | `build` | `build [-b BUNDLES] [--no-bundle] [--smoke DRIVER]` | beforeBuildCommand → gen-ts first → `target/wheels/` → `target/bundle/`; `--smoke` runs an e2e driver in the macOS `.app`, fails if a check fails |
@@ -24,12 +24,14 @@ project (it finds the `pyproject.toml` with `[tool.pywui]`).
 | `ios` | `ios dev [--device NAME] [--cold] [--rebuild]` / `ios run [--release] [--no-logs]` / `ios build [--simulator] [--method M]` / `ios init` | Mac + Xcode ≥ 16. Simulator by default; an iPhone needs a `team`. See `ios.md` |
 | `completions` | `completions bash\|zsh\|fish` | shell completion script |
 | `icon` | `icon [IMAGE] [-o DIR]` | default input `app-icon.png`, output the app's `icons/` |
+| `ci` | `ci [--github\|--gitlab] [--no-android] [-f]` / `ci secrets [--gitlab] [-y]` | the CI file that builds every system on a tag and makes the release; sends the signing keys (distribute.md) |
+| `release` | `release patch\|minor\|major\|X.Y.Z [--no-push] [-y]` | writes the version, commits, tags, pushes: it publishes, only when the user asks |
 | `signer` | `signer generate [-w FILE] [-p PASS] [-f] [--ci]` / `signer sign FILE [-k KEY] [-p PASS]` | update signing keys (distribute.md) |
 
 Exit codes: `0` ok, `1` CLI error (`error: ...` on stderr), `130` interrupted, else the
 failing frontend/build command's code.
 
-Non-interactive use (agents, CI): always pass `-y` to `new`, `--ci` to `init` and
+Non-interactive use (agents, CI): always pass `-y` to `new`, `release` and `ci secrets`, `--ci` to `init` and
 `signer generate`, otherwise the command waits for answers. `dev` runs until the window
 closes: start it for the user, or in the background, rather than waiting on it.
 

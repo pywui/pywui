@@ -108,31 +108,27 @@ variables or CI secrets.
    ```
 
    Upload the payloads (`.app.tar.gz`, `.AppImage`, `-setup.exe` with their `.sig`) and
-   `target/bundle/latest.json`. When building on several OSes, merge the `platforms` of
-   each `latest.json` into one.
+   `target/bundle/latest.json`. `pywui ci` does all this on GitHub or GitLab (below).
 
-## CI (GitHub Actions, one runner per OS)
+## CI and releases
 
-```yaml
-on: { push: { tags: ["v*"] } }
-jobs:
-  build:
-    strategy:
-      matrix: { os: [macos-latest, ubuntu-22.04, windows-latest] }
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0
-      - run: npm install && uv sync && uv run pywui build
-      - uses: actions/upload-artifact@v4
-        with: { name: "bundles-${{ matrix.os }}", path: target/bundle/ }
+Do not write a workflow by hand. `pywui-cli` >= 0.10.3:
+
+```bash
+uv run pywui ci --github        # .github/workflows/release.yml (--gitlab: .gitlab-ci.yml; --no-android)
+uv run pywui ci secrets -y      # sends ~/.pywui/<project>.key and .keystore with `gh`/`glab`; asks the key's password
+uv run pywui release patch -y   # or minor, major, 1.2.0: writes the version, commits, tags, pushes
 ```
 
-NSIS is preinstalled on GitHub's Windows runners. Pass signing secrets as `env:`.
+- `release` publishes for the user: run it, and `ci secrets`, only when they ask. `--no-push` only commits and tags. The first
+  release takes the current version: `release 0.1.0`.
+- A tag `vX.Y.Z` builds macOS (arm64, x86_64), Linux, Windows and Android, then makes a **draft** GitHub release with the
+  installers and one merged `latest.json`. The user publishes the draft; only then do installed apps see the update.
+- It works without secrets: apps are then unsigned, without updates, and Android is a test APK. Apple and Windows certificates are
+  set by hand (`gh secret set APPLE_CERTIFICATE`...). All names: <https://pywui.vercel.app/guide/ci>.
+- The version is `app.toml`'s; a tag made by hand that differs stops the build (`ci check-tag`).
+- Not built: iPhone (`pywui ios build` on a Mac). GitLab: no draft, macOS only with the variable `PYWUI_MACOS=1`.
+- App in a subfolder of a repository: `ci` refuses; write the workflow at the top with `working-directory`.
 
 ## Publishing the wheel
 

@@ -1,6 +1,6 @@
 ---
 name: pywui
-description: Build desktop, Android and iPhone apps with Python and a web frontend using Pywui (pywui, pywui-cli, the `pywui` npm package) on Tauri 2, without Rust. Use this skill whenever the user wants to create, extend, debug, test, package or ship a Pywui / pywui app, a Python desktop or phone app with a React/Vue/Svelte/Solid/Preact/vanilla UI, or asks about the `pywui` command, `app.toml`, `pyInvoke`, Python commands called from JavaScript, events, channels, background tasks, a FastAPI server inside the app, windows, tray, plugins (dialog, fs, updater, store, sql...), hot reload, installers (`.dmg`, `.deb`, AppImage, Windows), auto-updates, or phones with Python (Android: APK, Google Play, `src-android`, Kotlin; iOS: simulator, App Store, `src-ios`, Swift; notifications, background, camera, GPS, sensors), even if they only say "Tauri with Python", "an Electron alternative in Python" or "a mobile app in Python".
+description: Build desktop, Android and iPhone apps with Python and a web frontend using Pywui (pywui, pywui-cli, the `pywui` npm package) on Tauri 2, without Rust. Use this skill whenever the user wants to create, extend, debug, test, package or ship a Pywui / pywui app, a Python desktop or phone app with a React/Vue/Svelte/Solid/Preact/vanilla UI, or asks about the `pywui` command, `app.toml`, `pyInvoke`, Python commands called from JavaScript, events, channels, background tasks, a FastAPI server inside the app, windows, tray, plugins (dialog, fs, updater, store, sql...), hot reload, installers (`.dmg`, `.deb`, AppImage, Windows), auto-updates, releases from GitHub Actions or GitLab CI, or phones with Python (Android: APK, Google Play, `src-android`, Kotlin; iOS: simulator, App Store, `src-ios`, Swift; notifications, background, camera, GPS, sensors), even if they only say "Tauri with Python", "an Electron alternative in Python" or "a mobile app in Python".
 ---
 
 # Pywui
@@ -43,7 +43,7 @@ Existing web frontend: run `uvx pywui-cli init --ci` in it (options
 my-app/
 ├── package.json, index.html, vite.config.ts, src/   # the frontend
 │   ├── src/shell.ts         # the pages (`pages`, `onPage`): sidebar on a computer, tabs on a phone
-│   ├── src/style.css        # or index.css / app.css: both shapes, `[data-platform="ios"]`, dark mode
+│   ├── src/style.css        # or index.css / app.css: the native look of each system, dark mode
 │   └── src/client/          # GENERATED typed client of the commands: do not edit
 ├── pyproject.toml           # Python project + [tool.pywui]
 └── src-python/my_app/       # the Python package (like src-tauri/)
@@ -53,6 +53,13 @@ my-app/
     ├── icons/               # app icons
     └── frontend/            # built frontend (by `build`, git-ignored, shipped in the wheel)
 ```
+
+**Keep the native look of the template.** `style.css` draws the page as an iPhone app, a Material 3 app or a computer app
+(`[data-platform="ios"]`, `android`, `macos`, `windows`, `linux`; phones under 600 px), with the safe areas and the
+keyboard handled. Build new pages with what it has: a page in `pages` of `shell.ts`, `h1`, `h2` for a section, `div.list`
+for grouped rows, a `form.composer` for the field that adds something (above the tabs on phones), and the color variables
+at its top. Do not replace it with a web layout (hero, centered cards) unless the user wants it, and look at
+both shapes: a narrow window has the one of the phone.
 
 **Organize the Python code with the default convention** unless the user asks for
 another layout or the project already has one: small apps keep everything in
@@ -182,9 +189,9 @@ uv run pywui build           # frontend, target/wheels/*.whl, target/bundle/*
 
 Bundles embed Python, so users need nothing installed: macOS `app,dmg`; Linux
 `deb,appimage,rpm`; Windows `app,nsis,msi` (`-b` to choose, `--no-bundle` for the wheel
-only). Each OS builds its own bundles: use a CI matrix for all three. Code signing,
-auto-updates (`signer generate`, `[plugins.updater]`), CI workflow:
-`references/distribute.md`.
+only). Each OS builds its own bundles: `pywui ci --github` (or `--gitlab`) writes the workflow that builds all of
+them and Android on a tag, and `pywui release patch` makes the tag. Code signing, auto-updates
+(`signer generate`, `[plugins.updater]`), releases: `references/distribute.md`.
 
 ### 8. Android and iPhone
 
@@ -249,7 +256,7 @@ You usually cannot see the window, so check what can be checked headlessly:
 | `references/python-api.md` | commands, channels, events, concurrency (long commands, background, lifespan, FastAPI), state, windows, tray/menus, exit and errors, tests |
 | `references/plugins.md` | using a built-in plugin, store/sql/log/keyring, writing a plugin |
 | `references/config.md` | editing `app.toml`, capabilities, `[tool.pywui]` |
-| `references/distribute.md` | building installers, icons, signing, updates, CI |
+| `references/distribute.md` | building installers, icons, signing, updates, `pywui ci`, `pywui release` |
 | `references/android.md` | anything about Android or phones: features, services, packages, Kotlin, release, errors |
 | `references/ios.md` | iPhone and iPad: simulator, settings, permissions, Swift, App Store, errors |
 | `references/dev.md` | running `dev` yourself: background, keys, what each log line means, screenshots |
