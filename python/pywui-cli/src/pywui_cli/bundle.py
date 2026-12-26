@@ -851,6 +851,12 @@ def bundle_linux(  # noqa: PLR0915
     """Build a `.deb`, an `.rpm` and/or an AppImage in `out_dir/<kind>/`."""
     if not sys.platform.startswith("linux"):
         raise BundleError("Linux bundles can only be built on Linux")
+    for scheme in links.not_on_linux(tauri_config):
+        print(
+            f"warning: {scheme}://... does not open the app on Ubuntu 22.04 and Debian 12, "
+            "because of the digit: choose a scheme with letters only",
+            file=sys.stderr,
+        )
     product, version, _, slug = _meta(tauri_config, wheel)
     deb_arch, appimage_arch = _LINUX_ARCH.get(
         platform.machine(), (platform.machine(), platform.machine())

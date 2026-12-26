@@ -15,8 +15,9 @@ from pathlib import Path
 
 import update
 
-SCHEME = "e2e-app"
-FIRST = f"{SCHEME}://un?x=1&y=%C3%A9"
+SCHEME = "pywui-links"  # without a digit: see `links.not_on_linux`
+# with a path: Windows makes `a://b?x` be `a://b/?x`
+FIRST = f"{SCHEME}://un/1?x=1&y=%C3%A9"
 SECOND = f"{SCHEME}://deux/42"
 
 BACKEND = """

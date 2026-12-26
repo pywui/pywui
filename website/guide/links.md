@@ -5,7 +5,7 @@ sign-in.
 
 ## Open the app from a link
 
-Choose a name that nobody else has, in lowercase:
+Choose a name that nobody else has, in lowercase, without a digit (Ubuntu 22.04 and Debian 12 do not open `app2://...`):
 
 ```toml
 # app.toml
@@ -49,6 +49,9 @@ get them: build the app, install it, then try.
 An `.AppImage` has no installation: Linux only knows its links with a tool like AppImageLauncher. The `.deb` and the `.rpm` have no such problem.
 
 On Windows and Linux, a link starts the program again. Pywui gives it to the window that is open: `[plugins.single-instance]` is turned on for you.
+
+Windows adds a `/` to a link without a path: `my-app://order?id=42` comes as `my-app://order/?id=42`. Write `my-app://order/42`, or read it with
+`urllib.parse.urlsplit`, not by comparing texts.
 
 ::: danger Anyone can make a link
 A link is like a message from a stranger. Check what is in it, and ask the user before anything that pays, sends or removes.

@@ -57,3 +57,8 @@ def test_windows() -> None:
     assert "{links}" not in script
     assert re.search(r'Classes\\my-app" "URL Protocol" ""', script)
     assert "&quot;%1&quot;" in links.wix(CONFIG, "My App")
+
+
+def test_a_digit_on_linux() -> None:
+    config = {"plugins": {"deep-link": {"schemes": ["my-app", "app2"]}}}
+    assert links.not_on_linux(config) == ["app2"]

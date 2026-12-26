@@ -32,6 +32,11 @@ def schemes(config: dict[str, Any]) -> list[str]:
     return [str(s) for s in found]
 
 
+def not_on_linux(config: dict[str, Any]) -> list[str]:
+    """Those that `xdg-open` 1.1 (Ubuntu 22.04, Debian 12) takes for the name of a file."""
+    return [s for s in schemes(config) if re.search(r"\d", s)]
+
+
 def url_types(config: dict[str, Any], identifier: str) -> dict[str, Any]:
     """What `Info.plist` says of them, on macOS and iOS."""
     found = schemes(config)
