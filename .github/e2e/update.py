@@ -183,6 +183,13 @@ dangerousInsecureTransportProtocol = true
             ),
             "utf-8",
         )
+    if (
+        sys.platform == "darwin"
+    ):  # after a crash, a dialog about the windows waits forever
+        identifier = re.search(r'(?m)^identifier = "(.*)"', text)
+        assert identifier
+        setting = ["ApplePersistenceIgnoreState", "-bool", "YES"]
+        subprocess.run(["defaults", "write", identifier[1], *setting], check=True)
     (config.parent / "__init__.py").write_text(BACKEND, "utf-8")
     (project / "src" / "main.ts").write_text(PAGE, "utf-8")
 

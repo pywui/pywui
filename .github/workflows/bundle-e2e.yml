@@ -67,7 +67,13 @@ jobs:
 
       - name: Create a project
         working-directory: ${{ runner.temp }}
-        run: uvx --from "$CLI" pywui-cli new e2e-app -m npm -t vanilla-ts -y
+        run: |
+          uvx --from "$CLI" pywui-cli new e2e-app -m npm -t vanilla-ts -y
+          # the last Python in the app, on some of them; the others take that of the runner
+          case "${{ matrix.os }}" in ubuntu-22.04-arm | windows-2022 | macos-15)
+            uv python install 3.15
+            uv run --no-project python -c "import pathlib; p = pathlib.Path('e2e-app/pyproject.toml'); p.write_text(p.read_text().replace('[tool.pywui]\n', '[tool.pywui]\npython = \"3.15\"\n'))"
+          esac
 
       - name: Update signing key, updater artifacts on
         working-directory: ${{ runner.temp }}/e2e-app
