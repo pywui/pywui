@@ -40,4 +40,21 @@ wait_for 60 "the page is ready"
 adb shell pidof $app
 
 if log | grep -E "failed|Traceback|FATAL"; then exit 1; fi
+
+# the phone restarts, and nobody opens the app: its periodic task is still planned, and runs
+adb reboot
+adb wait-for-device
+until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done
+adb shell pidof $app && { echo "::error::the app started by itself"; exit 1; }
+job=""
+for _ in $(seq 60); do
+  job=$(adb shell dumpsys jobscheduler | grep "JOB #.*$app/pywui.background" | grep -oE '/-?[0-9]+:' | head -1 | tr -d '/:') || true
+  [ -n "$job" ] && break
+  sleep 2
+done
+echo "after the restart: job $job"
+adb shell cmd jobscheduler run -f $app "$job"
+wait_for 90 "e2e: beat"
+
+if log | grep -E "failed|Traceback|FATAL"; then exit 1; fi
 echo "e2e: OK"

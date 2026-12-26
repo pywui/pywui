@@ -160,7 +160,10 @@ def prepare(project: Path, command: list[str]) -> None:
     config = next(project.glob("src-python/*/app.toml"))
     text = config.read_text("utf-8")
     if "[plugins.updater]" not in text:
-        text = text.replace("[bundle]\n", "[bundle]\ncreateUpdaterArtifacts = true\n")
+        if "createUpdaterArtifacts" not in text:
+            text = text.replace(
+                "[bundle]\n", "[bundle]\ncreateUpdaterArtifacts = true\n"
+            )
         text += f"""
 [plugins.process]
 

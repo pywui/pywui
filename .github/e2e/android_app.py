@@ -41,6 +41,12 @@ async def count(until: int) -> None:
     print("e2e: the service is over")
 
 
+@background.every(minutes=15)
+async def beat() -> None:
+    """It must survive a restart of the phone."""
+    print("e2e: beat")
+
+
 async def main_test(app: AppHandle) -> None:
     """Call what every device has, then start the service."""
     try:
@@ -49,6 +55,7 @@ async def main_test(app: AppHandle) -> None:
         print("e2e: platform", get_platform(), e)
     print("e2e:", await device.info(), await device.battery(), await device.network())
     print("e2e:", await sensors.available())
+    await beat.schedule()
     async with background.messages() as messages:
         await count.start(until=20)
         async for message in messages:

@@ -194,16 +194,15 @@ jobs:
         working-directory: ${{ runner.temp }}/e2e-app
         timeout-minutes: 15
         run: |
-          update() { uv run --with "$CLI" python "$GITHUB_WORKSPACE/.github/e2e/update.py" "$PWD" -- uv run --with "$CLI" pywui; }
           mkdir -p "$RUNNER_TEMP/kept" && cp -r target/bundle "$RUNNER_TEMP/kept/"
+          update=(uv run --with "$CLI" python "$GITHUB_WORKSPACE/.github/e2e/update.py" "$PWD" -- uv run --with "$CLI" pywui)
           if [ "$RUNNER_OS" = Linux ]; then
-            sudo apt-get install -y libfuse2 || true
+            sudo apt-get install -y libfuse2
             sudo apt-get remove -y e2e-app
-            export -f update
-            xvfb-run -a bash -c update
-            UPDATE_BUNDLE=deb xvfb-run -a bash -c update
+            xvfb-run -a "${update[@]}"
+            UPDATE_BUNDLE=deb xvfb-run -a "${update[@]}"
           else
-            update
+            "${update[@]}"
           fi
 
       - uses: actions/upload-artifact@v4
