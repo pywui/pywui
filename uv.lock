@@ -1743,7 +1743,7 @@ wheels = [
 
 [[package]]
 name = "pywui"
-version = "0.10.1"
+version = "0.10.2"
 source = { editable = "python/pywui" }
 dependencies = [
     { name = "pywui-core" },
@@ -1794,7 +1794,7 @@ requires-dist = [
 
 [[package]]
 name = "pywui-core"
-version = "0.10.1"
+version = "0.10.2"
 source = { editable = "python/pywui-core" }
 dependencies = [
     { name = "anyio" },

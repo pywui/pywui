@@ -26,7 +26,7 @@ Android app: <https://pywui.vercel.app/guide/android>.
   uses.
 - One window. Back goes to the previous page of the history, then to the home screen: the app stays alive, but Android may
   stop it at any time. Save when data changes, not on exit.
-- `IS_ANDROID` (`from pywui.android import IS_ANDROID`) tells where it runs. Most modules do nothing or return `None`
+- `get_platform()`, `is_mobile()`, `is_desktop()` (`from pywui import ...`; the page: `getPlatform`, `isMobile`, `isDesktop` from `"pywui"`) tell where it runs. Most modules do nothing or return `None`
   on a computer; see the table.
 - Import heavy packages (pandas, numpy, PIL) inside the function that uses them: the imports are most of the start-up time.
 
@@ -54,7 +54,7 @@ Each needs its table at the end of `app.toml`.
 | `[plugins.notification]` | `notifications` | title and text only |
 | `[plugins.background]` | `background` | runs while the app is open |
 | none | `screen`: `set_bars("#rrggbb" \| None)`, `set_fullscreen(on)`, `set_orientation("auto" \| "portrait" \| "landscape")`. From the page: `setBars()` (its background), `setFullscreen`, `setOrientation` of `pywui/screen` | `set_fullscreen` only |
-| `[plugins.device]` | `device` | `battery()` is `None`, `vibrate()`... do nothing, `share()` raises `NotImplementedError` |
+| `[plugins.device]` | `device` | `battery()` is `None`, `vibrate()`... do nothing, `share()` raises `MobilePluginError` |
 | `[plugins.sensors]` | `sensors` | `available()` is `[]`, `watch()` raises |
 | `[plugins.location]` | `location` | raises `AndroidPluginError` |
 | `[plugins.camera]` | `camera` | raises `AndroidPluginError` |
@@ -81,7 +81,7 @@ async def taps(app_handle: AppHandle) -> None:  # in run(commands, background=[t
             ...
 ```
 
-`at=` is to the nearest minutes, lost if the phone restarts, and `NotImplementedError` on a computer. The importance of a channel
+`at=` is to the nearest minutes, lost if the phone restarts, and `MobilePluginError` on a computer. The importance of a channel
 is fixed at its first use: change its name to change it.
 
 ### Background

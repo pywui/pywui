@@ -145,6 +145,6 @@ uvx pywui-cli plugin new volume --mobile
 makes a Python package with a side in Kotlin, a side in Swift, and tests. Install it in an app with `uv add`.
 
 ::: tip On the other systems
-`IS_IOS`, `IS_ANDROID` and `IS_MOBILE`, in `pywui.mobile`, say where the app runs. On a computer, `call()` raises
+[`get_platform()`](platforms.md) says where the app runs. On a computer, `call()` raises
 a `MobilePluginError`.
 :::

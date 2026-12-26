@@ -41,7 +41,7 @@ The command prefix.
 ### commands <Badge type="info" text="attribute" /> {#pywui_utils-plugin-plugin-commands}
 
 ```python
-commands: Commands = Commands(experimental_gen_ts=True)
+commands: Commands = Commands()
 ```
 
 The plugin's commands, named `<name>:<command>`.

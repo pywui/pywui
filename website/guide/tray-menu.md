@@ -3,6 +3,9 @@
 The tray icon, the menu bar and their events are created in Python, in the `setup` of
 `run`: it runs when the app starts, once its windows exist.
 
+Phones have neither a tray nor a menu bar. If your app runs there too, put this code after
+[`if is_desktop():`](platforms.md); the imports can stay at the top of the file.
+
 ## Tray icon
 
 ```python [src-python/my_app/__init__.py]

@@ -17,7 +17,7 @@ await device.share(path=report)
 What a device does not have raises
 [MobilePluginError][pywui.mobile.MobilePluginError] on a phone. On a computer, the
 functions that only make sense on a phone do nothing, but `share()`, which raises
-`NotImplementedError`.
+`MobilePluginError`.
 """
 
 import locale
@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from os import PathLike, fspath
 from typing import Literal, Optional, Union
 
-from pywui.mobile import IS_MOBILE, MobilePlugin
+from pywui.mobile import IS_MOBILE, MobilePlugin, MobilePluginError
 
 __all__ = [
     "BatteryState",
@@ -112,7 +112,7 @@ async def share(
 ) -> None:
     """Send a text or a file to another app, that the user chooses."""
     if not IS_MOBILE:
-        raise NotImplementedError("`share` only exists on a phone")
+        raise MobilePluginError("`share` only exists on a phone (see `is_mobile`)")
     if mime is None:
         mime = (mimetypes.guess_type(path)[0] if path else "text/plain") or "*/*"
     file = None if path is None else fspath(path)

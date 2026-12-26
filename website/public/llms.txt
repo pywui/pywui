@@ -43,6 +43,7 @@ Key facts:
 - [iPhone and iPad](https://pywui.vercel.app/guide/ios): `pywui ios dev|run|build` on a Mac with Xcode, no Rust; same code as Android
 - [First iPhone app](https://pywui.vercel.app/guide/ios-first-app): Xcode, the simulator, `--device`, `src-ios`, `[tool.pywui.ios]`
 - [Real iPhone, TestFlight, App Store](https://pywui.vercel.app/guide/ios-publish), [Swift plugins](https://pywui.vercel.app/guide/ios-swift) with `MobilePlugin`, [errors](https://pywui.vercel.app/guide/ios-help)
+- [One app, several systems](https://pywui.vercel.app/guide/platforms): `get_platform()`, `is_mobile()`, `is_desktop()` (JS: `getPlatform`, `isMobile`, `isDesktop`); imports never fail, guard the use; packages of one system with `sys_platform` markers
 - [Security](https://pywui.vercel.app/guide/security): CSP, which window calls which command (`[commands.windows]`), commands as an API, checklist before publishing
 - [Configuration](https://pywui.vercel.app/guide/configuration): `app.toml`, capabilities, `[tool.pywui]`
 - [TypeScript Client](https://pywui.vercel.app/guide/typescript): `pywui gen-ts`, `apiClient.ts`, `events.ts`

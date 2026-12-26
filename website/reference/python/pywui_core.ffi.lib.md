@@ -6,7 +6,7 @@ outline: [2, 3]
 
 [tauri::self](https://docs.rs/tauri/latest/tauri/index.html)
 
-## IS_DEV <Badge type="info" text="attribute" /> {#pywui_core-ffi-lib-is_dev}
+## IS_DEV <Badge type="info" text="attribute" /> {#pywui_core-ffi-lib-is_dev-const}
 
 ```python
 IS_DEV: Final[bool] = pywui_mod.IS_DEV

@@ -49,7 +49,9 @@ def is_public(name: str) -> bool:
 
 
 def anchor(path: str) -> str:
-    return path.replace(".", "-").lower()
+    name = path.replace(".", "-").lower()
+    # `IS_MOBILE` and `is_mobile()` are on the same page
+    return f"{name}-const" if path.rpartition(".")[2].startswith("IS_") else name
 
 
 def walk(module: griffe.Module) -> list[griffe.Module]:

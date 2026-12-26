@@ -65,7 +65,7 @@ Equivalent to `self.send(model.model_dump_json())`.
 ## Commands <Badge type="info" text="class" /> {#pywui_core-ipc-commands}
 
 ```python
-Commands(*, experimental_gen_ts: bool = False)
+Commands(*, gen_ts: bool = True, experimental_gen_ts: Optional[bool] = None)
 ```
 
 **Bases:** `UserDict[str, _PyInvokHandleData]`
@@ -208,10 +208,10 @@ which means the function signature must conform to [ArgumentsType](/reference/py
 - `ValueError`: If a command with the same name already exists.
 If it's expected, use [set_command](/reference/python/pywui_core#pywui_core-commands-set_command) instead.
 
-### experimental_gen_ts <Badge type="info" text="method" /> <Badge type="info" text="async" /> {#pywui_core-ipc-commands-experimental_gen_ts}
+### gen_ts <Badge type="info" text="method" /> <Badge type="info" text="async" /> {#pywui_core-ipc-commands-gen_ts}
 
 ```python
-async def experimental_gen_ts(
+async def gen_ts(
     output_dir: Union[str, PathLike[str]],
     json2ts_cmd: str,
     *,
@@ -221,8 +221,8 @@ async def experimental_gen_ts(
 
 Generate TypeScript types and API client from the registered commands.
 
-This method is only available if `experimental_gen_ts` is set to `True`
-when creating the `Commands` instance.
+`pywui dev`, `pywui build` and `pywui gen-ts` do it for you: this method is for an
+app that does not use `pywui-cli`.
 
 **Parameters**
 
@@ -234,13 +234,12 @@ when creating the `Commands` instance.
 
 **Raises**
 
-- `RuntimeError`: If `experimental_gen_ts` is not enabled when creating the `Commands`
-instance.
+- `RuntimeError`: If the `Commands` were created with `gen_ts=False`.
 
-### experimental_gen_ts_background <Badge type="info" text="method" /> <Badge type="info" text="async" /> {#pywui_core-ipc-commands-experimental_gen_ts_background}
+### gen_ts_background <Badge type="info" text="method" /> <Badge type="info" text="async" /> {#pywui_core-ipc-commands-gen_ts_background}
 
 ```python
-async def experimental_gen_ts_background(
+async def gen_ts_background(
     output_dir: Union[str, PathLike[str]],
     json2ts_cmd: str,
     *,
@@ -250,12 +249,12 @@ async def experimental_gen_ts_background(
 
 Generate TypeScript types and API client from the registered commands in the background.
 
-See [experimental_gen_ts](/reference/python/pywui_core.ipc#pywui_core-ipc-commands-experimental_gen_ts) for more details.
+See [gen_ts](/reference/python/pywui_core.ipc#pywui_core-ipc-commands-gen_ts) for more details.
 This method is equivalent to:
 
 ```python
 try:
-    await self.experimental_gen_ts(
+    await self.gen_ts(
         output_dir,
         json2ts_cmd,
         cmd_alias=cmd_alias,
@@ -264,6 +263,22 @@ except Exception:
     logging.exception(...)
     return None
 ```
+
+### experimental_gen_ts <Badge type="info" text="method" /> <Badge type="info" text="async" /> {#pywui_core-ipc-commands-experimental_gen_ts}
+
+```python
+async def experimental_gen_ts(*args: Any = (), **kwargs: Any = {}) -> None
+```
+
+Deprecated: the name of [gen_ts](/reference/python/pywui_core.ipc#pywui_core-ipc-commands-gen_ts) before 0.10.2.
+
+### experimental_gen_ts_background <Badge type="info" text="method" /> <Badge type="info" text="async" /> {#pywui_core-ipc-commands-experimental_gen_ts_background}
+
+```python
+async def experimental_gen_ts_background(*args: Any = (), **kwargs: Any = {}) -> None
+```
+
+Deprecated: `gen_ts_background` before 0.10.2.
 
 ## Headers <Badge type="info" text="attribute" /> {#pywui_core-ipc-headers}
 

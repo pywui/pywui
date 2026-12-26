@@ -119,9 +119,10 @@ and ask for it before the first request (here with `[plugins.device]` in `app.to
 permission: go on whatever the answer is.
 
 ```python
-from pywui.android import IS_ANDROID, AndroidPlugin
+from pywui import get_platform
+from pywui.android import AndroidPlugin
 
-if IS_ANDROID:
+if get_platform() == "android":
     await AndroidPlugin("pywui-device").request_permission("android.permission.ACCESS_LOCAL_NETWORK")
 ```
 

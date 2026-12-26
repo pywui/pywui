@@ -510,10 +510,18 @@ class Commands(_PyCommands):
     """The events declared with [event][pywui.lib.Commands.event]."""
 
     def __init__(
-        self, app_dir: Optional[Path] = None, *, experimental_gen_ts: bool = True
+        self,
+        app_dir: Optional[Path] = None,
+        *,
+        gen_ts: bool = True,
+        experimental_gen_ts: Optional[bool] = None,
     ) -> None:
-        """Create the commands; `app_dir` defaults to the caller's directory."""
-        super().__init__(experimental_gen_ts=experimental_gen_ts)
+        """Create the commands; `app_dir` defaults to the caller's directory.
+
+        `gen_ts=False` does not record their types for the TypeScript client.
+        `experimental_gen_ts` is its name before 0.10.2, deprecated.
+        """
+        super().__init__(gen_ts=gen_ts, experimental_gen_ts=experimental_gen_ts)
         if app_dir is None:
             caller = sys._getframe(1).f_globals.get("__file__")  # pyright: ignore[reportPrivateUsage]
             app_dir = Path(caller).parent if caller else Path.cwd()

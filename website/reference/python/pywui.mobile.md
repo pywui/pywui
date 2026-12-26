@@ -27,9 +27,9 @@ async with sensors.stream("gyroscope") as events:
 ```
 
 The usual ones are ready: [`pywui.notifications`](/reference/python/pywui.notifications), [`pywui.background`](/reference/python/pywui.background),
-`pywui.vercel.appice`.
+[`pywui.device`](/reference/python/pywui.device).
 
-## IS_ANDROID <Badge type="info" text="attribute" /> {#pywui-mobile-is_android}
+## IS_ANDROID <Badge type="info" text="attribute" /> {#pywui-mobile-is_android-const}
 
 ```python
 IS_ANDROID = hasattr(sys, 'getandroidapilevel')
@@ -37,7 +37,7 @@ IS_ANDROID = hasattr(sys, 'getandroidapilevel')
 
 Whether the app runs on Android.
 
-## IS_IOS <Badge type="info" text="attribute" /> {#pywui-mobile-is_ios}
+## IS_IOS <Badge type="info" text="attribute" /> {#pywui-mobile-is_ios-const}
 
 ```python
 IS_IOS = sys.platform == 'ios'
@@ -45,7 +45,7 @@ IS_IOS = sys.platform == 'ios'
 
 Whether the app runs on an iPhone or an iPad.
 
-## IS_MOBILE <Badge type="info" text="attribute" /> {#pywui-mobile-is_mobile}
+## IS_MOBILE <Badge type="info" text="attribute" /> {#pywui-mobile-is_mobile-const}
 
 ```python
 IS_MOBILE = IS_ANDROID or IS_IOS
@@ -120,3 +120,42 @@ class MobilePluginError
 **Bases:** `RuntimeError`
 
 The Kotlin or Swift side raised an error, or there is no such plugin.
+
+## Platform <Badge type="info" text="attribute" /> {#pywui-mobile-platform}
+
+```python
+Platform = Literal['android', 'ios', 'macos', 'windows', 'linux']
+```
+
+What [get_platform](/reference/python/pywui.mobile#pywui-mobile-get_platform) returns.
+
+## get_platform <Badge type="info" text="function" /> {#pywui-mobile-get_platform}
+
+```python
+def get_platform() -> Platform
+```
+
+The system the app runs on: `android`, `ios`, `macos`, `windows` or `linux`.
+
+```python
+from pywui import get_platform, is_mobile
+
+if get_platform() == "windows":
+    import winreg  # only there
+```
+
+## is_desktop <Badge type="info" text="function" /> {#pywui-mobile-is_desktop}
+
+```python
+def is_desktop() -> bool
+```
+
+Whether the app runs on a computer (macOS, Windows, Linux).
+
+## is_mobile <Badge type="info" text="function" /> {#pywui-mobile-is_mobile}
+
+```python
+def is_mobile() -> bool
+```
+
+Whether the app runs on a phone or a tablet (Android, iPhone, iPad).

@@ -128,6 +128,10 @@ Rules that matter (each one is a common source of bugs):
   page needs. Restrict what a window may call with `[commands.windows]` (`label =
   ["cmd", "store:*"]`). Validate `body` with Pydantic; never build shell/SQL/paths from
   raw arguments.
+- One app, several systems: `from pywui import get_platform, is_mobile, is_desktop` (the page: `getPlatform`, `isMobile`,
+  `isDesktop` from `"pywui"`). Every `pywui` module can be imported everywhere; guard the **use**: `tray` and `menu` raise on
+  phones, `camera` and `location` raise `MobilePluginError` on computers. A third-party package of one system needs a marker
+  (`uv add "pywin32; sys_platform == 'win32'"`) and its import under `if sys.platform == "win32":`.
 - Exceptions do not crash the app: commands reject the promise, tasks and event handlers
   log, `setup` makes `run()` return 1.
 

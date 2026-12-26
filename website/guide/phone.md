@@ -63,11 +63,15 @@ Files, SQL, HTTP, opening a link and the clipboard are the [usual plugins](plugi
 To know where the app runs:
 
 ```python
-from pywui.mobile import IS_ANDROID, IS_IOS, IS_MOBILE
+from pywui import get_platform, is_mobile
 
-if IS_MOBILE:  # Android or iOS
+if is_mobile():  # Android or iOS
+    ...
+if get_platform() == "ios":
     ...
 ```
+
+Every module can be imported on every system: see [One App, Several Systems](platforms.md).
 
 When a feature fails (no flashlight, no camera app...), it raises `MobilePluginError`. To show the reason in the
 page, raise an `InvokeException`:

@@ -9,7 +9,7 @@ Android features written in Kotlin, called from Python: see [`pywui.mobile`](/re
 An `AndroidPlugin` is a [MobilePlugin](/reference/python/pywui.mobile#pywui-mobile-mobileplugin), which also works on
 iOS, with the permissions of Android.
 
-## IS_ANDROID <Badge type="info" text="attribute" /> {#pywui-android-is_android}
+## IS_ANDROID <Badge type="info" text="attribute" /> {#pywui-android-is_android-const}
 
 ```python
 IS_ANDROID = hasattr(sys, 'getandroidapilevel')

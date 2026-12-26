@@ -11,6 +11,7 @@
  */
 
 export { pyInvoke, pyInvokeBinary } from "./ipc.js";
+export { getPlatform, isDesktop, isMobile, type Platform } from "./platform.js";
 export {
   Channel,
   invoke,

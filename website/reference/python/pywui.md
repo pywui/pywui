@@ -294,7 +294,12 @@ Equivalent to `self.send(model.model_dump_json())`.
 ## Commands <Badge type="info" text="class" /> {#pywui-commands}
 
 ```python
-Commands(app_dir: Optional[Path] = None, *, experimental_gen_ts: bool = True)
+Commands(
+    app_dir: Optional[Path] = None,
+    *,
+    gen_ts: bool = True,
+    experimental_gen_ts: Optional[bool] = None,
+)
 ```
 
 **Bases:** `_PyCommands`
@@ -692,6 +697,14 @@ def path(slf: ImplManager, /) -> PathResolver
 ```
 
 The path resolver is a helper class for general and application-specific path APIs.
+
+## Platform <Badge type="info" text="attribute" /> {#pywui-platform}
+
+```python
+Platform = Literal['android', 'ios', 'macos', 'windows', 'linux']
+```
+
+What [get_platform](/reference/python/pywui.mobile#pywui-mobile-get_platform) returns.
 
 ## WebviewWindow <Badge type="info" text="class" /> {#pywui-webviewwindow}
 
@@ -1316,6 +1329,37 @@ The directory for the files of the app, that only it can read on a phone.
 The same in the app and in its [background tasks](/reference/python/pywui.background), which have no
 `app_handle`. It is `Manager.path(app_handle).app_data_dir()`, made if missing; on a
 computer, only once the app is started.
+
+## get_platform <Badge type="info" text="function" /> {#pywui-get_platform}
+
+```python
+def get_platform() -> Platform
+```
+
+The system the app runs on: `android`, `ios`, `macos`, `windows` or `linux`.
+
+```python
+from pywui import get_platform, is_mobile
+
+if get_platform() == "windows":
+    import winreg  # only there
+```
+
+## is_desktop <Badge type="info" text="function" /> {#pywui-is_desktop}
+
+```python
+def is_desktop() -> bool
+```
+
+Whether the app runs on a computer (macOS, Windows, Linux).
+
+## is_mobile <Badge type="info" text="function" /> {#pywui-is_mobile}
+
+```python
+def is_mobile() -> bool
+```
+
+Whether the app runs on a phone or a tablet (Android, iPhone, iPad).
 
 ## run <Badge type="info" text="function" /> {#pywui-run}
 

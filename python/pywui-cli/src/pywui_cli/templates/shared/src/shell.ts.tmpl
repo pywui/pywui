@@ -1,4 +1,5 @@
 /** What makes the page an app: its pages, its shortcuts, and the look of each system. */
+import { getPlatform } from "pywui";
 import { watchErrors } from "pywui/reports";
 import { setBars } from "pywui/screen";
 
@@ -33,20 +34,11 @@ addEventListener("mousedown", (e) => {
   if ((e.target{{ts: as Element}}).closest(".composer button")) e.preventDefault();
 });
 
-// `:root[data-platform="ios"]` in the CSS. An iPad says that it is a Mac, with a touch screen.
-const agent = navigator.userAgent;
-document.documentElement.dataset.platform = /Android/.test(agent)
-  ? "android"
-  : /iPhone|iPad/.test(agent) || (/Mac/.test(agent) && navigator.maxTouchPoints > 1)
-    ? "ios"
-    : /Mac/.test(agent)
-      ? "macos"
-      : /Windows/.test(agent)
-        ? "windows"
-        : "linux";
+// `:root[data-platform="ios"]` in the CSS
+document.documentElement.dataset.platform = getPlatform();
 
 // The keyboard of an iPhone covers the page, and pushes it up: the page takes the room left instead
-if (document.documentElement.dataset.platform === "ios" && visualViewport) {
+if (getPlatform() === "ios" && visualViewport) {
   const screen = visualViewport;
   const fit = () => {
     const keyboard = innerHeight - screen.height > 100;

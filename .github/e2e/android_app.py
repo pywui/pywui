@@ -8,10 +8,12 @@ from pywui import (
     Commands,
     background,
     device,
+    get_platform,
     notifications,
     run,
     sensors,
 )
+from pywui.tray import TrayIcon  # an import does not stop the app, on any system
 
 commands = Commands()
 
@@ -39,8 +41,12 @@ async def count(until: int) -> None:
     print("e2e: the service is over")
 
 
-async def main_test(_: AppHandle) -> None:
+async def main_test(app: AppHandle) -> None:
     """Call what every device has, then start the service."""
+    try:
+        TrayIcon(app)
+    except RuntimeError as e:
+        print("e2e: platform", get_platform(), e)
     print("e2e:", await device.info(), await device.battery(), await device.network())
     print("e2e:", await sensors.available())
     async with background.messages() as messages:

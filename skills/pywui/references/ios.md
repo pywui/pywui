@@ -9,7 +9,7 @@ The app without Rust (`app.toml`) runs on iPhones as it is. Same Python, same pa
 - **Never write Rust, never run `tauri ios` or `cargo`.** `src-ios/` is made by the CLI: commit it. `src-ios/.pywui/` is
   written again at each build (git-ignored): never edit it.
 - CPython 3.14 on the device, `sys.platform == "ios"`. No `subprocess`. The app itself is read-only: write in `data_dir()`.
-- `from pywui.mobile import IS_IOS, IS_ANDROID, IS_MOBILE, MobilePlugin, MobilePluginError`.
+- `from pywui import get_platform, is_mobile`; `from pywui.mobile import MobilePlugin, MobilePluginError`.
 - **A permission needs a sentence in `Info.plist`, or iOS kills the app.** The `[plugins.x]` tables add them; write a real one
   with `reason = "..."` in `camera`, `location`, `sensors`, `biometric`. Other keys: `src-ios/App/Info.plist`.
 - Background is weak: a service goes on ~30 s after the user leaves (longer only with `service_type = "location"` or

@@ -41,6 +41,7 @@ if TYPE_CHECKING:
         run,
         sidecar_path,
     )
+    from pywui.mobile import Platform, get_platform, is_desktop, is_mobile
 
 __all__ = [
     "AppHandle",
@@ -52,8 +53,12 @@ __all__ = [
     "JavaScriptChannelId",
     "Listener",
     "Manager",
+    "Platform",
     "WebviewWindow",
     "data_dir",
+    "get_platform",
+    "is_desktop",
+    "is_mobile",
     "run",
     "sidecar_path",
 ]
@@ -61,6 +66,10 @@ __all__ = [
 
 def __getattr__(name: str) -> Any:
     """`from pywui import Commands, run, ...`: imported on first use (see above)."""
+    if name in ("Platform", "get_platform", "is_desktop", "is_mobile"):
+        from pywui import mobile  # noqa: PLC0415
+
+        return getattr(mobile, name)
     if name in __all__:
         from pywui import lib  # noqa: PLC0415
 

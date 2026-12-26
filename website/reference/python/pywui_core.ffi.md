@@ -36,7 +36,7 @@ It will be loaded from `entry_points(group="pywui", name="ext_mod")`.
 
 Usually you don't need to use it, unless you want to write plugins for `pywui`.
 
-## IS_DEV <Badge type="info" text="attribute" /> {#pywui_core-ffi-is_dev}
+## IS_DEV <Badge type="info" text="attribute" /> {#pywui_core-ffi-is_dev-const}
 
 ```python
 IS_DEV: Final[bool] = pywui_mod.IS_DEV

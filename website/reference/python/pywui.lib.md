@@ -267,7 +267,12 @@ Equivalent to `self.send(model.model_dump_json())`.
 ## Commands <Badge type="info" text="class" /> {#pywui-lib-commands}
 
 ```python
-Commands(app_dir: Optional[Path] = None, *, experimental_gen_ts: bool = True)
+Commands(
+    app_dir: Optional[Path] = None,
+    *,
+    gen_ts: bool = True,
+    experimental_gen_ts: Optional[bool] = None,
+)
 ```
 
 **Bases:** `_PyCommands`

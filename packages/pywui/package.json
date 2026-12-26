@@ -1,6 +1,6 @@
 {
   "name": "pywui",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "The page of a Pywui app: call Python, events, windows and the built-in plugins",
   "license": "Apache-2.0",
   "repository": "github:pywui/pywui",

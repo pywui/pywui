@@ -21,7 +21,7 @@ async with sensors.stream("gyroscope") as events:
 ```
 
 The usual ones are ready: [pywui.notifications][], [pywui.background][],
-[pywui.vercel.appice][].
+[pywui.device][].
 """
 
 import asyncio
@@ -29,7 +29,7 @@ import json
 import sys
 from collections.abc import AsyncIterator, Callable, Mapping
 from contextlib import asynccontextmanager
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 import anyio
 import anyio.to_thread
@@ -40,6 +40,10 @@ __all__ = [
     "IS_MOBILE",
     "MobilePlugin",
     "MobilePluginError",
+    "Platform",
+    "get_platform",
+    "is_desktop",
+    "is_mobile",
 ]
 
 IS_ANDROID = hasattr(sys, "getandroidapilevel")
@@ -48,6 +52,36 @@ IS_IOS = sys.platform == "ios"
 """Whether the app runs on an iPhone or an iPad."""
 IS_MOBILE = IS_ANDROID or IS_IOS
 """Whether the app runs on a phone or a tablet: the plugins only exist there."""
+
+
+Platform = Literal["android", "ios", "macos", "windows", "linux"]
+"""What [get_platform][pywui.mobile.get_platform] returns."""
+
+
+def get_platform() -> Platform:
+    """The system the app runs on: `android`, `ios`, `macos`, `windows` or `linux`.
+
+    ```python
+    from pywui import get_platform, is_mobile
+
+    if get_platform() == "windows":
+        import winreg  # only there
+    ```
+    """
+    if IS_ANDROID:
+        return "android"
+    names: dict[str, Platform] = {"ios": "ios", "darwin": "macos", "win32": "windows"}
+    return names.get(sys.platform, "linux")
+
+
+def is_mobile() -> bool:
+    """Whether the app runs on a phone or a tablet (Android, iPhone, iPad)."""
+    return IS_MOBILE
+
+
+def is_desktop() -> bool:
+    """Whether the app runs on a computer (macOS, Windows, Linux)."""
+    return not IS_MOBILE
 
 
 class MobilePluginError(RuntimeError):
@@ -66,7 +100,7 @@ class MobilePlugin:
     ) -> Any:
         if not IS_MOBILE:
             raise MobilePluginError(
-                f"the plugin `{self.name}` only exists on a phone (see `IS_MOBILE`)"
+                f"the plugin `{self.name}` only exists on a phone (see `is_mobile`)"
             )
         from pywui_core import EXT_MOD  # noqa: PLC0415
 

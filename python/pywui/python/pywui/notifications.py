@@ -36,7 +36,7 @@ from typing import Any, Optional, Union
 
 import anyio
 
-from pywui.mobile import IS_MOBILE, MobilePlugin
+from pywui.mobile import IS_MOBILE, MobilePlugin, MobilePluginError
 
 __all__ = ["Tap", "cancel", "opened", "request_permission", "show"]
 
@@ -87,7 +87,7 @@ async def show(
         id = next(_ids)  # noqa: A001
     if not IS_MOBILE:
         if at is not None:
-            raise NotImplementedError("`at` only works on a phone")
+            raise MobilePluginError("`at` only works on a phone (see `is_mobile`)")
         from pywui_plugins.notification import NotificationExt  # noqa: PLC0415
 
         from pywui.lib import current_app  # noqa: PLC0415
