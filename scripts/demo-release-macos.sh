@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Add the macOS (Apple Silicon) build of the Video Downloader to its GitHub release.
+# Add the macOS (Apple Silicon) build and the APK of the Video Downloader to its GitHub release.
 #
 # GitHub's macOS runners rarely start for this repo: `demo-release.yml` builds Linux and
 # Windows and publishes the release, then on a Mac:
@@ -35,6 +35,8 @@ cd "$app"
 npm ci
 uv sync
 uv run pywui build -b app,dmg
+# signed with ~/.pywui/video_downloader.keystore: another key could not update the installed apps
+uv run pywui android build --apk
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -69,7 +71,9 @@ version = merged["version"]  # older .dmg files may still be in target/bundle
 for f in [*bundle.glob(f"macos/*_{version}.dmg"), *bundle.glob("macos/*.app.tar.gz*")]:
     shutil.copy(f, out / asset(f.name))
 shutil.copy(manifest, out / "latest.json")
+apk = bundle.parents[1] / "src-android/app/build/outputs/apk/release/app-release.apk"
+shutil.copy(apk, out / f"Video.Downloader_{version}_android.apk")
 print(json.dumps(merged, indent=2))
 EOF
 gh release upload "$tag" -R "$repo" --clobber "$work"/assets/*
-echo "added macOS to $tag"
+echo "added macOS and Android to $tag"

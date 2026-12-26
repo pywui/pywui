@@ -211,8 +211,29 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
   .logo-text { display: none; }
   .start, .end { min-width: 0; }
 }
-@media (max-width: 720px) {
-  .app, .app.mini { grid-template-columns: 0 1fr; }
-  .guide { display: none; }
-  .row { grid-template-columns: 160px 1fr auto; }
+/* phones: the window of a computer is wider. The menu is a bar at the bottom */
+@media (max-width: 719px) {
+  .app, .app.mini { height: 100dvh; grid-template: "head" 56px "page" 1fr "guide" auto / 100%; }
+  .masthead { gap: 8px; padding: 0 8px; }
+  .start .round, .end .badge-host { display: none; }
+  .search { flex: 1; }
+  .search-button { width: 48px; }
+  .guide, .mini .guide { display: flex; padding: 0; border-top: 1px solid var(--line); overflow: hidden; }
+  .entry, .mini .entry {
+    flex: 1; flex-direction: column; justify-content: center; gap: 2px; height: 56px; padding: 0;
+    border-radius: 0; font-size: 11px; color: var(--sub);
+  }
+  .entry.active, .mini .entry.active { background: none; color: var(--text); }
+  .guide-extra { display: none; }
+  .page { padding: 0 12px 24px; }
+  .grid { gap: 24px; grid-template-columns: 1fr; }
+  .watch, .downloads { padding-top: 12px; }
+  .downloads-head h1 { font-size: 24px; }
+  .round, .round.small { width: 44px; height: 44px; }
+  .details { grid-template-columns: 36px 1fr 44px; }
+  .menu { right: auto; left: 0; }
+  .notes { left: auto; right: 0; }
+  .row { grid-template-columns: 120px 1fr; gap: 12px; }
+  .row h3 { font-size: 15px; line-height: 20px; }
+  .row-actions { grid-column: 2; }
 }

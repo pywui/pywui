@@ -123,4 +123,5 @@ jobs:
 
           - macOS (Apple Silicon): \`.dmg\` — not notarized yet: right-click the app, then Open
           - Linux (\`x86_64\`, \`aarch64\`): \`.AppImage\` — \`chmod +x\`, then run it
-          - Windows (\`x64\`, \`arm64\`): \`-setup.exe\` — not code-signed: More info, then Run anyway"
+          - Windows (\`x64\`, \`arm64\`): \`-setup.exe\` — not code-signed: More info, then Run anyway
+          - Android 10 or later: \`.apk\` — it does not update itself"

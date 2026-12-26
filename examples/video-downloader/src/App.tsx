@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Channel, pyInvoke } from "pywui";
+import { Channel, isMobile, pyInvoke } from "pywui";
 import { checkForUpdate, type AppUpdate } from "pywui/updater";
 import "./App.css";
 
@@ -47,6 +47,9 @@ type Download = {
   error?: string;
 };
 type View = { name: "home" } | { name: "watch"; card: Card } | { name: "downloads" } | { name: "history" };
+
+// a phone opens the file; a computer shows its folder
+const SHOW = isMobile() ? "Open" : "Show in folder";
 
 // --- formatting ----------------------------------------------------------------
 
@@ -507,7 +510,7 @@ function Watch(props: {
             )}
             {current?.state === "done" && current.file && (
               <button className="pill" onClick={() => pyInvoke("reveal", { path: current.file })}>
-                <Icon d={I.folder} /> Show in folder
+                <Icon d={I.folder} /> {SHOW}
               </button>
             )}
           </div>
@@ -611,7 +614,7 @@ function Downloads(props: {
         <div className="empty">
           <span className="empty-icon"><Icon d={I.download} size={56} /></span>
           <p className="empty-title">Videos you download appear here</p>
-          <p className="byline">Press Download under a video to save it to your Downloads folder.</p>
+          <p className="byline">Press Download under a video to save it on this device.</p>
         </div>
       )}
       <ul>
@@ -637,7 +640,7 @@ function Downloads(props: {
               )}
               {d.state === "done" && d.file && (
                 <button className="pill" onClick={() => pyInvoke("reveal", { path: d.file })}>
-                  <Icon d={I.folder} /> Show in folder
+                  <Icon d={I.folder} /> {SHOW}
                 </button>
               )}
             </div>

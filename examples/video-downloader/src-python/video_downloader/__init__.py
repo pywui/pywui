@@ -26,12 +26,13 @@ from pywui import (
     JavaScriptChannelId,
     Manager,
     WebviewWindow,
+    is_mobile,
     run,
 )
 from yt_dlp.utils import DownloadCancelled, DownloadError
 
-IS_ANDROID = sys.platform == "android"
-if IS_ANDROID:
+IS_PHONE = is_mobile()
+if IS_PHONE:
     from video_downloader import phone
 
 # Apps started from Finder/Explorer get a minimal PATH: also look where package
@@ -94,7 +95,7 @@ class Tools(BaseModel):
 @commands.command()
 async def tools() -> Tools:
     return Tools(
-        ffmpeg=IS_ANDROID or shutil.which("ffmpeg") is not None,
+        ffmpeg=IS_PHONE or shutil.which("ffmpeg") is not None,
         js=shutil.which("deno") is not None or shutil.which("node") is not None,
     )
 
@@ -161,6 +162,8 @@ class Url(BaseModel):
 
 
 Quality = Literal["best", "2160", "1440", "1080", "720", "480", "360", "audio"]
+TALL = ("2160", "1440")
+"""More than what sites have in H.264."""
 
 
 class Video(BaseModel):
@@ -202,6 +205,8 @@ async def video(body: Url) -> Video:
     qualities += [
         q for q in ("2160", "1440", "1080", "720", "480", "360") if int(q) in heights
     ]
+    if sys.platform == "ios":
+        qualities = [q for q in qualities if q not in TALL]  # not in H.264
     qualities.append("audio")
     uploaded = data.get("upload_date")
     return Video(
@@ -246,15 +251,20 @@ _cancelled: set[str] = set()
 def _format(quality: Quality) -> dict[str, Any]:
     """yt-dlp options picking the streams of `quality`."""
     limit = "" if quality in ("best", "audio") else f"[height<={quality}]"
-    if IS_ANDROID:
-        return {"format": phone.formats(limit, audio=quality == "audio")}
+    if IS_PHONE:
+        return {
+            "format": phone.formats(
+                limit, audio=quality == "audio", tall=quality in TALL
+            )
+        }
     if quality == "audio":
         return {"format": "bestaudio[ext=m4a]/bestaudio"}
     if shutil.which("ffmpeg"):
         # H.264 + AAC first: VP9/Opus in an .mp4 show no picture in QuickTime and
-        # many players. YouTube has H.264 up to 1080p; higher resolutions stay VP9.
+        # many players. YouTube has H.264 up to 1080p; higher resolutions are VP9.
+        h264 = f"bv*{limit}[vcodec^=avc1]+ba[acodec^=mp4a]/"
         return {
-            "format": f"bv*{limit}[vcodec^=avc1]+ba[acodec^=mp4a]/bv*{limit}+ba/b{limit}",
+            "format": f"{'' if quality in TALL else h264}bv*{limit}+ba/b{limit}",
             "merge_output_format": "mp4",
         }
     # without ffmpeg: the best file that already has both video and audio
@@ -284,9 +294,9 @@ async def download(
     """Download into the Downloads folder; returns the path of the file."""
     channel = body.channel.channel_on(webview_window.as_ref_webview())
     paths = Manager.path(app_handle)
-    out_dir = paths.app_cache_dir() if IS_ANDROID else paths.download_dir()
-    # Android: the picture and the sound in two files, merged at the end
-    name = "%(title)s [%(id)s]" + (".%(format_id)s" if IS_ANDROID else "")
+    out_dir = paths.app_cache_dir() if IS_PHONE else paths.download_dir()
+    # a phone: the picture and the sound in two files, merged at the end
+    name = "%(title)s [%(id)s]" + (".%(format_id)s" if IS_PHONE else "")
 
     partial: set[str] = set()  # the `.part` files, removed if the download stops
 
@@ -311,8 +321,8 @@ async def download(
     def run() -> str:
         with _ydl(options) as ydl:
             data = _extract(ydl, body.url, download=True)
-            if IS_ANDROID:
-                return phone.finish(data)
+            if IS_PHONE:
+                return phone.finish(data, paths.document_dir())
             requested: list[dict[str, Any]] = data.get("requested_downloads") or [{}]
             filepath: Optional[str] = requested[0].get("filepath")
             return filepath or ydl.prepare_filename(cast(Any, data))
@@ -354,8 +364,8 @@ class FilePath(BaseModel):
 @commands.command()
 async def reveal(body: FilePath, app_handle: AppHandle) -> None:
     """Show a downloaded file in Finder / Explorer / the file manager."""
-    if IS_ANDROID:
-        return await phone.show(body.path)
+    if IS_PHONE:
+        return await phone.show(body.path, Manager.path(app_handle).document_dir())
     path = Path(body.path).resolve()
     downloads = Manager.path(app_handle).download_dir().resolve()
     if downloads not in path.parents or not path.exists():

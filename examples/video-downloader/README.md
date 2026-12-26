@@ -18,8 +18,8 @@ Python library.
 
 Only download videos you have the right to download.
 
-[Download the latest release](https://github.com/tsiresymila1/pytauri/releases/latest)
-(macOS Apple Silicon `.dmg`, Linux `.AppImage`, Windows `-setup.exe`).
+[Download the latest release](https://github.com/pywui/pywui/releases/latest)
+(macOS Apple Silicon `.dmg`, Linux `.AppImage`, Windows `-setup.exe`, Android `.apk`).
 
 ## How it is built
 
@@ -44,6 +44,17 @@ uv sync
 uv run pywui dev      # hot reload of the Python commands and the React UI
 ```
 
+## On a phone
+
+```bash
+uv run pywui android dev
+uv run pywui ios dev      # on a Mac
+```
+
+A phone cannot start the program `ffmpeg`. [PyAV](https://pyav.basswood-io.com), the same libraries for Python, merges
+the picture and the sound (`phone.py`): one code for both systems. The videos go to **Downloads** on Android, and to the
+app **Files** on an iPhone. The APK does not update itself: install the next one over it.
+
 ## Package
 
 ```bash
@@ -62,7 +73,7 @@ app is started from Finder):
 ```bash
 git tag demo/video-downloader/v0.2.0 && git push origin demo/video-downloader/v0.2.0
 # CI (demo-release.yml) builds Linux and Windows and publishes the release; then, on a Mac:
-scripts/demo-release-macos.sh demo/video-downloader/v0.2.0
+scripts/demo-release-macos.sh demo/video-downloader/v0.2.0  # also adds the APK
 ```
 
 The tag's version must be `version` in `app.toml` and `pyproject.toml`.

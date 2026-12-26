@@ -2,6 +2,11 @@
 
 The section of a version becomes the release notes shown in the app when it updates.
 
+## [0.5.0]
+
+- On phones too: Android (an APK to download) and iPhone (to build from the source).
+- 1440p and 2160p give what they say, no longer 1080p.
+
 ## [0.4.0]
 
 - Made with Pywui, the new name of PyTauri Next. The next updates come from its new address.

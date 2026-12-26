@@ -1,6 +1,6 @@
 # App config, shipped inside the Python package.
 productName = "Video Downloader"
-version = "0.4.0"
+version = "0.5.0"
 identifier = "com.example.video-downloader"
 
 [build]
@@ -33,3 +33,6 @@ endpoints = ["https://github.com/pywui/pywui/releases/latest/download/latest.jso
 
 # finished downloads and the watch history, kept between runs (library.json)
 [plugins.store]
+
+# an iPhone: the share sheet, for a downloaded file
+[plugins.device]
