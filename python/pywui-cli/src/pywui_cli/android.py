@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
 
-from pywui_cli import legacy
+from pywui_cli import legacy, links
 from pywui_cli._android_python import (
     ABIS,
     CACHE,
@@ -706,7 +706,9 @@ def write_native(
 
     write(
         generated / "AndroidManifest.xml",
-        merged_manifest(plugins, orientation=orientation),
+        merged_manifest(
+            plugins, orientation=orientation, schemes=links.schemes(config)
+        ),
     )
 
 
@@ -714,20 +716,39 @@ _ANDROID_NS = "http://schemas.android.com/apk/res/android"
 _TOOLS_NS = "http://schemas.android.com/tools"
 
 
-def merged_manifest(plugins: list[NativePlugin], *, orientation: str = "auto") -> str:
+def _activity(screen: str | None, schemes: list[str]) -> ET.Element | None:
+    """What the settings and the links add to the activity of the app."""
+    if not screen and not schemes:
+        return None
+    name = f"{{{_ANDROID_NS}}}name"
+    activity = ET.Element("activity", {name: ACTIVITY})
+    if screen:
+        activity.set(f"{{{_ANDROID_NS}}}screenOrientation", screen)
+        activity.set(f"{{{_TOOLS_NS}}}replace", "android:screenOrientation")
+    if schemes:
+        view = ET.SubElement(activity, "intent-filter")
+        ET.SubElement(view, "action", {name: "android.intent.action.VIEW"})
+        for kind in ("DEFAULT", "BROWSABLE"):
+            ET.SubElement(view, "category", {name: f"android.intent.category.{kind}"})
+        for scheme in schemes:
+            ET.SubElement(view, "data", {f"{{{_ANDROID_NS}}}scheme": scheme})
+    return activity
+
+
+def merged_manifest(
+    plugins: list[NativePlugin],
+    *,
+    orientation: str = "auto",
+    schemes: list[str] | None = None,
+) -> str:
     """What the settings and the `plugins` need, that Gradle merges in the manifest of the app."""
     ET.register_namespace("android", _ANDROID_NS)
     ET.register_namespace("tools", _TOOLS_NS)
     name = f"{{{_ANDROID_NS}}}name"
     root = ET.Element("manifest")
     application = ET.Element("application")
-    if screen := ORIENTATIONS[orientation]:
-        activity = {
-            name: ACTIVITY,
-            f"{{{_ANDROID_NS}}}screenOrientation": screen,
-            f"{{{_TOOLS_NS}}}replace": "android:screenOrientation",
-        }
-        ET.SubElement(application, "activity", activity)
+    if (activity := _activity(ORIENTATIONS[orientation], schemes or [])) is not None:
+        application.append(activity)
     permissions = {v for p in plugins for v in p.permissions}
     for plugin in plugins:
         if plugin.manifest is None:

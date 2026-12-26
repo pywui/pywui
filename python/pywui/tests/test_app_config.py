@@ -1,5 +1,6 @@
 """`app.toml` (pywui.lib) and the Store plugin (pywui_utils.store)."""
 
+import asyncio
 import json
 import logging
 import sys
@@ -7,6 +8,7 @@ from pathlib import Path
 
 import anyio
 import pytest
+from pywui import keyring as phone_keyring
 from pywui import lib
 from pywui_core import Commands
 from pywui_core.ipc import InvokeException
@@ -250,3 +252,27 @@ def test_windows_without_python(tmp_path: Path) -> None:
 def test_sidecar_path() -> None:
     assert lib.sidecar_path("binaries/node").parent == Path(sys.executable).parent
     assert lib.sidecar_path("binaries/node").stem == "node"
+
+
+def test_the_secrets_of_a_phone(monkeypatch: pytest.MonkeyPatch) -> None:
+    kept: dict[str, str] = {}
+
+    class Phone:
+        def call_sync(self, name: str, args: dict[str, str]) -> object:
+            if name == "set":
+                kept[args["key"]] = args["value"]
+                return None
+            return kept.get(args["key"]) if name == "get" else kept.pop(args["key"], 0)
+
+    monkeypatch.setattr(phone_keyring, "_native", Phone())
+    monkeypatch.setattr(sys, "platform", "ios")
+    Keyring(app_config={"identifier": "com.pywui.test"})
+
+    async def main() -> None:
+        await phone_keyring.set("token", "s3cret")
+        assert await phone_keyring.get("token") == "s3cret"
+        assert await phone_keyring.delete("token")
+        assert not await phone_keyring.delete("token")
+        assert await phone_keyring.get("token") is None
+
+    asyncio.run(main())

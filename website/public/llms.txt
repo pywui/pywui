@@ -24,6 +24,7 @@ Key facts:
 - [Release from GitHub or GitLab](https://pywui.vercel.app/guide/ci): `pywui ci --github` (or `--gitlab`) writes the workflow that builds macOS, Windows, Linux and Android on a tag and makes the release; `pywui release patch` writes the version, commits, tags, pushes; `pywui ci secrets`
 - [Project Structure](https://pywui.vercel.app/guide/project-structure): `src-python/<pkg>/` with `__init__.py`, `app.toml`, `capabilities/`, `icons/`
 - [Stability](https://pywui.vercel.app/guide/stability): computers stable, Android beta, iPhone preview (never on a real device); renames keep the old name for one minor version
+- [Links and Sign-In](https://pywui.vercel.app/guide/links): `[plugins.deep-link] schemes`, `pywui.links`, OAuth with PKCE in the browser, tokens in `pywui.keyring`
 - [AI Agents](https://pywui.vercel.app/guide/ai-agents): the agent skill and these files
 
 ## Essentials

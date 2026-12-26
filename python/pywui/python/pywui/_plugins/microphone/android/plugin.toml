@@ -1,0 +1,5 @@
+name = "pywui-microphone"
+class = "pywui.microphone.MicrophonePlugin"
+enabled-by = "microphone"
+permissions = ["android.permission.RECORD_AUDIO"]
+features = ["android.hardware.microphone"]

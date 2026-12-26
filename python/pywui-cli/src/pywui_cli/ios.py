@@ -27,7 +27,7 @@ else:
 
 from pywui_cli import _android_python as phone
 from pywui_cli import _ios_python as python
-from pywui_cli import android
+from pywui_cli import android, links
 from pywui_cli._ios_python import SLICES, IosError, Settings, Slice
 
 __all__ = ["IosError"]
@@ -165,6 +165,7 @@ def info_plist(
         # the app only uses the usual encryption (https): App Store Connect asks
         "ITSAppUsesNonExemptEncryption": False,
     }
+    info |= links.url_types(config, "$(PRODUCT_BUNDLE_IDENTIFIER)")
     if options.fullscreen:
         info |= {"UIStatusBarHidden": True, "PywuiKeepAwake": True}
     if options.orientation != "auto" or options.fullscreen:

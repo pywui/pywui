@@ -167,7 +167,8 @@ Each `[plugins.<name>]` table enables a plugin, grants its default permissions a
 passes its keys as config. Native: `dialog notification fs opener clipboard-manager
 http shell os process updater autostart deep-link global-shortcut window-state
 positioner upload websocket persisted-scope single-instance`. Python: `store sql log reports keyring`
-(`keyring` needs `uv add "pywui[keyring]"`). Commands of Python plugins appear in
+(on computers, `keyring` needs `uv add "pywui[keyring]"`; from Python, `await keyring.get/set/delete` of `pywui.keyring`). Links
+`my-app://...` that open the app: `[plugins.deep-link] schemes = ["my-app"]`, then `async with links.opened() as urls` in a background task. Commands of Python plugins appear in
 the client (`api.storeGet`, `api.sqlSelect`...). Usage of each, and writing your own:
 `references/plugins.md`.
 
@@ -211,7 +212,7 @@ uv run pywui ios dev               # in the iPhone simulator
 ```
 
 `pywui` has `notifications`, `background` (services, periodic tasks), `device`, `sensors`, `location`, `camera`,
-`biometric`, `files` (`pick("image", multiple=True)` -> list of `Path`, `save(path, name)` to Downloads or the iPhone app Files, `show(saved)`), `scanner` (`scan(hint, kinds=)` -> `Code(text, kind)` or `None`), and `data_dir()`. Each one needs its `[plugins.x]` table.
+`biometric`, `files` (`pick("image", multiple=True)` -> list of `Path`, `save(path, name)` to Downloads or the iPhone app Files, `show(saved)`), `scanner` (`scan(hint, kinds=)` -> `Code(text, kind)` or `None`), `microphone` (`start(path)`, `stop()` -> seconds, `level()`), and `data_dir()`. Each one needs its `[plugins.x]` table.
 
 ### 9. Test
 

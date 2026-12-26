@@ -1,7 +1,7 @@
 """Secrets in the OS keychain for pywui apps.
 
 Keychain (macOS), Credential Manager (Windows) or Secret Service (Linux), through the
-`keyring` package: `pip install "pywui[keyring]"`.
+`keyring` package: `pip install "pywui[keyring]"`. On a phone, `pywui` does it alone.
 
 ```toml
 [plugins.keyring]
@@ -18,7 +18,8 @@ const token = await api.keyringGet({ key: "token" }); // "s3cret", or null
     if your frontend is trusted (it ships with your app and loads no remote content).
 """
 
-from typing import Any, Optional
+import sys
+from typing import Any, ClassVar, Optional
 
 from anyio import to_thread
 from pydantic import BaseModel
@@ -43,6 +44,9 @@ class Secret(SecretKey):
 class Keyring(Plugin):
     """Secrets of the app in the OS keychain, under the service `service`."""
 
+    last: ClassVar[Optional["Keyring"]] = None
+    """The one of the app, that `pywui.keyring` uses."""
+
     def __init__(
         self,
         name: str = "keyring",
@@ -65,12 +69,17 @@ class Keyring(Plugin):
                 "Keyring needs `service` or an app config with an `identifier`"
             )
         self.service: str = str(service)
+        Keyring.last = self
         self.command("get")(self.get)
         self.command("set")(self.set)
         self.command("delete")(self.delete)
 
     @staticmethod
     def _keyring() -> Any:
+        if hasattr(sys, "getandroidapilevel") or sys.platform == "ios":
+            from pywui import keyring as phone  # noqa: PLC0415
+
+            return phone._Phone  # pyright: ignore[reportPrivateUsage]
         try:
             import keyring  # noqa: PLC0415  # pyright: ignore[reportMissingImports]
         except ImportError as e:

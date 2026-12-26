@@ -40,7 +40,7 @@ with `pywui.plugins`.
 | `process` | exit or restart the app |
 | `updater` | in-app updates (see [Updates](../distribute/updates.md)) |
 | `autostart` | launch the app at login |
-| `deep-link` | open the app from `my-app://` links |
+| `deep-link` | [open the app from `my-app://` links](links.md) |
 | `global-shortcut` | system-wide keyboard shortcuts |
 | `window-state` | restore window sizes and positions |
 | `positioner` | move windows to well-known places |
@@ -58,7 +58,7 @@ with `pywui.plugins`.
 | [`sql`](sql.md) | SQLite databases |
 | `log` | a log file for Python's `logging` and the frontend (`log:write`, `log:tail`) |
 | [`reports`](reports.md) | the errors of the app, kept on the device for you |
-| `keyring` | secrets in the OS keychain (needs `pywui[keyring]`) |
+| `keyring` | [secrets in the keychain](links.md#keep-the-token) of the system (on a computer, needs `pywui[keyring]`) |
 
 Python plugins published on PyPI work the same way: `uv add` the package, then
 `pywui add <name>`. To make your own, see [Write a Plugin](write-a-plugin.md).

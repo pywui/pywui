@@ -380,6 +380,10 @@ def plugins(src_dir: Path, commands: Optional[_PyCommands] = None, /) -> list[Pl
     # `files.pick()` on a computer; the page gets no permission for it
     if "files" in python and "dialog" not in native and not IS_MOBILE:
         native.append("dialog")
+    # there, a link starts the app again: the one that runs must get it
+    starts_again = sys.platform == "win32" or sys.platform.startswith("linux")
+    if "deep-link" in native and starts_again and "single-instance" in factories:
+        native = ["single-instance", *(n for n in native if n != "single-instance")]
     return [factories[name]() for name in native]
 
 
@@ -444,6 +448,12 @@ def _tauri_config(src_dir: Path, app_config: Mapping[str, Any]) -> dict[str, Any
     config["plugins"] = {
         k: v for k, v in app_config.get("plugins", {}).items() if v and k in enabled
     }
+    if schemes := config["plugins"].get("deep-link", {}).get("schemes"):
+        # what Tauri calls them; `mobile` is only read when a Rust app is built
+        config["plugins"]["deep-link"] = {
+            "desktop": {"schemes": schemes},
+            "mobile": [],
+        }
     permissions = [f"{n}:default" for n in enabled if n not in _NO_DEFAULT_PERMISSION]
     if permissions:
         app = config["app"] = dict(config.get("app", {}))
@@ -646,6 +656,10 @@ def run(  # noqa: C901, PLR0915
         handle = app.handle()
         global _app
         _app = handle
+        if "deep-link" in config.get("plugins", {}):
+            from pywui import links  # noqa: PLC0415
+
+            links._listen(handle)  # pyright: ignore[reportPrivateUsage]
         future, scope = portal.start_task(_supervise, background, handle, lifespan)
         exit_code = 0  # `run_return` returns 0 whatever the code given to `exit`
 

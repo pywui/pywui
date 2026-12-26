@@ -1,0 +1,3 @@
+name = "pywui-links"
+class = "pywui.links.LinksPlugin"
+enabled-by = "deep-link"

@@ -37,7 +37,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from pywui_cli import sidecar
+from pywui_cli import links, sidecar
 
 __all__ = [
     "BundleError",
@@ -583,6 +583,7 @@ def bundle_macos(
     }
     if has_icon:
         info["CFBundleIconFile"] = "icon.icns"
+    info |= links.url_types(tauri_config, identifier)
     with (contents / "Info.plist").open("wb") as f:
         plistlib.dump(info, f)
 
@@ -714,15 +715,16 @@ def _linux_tree(
     return exe
 
 
-def _desktop_entry(product: str, slug: str, exec_: str) -> str:
+def _desktop_entry(product: str, slug: str, schemes: list[str]) -> str:
+    types = "".join(f"x-scheme-handler/{s};" for s in schemes)
     return (
         "[Desktop Entry]\n"
         "Type=Application\n"
         f"Name={product}\n"
-        f"Exec={exec_}\n"
+        f"Exec={slug}{' %u' if types else ''}\n"
         f"Icon={slug}\n"
         "Terminal=false\n"
-        "Categories=Utility;\n"
+        "Categories=Utility;\n" + (f"MimeType={types}\n" if types else "")
     )
 
 
@@ -874,7 +876,7 @@ def bundle_linux(  # noqa: PLR0915
             share = data / "usr" / "share"
             (share / "applications").mkdir(parents=True)
             (share / "applications" / f"{slug}.desktop").write_text(
-                _desktop_entry(product, slug, slug), "utf-8"
+                _desktop_entry(product, slug, links.schemes(tauri_config)), "utf-8"
             )
             if png is not None:
                 icon_dir = share / "icons" / "hicolor" / "512x512" / "apps"
@@ -932,7 +934,7 @@ def bundle_linux(  # noqa: PLR0915
             )
             apprun.chmod(0o755)
             (appdir / f"{slug}.desktop").write_text(
-                _desktop_entry(product, slug, slug), "utf-8"
+                _desktop_entry(product, slug, links.schemes(tauri_config)), "utf-8"
             )
             if png is None:
                 raise BundleError("an AppImage needs a .png in bundle.icon")
@@ -1049,6 +1051,7 @@ Section
   WriteRegStr HKCU "${{UNINSTALL_KEY}}" "UninstallString" '"$INSTDIR\\uninstall.exe"'
   WriteRegDWORD HKCU "${{UNINSTALL_KEY}}" "NoModify" 1
   WriteRegDWORD HKCU "${{UNINSTALL_KEY}}" "NoRepair" 1
+{links}
   ${{GetParameters}} $R0
   ClearErrors
   ${{GetOptions}} $R0 "/R" $R1
@@ -1062,6 +1065,7 @@ Section "Uninstall"
   Delete "$DESKTOP\\{product}.lnk"
   RMDir /r "$INSTDIR"
   DeleteRegKey HKCU "${{UNINSTALL_KEY}}"
+{unlinks}
 SectionEnd
 """
 
@@ -1209,6 +1213,7 @@ _WXS = """<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
                   WorkingDirectory="INSTALLFOLDER" />
         <RegistryValue Root="HKLM" Key="Software\\{identifier}" Name="installed"
                        Type="integer" Value="1" KeyPath="yes" />
+{links}
       </Component>
     </StandardDirectory>
     <Feature Id="Main">
@@ -1254,6 +1259,7 @@ def _msi(
             upgrade_code=uuid.uuid5(uuid.NAMESPACE_DNS, identifier),
             identifier=escape(identifier),
             source=root,
+            links=links.wix(tauri_config, escape(product, {'"': "&quot;"})),
             icon=(
                 f'    <Icon Id="AppIcon" SourceFile="{ico}" />\n'
                 '    <Property Id="ARPPRODUCTICON" Value="AppIcon" />'
@@ -1367,6 +1373,7 @@ def bundle_windows(  # noqa: C901
         setup = out_dir / "nsis" / f"{product}_{version}_{arch}-setup.exe"
         setup.parent.mkdir(parents=True, exist_ok=True)
         script = out_dir / "nsis" / "installer.nsi"
+        add, remove = links.nsis(tauri_config, product)
         script.write_text(
             _NSIS.format(
                 product=product,
@@ -1378,6 +1385,8 @@ def bundle_windows(  # noqa: C901
                 if ico
                 else "",
                 webview2=_webview2_section(tauri_config),
+                links=add,
+                unlinks=remove,
             ),
             "utf-8",
         )

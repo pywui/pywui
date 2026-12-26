@@ -1,0 +1,6 @@
+name = "pywui-microphone"
+class = "MicrophonePlugin"
+enabled-by = "microphone"
+
+[info]
+NSMicrophoneUsageDescription = "To record a sound."

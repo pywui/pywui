@@ -41,7 +41,7 @@ reason = "To scan the bar code of a product."
 reason = "To show the shops around you."
 ```
 
-`camera`, `scanner`, `location`, `sensors` and `biometric` have one.
+`camera`, `scanner`, `microphone`, `location`, `sensors` and `biometric` have one.
 
 ## The list
 
@@ -54,6 +54,9 @@ reason = "To show the shops around you."
 | [Choose a picture or a file](files-assets.md#ask-the-user-for-a-file), [save one, show it](files-assets.md#give-a-file-to-the-user) | `[plugins.files]` | `files` | the same |
 | [QR codes and bar codes](android-hardware.md#scan-a-code) | `[plugins.scanner]` | `scanner` | an error |
 | [Camera](android-hardware.md#camera) | `[plugins.camera]` | `camera` | an error |
+| [Record a sound](android-hardware.md#microphone) | `[plugins.microphone]` | `microphone` | an error |
+| [Links that open the app](links.md) | `[plugins.deep-link]` | `links` | the same |
+| [Tokens and passwords](links.md#keep-the-token) | `[plugins.keyring]` | `keyring` | the same |
 | [GPS](android-hardware.md#location) | `[plugins.location]` | `location` | an error |
 | [Gyroscope, accelerometer, light...](android-hardware.md#sensors) | `[plugins.sensors]` | `sensors` | there is none |
 | [Fingerprint, Face ID](android-hardware.md#fingerprint) | `[plugins.biometric]` | `biometric` | not available |
