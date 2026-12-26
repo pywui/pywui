@@ -175,7 +175,7 @@ def test_gitlab_release(project: Path) -> None:
     with TCPServer(("127.0.0.1", 0), Server) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         env = {
-            "CI_API_V4_URL": f"http://127.0.0.1:{server.server_port}/api/v4",
+            "CI_API_V4_URL": f"http://127.0.0.1:{server.server_address[1]}/api/v4",
             "CI_PROJECT_ID": "7",
             "CI_PROJECT_URL": "https://gitlab.com/me/app",
             "CI_COMMIT_TAG": "v0.1.0",
