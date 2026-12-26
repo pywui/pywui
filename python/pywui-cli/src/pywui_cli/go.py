@@ -33,6 +33,7 @@ import time
 from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from socketserver import TCPServer
 from typing import Any, cast
 from urllib.parse import urlsplit
 from urllib.request import urlopen
@@ -48,6 +49,15 @@ _INDEX_URLS = ["https://pypi.flet.dev"]
 _WAIT = 25.0
 """Seconds before an empty answer to `events`: less than the timeouts of routers."""
 _MAX_BODY = 1 << 20
+
+
+class _Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def server_bind(self) -> None:
+        """Without the name of the computer: the DNS may take many seconds to say it."""
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
 
 class _Session:
@@ -96,7 +106,7 @@ class GoPhone:
         self.log = log
         self._on_exit: Callable[[int], None] = lambda _code: None
         self._session = _Session()
-        self._server: ThreadingHTTPServer | None = None
+        self._server: _Server | None = None
         self._package_dir = root
         self._env: dict[str, str] = {}
         self._building = threading.Lock()
@@ -198,8 +208,7 @@ class GoPhone:
             port = 0
             self.token = "".join(secrets.choice(_ALPHABET) for _ in range(8))
         handler = type("Handler", (_Handler,), {"go": self})
-        server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
-        server.daemon_threads = True
+        server = _Server(("127.0.0.1", 0), handler)
         self._server = server
         if self.device is None:
             self.port = _lan.share("127.0.0.1", server.server_port, port)
