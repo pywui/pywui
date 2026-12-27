@@ -7,6 +7,12 @@ commands, background tasks, `lifespan`, a FastAPI server), windows, tray and men
 plugins, `app.toml`, tests, the CLI, packaging, releases from GitHub or GitLab, and the mistakes to avoid. With it, an agent writes code that matches
 the current API instead of guessing from older PyTauri or Tauri examples.
 
+<video src="/assets/ai.mp4" controls muted playsinline preload="none" poster="/assets/ai.jpg" style="width: 100%; border-radius: 12px"></video>
+
+One sentence to Claude Code, with this skill: *"Make a habit tracker with streaks, for my computer and my phone."* The first version came in
+2 minutes 12 seconds, and nobody changed a line: its code is in [`examples/habits`](https://github.com/pywui/pywui/tree/main/examples/habits). The
+clock of the video is the real one; the phones are an emulator and a simulator.
+
 ## Install
 
 ::: code-group
