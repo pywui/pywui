@@ -89,7 +89,8 @@ class Faces:
                 return move / max(width, at[2])
 
             track = min(free, key=far, default=None)
-            if track is None or far(track) > 0.6:
+            # further, it may be someone else: better no name for a moment than a wrong one
+            if track is None or far(track) > 0.25:
                 self._last += 1
                 track = _Track(self._last, (x, y, w, h))
                 self._tracks.append(track)
@@ -106,7 +107,7 @@ class Faces:
         face = self._reader.alignCrop(picture, row)
         track.feature = self._reader.feature(face).copy()
         self._features[track.id] = track.feature
-        for old in list(self._features)[:-50]:
+        for old in list(self._features)[:-500]:
             del self._features[old]
         self._name(track)
 

@@ -89,6 +89,20 @@ def test_a_face_gets_a_name_and_loses_it(tmp_path):
 
 
 @needs_models
+def test_a_name_does_not_go_to_the_neighbour(tmp_path):
+    from vision.faces import Faces
+
+    def at(x):
+        return [np.array([x, 100, 100, 120], np.float32)]
+
+    faces = Faces(tmp_path / "faces.json")
+    ((track, _),) = faces._follow(at(100))
+    track.name = "Ada"
+    assert faces._follow(at(110))[0][0].name == "Ada"
+    assert faces._follow(at(150))[0][0].name == ""
+
+
+@needs_models
 def test_nothing_there(commands):
     for name in ("plates", "codes", "objects", "faces"):
         seen = invoke(commands, name, jpeg(np.zeros((480, 640, 3), np.uint8)))
