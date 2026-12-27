@@ -1,23 +1,16 @@
 """Downloads on a phone, where yt-dlp cannot start ffmpeg.
 
 PyAV merges the picture and the sound: it is ffmpeg as a library, that comes with the app.
-Then the file goes where its user finds it:
-
-- Android: in Downloads, by `android/MediaPlugin.kt`
-- iPhone: in the app Files, at the name of this app (two keys of `src-ios/App/Info.plist`)
+Then `pywui.files` puts the file where its user finds it.
 """
 
-import mimetypes
-import sys
 from pathlib import Path
 from typing import Any
 
 import av
-from pywui import InvokeException, device
-from pywui.mobile import MobilePlugin, MobilePluginError
-
-IS_IOS = sys.platform == "ios"
-_media = MobilePlugin("media")  # Android only
+from anyio import from_thread
+from pywui import InvokeException, files
+from pywui.mobile import IS_IOS, MobilePluginError
 
 
 def formats(limit: str, *, audio: bool, tall: bool) -> str:
@@ -57,42 +50,32 @@ def _seconds(packet: Any) -> float:
     return 0.0 if packet.dts is None else float(packet.dts * packet.time_base)
 
 
-def finish(data: dict[str, Any], documents: Path) -> str:
-    """Merge what yt-dlp downloaded and save it; returns what `show` opens."""
-    files = [Path(d["filepath"]) for d in data["requested_downloads"]]
+def finish(data: dict[str, Any]) -> str:
+    """Merge what yt-dlp downloaded and save it; returns what `files.show` opens."""
+    parts = [Path(d["filepath"]) for d in data["requested_downloads"]]
     # "title [id].134.mp4" -> "title [id].mp4"
-    suffix = ".mp4" if len(files) == 2 else files[0].suffix
-    output = files[0].with_suffix("").with_suffix(suffix)
+    suffix = ".mp4" if len(parts) == 2 else parts[0].suffix
+    output = parts[0].with_suffix("").with_suffix(suffix)
     try:
-        if len(files) == 2:
-            merge(files[0], files[1], output)
+        if len(parts) == 2:
+            merge(parts[0], parts[1], output)
         else:
-            files[0].rename(output)
-        if IS_IOS:
-            # only the name: iOS changes the folder of an app when it updates it
-            documents.mkdir(parents=True, exist_ok=True)
-            output.replace(documents / output.name)
-            return output.name
-        mime = mimetypes.guess_type(output.name)[0] or "video/mp4"
-        return str(_media.call_sync("publish", {"path": str(output), "mime": mime}))
+            parts[0].rename(output)
+        return from_thread.run(files.save, output)
     except (MobilePluginError, av.FFmpegError) as e:
         raise InvokeException(str(e)) from e
     finally:
-        for file in {*files, output}:
+        for file in {*parts, output}:
             file.unlink(missing_ok=True)
 
 
-async def show(saved: str, documents: Path) -> None:
-    """Open a downloaded file: in the player of Android, in the share sheet of an iPhone."""
+async def show(saved: str) -> None:
+    """Open a downloaded file: in the player of Android, in a preview on an iPhone."""
     try:
-        if IS_IOS:
-            path = documents / Path(saved).name
-            if not path.is_file():
-                raise InvokeException("this file was removed")
-            await device.share(path=path)
-        elif saved.startswith("content://media/"):
-            await _media.call("open", {"uri": saved, "mime": "video/*"})
-        else:
-            raise InvokeException("only downloaded files can be opened")
+        await files.show(saved)
+    except FileNotFoundError as e:
+        raise InvokeException("this file was removed") from e
+    except ValueError as e:
+        raise InvokeException("only downloaded files can be opened") from e
     except MobilePluginError as e:
         raise InvokeException(str(e)) from e

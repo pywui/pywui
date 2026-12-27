@@ -322,7 +322,7 @@ async def download(
         with _ydl(options) as ydl:
             data = _extract(ydl, body.url, download=True)
             if IS_PHONE:
-                return phone.finish(data, paths.document_dir())
+                return phone.finish(data)
             requested: list[dict[str, Any]] = data.get("requested_downloads") or [{}]
             filepath: Optional[str] = requested[0].get("filepath")
             return filepath or ydl.prepare_filename(cast(Any, data))
@@ -365,7 +365,7 @@ class FilePath(BaseModel):
 async def reveal(body: FilePath, app_handle: AppHandle) -> None:
     """Show a downloaded file in Finder / Explorer / the file manager."""
     if IS_PHONE:
-        return await phone.show(body.path, Manager.path(app_handle).document_dir())
+        return await phone.show(body.path)
     path = Path(body.path).resolve()
     downloads = Manager.path(app_handle).download_dir().resolve()
     if downloads not in path.parents or not path.exists():

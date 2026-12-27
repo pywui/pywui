@@ -1,4 +1,0 @@
-# Compiled into the Android app by `pywui android`; called from Python with
-# `AndroidPlugin("media")`
-name = "media"
-class = "com.example.videodownloader.MediaPlugin"
