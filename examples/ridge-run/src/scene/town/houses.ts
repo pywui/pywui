@@ -4,10 +4,10 @@ import { attribute, normalLocal, positionGeometry, smoothstep, texture, vec2 } f
 import type { Town } from "../../sim/track";
 import type { Assets } from "../assets";
 import { houseMaterial } from "./houseMaterial";
+import { PITCH } from "./houseStyle";
 
 export const BASEMENT = 4; // metres under the pavement, for the houses on a slope
 const EAVES = 0.55; // how far the roof goes past the walls
-const PITCH = 0.36; // height of the roof for one metre of depth
 
 export function buildHouses({ houses, houseCount }: Town, assets: Assets) {
   const walls = instances(

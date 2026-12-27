@@ -10,6 +10,8 @@ type Budget = {
   mirrorEvery: number; // frames
   /** From outside: the mirrors live, and the steering wheel behind the glass. */
   cabinFromOutside: boolean;
+  townDetail: number; // metres: further, the houses are only painted
+  townShadows: boolean; // of these details
 };
 
 const COMPUTER: Budget = {
@@ -19,6 +21,8 @@ const COMPUTER: Budget = {
   shadowMap: 2048,
   mirrorEvery: 2,
   cabinFromOutside: true,
+  townDetail: 170,
+  townShadows: true,
 };
 
 const POCKET: Budget = {
@@ -28,6 +32,8 @@ const POCKET: Budget = {
   shadowMap: 1024,
   mirrorEvery: 3,
   cabinFromOutside: false,
+  townDetail: 80,
+  townShadows: false,
 };
 
 export const BUDGET = PHONE ? POCKET : COMPUTER;

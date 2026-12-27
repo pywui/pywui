@@ -91,7 +91,7 @@ export class Cars {
   /** From inside, the head of the driver is where the camera is. */
   showDriver(visible: boolean) {
     this.player.driver.showHead(visible);
-    this.player.live("steering-merged").visible = !visible || BUDGET.cabinFromOutside;
+    this.player.live("steering").visible = !visible || BUDGET.cabinFromOutside;
   }
 
   /** `null`: no ghost to show. */

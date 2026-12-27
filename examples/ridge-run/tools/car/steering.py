@@ -22,8 +22,11 @@ def parts() -> Iterator[Part]:
     # thicker where the hands are
     thick = [RIM * (1 + 0.10 * abs(math.cos(a)) ** 6) for a in around]
     yield "leather", tube(path, thick, (0, 0, 1), 14, closed=True)
+    # the seam on the inside of the leather
+    inner = [(p[0] * 0.925, p[1] * 0.925, 0.007) for p in path]
+    yield "stitch", tube(inner, [0.0013] * len(inner), (0, 0, 1), 5, closed=True)
     top = np.linspace(math.pi / 2 - 0.09, math.pi / 2 + 0.09, 6)
-    yield "stitch", tube([_rim(a) for a in top], [RIM * 1.035] * 6, (0, 0, 1), 14)
+    yield "yellow", tube([_rim(a) for a in top], [RIM * 1.035] * 6, (0, 0, 1), 14)
     yield (
         "steel",
         join(
@@ -61,8 +64,19 @@ def parts() -> Iterator[Part]:
         "gloss",
         join(
             *(
-                box((0.034, 0.018, 0.006), (s * 0.088, 0.008, 0.012), 0.004)
+                box((0.044, 0.030, 0.006), (s * 0.090, 0.008, 0.010), 0.004)
                 for s in (1, -1)
+            )
+        ),
+    )
+    yield (
+        "steel",
+        join(
+            *(
+                box((0.009, 0.008, 0.004), (s * 0.090 + dx, 0.008 + dy, 0.0145), 0.0015)
+                for s in (1, -1)
+                for dx in (-0.013, 0, 0.013)
+                for dy in (-0.007, 0.007)
             )
         ),
     )

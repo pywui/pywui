@@ -2,6 +2,7 @@
 
 import math
 from collections.abc import Iterator
+from itertools import pairwise
 
 import numpy as np
 from mesh import Mesh, join, refined, smooth_normals, split
@@ -28,7 +29,7 @@ def parts() -> Iterator[Part]:
     )
     yield "leather", board
     yield "trim", band
-    for y, z in ((0.8745, 0.565), (0.7655, 0.5435)):  # seams
+    for y, z in ((0.8745, 0.565), (0.8765, 0.578), (0.7655, 0.5435)):  # seams
         yield (
             "stitch",
             tube(
@@ -40,6 +41,8 @@ def parts() -> Iterator[Part]:
         )
     yield from _dials()
     yield from _screen()
+    yield from _switches()
+    yield "plastic", _glove_box()
     yield from _vents()
     yield from _console()
 
@@ -68,6 +71,73 @@ def _board() -> Mesh:
         for f in ((a, a + n, a + 1), (a + 1, a + n, a + n + 1))
     ]
     return Mesh(vertices, smooth_normals(vertices, np.array(faces)), np.array(faces))
+
+
+def _face(y: float) -> float:
+    """z of the board at this height, below the vents."""
+    rows = sorted((h, z) for z, h in PROFILE if z is not None and h < 0.85 and z < 0.95)
+    return float(np.interp(y, *zip(*rows, strict=True)))
+
+
+def _glove_box() -> Mesh:
+    """Its outline is a groove in front of the passenger."""
+    corners = [
+        (-0.24, 0.745),
+        (-0.68, 0.745),
+        (-0.68, 0.585),
+        (-0.24, 0.585),
+        (-0.24, 0.745),
+    ]
+    path = [
+        (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)
+        for (x0, y0), (x1, y1) in pairwise(corners)
+        for t in np.linspace(0, 1, 9)[:-1]
+    ]
+    path = [(x, y, _face(y) + 0.0005) for x, y in [*path, path[0]]]
+    return tube(path, [0.0028] * len(path), (0, 0, 1), 6, closed=True)
+
+
+def _switches() -> Iterator[Part]:
+    """Under the vents, and behind the steering wheel."""
+    row = np.linspace(-0.105, 0.105, 7)
+    y = 0.692
+    yield (
+        "gloss",
+        box((0.262, 0.026, 0.012), (0, y, _face(y) - 0.001), 0.004, tilt=-0.2),
+    )
+    yield (
+        "steel",
+        join(
+            *(
+                box((0.027, 0.013, 0.008), (x, y, _face(y) - 0.008), 0.003, tilt=-0.2)
+                for x in row
+                if x != 0
+            )
+        ),
+    )
+    yield (
+        "caliper",
+        box((0.022, 0.014, 0.009), (0, y, _face(y) - 0.008), 0.003, tilt=-0.2),
+    )
+    yield (
+        "chrome",
+        box((0.09, 0.010, 0.006), (-0.46, 0.703, _face(0.703) - 0.002), 0.002),
+    )
+    yield (
+        "plastic",
+        join(
+            *(
+                beam(
+                    (DRIVER + s * 0.04, 0.772, 0.385),
+                    (DRIVER + s * 0.150, 0.792, 0.372),
+                    (0.012, 0.015),
+                    (0.013, 0.021),
+                    0.004,
+                )
+                for s in (1, -1)
+            )
+        ),
+    )
 
 
 def _dials() -> Iterator[Part]:
@@ -123,7 +193,7 @@ def _vents() -> Iterator[Part]:
                 )
             ),
         )
-        yield "stitch", box((0.007, 0.012, 0.008), (x, 0.787, FACE - 0.010), 0.002)
+        yield "yellow", box((0.007, 0.012, 0.008), (x, 0.787, FACE - 0.010), 0.002)
     knobs = [
         placed(
             _backwards(
@@ -160,7 +230,7 @@ def _console() -> Iterator[Part]:
         tube([(0, 0.575, 0.20), (0, 0.635, 0.188)], [0.006, 0.006], (1, 0, 0), 12),
     )
     yield "leather", cushion((0.044, 0.060, 0.046), (0, 0.660, 0.184))
-    yield "stitch", box((0.012, 0.0035, 0.022), (0, 0.6905, 0.184), 0.001)
+    yield "yellow", box((0.012, 0.0035, 0.022), (0, 0.6905, 0.184), 0.001)
     yield (
         "gloss",
         join(

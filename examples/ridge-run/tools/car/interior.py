@@ -1,5 +1,6 @@
 """The cabin around the driver: lining, doors, seats. The dashboard has its own file."""
 
+import math
 from collections.abc import Iterator
 
 import numpy as np
@@ -24,8 +25,12 @@ def parts(skin: Mesh, windows: Outline) -> Iterator[Part]:
     # from the lining to the glass: hides the folded edge of the paint
     yield "leather", rim(lining, -INSIDE + 0.004)
     yield "leather", _pillars()
-    yield "carpet", box((1.56, 0.05, 2.5), (0, FLOOR, -0.35), 0.01)
+    yield "carpet", _fine(box((1.60, 0.05, 2.5), (0, FLOOR, -0.35), 0.01))
     yield "carpet", box((1.10, 0.03, 0.62), (0, 0.885, -1.42), 0.01)  # rear shelf
+    yield (
+        "gloss",
+        box((0.11, 0.014, 0.16), (0, 1.196, -0.01), 0.005, tilt=0.0),
+    )  # roof lamp
     for x in (DRIVER, PASSENGER):
         yield "headliner", cushion((0.34, 0.014, 0.10), (x, 1.176, 0.035), tilt=0.0)
         yield from _seat(x)
@@ -63,9 +68,9 @@ def _doors() -> Iterator[Part]:
     """The left one, then the same on the right."""
     x = 0.795
     left: list[Part] = [
-        ("cloth", cushion((0.05, 0.20, 0.92), (x + 0.015, 0.735, 0.08))),
+        ("cloth", _fine(cushion((0.05, 0.20, 0.92), (x + 0.015, 0.735, 0.08)))),
         ("leather", cushion((0.105, 0.055, 0.62), (x - 0.012, 0.640, 0.02))),  # armrest
-        ("leather", cushion((0.06, 0.22, 0.95), (x + 0.015, 0.45, 0.08))),
+        ("leather", _fine(cushion((0.06, 0.22, 0.95), (x + 0.015, 0.45, 0.08)))),
         ("trim", box((0.012, 0.022, 0.90), (x - 0.014, 0.847, 0.08), 0.004)),
         (
             "chrome",
@@ -78,11 +83,35 @@ def _doors() -> Iterator[Part]:
         ),
         ("gloss", box((0.045, 0.008, 0.11), (x - 0.02, 0.669, 0.17), 0.002)),
         (
+            "steel_switch",
+            join(
+                *(
+                    box((0.013, 0.008, 0.03), (x - 0.02 + dx, 0.675, 0.17 + dz), 0.002)
+                    for dx in (-0.01, 0.01)
+                    for dz in (-0.025, 0.025)
+                )
+            ),
+        ),
+        (
+            "stitch",
+            _seam([(x - 0.0105, 0.655, z) for z in np.linspace(-0.36, 0.52, 20)]),
+        ),
+        (
+            "stitch",
+            _seam([(x - 0.0105, 0.815, z) for z in np.linspace(-0.36, 0.52, 20)]),
+        ),
+        (
             "steel",
             lathe(
                 [
-                    (0.0, x - 0.022),
-                    (0.072, x - 0.020),
+                    (0.0, x - 0.024),
+                    *(
+                        (0.012 * k + d, x - 0.024 + 0.003 * (d > 0.004))
+                        for k in range(5)
+                        for d in (0.002, 0.004, 0.006, 0.010)
+                    ),
+                    (0.066, x - 0.021),
+                    (0.072, x - 0.026),
                     (0.078, x - 0.010),
                     (0.078, x + 0.01),
                 ],
@@ -93,33 +122,50 @@ def _doors() -> Iterator[Part]:
     for look, mesh in left:
         # the speaker is turned around the x axis: it still has to go low and far
         there = placed(mesh, (0, 0.45, 0.44)) if look == "steel" else mesh
-        yield look, join(there, mirrored(there))
+        yield look.removesuffix("_switch"), join(there, mirrored(there))
+
+
+def _fine(mesh: Mesh) -> Mesh:
+    """The contact shadow is kept at the vertices: a large flat face needs some inside."""
+    return refined(refined(refined(mesh)))
+
+
+def _seam(path: list[tuple[float, float, float]]) -> Mesh:
+    return tube(path, [0.0014] * len(path), (0, 1, 0), 5)
 
 
 def _seat(x: float) -> Iterator[Part]:
-    yield "leather", cushion((0.50, 0.17, 0.52), (x, 0.42, 0.02), tilt=0.08)
-    yield "leather", cushion((0.48, 0.62, 0.15), (x, 0.72, -0.30), tilt=0.30)
-    yield "leather", cushion((0.26, 0.18, 0.10), (x, 1.050, -0.43), tilt=0.25)
-    yield "cloth", cushion((0.29, 0.06, 0.44), (x, 0.485, 0.03), tilt=0.08)
-    yield "cloth", cushion((0.27, 0.50, 0.06), (x, 0.725, -0.243), tilt=0.30)
+    yield "leather", cushion((0.50, 0.12, 0.54), (x, 0.283, 0.03), tilt=0.08)
+    yield "leather", cushion((0.48, 0.78, 0.15), (x, 0.65, -0.31), tilt=0.30)
+    yield "leather", cushion((0.26, 0.18, 0.10), (x, 1.050, -0.45), tilt=0.25)
+    # quilted: ribs across the seat and the back
+    lean = 0.30
+    for along in np.linspace(-0.18, 0.18, 6):
+        yield (
+            "cloth",
+            cushion((0.285, 0.062, 0.074), (x, 0.322 + along * 0.08, 0.04 + along)),
+        )
+    for up in np.linspace(-0.35, 0.21, 9):
+        middle = (x, 0.725 + up * math.cos(lean), -0.273 - up * math.sin(lean))
+        yield "cloth", cushion((0.268, 0.073, 0.062), middle, tilt=lean)
     for side in (-1, 1):
         yield (
             "leather",
-            cushion((0.09, 0.52, 0.21), (x + side * 0.205, 0.70, -0.25), tilt=0.30),
+            cushion((0.09, 0.66, 0.21), (x + side * 0.215, 0.63, -0.26), tilt=0.30),
         )
         yield (
             "leather",
-            cushion((0.09, 0.13, 0.48), (x + side * 0.215, 0.475, 0.03), tilt=0.08),
+            cushion((0.09, 0.13, 0.50), (x + side * 0.225, 0.335, 0.05), tilt=0.08),
         )
         edge = [
-            (x + side * 0.137, 0.50 + 0.47 * t, -0.150 - 0.147 * t)
+            (x + side * 0.137, 0.37 + 0.60 * t, -0.140 - 0.187 * t)
             for t in np.linspace(0, 1, 7)
         ]
         yield "stitch", tube(edge, [0.0035] * 7, (1, 0, 0), 6)
         yield (
             "chrome",
             tube(
-                [(x + side * 0.05, 0.94, -0.40), (x + side * 0.05, 1.02, -0.425)],
+                [(x + side * 0.05, 0.94, -0.42), (x + side * 0.05, 1.02, -0.445)],
                 [0.006] * 2,
                 (1, 0, 0),
                 8,

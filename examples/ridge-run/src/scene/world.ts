@@ -10,7 +10,10 @@ import { buildTerrain } from "./ground/terrain";
 import { terrainMaterial } from "./ground/terrainMaterial";
 import { buildRails } from "./rails";
 import { buildStartLine } from "./startLine";
+import { dressHouses } from "./town/facades";
+import { furnishPavements } from "./town/furniture";
 import { buildHouses } from "./town/houses";
+import { Pieces } from "./town/pieces";
 import { buildSigns } from "./town/signs";
 import { buildStreetLamps } from "./town/streetLamps";
 import { TrafficLights } from "./town/trafficLights";
@@ -19,11 +22,15 @@ export class World {
   readonly group = new THREE.Group();
   private readonly forest: Forest;
   private readonly grass: Grass;
+  private readonly pieces: Pieces;
   private lights: TrafficLights | null = null;
 
   constructor(track: Track, assets: Assets, renderer: THREE.WebGPURenderer) {
     this.forest = new Forest(track, assets, renderer);
     this.grass = new Grass(track);
+    this.pieces = new Pieces(assets.town);
+    dressHouses(track, this.pieces);
+    furnishPavements(track, this.pieces);
     this.group.add(
       ...buildTerrain(track, terrainMaterial(assets)),
       buildRoad(track, assets),
@@ -31,7 +38,8 @@ export class World {
       buildStartLine(track),
       this.grass.group,
       ...buildHouses(track.town, assets),
-      ...buildStreetLamps(track),
+      buildStreetLamps(track, this.pieces),
+      this.pieces.group,
       ...buildSigns(track),
       this.forest.group,
     );
@@ -55,6 +63,7 @@ export class World {
     this.lights?.update();
     this.forest.update(camera.position);
     this.grass.update(camera.position);
+    this.pieces.update(camera.position);
   }
 
   /** Free the GPU memory of a road that is replaced. */

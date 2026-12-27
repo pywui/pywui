@@ -6,12 +6,23 @@ from pathlib import Path
 
 import bpy
 import numpy as np
-from mesh import Mesh, from_blender, join, mirrored, smooth_normals, to_blender
+from mesh import (
+    Mesh,
+    from_blender,
+    join,
+    mirrored,
+    refined,
+    rim,
+    smooth_normals,
+    split,
+    to_blender,
+)
 from primitives import placed
-from tubes import tube
+from sculpted import gear
 
 MODEL = Path(__file__).parent / "models/right_hand.glb"
 RIM = 0.0165  # radius of what they hold
+LEATHER = 0.0012  # thickness of the gloves
 # In the model: fingers along -z, thumb side +y, palm towards -x. On the wheel, the same
 # axes put the right hand at three o'clock.
 HELD = np.array([0.000, -0.014, -0.036])  # the middle of the rim, in the model
@@ -24,6 +35,12 @@ FINGERS = {
     "middle-finger": (49, 68, 42),
     "ring-finger": (52, 68, 42),
     "pinky-finger": (56, 64, 40),
+}
+# the thumb lies along the rim, on the side of the driver: degrees around x, y and z
+THUMB = {
+    "metacarpal": (1.5, -26.3, 1.8),
+    "phalanx-proximal": (11.2, 39.7, 21.0),
+    "phalanx-distal": (0.3, -12.6, -21.8),
 }
 JOINTS = ("proximal", "intermediate", "distal")
 
@@ -40,27 +57,49 @@ WRIST = tuple(_lean((WRIST_JOINT - HELD)[None])[0])  # from the middle of the ri
 
 
 def hands(grip: float) -> Iterator[Part]:
-    """`grip`: from the middle of the wheel to its rim. z comes to the driver."""
+    """In gloves. `grip`: from the middle of the wheel to its rim. z comes to the driver."""
     hand = _closed_hand()
-    hand = placed(
-        Mesh(_lean(hand.vertices - HELD), _lean(hand.normals), hand.faces), (grip, 0, 0)
+    hand = Mesh(_lean(hand.vertices - HELD), _lean(hand.normals), hand.faces).moved(
+        LEATHER
     )
-    yield "skin", join(hand, mirrored(hand))
-    wrist, along = (
-        np.array(WRIST) + np.array([grip, 0, 0]),
-        _lean(np.array([[0.0, 0.0, 1.0]]))[0],
+    back, palm = split(hand, _off_back)
+    seam, back = split(refined(back), lambda p: -_off_back(p) - 0.0016)
+    back = back.moved(0.0012)
+    glove: list[Part] = [
+        ("glove", palm),
+        ("suit", join(back, rim(back, 0.003))),
+        ("stitch", seam.moved(0.0004)),
+    ]
+    # its cuff, modelled along z: it points between the hand and the elbow
+    turn = _rotation((1, 0, 0), 36) @ _rotation((0, 1, 0), -1)
+    for look, mesh in gear("cuff").items():
+        there = mesh.vertices @ _STAND.T @ turn.T + np.array(WRIST)
+        glove.append((look, Mesh(there, mesh.normals @ _STAND.T @ turn.T, mesh.faces)))
+    for look, mesh in glove:
+        right = placed(mesh, (grip, 0, 0))
+        yield look, join(right, mirrored(right))
+
+
+# from up, for the cuff as modelled, to the driver
+_STAND = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)
+
+
+def _off_back(p: np.ndarray) -> np.ndarray:
+    """Negative where the glove is of cloth: the back of the hand and the root of the thumb,
+    which the driver sees. In metres."""
+    x, y, z = p.T
+    back = _squircle((z - 0.041) / 0.031, (y - 0.002 + 0.15 * z) / 0.036)
+    # along the thumb, then across it
+    along, across = (
+        0.91 * (y - 0.022) - 0.41 * (x - 0.021),
+        0.91 * (x - 0.021) + 0.41 * (y - 0.022),
     )
-    for look, start, end, wide, thick in (
-        ("suit", -0.002, 0.034, 0.0355, 0.0275),
-        ("stitch", -0.006, 0.001, 0.0362, 0.0282),
-    ):
-        cuff = tube(
-            [wrist + along * start, wrist + along * end],
-            [(wide, thick)] * 2,
-            (0, 1, 0),
-            24,
-        )
-        yield look, join(cuff, mirrored(cuff))
+    thumb = _squircle(along / 0.021, across / 0.0115)
+    return np.minimum(np.maximum(back, 0.024 - x), np.maximum(thumb, 0.032 - z))
+
+
+def _squircle(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    return ((abs(a) ** 3 + abs(b) ** 3) ** (1 / 3) - 1) * 0.02
 
 
 def _closed_hand() -> Mesh:
@@ -84,7 +123,7 @@ def _closed_hand() -> Mesh:
             b.name: np.array(skeleton.matrix_world @ b.head_local)
             for b in skeleton.data.bones
         },
-        {b.name: b.parent and b.parent.name for b in skeleton.data.bones},
+        {b.name: _parent(b.name) for b in skeleton.data.bones},
     )
     for o in new:
         bpy.data.objects.remove(o)
@@ -98,6 +137,21 @@ def _closed_hand() -> Mesh:
     return _smoother(closed, faces)
 
 
+def _parent(bone: str) -> str | None:
+    """The model does not say it: all its bones are on their own."""
+    finger, _, joint = bone.partition("-phalanx-")
+    if joint in ("intermediate", "distal"):
+        before = (
+            "intermediate" if joint == "distal" and finger != "thumb" else "proximal"
+        )
+        return f"{finger}-phalanx-{before}"
+    if joint == "proximal":
+        return f"{finger}-metacarpal"
+    if bone.endswith("-tip"):
+        return f"{bone.removesuffix('-tip')}-phalanx-distal"
+    return None if bone == "wrist" else "wrist"
+
+
 def _pose(
     heads: dict[str, np.ndarray], parents: dict[str, str | None]
 ) -> dict[str, np.ndarray]:
@@ -106,10 +160,7 @@ def _pose(
     for finger, angles in FINGERS.items():
         for joint, angle in zip(JOINTS, angles, strict=True):
             turns[f"{finger}-phalanx-{joint}"] = _rotation((0, 1, 0), angle)
-    # the thumb lies along the rim, on the side of the driver
-    turns["thumb-metacarpal"] = _rotation((1, 0, 0), 24) @ _rotation((0, 0, 1), -6)
-    turns["thumb-phalanx-proximal"] = _rotation((1, 0, 0), 6)
-    turns["thumb-phalanx-distal"] = _rotation((0, 0, 1), 14)
+    turns.update({f"thumb-{bone}": _turn(turn) for bone, turn in THUMB.items()})
 
     moves: dict[str, np.ndarray] = {}
 
@@ -125,6 +176,13 @@ def _pose(
     for name in heads:
         move(name)
     return moves
+
+
+def _turn(around: tuple[float, float, float]) -> np.ndarray:
+    """All three at once: the direction is the axis, the length the angle."""
+    angle = math.hypot(*around)
+    x, y, z = (a / angle for a in around)
+    return _rotation((x, y, z), angle)
 
 
 def _rotation(axis: tuple[float, float, float], degrees: float) -> np.ndarray:

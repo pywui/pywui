@@ -9,6 +9,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 import bpy
+import numpy as np
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
@@ -27,6 +28,7 @@ import steering  # noqa: E402
 import traffic  # noqa: E402
 import wheel  # noqa: E402
 from mesh import Mesh, join, place, to_blender  # noqa: E402
+from primitives import placed  # noqa: E402
 
 ASSETS = HERE.parents[1] / "src/assets"
 CLEAR = (
@@ -65,7 +67,8 @@ def cabin_parts(skin: Mesh) -> Iterable[tuple[str, Mesh]]:
     yield from interior.parts(skin, body.outside_windows)
     yield from dashboard.parts()
     yield from mirrors.inside()
-    yield from driver.body()
+    for look, mesh in driver.body():
+        yield look, placed(mesh, (driver.SEAT, 0, 0))
 
 
 def solid(parent: bpy.types.Object) -> list[bpy.types.Object]:
@@ -81,7 +84,6 @@ def export(name: str) -> None:
         filepath=str(path),
         export_animations=False,
         export_vertex_color="ACTIVE",
-        export_texcoords=False,
     )
     print(path.name, path.stat().st_size // 1000, "kB")
 
@@ -110,18 +112,29 @@ def main() -> None:
     wheel_in_hands = group("steering", steering.parts(), looks, car)
     for joint in ("wrist_left", "wrist_right"):
         group(joint, [], looks, wheel_in_hands)
-    group("helmet", driver.helmet(), looks, car)
+    head = group("helmet", driver.helmet(), looks, car)
     for joint in ("shoulder_left", "shoulder_right"):
         group(joint, [], looks, car)
-    group("upper_arm", driver.arm(driver.UPPER_ARM, 0.060, 0.047), looks, car)
-    group("forearm", driver.arm(driver.FOREARM, 0.046, 0.031), looks, car)
+    # the left arm, where it is when the car goes straight on; the game copies it
+    arms = []
+    for name in driver.ARM:
+        arm = group(name, driver.arm(name), looks, car)
+        start = driver.ARM[name][0] + driver.SIDE
+        place(arm, tuple(start), driver.arm_turn(name))
+        arms.append(arm)
     wheels = [
         group("wheel", wheel.parts(), looks),
         group("caliper", [("caliper", wheel.caliper())], looks),
     ]
 
     shading.bake(solid(car))
-    shading.bake(solid(cabin) + solid(wheel_in_hands), reach=0.16)
+    sleeves = [part for arm in arms for part in solid(arm)]
+    inside = solid(cabin) + solid(wheel_in_hands) + sleeves
+    shading.bake(inside, reach=0.16, around=0.9)
+    shading.lighten(sleeves, 0.6)
+    shading.bake(solid(head), reach=0.2)
+    for arm in arms:
+        place(arm, (0, 0, 0), np.eye(3))
     export("car.glb")
     if "--" in sys.argv:
         preview.render(Path(sys.argv[sys.argv.index("--") + 1]), wheels, body.AXLES)

@@ -34,6 +34,7 @@ NOSE = [(2.115, 0.86), (2.165, 0.5), (2.175, 0.0)]
 SUBDIVISIONS = 3
 SHOULDER = 5  # the line that is folded along the sides
 FOLD = 0.62  # 0: round, 1: sharp
+FLARE = 0.048  # metres
 
 
 Sections = list[tuple[float, ...]]
@@ -100,15 +101,24 @@ def skin(
     bpy.data.objects.remove(obj)
     if relief:
         mesh.vertices[:, 1] += _bonnet_relief(mesh.vertices)
+        mesh.vertices[:, 0] += _flares(mesh.vertices)
     return Mesh(mesh.vertices, smooth_normals(mesh.vertices, mesh.faces), mesh.faces)
+
+
+def ramp(v: np.ndarray, start: float, end: float) -> np.ndarray:
+    t = np.clip((v - start) / (end - start), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def _flares(p: np.ndarray) -> np.ndarray:
+    """The wings swell around the wheels, which stay under them."""
+    x, y, z = p.T
+    near = np.minimum(np.hypot(z - 1.32, y - 0.33), np.hypot(z + 1.32, y - 0.33))
+    return np.sign(x) * FLARE * ramp(near, 0.64, 0.40) * ramp(np.abs(x), 0.55, 0.8)
 
 
 def _bonnet_relief(p: np.ndarray) -> np.ndarray:
     """A raised middle that narrows towards the nose, between two folds."""
-
-    def ramp(v: np.ndarray, start: float, end: float) -> np.ndarray:
-        t = np.clip((v - start) / (end - start), 0, 1)
-        return t * t * (3 - 2 * t)
 
     x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
     half = 0.20 + 0.26 * ramp(z, 2.05, 1.0)

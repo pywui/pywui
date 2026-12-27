@@ -1,25 +1,20 @@
 // Lamps along the pavements of the town. Their light on the road is in its shader.
 import * as THREE from "three/webgpu";
 import { color } from "three/tsl";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { besideRoad, RAIL, type Track } from "../../sim/track";
 import { lamps } from "../daylight";
+import type { Copy, Pieces } from "./pieces";
 
 export const LAMP_SPACING = 7; // points of the road
 const HEIGHT = 7;
 const ARM = 2.4; // metres over the road
 
-export function buildStreetLamps(track: Track) {
+export function buildStreetLamps(track: Track, pieces: Pieces) {
   const { start, points } = track.town;
   const count = Math.floor(points / LAMP_SPACING);
-  const metal = new THREE.MeshStandardNodeMaterial({
-    color: 0x23282b,
-    roughness: 0.5,
-    metalness: 0.6,
-  });
   const light = new THREE.MeshStandardNodeMaterial({ color: 0x999080 });
   light.emissiveNode = color(0xffb868).mul(lamps).mul(9);
-  const poles = new THREE.InstancedMesh(poleGeometry(), metal, count);
+  const posts: Copy[] = [];
   const heads = new THREE.InstancedMesh(
     new THREE.BoxGeometry(0.2, 0.05, 0.62).translate(0, HEIGHT - 0.06, ARM),
     light,
@@ -34,20 +29,10 @@ export function buildStreetLamps(track: Track) {
     // its z axis looks across the road
     place.rotation.y = Math.atan2(-track.tangent[k + 2] * side, track.tangent[k] * side);
     place.updateMatrix();
-    poles.setMatrixAt(i, place.matrix);
+    posts.push({ matrix: place.matrix.clone(), tint: new THREE.Color() });
     heads.setMatrixAt(i, place.matrix);
   }
-  for (const mesh of [poles, heads]) mesh.computeBoundingSphere();
-  poles.castShadow = true;
-  return [poles, heads];
-}
-
-function poleGeometry() {
-  return mergeGeometries([
-    new THREE.CylinderGeometry(0.05, 0.09, HEIGHT, 10).translate(0, HEIGHT / 2, 0),
-    new THREE.CylinderGeometry(0.035, 0.05, ARM, 8)
-      .rotateX(Math.PI / 2)
-      .translate(0, HEIGHT, ARM / 2),
-    new THREE.BoxGeometry(0.26, 0.09, 0.75).translate(0, HEIGHT, ARM),
-  ]);
+  heads.computeBoundingSphere();
+  pieces.add(["lamp", "lamparm", "lamphood"], posts);
+  return heads;
 }
