@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`pywui.audio` on computers**: the same code plays on macOS, Windows and Linux.
+
 ## [0.11.1]
 
 ### Changed

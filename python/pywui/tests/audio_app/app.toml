@@ -1,0 +1,16 @@
+productName = "audio test"
+version = "0.1.0"
+identifier = "dev.pywui.audio-test"
+
+[build]
+frontendDist = "./frontend"
+
+[[app.windows]]
+title = "audio test"
+width = 300
+height = 200
+
+[app.security]
+csp = "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost"
+
+[plugins.audio]

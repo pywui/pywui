@@ -10,9 +10,9 @@ from pywui.audio import Playback, Track
 from pywui.mobile import MobilePluginError
 
 
-def test_a_computer_says_what_to_use() -> None:
+def test_a_computer_needs_the_same_table() -> None:
     for call in (audio.pause, audio.state):
-        with pytest.raises(MobilePluginError, match="<audio>"):
+        with pytest.raises(MobilePluginError, match=r"\[plugins.audio\]"):
             asyncio.run(call())
 
 
@@ -27,7 +27,6 @@ def test_what_the_phone_is_told(
             state = {"index": 1, "playing": True, "position": 2.5, "duration": None}
             return {**state, "ended": False, "error": None}
 
-    monkeypatch.setattr(audio, "IS_MOBILE", True)
     monkeypatch.setattr(audio, "_native", Phone())
     song = tmp_path / "a b.mp3"
     song.touch()

@@ -35,7 +35,10 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1 xvfb
+          sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1 xvfb \
+            gstreamer1.0-plugins-good pulseaudio
+          pulseaudio --start --exit-idle-time=-1  # a sound card that plays for nobody
+          pactl load-module module-null-sink
           # a fresh VM builds the font cache on the first WebKit start: do it now, not
           # inside the first test's time limit
           fc-cache -f >/dev/null

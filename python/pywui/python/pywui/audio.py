@@ -27,7 +27,10 @@ async with audio.changes() as states:
 The phone shows the title, the picture and the buttons on its lock screen, and the buttons of a
 headset work. It stops for a phone call, and when the headset is unplugged.
 
-It only exists on a phone. On a computer, use `<audio>` in the page: the app stays open there.
+On a computer, the page of the app plays it: it goes on while the window is hidden or minimized,
+and stops if the page is left for another. The media keys of the keyboard work where the system
+gives them to web pages. The formats are those of the page: MP3 everywhere; on Linux, with the
+GStreamer plugins that are installed.
 """
 
 from collections.abc import AsyncIterator, Sequence
@@ -37,7 +40,8 @@ from os import PathLike
 from pathlib import Path
 from typing import Any, Optional, Union
 
-from pywui.mobile import IS_MOBILE, MobilePlugin, MobilePluginError
+from pywui._page_audio import player
+from pywui.mobile import IS_MOBILE, MobilePlugin
 
 __all__ = [
     "Playback",
@@ -54,7 +58,7 @@ __all__ = [
     "stop",
 ]
 
-_native = MobilePlugin("pywui-audio")
+_native = MobilePlugin("pywui-audio") if IS_MOBILE else player
 
 _Source = Union[str, "PathLike[str]"]
 
@@ -161,21 +165,11 @@ async def changes() -> AsyncIterator[AsyncIterator[Playback]]:
 
     Whoever asked: the app, the lock screen, a headset. Not each second.
     """
-    _check()
     async with _native.stream("changes") as events:
         yield (Playback(**event) async for event in events)
 
 
-def _check() -> None:
-    if not IS_MOBILE:
-        raise MobilePluginError(
-            "`audio` only exists on a phone (see `is_mobile`): on a computer, use `<audio>` "
-            "in the page"
-        )
-
-
 async def _call(name: str, args: Optional[dict[str, Any]] = None) -> Any:
-    _check()
     return await _native.call(name, args)
 
 

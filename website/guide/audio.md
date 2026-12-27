@@ -1,7 +1,7 @@
 # Music and Podcasts
 
-`<audio>` in the page is enough for a short sound. For music, a podcast or a book on a phone, use `pywui.audio`: it goes on when the screen is
-off or the app is hidden, with the title and the buttons on the lock screen.
+`<audio>` in the page is enough for a short sound. For music, a podcast or a book, use `pywui.audio`: the same code plays on phones and on
+computers. On a phone, it goes on when the screen is off or the app is hidden, with the title and the buttons on the lock screen.
 
 ```toml
 # app.toml
@@ -23,7 +23,7 @@ async def listen() -> None:
     )
 ```
 
-A track is a file or an `https://` address; MP3, AAC, FLAC and WAV play on both phones. The next track starts by itself, even when your page sleeps. Give all
+A track is a file or an `https://` address; MP3, AAC, FLAC and WAV play on both phones, on macOS and on Windows. The next track starts by itself, even when your page sleeps. Give all
 of them at once, rather than one after the other.
 
 | | |
@@ -68,12 +68,15 @@ index, position = store.get(app_handle, "audio.json", "place") or (0, 0)
 await audio.play(tracks, index=index, position=position)
 ```
 
-## Android and iPhone
+## What changes with the system
 
 - **Android**: a notification with the buttons is shown while it plays. If the user swipes the app away, the music goes on; if it was paused, it ends. The
   Google Play Console asks why your app has a *foreground service*: choose *Media playback*. The plugin adds 3 MB to the app.
 - **iPhone**: Apple looks at what plays in the background. An app that does not really play something is refused.
-- **On a computer**, `audio` raises `MobilePluginError`: use `<audio>` in the page, the app stays open there.
+- **On a computer** (after `pywui` 0.11.1), the page of the app plays the sound, without showing it. It goes on while the window is hidden or minimized,
+  and stops if the page is left for another address. The media keys of the keyboard work where the system gives them to web pages.
+  Pywui adds what it needs to your `csp`.
+- **Linux** plays what GStreamer can: for MP3 and AAC, the user may need `gstreamer1.0-plugins-good` and `gstreamer1.0-libav`.
 
 ::: warning New
 It was tested in an Android emulator and in the simulator of the iPhone, that has no lock screen player. [Tell us](https://github.com/pywui/pywui/issues) how it

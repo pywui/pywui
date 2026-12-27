@@ -446,7 +446,13 @@ def _tauri_config(src_dir: Path, app_config: Mapping[str, Any]) -> dict[str, Any
             {"devtools": dev, **throttling, **window}
             for window in app.get("windows", [])
         ]
-    enabled, _ = _enabled(app_config)
+    enabled, python = _enabled(app_config)
+    if "audio" in python and not IS_MOBILE:
+        app = config["app"] = dict(config.get("app", {}))
+        security = app["security"] = dict(app.get("security", {}))
+        for key in ("csp", "devCsp"):
+            if key in security:
+                security[key] = _page_media.allow(security[key])
     # an empty table only enables the plugin: plugins without a config reject `{}`;
     # Python plugins are configured in Python
     config["plugins"] = {
@@ -488,7 +494,11 @@ def _merge(target: Any, patch: Any) -> Any:
 
 # --- the app: `Commands` and `run` ---------------------------------------------
 
-from pywui import screen  # noqa: E402
+from pywui import (  # noqa: E402
+    _page_audio,
+    _page_media,
+    screen,
+)
 from pywui.mobile import IS_ANDROID, IS_IOS, IS_MOBILE  # noqa: E402
 
 _logger = logging.getLogger(__name__)
@@ -664,6 +674,8 @@ def run(  # noqa: C901, PLR0915
             from pywui import links  # noqa: PLC0415
 
             links._listen(handle)  # pyright: ignore[reportPrivateUsage]
+        if "audio" in config.get("plugins", {}) and not IS_MOBILE:
+            _page_audio.player.enabled = True
         if "documents" in config.get("plugins", {}):
             from pywui import documents  # noqa: PLC0415
 
@@ -793,6 +805,10 @@ def _built_in_commands() -> _PyCommands:
     @built_in.command("screen:set_orientation")
     async def set_orientation(body: screen.Orientation) -> None:
         await screen.set_orientation(body)
+
+    @built_in.command("audio:changed")
+    async def audio_changed(body: dict[str, Any]) -> None:
+        _page_audio.player.changed(body)
 
     @built_in.command("updater:target")
     async def update_target() -> UpdateTarget:
