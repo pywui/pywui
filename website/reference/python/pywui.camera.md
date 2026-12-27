@@ -4,7 +4,7 @@ outline: [2, 3]
 
 # pywui.camera
 
-Pictures and videos, taken by the user with the camera of the phone.
+Pictures and videos, taken by the user with the camera of the phone, or of the computer.
 
 ```toml
 # app.toml
@@ -17,6 +17,8 @@ from pywui import camera
 
 if await camera.take_picture(directory / "photo.jpg"): ...
 ```
+
+A phone opens its camera app. On a computer, the camera is shown over the page of the app.
 
 ## record_video <Badge type="info" text="function" /> <Badge type="info" text="async" /> {#pywui-camera-record_video}
 

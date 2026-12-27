@@ -33,7 +33,10 @@ async with audio.changes() as states:
 The phone shows the title, the picture and the buttons on its lock screen, and the buttons of a
 headset work. It stops for a phone call, and when the headset is unplugged.
 
-It only exists on a phone. On a computer, use `<audio>` in the page: the app stays open there.
+On a computer, the page of the app plays it: it goes on while the window is hidden or minimized,
+and stops if the page is left for another. The media keys of the keyboard work where the system
+gives them to web pages. The formats are those of the page: MP3 everywhere; on Linux, with the
+GStreamer plugins that are installed.
 
 ## Playback <Badge type="info" text="class" /> {#pywui-audio-playback}
 

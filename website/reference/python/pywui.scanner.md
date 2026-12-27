@@ -4,7 +4,7 @@ outline: [2, 3]
 
 # pywui.scanner
 
-Read a QR code or a bar code with the camera of the phone.
+Read a QR code or a bar code with the camera of the phone, or of the computer.
 
 ```toml
 # app.toml
@@ -19,6 +19,8 @@ code = await scanner.scan("The code is on the back of the box")
 if code:
     print(code.kind, code.text)  # "ean13", "3017620422003"
 ```
+
+On a computer, the app needs `pywui[scanner]`: it adds what reads the codes, 1 MB.
 
 A code comes from a stranger: check its text before you open an address or run anything.
 

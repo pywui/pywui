@@ -19,6 +19,8 @@ for picture in await files.pick("image", multiple=True):
 
 saved = await files.save(report, "May.pdf")
 await files.show(saved)
+
+video = files.page_url(clip)  # for the page: `<video src={video}>`
 ```
 
 | | `save()` puts it in | `show()` opens |
@@ -36,6 +38,18 @@ Kind = Literal['any', 'image', 'video']
 ```
 
 What the user can choose.
+
+## page_url <Badge type="info" text="function" /> {#pywui-files-page_url}
+
+```python
+def page_url(path: Union[str, PathLike[str]]) -> str
+```
+
+The address of a file of the disk, for `<video>`, `<audio>` or `<img>` in the page.
+
+Only for this app, while it runs: do not store it, ask again. The page gets this file, and
+no other of its folder. On an iPhone, the file has to be in the folders of the app, as
+those of [pick](/reference/python/pywui.files#pywui-files-pick) are.
 
 ## pick <Badge type="info" text="function" /> <Badge type="info" text="async" /> {#pywui-files-pick}
 

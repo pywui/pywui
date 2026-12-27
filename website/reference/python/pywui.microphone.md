@@ -4,7 +4,7 @@ outline: [2, 3]
 
 # pywui.microphone
 
-Record a sound with the microphone of the phone.
+Record a sound with the microphone of the phone, or of the computer.
 
 ```toml
 # app.toml
@@ -21,7 +21,9 @@ seconds = await microphone.stop()
 ```
 
 The file is AAC, in an `.m4a`: every system plays it, and the page too. The recording stops when
-the app is hidden, unless a [service](/reference/python/pywui.background) runs with `service_type = "microphone"`.
+a phone hides the app, unless a [service](/reference/python/pywui.background) runs with
+`service_type = "microphone"`. On a computer, the page of the app records, and the file is written
+by [stop](/reference/python/pywui.microphone#pywui-microphone-stop): leaving the page for another loses it.
 
 ## level <Badge type="info" text="function" /> <Badge type="info" text="async" /> {#pywui-microphone-level}
 
