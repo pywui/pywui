@@ -676,7 +676,7 @@ wheels = [
 
 [[package]]
 name = "pywui-cli"
-version = "0.12.0"
+version = "0.12.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -685,9 +685,9 @@ dependencies = [
     { name = "segno" },
     { name = "watchfiles" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6e/2e/b155e55592c2367fd78bcbba423ab9d0595a35a720c07dc8d08da150e832/pywui_cli-0.12.0.tar.gz", hash = "sha256:1d98dca867cc400429f856d0d9d39e86ccab67b5b6de48a3f03278faf11e5800", size = 309907, upload-time = "2026-12-27T13:16:04.253Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1b/c3/3a54f21d890a28df3560613e08d875e0651aa36a4669224c098c40d6c63c/pywui_cli-0.12.1.tar.gz", hash = "sha256:31330a560daf18f7116f48bffea0e29125f3a3891ed24ef20d0244bcf895f38a", size = 311176, upload-time = "2026-12-27T15:43:26.577Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a6/31/cf733ba2a0b01eb5fd664cdda00a1f79ef9310ee4c8487742499c8cc7ad5/pywui_cli-0.12.0-py3-none-any.whl", hash = "sha256:8d848a13838d806de2584818c2253fb239c1627b7cdc64ccbc45efb6b866e66b", size = 315470, upload-time = "2026-12-27T13:16:02.954Z" },
+    { url = "https://files.pythonhosted.org/packages/49/fe/eb3cf95651a6241dc7c88634dfdf06f00e242c1853e993c773f326a7d453/pywui_cli-0.12.1-py3-none-any.whl", hash = "sha256:87c6afa6ac7bd00049bfff56ab74c121a7f6edc8f910365f8a87432cf0b6b424", size = 316153, upload-time = "2026-12-27T15:43:25.604Z" },
 ]
 
 [[package]]
@@ -781,7 +781,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "debugpy", specifier = ">=1.8" },
-    { name = "pywui-cli", specifier = ">=0.12" },
+    { name = "pywui-cli", specifier = ">=0.12.1" },
 ]
 
 [[package]]

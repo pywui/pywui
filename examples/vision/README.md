@@ -9,16 +9,14 @@ npm install
 uv sync
 uv run python get_models.py   # 25 MB, once
 uv run pywui dev              # this computer
-uv run pywui android run --release --wheels FOLDER
+uv run pywui android run --release
 uv run pywui test
 node --experimental-strip-types tests/motion.test.ts
 ```
 
-For Android, two things are not published yet:
-
-- `pywui-cli` 0.12.1: `onnxruntime` does not start with the older ones;
-- [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp), that reads the codes, for Android. Get its source from PyPI, apply
-  `zxing-android.patch`, run `cibuildwheel --platform android` there, then build the app with `--wheels` and that folder.
+For Android, `pywui-cli` 0.12.1 at least: `onnxruntime` does not start with the older ones.
+[zxing-cpp](https://github.com/zxing-cpp/zxing-cpp), that reads the codes, is not on PyPI for Android: the CLI finds the one that
+we built, with `zxing-android.patch`, for the phones (arm64) and not for the emulators of Intel computers.
 
 | | |
 |---|---|

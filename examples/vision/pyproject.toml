@@ -17,7 +17,7 @@ dependencies = [
 vision = "vision:main"
 
 [dependency-groups]
-dev = ["pywui-cli >= 0.12", "debugpy >= 1.8"]  # debugpy: `pywui dev --debug`
+dev = ["pywui-cli >= 0.12.1", "debugpy >= 1.8"]  # debugpy: `pywui dev --debug`
 
 [tool.pywui]
 app = "vision:main"
