@@ -4,6 +4,8 @@ Reads number plates and QR codes, names 80 usual objects, and recognizes the fac
 internet. On your computer and on your
 phone: one project, no Kotlin.
 
+**[Download it](https://github.com/pywui/pywui/releases/tag/demo/vision/v0.1.0)** for Android, macOS, Windows and Linux, or run it from here:
+
 ```bash
 npm install
 uv sync

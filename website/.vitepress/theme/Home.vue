@@ -206,6 +206,7 @@ onBeforeUnmount(() => { gone = true; clearInterval(clock); hero?.stop(); });
         Runtime. On a computer and on a phone, without the internet.
       </p>
       <div class="actions">
+        <a class="btn metal" href="https://github.com/pywui/pywui/releases/tag/demo/vision/v0.1.0"><Icon name="download" />Download the app</a>
         <a class="btn dark" :href="withBase('/guide/live-ai')"><Icon name="code" />See how it is made</a>
       </div>
     </section>

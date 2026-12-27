@@ -5,8 +5,8 @@ internet, and without Kotlin.
 
 <video src="/assets/vision.mp4" controls muted playsinline preload="none" poster="/assets/vision.jpg" style="height: 560px; max-width: 100%; margin: auto; border-radius: 12px"></video>
 
-This is the example [`vision`](https://github.com/pywui/pywui/tree/main/examples/vision), in front of a camera that is simulated. This page
-makes a small one.
+This is the example [`vision`](https://github.com/pywui/pywui/tree/main/examples/vision), in front of a camera that is simulated.
+[Download it](https://github.com/pywui/pywui/releases/tag/demo/vision/v0.1.0) for Android, macOS, Windows or Linux. This page makes a small one.
 
 ## How it works
 
