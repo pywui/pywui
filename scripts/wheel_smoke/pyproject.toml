@@ -11,8 +11,9 @@ backend-path = ["."]
 
 [tool.cibuildwheel]
 build = "cp314-*"
-test-sources = ["smoke.py"]
-test-command = "python -m smoke"
+test-sources = ["test_smoke.py"]
+test-command = "python -m pytest -s test_smoke.py"
+test-requires = ["pytest"]
 android.archs = ["x86_64"]
 ios.archs = ["arm64_iphonesimulator"]
 ios.xbuild-tools = []
