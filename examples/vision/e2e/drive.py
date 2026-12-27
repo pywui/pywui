@@ -61,13 +61,17 @@ def engines() -> bool:
 async def drive(app_handle: AppHandle) -> None:
     try:
         report["engines"] = await anyio.to_thread.run_sync(engines)
-        with anyio.fail_after(60):  # a slow machine opens the window late
-            while not (window := Manager.get_webview_window(app_handle, "main")):
-                await anyio.sleep(0.5)
+        for _ in range(60):  # a slow machine opens the window late
+            if window := Manager.get_webview_window(app_handle, "main"):
+                break
+            await anyio.sleep(1)
+        # behind another window, a Mac opens no camera
+        window.set_always_on_top(True)
+        window.set_focus()
         await anyio.sleep(6)
         for mode in MODES:
             window.eval(SEE % (mode, mode))
-            await anyio.sleep(4)
+            await anyio.sleep(5)
     finally:
         app_handle.exit(0)
 

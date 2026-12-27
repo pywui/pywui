@@ -1,5 +1,6 @@
 """Downloads the models into the app: `uv run python get_models.py`, once."""
 
+import hashlib
 import urllib.request
 from pathlib import Path
 
@@ -31,10 +32,21 @@ LICENSES = {  # they go with the models, in the app
     "who.LICENSE": f"{RAW}/opencv/opencv_zoo/main/models/face_recognition_sface/LICENSE",
 }
 
+SHA256 = {  # those that were tested
+    "plates.onnx": "888397b96d761c89db40bc9c305838e8652660f5e282c2cadebbe8d2951a77a8",
+    "letters.onnx": "8031afb5fdc6b4d80462c9d542f1284ebd2cfddf5dbacd62609848d7e2855f44",
+    "objects.onnx": "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d",
+    "faces.onnx": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+    "who.onnx": "2b0e941e6f16cc048c20aee0c8e31f569118f65d702914540f7bfdc14048d78a",
+}
+
 FOLDER.mkdir(exist_ok=True)
 for name, url in {**MODELS, **LICENSES}.items():
     if not (FOLDER / name).is_file():
         print(f"{name}...", flush=True)
         part = FOLDER / f"{name}.part"
         urllib.request.urlretrieve(url, part)
+        digest = hashlib.sha256(part.read_bytes()).hexdigest()
+        if SHA256.get(name, digest) != digest:
+            raise SystemExit(f"{name} is not the file that was tested")
         part.replace(FOLDER / name)
