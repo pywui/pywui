@@ -9,6 +9,9 @@ frontendDist = "./frontend"
 title = "capture test"
 width = 500
 height = 400
+# WebKit opens no camera for a page that is behind another window
+alwaysOnTop = true
+visibleOnAllWorkspaces = true
 
 [app.security]
 csp = "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost"

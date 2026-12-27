@@ -131,7 +131,7 @@ Android and iOS read the list when the app is installed: after a change, build i
 ## Show a file of the disk in the page
 
 A downloaded video, a picture the user picked, a cover in the app data: the page cannot
-open `file://` paths. Ask Python for an address (after `pywui` 0.11.1), with `[plugins.files]` in `app.toml`:
+open `file://` paths. Ask Python for an address (`pywui` 0.12), with `[plugins.files]` in `app.toml`:
 
 ```python
 @commands.command()

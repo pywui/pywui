@@ -41,8 +41,9 @@ await device.share(path=photo)  # a file
 [plugins.camera]
 ```
 
-It opens the camera app of the phone, then gives you the picture. There is no permission to ask. On a computer (after `pywui` 0.11.1), the camera is
-shown over your page, with a button.
+It opens the camera app of the phone, then gives you the picture. There is no permission to ask. On a computer (`pywui` 0.12), the camera is
+shown over your page, with a button. The window has to be in front: a Mac opens no camera for a window that is hidden, and waits until it is
+shown.
 
 ```python
 from pywui import camera, data_dir

@@ -11,6 +11,9 @@ What you can count on today, before version 1.0.
 | iPhone and iPad, iOS 15+ | **Preview** | In the simulators of iOS 18 and 26 only |
 | [Pywui Go](android-go.md) | **Preview** | By hand on a Pixel 6 |
 
+The camera, the microphone and the scanner **on computers** are new in `pywui` 0.12: our tests use simulated devices, on macOS, Windows and
+Ubuntu. They were not tried with real webcams yet.
+
 - **Stable**: for your users.
 - **Beta**: for your users too, after a test on your own phones. The names follow the promise below.
 - **Preview**: to try. We know that parts were never used on a real device.
