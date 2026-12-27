@@ -1,0 +1,408 @@
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/overpass";
+
+/* The picture is the interface: what is over it stays small, and dark enough to be read. */
+:root {
+  color-scheme: dark;
+  --glass: rgb(18 20 24 / 82%);
+  --ink: #14161a;
+  --tint: #fff;
+  --spring: cubic-bezier(0.2, 1.3, 0.4, 1);
+  background: #000;
+  color: #fff;
+  font: 500 16px/1.35 "Instrument Sans Variable", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body,
+p,
+h2,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+main {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* --- the camera ---------------------------------------------------------------- */
+
+video,
+.still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* the last picture, out of focus, while the camera opens */
+.still {
+  filter: blur(18px) brightness(0.8);
+  scale: 1.15;
+}
+
+video {
+  opacity: 0;
+}
+
+.live video {
+  opacity: 1;
+  transition: opacity 0.35s;
+}
+
+.mirror video {
+  scale: -1 1;
+}
+
+.marks {
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* else an iPhone draws the video over it */
+}
+
+/* four round corners: the mask hides the middle of the sides */
+.mark {
+  position: absolute;
+  transition: left 0.14s linear, top 0.14s linear, width 0.14s linear, height 0.14s linear;
+}
+
+.mark::before {
+  position: absolute;
+  inset: -4px;
+  border: 4px solid var(--tint);
+  border-radius: 16px;
+  content: "";
+  --c: linear-gradient(#000, #000);
+  --s: min(28px, 38%) min(28px, 38%) no-repeat;
+  -webkit-mask: var(--c) 0 0 / var(--s), var(--c) 100% 0 / var(--s), var(--c) 0 100% / var(--s), var(--c) 100% 100% / var(--s);
+  mask: var(--c) 0 0 / var(--s), var(--c) 100% 0 / var(--s), var(--c) 0 100% / var(--s), var(--c) 100% 100% / var(--s);
+}
+
+.mark span {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* --- the tools ------------------------------------------------------------------- */
+
+header,
+footer,
+.problem {
+  position: absolute;
+  z-index: 2;
+}
+
+header {
+  top: calc(max(12px, env(safe-area-inset-top)) + 4px);
+  right: 16px;
+  display: flex;
+  gap: 12px;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--glass);
+}
+
+.tool:active {
+  scale: 0.92;
+}
+
+.tool[aria-pressed="true"] {
+  background: #fff;
+  color: var(--ink);
+}
+
+.tool::before,
+.modes button::before {
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  content: "";
+  mask: var(--icon) center / contain no-repeat;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+}
+
+.light {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2L5 14h6l-1 8 9-13h-6z'/%3E%3C/svg%3E");
+}
+
+.turn {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5'/%3E%3C/svg%3E");
+}
+
+.problem {
+  inset: 0;
+  display: grid;
+  gap: 16px;
+  place-content: center;
+  justify-items: center;
+  padding: 40px;
+  background: #000a;
+  font-size: 18px;
+  text-align: center;
+}
+
+.problem button {
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 650;
+}
+
+/* --- what was found ---------------------------------------------------------------- */
+
+footer {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 72px 16px max(14px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgb(0 0 0 / 72%) 60%);
+  pointer-events: none; /* the gradient; not what is on it */
+}
+
+footer > * {
+  pointer-events: auto;
+}
+
+.results {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  width: min(100%, 440px);
+}
+
+.hint {
+  font-size: 19px;
+  font-weight: 550;
+  text-shadow: 0 1px 6px #000;
+}
+
+/* a plate that was read looks like one */
+.plate {
+  flex: none;
+  padding: 7px 12px 1px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  outline: 3px solid #fff;
+  background: #fff;
+  color: var(--ink);
+  font: 800 20px/1.5 "Overpass Variable", sans-serif;
+  letter-spacing: 0.05em;
+}
+
+.plate.last {
+  width: calc(100% - 6px);
+  padding: 16px 8px 4px;
+  border-width: 4px;
+  border-radius: 14px;
+  outline-width: 4px;
+  box-shadow: 0 12px 32px #0009;
+  font-size: clamp(38px, 13.5vw, 58px);
+  line-height: 1.1;
+  animation: arrive 0.45s var(--spring);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.9);
+  }
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: calc(100% + 32px);
+  padding: 4px 19px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.clear {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  color: #fffc;
+}
+
+.plate + .strip > .clear:only-child {
+  margin: 0 auto;
+}
+
+.cards {
+  align-items: stretch;
+  scroll-snap-type: x mandatory;
+}
+
+.cards article {
+  display: flex;
+  flex: 0 0 min(86%, 360px);
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--glass);
+  scroll-snap-align: center;
+}
+
+.cards h2 {
+  overflow: hidden;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cards p {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #fffb;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.cards article button {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 650;
+  translate: 0 6px;
+}
+
+.results ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  list-style: none;
+}
+
+.results li {
+  padding: 7px 16px 8px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.results b {
+  font-weight: 750;
+}
+
+/* --- what to look for --------------------------------------------------------------- */
+
+.modes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(100%, 380px);
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--glass);
+}
+
+/* the white pill, that slides */
+.modes::before {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 3);
+  border-radius: 999px;
+  background: #fff;
+  content: "";
+  translate: calc(var(--chosen) * 100%) 0;
+  transition: translate 0.32s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+
+.modes button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 50px;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.modes [aria-pressed="true"] {
+  color: var(--ink);
+}
+
+.modes .plates {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5h16a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 16V8A1.5 1.5 0 0 1 4 6.5zM7 10v4M11 10v4M15 10h2.5M15 14h2.5'/%3E%3C/svg%3E");
+}
+
+.modes .codes {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v2M14 20h2M20 20h-1'/%3E%3C/svg%3E");
+}
+
+.modes .objects {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.500'/%3E%3C/svg%3E");
+}
+
+.pace {
+  margin-top: -6px;
+  color: #fff9;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

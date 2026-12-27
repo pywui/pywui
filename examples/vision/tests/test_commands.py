@@ -1,0 +1,49 @@
+import cv2
+import numpy as np
+import pytest
+from pywui import InvokeException
+from pywui.testing import invoke
+
+from vision import eyes
+
+needs_models = pytest.mark.skipif(
+    not (eyes.MODELS / "plates.onnx").is_file(), reason="python get_models.py"
+)
+
+
+def jpeg(picture):
+    return cv2.imencode(".jpg", picture)[1].tobytes()
+
+
+def test_a_code_and_its_place(commands):
+    code = cv2.QRCodeEncoder.create().encode("https://pywui.vercel.app")
+    code = cv2.resize(code, None, fx=8, fy=8, interpolation=cv2.INTER_NEAREST)
+    picture = np.full((600, 800), 255, np.uint8)
+    picture[200 : 200 + len(code), 400 : 400 + len(code)] = code
+    (box,) = invoke(commands, "codes", jpeg(picture))["boxes"]
+    assert box["text"] == "https://pywui.vercel.app"
+    assert 0.48 < box["x"] < 0.56
+    assert 0.31 < box["y"] < 0.4
+
+
+@needs_models
+def test_a_plate(commands):
+    picture = np.full((480, 640, 3), 90, np.uint8)
+    cv2.rectangle(picture, (200, 300), (440, 360), (255, 255, 255), -1)
+    cv2.rectangle(picture, (200, 300), (440, 360), (0, 0, 0), 3)
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    cv2.putText(picture, "1234 TBA", (215, 345), font, 1.4, (0, 0, 0), 4)
+    (box,) = invoke(commands, "plates", jpeg(picture))["boxes"]
+    assert box["text"] == "1234TBA"
+
+
+@needs_models
+def test_nothing_there(commands):
+    for name in ("plates", "codes", "objects"):
+        seen = invoke(commands, name, jpeg(np.zeros((480, 640, 3), np.uint8)))
+        assert seen["boxes"] == []
+
+
+def test_not_a_picture(commands):
+    with pytest.raises(InvokeException, match="not a picture"):
+        invoke(commands, "codes", b"hello")

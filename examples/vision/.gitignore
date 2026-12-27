@@ -1,0 +1,44 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# pywui
+.venv/
+__pycache__/
+target/
+src-python/vision/frontend/
+
+# pywui android: build outputs
+src-android/.pywui/
+src-android/.gradle/
+src-android/.kotlin/
+src-android/**/build/
+src-android/app/src/main/jniLibs/
+
+# pywui ios: build outputs
+src-ios/.pywui/
+src-ios/**/xcuserdata/
+
+# downloaded by get_models.py
+src-python/vision/models/

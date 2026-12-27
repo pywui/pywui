@@ -77,6 +77,7 @@ Computers are stable, Android is a beta, and the iPhone a preview: it was only t
 
 - [`coins`](examples/coins): the app of the tutorial. What you spend, with SQLite.
 - [`player`](examples/player): music and videos on every system, with your own buttons.
+- [`vision`](examples/vision): plates, QR codes and objects, live, with OpenCV and ONNX Runtime.
 - [`camera`](examples/camera): your own camera, with a frame, filters and a gallery.
 - [`video-downloader`](examples/video-downloader): search, watch and download videos. [Installers and APK](https://github.com/pywui/pywui/releases/latest).
 - [`accounting`](examples/accounting): invoices and double-entry accounting, with SQLModel.

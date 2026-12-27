@@ -606,3 +606,19 @@ def test_a_package_that_does_not_exist_for_android_is_named() -> None:
     with pytest.raises(android.AndroidError, match="^torch does not exist"):
         _android_python._check_exists(pinned, "Android")
     _android_python._check_exists("Because a==1 depends on b", "Android")
+
+
+def test_native_modules_with_the_wrong_name(tmp_path: Path) -> None:
+    good = "a/x.cpython-314-aarch64-linux-android.so"
+    info = tmp_path / "a-1.dist-info"
+    info.mkdir()
+    (tmp_path / "a").mkdir()
+    for name in ("a/state.cpython-314.so", good):
+        (tmp_path / name).touch()
+    (info / "RECORD").write_text(f"a/state.cpython-314.so,sha256=0,1\n{good},,\n")
+    _android_python._loadable(tmp_path)
+    assert sorted(p.name for p in (tmp_path / "a").iterdir()) == [
+        "state.so",
+        good.removeprefix("a/"),
+    ]
+    assert (info / "RECORD").read_text() == f"a/state.so,sha256=0,1\n{good},,\n"

@@ -390,6 +390,7 @@ def install(
         )
         if result.returncode == 0:
             print(result.stderr, file=sys.stderr, end="")
+            _loadable(site)
             return
         missing = [
             n for n in map(_normal, _MISSING.findall(result.stderr)) if n not in tried
@@ -416,6 +417,22 @@ def install(
             )
         print(f"[{abi.side}] {name} {pins[name]} has no wheel for {abi.name}")
         abi.build(name, pins[name], env)
+
+
+def _loadable(site: Path) -> None:
+    """Rename the native modules that the Python of a phone would not find.
+
+    It wants `x.cpython-314-aarch64-linux-android.so` or `x.so`; some wheels, as
+    onnxruntime's at pypi.flet.dev, have `x.cpython-314.so`.
+    """
+    wrong = f".cpython-{PYTHON.replace('.', '')}.so"
+    found = list(site.rglob(f"*{wrong}"))
+    for so in found:
+        so.replace(so.with_name(so.name.removesuffix(wrong) + ".so"))
+    if found:  # `new_packages` reads the names there
+        for record in site.glob("*.dist-info/RECORD"):
+            text = record.read_text("utf-8")
+            record.write_text(text.replace(f"{wrong},", ".so,"), "utf-8")
 
 
 def _normal(name: str) -> str:

@@ -12,6 +12,9 @@ const reasons: Record<string, string> = {
   NotReadableError: "Another app uses the camera.",
 };
 
+// else Android draws its own grey picture while a video has nothing to show
+const NOTHING = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
 export default function App() {
   const video = useRef<HTMLVideoElement>(null);
   const [front, setFront] = useState(false);
@@ -161,6 +164,7 @@ export default function App() {
         autoPlay
         playsInline
         muted
+        poster={NOTHING}
         style={{ filter: filter.css, transform: mirror ? "scaleX(-1)" : undefined }}
       />
       {/* over the camera: any HTML */}

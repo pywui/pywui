@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `onnxruntime` of pypi.flet.dev starts on Android: its native file had a name that Python does not look for (CLI 0.12.1).
+
 ## [0.12.0]
 
 ### Added

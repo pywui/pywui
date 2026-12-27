@@ -115,6 +115,10 @@ stream.getTracks().forEach((track) => track.stop()); // the light of the camera 
 
 The example [`camera`](https://github.com/pywui/pywui/tree/main/examples/camera) is a complete app: a frame, filters and a gallery.
 
+For a live analysis (OpenCV, YOLO, a reader of plates), send one small picture after the other to Python, and draw the boxes that it answers in
+the page: see [`vision`](https://github.com/pywui/pywui/tree/main/examples/vision). Make the pictures with `toDataURL()`, not `toBlob()`: Chrome puts
+that one off while the page is busy. And give a `poster` to the `<video>`, or Android shows a grey picture while the camera opens.
+
 Give the element that is over the video a `z-index`, or an iPhone draws the video on top.
 
 ## Scan a code
