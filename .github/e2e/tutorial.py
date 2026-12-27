@@ -36,4 +36,6 @@ assert count == 1, "the list of the pages is not in shell.ts"
 shell.write_text(text, "utf-8")
 Path("src/App.tsx").write_text(block("tsx", "export default"), "utf-8")
 append("src/index.css", block("css", ".list li"))
-Path("tests/test_commands.py").write_text(block("python", "def test_the_month"), "utf-8")
+Path("tests/test_commands.py").write_text(
+    block("python", "def test_the_month"), "utf-8"
+)
