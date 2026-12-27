@@ -6,7 +6,6 @@ import android.os.Build
 import pywui.Call
 import pywui.Command
 import pywui.Plugin
-import pywui.PluginException
 
 class GoPlugin : Plugin() {
   @Command
@@ -16,15 +15,6 @@ class GoPlugin : Plugin() {
   @Command
   fun allowNetwork() =
     Build.VERSION.SDK_INT < 37 || requestPermissions("android.permission.ACCESS_LOCAL_NETWORK")
-
-  /** The text of the QR code that the user scans; null if they gave up. */
-  @Command
-  fun scan(): String? {
-    if (!requestPermissions("android.permission.CAMERA")) {
-      throw PluginException("Allow the camera in the settings of Pywui Go, or enter the address.")
-    }
-    return startForResult(Intent(activity, ScannerActivity::class.java)).data?.getStringExtra("text")
-  }
 
   /** The address the app was opened with (`pywui-go://...`), once. */
   @Command

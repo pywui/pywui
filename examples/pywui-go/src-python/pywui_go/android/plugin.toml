@@ -1,8 +1,5 @@
 name = "pywui-go"
 class = "pywui.go.GoPlugin"
-dependencies = ["com.journeyapps:zxing-android-embedded:4.3.0"]
 permissions = [
-    "android.permission.CAMERA",
     "android.permission.ACCESS_LOCAL_NETWORK", # Android 17: to reach the computer on the Wi-Fi
 ]
-features = ["android.hardware.camera.any"]

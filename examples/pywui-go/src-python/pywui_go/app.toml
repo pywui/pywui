@@ -1,6 +1,6 @@
 # App config, shipped inside the Python package.
 productName = "Pywui Go"
-version = "0.2.0"
+version = "0.3.0"
 identifier = "com.pywui.go"
 
 [build]
@@ -19,6 +19,7 @@ height = 800
 csp = "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
 
 # all of them: an app opened here can only use the Kotlin code that is in this one
+[plugins.audio]
 [plugins.background]
 service_type = "dataSync"
 [plugins.biometric]
@@ -27,11 +28,17 @@ service_type = "dataSync"
 [plugins.deep-link]
 [plugins.device]
 [plugins.dialog]
+[plugins.files]
 [plugins.fs]
+[plugins.keyring]
 [plugins.location]
+[plugins.microphone]
 [plugins.notification]
 [plugins.opener]
+[plugins.scanner]
 [plugins.sensors]
+[plugins.share-target]
+accept = ["any"]
 [plugins.shell]
 
 [bundle]

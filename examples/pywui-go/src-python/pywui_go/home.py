@@ -5,7 +5,7 @@ import platform
 from importlib.metadata import version
 
 from pydantic import BaseModel
-from pywui import Commands, InvokeException, run
+from pywui import Commands, InvokeException, run, scanner
 from pywui.mobile import IS_ANDROID, MobilePlugin, MobilePluginError
 
 from pywui_go import client
@@ -58,10 +58,14 @@ async def clear_recent() -> None:
 async def scan() -> str | None:
     """The address in the QR code; nothing if the user gave up."""
     try:
-        text = await _native.call("scan")
-        return client.parse(text) if text else None
+        code = await scanner.scan("Point at the code that pywui go shows", kinds=["qr"])
+        return client.parse(code.text) if code else None
+    except PermissionError as e:
+        raise InvokeException(
+            "Allow the camera in the settings of Pywui Go, or enter the address."
+        ) from e
     except (MobilePluginError, client.GoError) as e:
-        raise InvokeException(str(e).removeprefix("pywui-go.scan: ")) from e
+        raise InvokeException(str(e)) from e
 
 
 @commands.command()
