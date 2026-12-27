@@ -375,7 +375,7 @@ def bump(root: Path, config: Path, frontend: Path, version: str) -> list[Path]:
     return changed
 
 
-def release(
+def release(  # noqa: C901
     root: Path,
     config: Path,
     frontend: Path,
