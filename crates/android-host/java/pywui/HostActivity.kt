@@ -26,7 +26,7 @@ private var started = false
 
 /** The parent of the activity of the app (`MainActivity`, which can override everything). */
 abstract class HostActivity : TauriActivity() {
-  /** Behind the page, and under the bars of Android. `null`: white or black, like the system. */
+  /** Behind the page, and under the bars of Android. `null`: the background of the page. */
   protected open val backgroundColor: String? = null
 
   /** The page also goes under the bars, and leaves room itself (`env(safe-area-inset-top)`). */
@@ -34,6 +34,9 @@ abstract class HostActivity : TauriActivity() {
 
   /** Set by `setBars`, instead of `backgroundColor`. */
   private var barsColor: String? = null
+
+  /** The background of the page; null: not known yet, white or black like the system. */
+  private var pageColor: String? = null
 
   private val requests = AtomicInteger()
   private var webView: WebView? = null
@@ -70,6 +73,10 @@ abstract class HostActivity : TauriActivity() {
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
     this.webView = webView
+    if (backgroundColor == null) followPage(webView) {
+      pageColor = it
+      showBars()
+    }
   }
 
   /** Dark mode on or off while the app is open: the page follows by itself, not the bars. */
@@ -78,7 +85,7 @@ abstract class HostActivity : TauriActivity() {
     showBars()
   }
 
-  /** Paint the bars, `#rrggbb`; null: `backgroundColor` again. On the main thread. */
+  /** Paint the bars, `#rrggbb`; null: as if never called. On the main thread. */
   fun setBars(color: String?) {
     barsColor = color
     showBars()
@@ -154,7 +161,7 @@ abstract class HostActivity : TauriActivity() {
   private fun showBars() {
     val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
     val system = if (night == Configuration.UI_MODE_NIGHT_YES) Color.BLACK else Color.WHITE
-    val color = (barsColor ?: backgroundColor)?.let(Color::parseColor) ?: system
+    val color = (barsColor ?: backgroundColor ?: pageColor)?.let(Color::parseColor) ?: system
     window.decorView.setBackgroundColor(color)
     val bars = WindowCompat.getInsetsController(window, window.decorView)
     bars.isAppearanceLightStatusBars = ColorUtils.calculateLuminance(color) > 0.5

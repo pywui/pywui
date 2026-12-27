@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.11.1]
+
+### Changed
+
+- On Android, the bars at the top and at the bottom take the background of the page, and follow it when it changes. `backgroundColor` in `app.toml` and `setBars()` still win. Before, they were white or black without them.
+
+### Fixed
+
+- `pywui.scanner` on Android: the camera goes under the bars again, they were black in 0.11.0.
+
 ## [0.11.0]
 
 ### Added
