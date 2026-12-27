@@ -109,6 +109,8 @@ window.__pywuiCapture ??= (() => {
     } finally {
       shut = undefined;
       removeEventListener("keydown", keys, true);
+      video.pause();
+      video.srcObject = null;  // first: else an old WebKitGTK may hang, and the page with it
       release(stream);
       host.remove();
       before?.focus?.();

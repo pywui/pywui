@@ -42,15 +42,20 @@ export default function App() {
     if (open) return;
     let stream: MediaStream | undefined;
     let gone = false;
-    const stop = () => stream?.getTracks().forEach((track) => track.stop());
+    const screen = video.current;
+    const stop = () => {
+      screen?.pause();
+      if (screen) screen.srcObject = null; // first: else the page of an old Linux may hang
+      stream?.getTracks().forEach((track) => track.stop());
+    };
     void act(async () => {
       stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: front ? "user" : "environment", width: { ideal: 1920 } },
       });
-      if (gone || !video.current) return stop();
+      if (gone || !screen) return stop();
       // the camera of a computer looks at its user too
       setMirror(stream.getVideoTracks()[0].getSettings().facingMode !== "environment");
-      video.current.srcObject = stream;
+      screen.srcObject = stream;
     });
     return () => {
       gone = true;
