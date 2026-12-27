@@ -8,12 +8,18 @@ from pathlib import Path
 os.environ["PYWUI_FAKE_CAPTURE"] = "1"  # never the real camera
 
 import anyio
+import cv2
+import numpy as np
 import vision
 from pywui import AppHandle, Manager, run
+from vision import eyes
 
 folder = Path(tempfile.mkdtemp())
 vision.data_dir = lambda: folder
 report: dict[str, bool | str] = {}
+MODES = ("plates", "codes", "objects", "faces")
+# a machine of GitHub has no camera, not even a fake one: then the page must say so
+NO_CAMERA = os.environ.get("NO_CAMERA_HERE") == "1"
 
 SEE = """(async () => {
   document.querySelector(".modes .%s").click();
@@ -34,25 +40,39 @@ async def said(body: str) -> None:
     """What the page answers."""
     answer = json.loads(body)
     mode = answer["mode"]
-    report[f"{mode}_camera"] = answer["camera"]
-    report[f"{mode}_looks"] = answer["looks"]
-    if answer["problem"]:
-        report[f"{mode}_problem"] = answer["problem"]
-        report[f"{mode}_looks"] = False
+    if NO_CAMERA:
+        report[mode] = "This device has no camera" in answer["problem"]
+        return
+    report[mode] = answer["camera"] and answer["looks"] and not answer["problem"]
+    report[f"{mode}_problem"] = answer["problem"]
+
+
+def engines() -> bool:
+    """The models and the libraries that are in the app: they load, and they read."""
+    code = cv2.QRCodeEncoder.create().encode("hello")
+    code = cv2.resize(code, None, fx=8, fy=8, interpolation=cv2.INTER_NEAREST)
+    picture = np.full((600, 800, 3), 255, np.uint8)
+    picture[200 : 200 + len(code), 300 : 300 + len(code)] = code[..., None]
+    for look in (eyes.plates, eyes.objects, vision._faces().look):
+        look(picture)
+    return [found.text for found in eyes.codes(picture)] == ["hello"]
 
 
 async def drive(app_handle: AppHandle) -> None:
     try:
-        await anyio.sleep(4)
-        window = Manager.get_webview_window(app_handle, "main")
-        for mode in ("plates", "codes", "objects", "faces"):
+        report["engines"] = await anyio.to_thread.run_sync(engines)
+        with anyio.fail_after(60):  # a slow machine opens the window late
+            while not (window := Manager.get_webview_window(app_handle, "main")):
+                await anyio.sleep(0.5)
+        await anyio.sleep(6)
+        for mode in MODES:
             window.eval(SEE % (mode, mode))
             await anyio.sleep(4)
-            report.setdefault(f"{mode}_looks", False)
     finally:
         app_handle.exit(0)
 
 
 run(vision.commands, background=[drive])
 print(json.dumps(report), flush=True)
-raise SystemExit(not all(v for v in report.values() if isinstance(v, bool)))
+# what was not reported did not work
+raise SystemExit(not all(report.get(name) is True for name in ("engines", *MODES)))

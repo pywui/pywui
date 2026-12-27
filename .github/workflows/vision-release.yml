@@ -69,6 +69,8 @@ jobs:
       - name: Install it and use it (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
+        env:
+          NO_CAMERA_HERE: "${{ matrix.os == 'windows-11-arm' && 1 || 0 }}"
         run: |
           Start-Process -Wait -FilePath (Get-Item target/bundle/nsis/*-setup.exe).FullName -ArgumentList '/P'
           & "$env:LOCALAPPDATA\Programs\Vision\python.exe" "$PWD\e2e\drive.py" vision
