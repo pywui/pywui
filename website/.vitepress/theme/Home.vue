@@ -147,7 +147,7 @@ onBeforeUnmount(() => { gone = true; clearInterval(clock); hero?.stop(); });
     <!-- demo -->
     <section class="block oss">
       <h2 class="title">One app, 46 seconds.</h2>
-      <video class="demo" :src="withBase('/demo.mp4')" :poster="withBase('/demo.jpg')" controls muted playsinline preload="none"
+      <video class="demo gif" :src="withBase('/demo.mp4')" :poster="withBase('/demo.jpg')" autoplay loop muted playsinline disablepictureinpicture
         aria-label="No sound. The code of a small app, then the app on a Mac, on Android and on an iPhone" />
       <div class="actions">
         <a class="btn metal" :href="withBase('/guide/tutorial-app')"><Icon name="book" />Make this app</a>
