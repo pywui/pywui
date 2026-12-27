@@ -1,0 +1,18 @@
+# cibuildwheel tries what it builds in an emulator or a simulator, but it cannot build
+# with maturin for iOS: this "builds" the wheel that `scripts/build_wheels.py` made.
+[project]
+name = "pydantic-core"
+version = "0"
+
+[build-system]
+requires = []
+build-backend = "copy_wheel"
+backend-path = ["."]
+
+[tool.cibuildwheel]
+build = "cp314-*"
+test-sources = ["smoke.py"]
+test-command = "python -m smoke"
+android.archs = ["x86_64"]
+ios.archs = ["arm64_iphonesimulator"]
+ios.xbuild-tools = []

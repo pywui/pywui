@@ -6,20 +6,17 @@ that the last pydantic needs is built by `mirror-wheels.yml` when Flet does not 
 
 Usage: `python scripts/mirror_wheels.py DIR` downloads the wheels, checks them, and
 writes `DIR/index.html`; it needs `gh`. With `--publish`, sends what is new to the release `wheels`.
-`--add BUILT` takes the wheels of this directory too. `--source SRC` unpacks in `SRC` the
-source of the version to build, if a wheel of it is missing, and names the missing ones.
+`--add BUILT` takes the wheels of this directory too, those of `build_wheels.py`.
 A wheel that was published is never replaced, nor removed: apps depend on it.
 """
 
 import argparse
 import hashlib
 import html
-import io
 import json
 import os
 import re
 import subprocess
-import tarfile
 from pathlib import Path
 from urllib.parse import unquote, urldefrag, urljoin
 from urllib.request import Request, urlopen
@@ -30,11 +27,11 @@ WANTED = re.compile(
     r"-cp314-cp314-(android_\d+_(arm64_v8a|x86_64)|ios_\d+_\d+_\w+)\.whl$"
 )
 """The Python and the processors of the CLI."""
-ARCHS = {
+ENDS = {
     "android": ["arm64_v8a", "x86_64"],
     "ios": ["arm64_iphoneos", "arm64_iphonesimulator"],
 }
-"""The names of cibuildwheel, that also end the platform tags."""
+"""`{side: ends of the platform tags}`: what `build_wheels.py` makes."""
 REPO = "pywui/pywui"
 TAG = "wheels"
 FILES = f"https://github.com/{REPO}/releases/download/{TAG}/"
@@ -92,21 +89,11 @@ def published() -> dict[str, str] | None:
     }
 
 
-def missing(version: str, wheels: dict[str, str]) -> dict[str, str]:
-    """`{side: archs to build}`, as cibuildwheel wants them; empty if there are all."""
-    return {
-        side: " ".join(
-            arch
-            for arch in archs
-            if not any(
-                n.startswith(f"pydantic_core-{version}-")
-                and f"-{side}_" in n
-                and n.endswith(f"_{arch}.whl")
-                for n in wheels
-            )
-        )
-        for side, archs in ARCHS.items()
-    }
+def is_missing(side: str, version: str, wheels: dict[str, str]) -> bool:
+    """Whether a wheel of `pydantic-core` for `side` is not there."""
+    start = f"pydantic_core-{version}-"
+    ours = [n for n in wheels if n.startswith(start) and f"-{side}_" in n]
+    return not all(any(n.endswith(f"_{e}.whl") for n in ours) for e in ENDS[side])
 
 
 def wanted() -> str:
@@ -114,18 +101,6 @@ def wanted() -> str:
     info = json.loads(get("https://pypi.org/pypi/pydantic/json"))["info"]
     pins = [re.match(r"pydantic[-_]core==([\w.]+)", r) for r in info["requires_dist"]]
     return next(p[1] for p in pins if p)
-
-
-def unpack_source(version: str, into: Path) -> None:
-    """Unpack in `into` the source of `pydantic-core`."""
-    data = json.loads(get(f"https://pypi.org/pypi/pydantic-core/{version}/json"))
-    sdist = next(u for u in data["urls"] if u["packagetype"] == "sdist")
-    archive = get(sdist["url"])
-    if hashlib.sha256(archive).hexdigest() != sdist["digests"]["sha256"]:
-        raise SystemExit(f"{sdist['filename']}: wrong sha256")
-    with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
-        tar.extractall(into, filter="data")
-    (into / f"pydantic_core-{version}").rename(into / "pydantic_core")
 
 
 def copy(wheels: dict[str, str], out: Path) -> list[str]:
@@ -197,7 +172,6 @@ def main() -> None:
     parser.add_argument("dir", type=Path)
     parser.add_argument("--publish", action="store_true")
     parser.add_argument("--add", type=Path)
-    parser.add_argument("--source", type=Path)
     args = parser.parse_args()
     out: Path = args.dir
     out.mkdir(parents=True, exist_ok=True)
@@ -207,15 +181,12 @@ def main() -> None:
     new = copy(wheels, out)
     if args.add:
         new += add(args.add, wheels, out)
-    if args.source:
-        version = wanted()
-        lacking = missing(version, wheels)
-        print(f"pydantic-core {version}, to build: {lacking}")
-        if any(lacking.values()):
-            unpack_source(version, args.source)
-        if github := os.environ.get("GITHUB_OUTPUT"):
-            with Path(github).open("a") as f:
-                f.writelines(f"{side}={archs}\n" for side, archs in lacking.items())
+    version = wanted()
+    sides = [side for side in ENDS if is_missing(side, version, wheels)]
+    print(f"pydantic-core {version}, to build for: {sides}")
+    if github := os.environ.get("GITHUB_OUTPUT"):
+        with Path(github).open("a") as f:
+            f.write(f"version={version}\nsides={' '.join(sides)}\n")
     index = out / "index.html"
     index.write_text(render(wheels), "utf-8")
     print(f"{len(new)} new, {len(wheels)} in all")

@@ -286,6 +286,13 @@ def download_sdist(name: str, version: str, into: Path) -> Path:
     return next(p for p in (into / "src").iterdir() if p.is_dir())
 
 
+def build_backend(src: Path) -> str:
+    """What builds the package in `src`."""
+    pyproject = src / "pyproject.toml"
+    text = pyproject.read_text("utf-8") if pyproject.is_file() else ""
+    return str(tomllib.loads(text).get("build-system", {}).get("build-backend"))
+
+
 _NO_WHEEL = """\
 {name} is not on PyPI for Android ({abi}). Take it from an index that has it, in pyproject.toml:
 
@@ -303,11 +310,8 @@ def build_wheel(
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="pywui-android-") as tmp:
         src = download_sdist(name, version, Path(tmp))
-        pyproject = src / "pyproject.toml"
-        text = pyproject.read_text("utf-8") if pyproject.is_file() else ""
-        backend = str(tomllib.loads(text).get("build-system", {}).get("build-backend"))
         built = Path(tmp) / "out"
-        if backend.startswith("maturin"):
+        if build_backend(src).startswith("maturin"):
             if shutil.which("cargo") is None:
                 raise AndroidError(_NO_WHEEL.format(name=name, abi=abi.name))
             print(f"[android] compiling {name} {version} (Rust) for {abi.name}")

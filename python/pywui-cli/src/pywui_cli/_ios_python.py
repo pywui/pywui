@@ -189,26 +189,70 @@ def build_wheel(
     with tempfile.TemporaryDirectory(prefix="pywui-ios-") as tmp:
         src = phone.download_sdist(name, version, Path(tmp))
         built = Path(tmp) / "out"
-        # pure Python: the wheel of this computer is the one of iOS
-        print(f"[ios] building {name} {version}")
-        pure = [phone.uv(), "build", "--wheel", "-q", "--python", phone.host_python()]
-        subprocess.run([*pure, "-o", str(built), str(src)], check=False)
-        if not list(built.glob("*-none-any.whl")):
-            shutil.rmtree(built, ignore_errors=True)
-            arch = f"arm64_{target.name}"
-            print(f"[ios] compiling {name} {version} for {target.name}")
-            subprocess.run(
-                [
-                    *(phone.uv(), "tool", "run", CIBUILDWHEEL, "--platform", "ios"),
-                    *("--archs", arch, "--output-dir", str(built), str(src)),
-                ],
-                env={**env, "CIBW_BUILD": f"cp314-ios_{arch}", "CIBW_TEST_SKIP": "*"},
-                check=False,
-            )
+        if phone.build_backend(src).startswith("maturin"):
+            _compile_rust(name, version, target, env, src, built)
+        else:
+            _build_or_compile_c(name, version, target, env, src, built)
         wheel = next(built.glob("*.whl"), None)
         if wheel is None:
             raise IosError(_NO_WHEEL.format(name=name, slice=target.name))
         return Path(shutil.copy2(wheel, out / wheel.name))
+
+
+def _compile_rust(
+    name: str, version: str, target: Slice, env: dict[str, str], src: Path, built: Path
+) -> None:
+    """With maturin itself: cibuildwheel would compile maturin for the phone first."""
+    if shutil.which("cargo") is None:
+        raise IosError(_NO_WHEEL.format(name=name, slice=target.name))
+    print(f"[ios] compiling {name} {version} (Rust) for {target.name}")
+    python = python_framework() / target.directory
+    # maturin asks its Python for the system: a venv that says it is the one of iOS
+    venv = built.with_name("venv")
+    host = phone.host_python()
+    subprocess.run([host, "-m", "venv", "--without-pip", str(venv)], check=True)
+    config = python / "platform-config" / f"arm64-{target.name}"
+    subprocess.run([host, str(config / "make_cross_venv.py"), str(venv)], check=True)
+    rust = target.target.upper().replace("-", "_")
+    subprocess.run(
+        [
+            *(phone.uv(), "tool", "run", phone.MATURIN, "build", "--release"),
+            *("--target", target.target, "-i", str(venv / "bin" / "python")),
+            *("--out", str(built)),
+        ],
+        cwd=src,
+        env={
+            **env,
+            **target.env,
+            "PYO3_CROSS_LIB_DIR": str(python / "lib-arm64" / f"python{PYTHON}"),
+            "PYO3_CROSS_PYTHON_VERSION": PYTHON,
+            # `libpython3.14.dylib`, a link to the framework
+            f"CARGO_TARGET_{rust}_RUSTFLAGS": f"-L{python / 'lib'}",
+        },
+        check=False,
+    )
+
+
+def _build_or_compile_c(
+    name: str, version: str, target: Slice, env: dict[str, str], src: Path, built: Path
+) -> None:
+    # pure Python: the wheel of this computer is the one of iOS
+    print(f"[ios] building {name} {version}")
+    pure = [phone.uv(), "build", "--wheel", "-q", "--python", phone.host_python()]
+    subprocess.run([*pure, "-o", str(built), str(src)], check=False)
+    if list(built.glob("*-none-any.whl")):
+        return
+    shutil.rmtree(built, ignore_errors=True)
+    arch = f"arm64_{target.name}"
+    print(f"[ios] compiling {name} {version} for {target.name}")
+    subprocess.run(
+        [
+            *(phone.uv(), "tool", "run", CIBUILDWHEEL, "--platform", "ios"),
+            *("--archs", arch, "--output-dir", str(built), str(src)),
+        ],
+        env={**env, "CIBW_BUILD": f"cp314-ios_{arch}", "CIBW_TEST_SKIP": "*"},
+        check=False,
+    )
 
 
 RUNTIME = "runtime"
