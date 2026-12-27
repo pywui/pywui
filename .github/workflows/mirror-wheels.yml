@@ -1,0 +1,22 @@
+# Keep our copy of the phone wheels that every app needs: see `scripts/mirror_wheels.py`.
+name: Mirror wheels
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: mirror-wheels
+
+jobs:
+  mirror:
+    if: github.repository == 'pywui/pywui'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/mirror_wheels.py wheels --publish

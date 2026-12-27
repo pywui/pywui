@@ -580,6 +580,39 @@ def test_a_built_wheel_is_found_with_an_empty_cache(
     assert str(cache / "wheels") in calls[0]
 
 
+def test_an_index_that_is_down_does_not_stop_the_build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """uv gives up at the first index that does not answer: the others must do."""
+    flet, fallback = "https://pypi.flet.dev", _android_python.FALLBACK
+    page = f"error: Failed to read `--find-links` URL: {fallback}\n  cause: 503"
+    index = f"error: Request failed\n  cause: Failed to fetch: {flet}/idna/\n"
+    errors = [index, page, ""]
+    calls: list[list[str]] = []
+
+    def run(cmd: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        calls.append(cmd)
+        error = errors[len(calls) - 1]
+        return subprocess.CompletedProcess(cmd, 1 if error else 0, "", error)
+
+    monkeypatch.setattr(_android_python, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(_android_python, "host_python", lambda: "python")
+    monkeypatch.setattr(_android_python, "uv", lambda: "uv")
+    monkeypatch.setattr(_android_python.subprocess, "run", run)
+    abi = next(iter(_android_python.ABIS.values()))
+    _android_python.install(
+        ["x"], tmp_path / "site", abi, env={}, wheels=[], index_urls=[flet]
+    )
+    assert [(flet in c, fallback in c) for c in calls] == [
+        (True, True),
+        (False, True),
+        (False, False),
+    ]
+    # PyPI down, or a package that does not exist: not the fault of an index
+    assert not _android_python._is_down(flet, "Failed to fetch: https://pypi.org/x/")
+    assert not _android_python._is_down(flet, f"x was not found in {flet}")
+
+
 def test_keystore_properties_escape_what_java_reads(tmp_path: Path) -> None:
     env = {
         "PYWUI_ANDROID_KEYSTORE": r"D:\a\_temp\app.keystore",

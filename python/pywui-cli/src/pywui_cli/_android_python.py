@@ -1,7 +1,8 @@
 """The Python side of an Android app: CPython, the packages, and the archive in the APK.
 
 Packages are resolved by uv for Android (`sys_platform == "android"`), as wheels: from
-PyPI, the `index-urls` of `[tool.pywui.android]`, and a local cache. A package
+PyPI, the `index-urls` of `[tool.pywui.android]`, our copy of the wheels that every
+app needs (`FALLBACK`), and a local cache. A package
 without an Android wheel is built from its source, once: pure Python on this computer,
 Rust with maturin, C with cibuildwheel.
 """
@@ -21,6 +22,7 @@ import tempfile
 import urllib.request
 import zipfile
 from dataclasses import dataclass, field
+from itertools import chain
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -340,6 +342,10 @@ def build_wheel(
         return Path(shutil.copy2(wheel, out / wheel.name))
 
 
+FALLBACK = "https://github.com/pywui/pywui/releases/download/wheels/index.html"
+"""Our copy of the wheels that every app needs (`scripts/mirror_wheels.py`): phones have
+no `pydantic-core` on PyPI, and the index that has it can be late, or down."""
+
 _MISSING = re.compile(r"Wheels are required for `([\w.-]+)`")
 _PIN = re.compile(r"^([\w.-]+)(?:\[[^\]]*\])?==([^\s;]+)", re.MULTILINE)
 
@@ -359,7 +365,6 @@ def install(
     built.mkdir(parents=True, exist_ok=True)  # uv refuses a missing directory
     platform = [
         *("--python-platform", abi.triple, "--python-version", PYTHON),
-        *(arg for url in index_urls for arg in ("--extra-index-url", url)),
         # an index of wheels for phones may be late on PyPI: take the best of both
         *("--index-strategy", "unsafe-best-match"),
         *(
@@ -375,13 +380,24 @@ def install(
             for arg in ("--find-links", link)
         ),
     ]
+    indexes = [
+        *(("--extra-index-url", url) for url in index_urls),
+        ("--find-links", FALLBACK),
+    ]
     cmd = [uv(), "pip", "install", "--python", python, "--target", str(site)]
     uv_env = {**env, **abi.env}
     pins: dict[str, str] | None = None
     tried: set[str] = set()
     while True:
         result = subprocess.run(
-            [*cmd, *platform, "--only-binary", ":all:", *requirements],
+            [
+                *cmd,
+                *platform,
+                *chain(*indexes),
+                "--only-binary",
+                ":all:",
+                *requirements,
+            ],
             stderr=subprocess.PIPE,
             text=True,
             encoding="utf-8",
@@ -392,6 +408,13 @@ def install(
             print(result.stderr, file=sys.stderr, end="")
             _loadable(site)
             return
+        # uv gives up when one index does not answer: go on with the others
+        down = [i for i in indexes if _is_down(i[1], result.stderr)]
+        if down:
+            indexes = [i for i in indexes if i not in down]
+            for _, url in down:
+                print(f"[{abi.side}] {url} does not answer: going on without it")
+            continue
         missing = [
             n for n in map(_normal, _MISSING.findall(result.stderr)) if n not in tried
         ]
@@ -404,7 +427,13 @@ def install(
                 f"[tool.pywui.{abi.side}]"
             )
         if pins is None:  # the versions wanted, whatever their wheels
-            pins = _resolve(requirements, python, platform, uv_env, abi.system)
+            pins = _resolve(
+                requirements,
+                python,
+                [*platform, *chain(*indexes)],
+                uv_env,
+                abi.system,
+            )
         # the first hint is the package without wheel, the next ones depend on it
         name = next((n for n in missing if n in pins), missing[0])
         tried.add(name)
@@ -433,6 +462,17 @@ def _loadable(site: Path) -> None:
         for record in site.glob("*.dist-info/RECORD"):
             text = record.read_text("utf-8")
             record.write_text(text.replace(f"{wrong},", ".so,"), "utf-8")
+
+
+_UNREACHABLE = re.compile(
+    r"(?:Failed to (?:fetch|download)|Failed to read `--find-links` URL)[^\n]*"
+)
+
+
+def _is_down(index: str, error: str) -> bool:
+    """Whether uv failed because `index`, or a file at the same place, did not answer."""
+    place = index.rpartition("/")[0] if index == FALLBACK else index.rstrip("/")
+    return any(place in line for line in _UNREACHABLE.findall(error))
 
 
 def _normal(name: str) -> str:

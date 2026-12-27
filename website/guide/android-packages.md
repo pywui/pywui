@@ -35,6 +35,10 @@ For the second kind, Pywui looks in this order:
 
 ::: tip pydantic needs this index
 Remove it only if your app does not use pydantic, or once pydantic is on PyPI for Android.
+
+If this index does not answer, Pywui goes on without it: we keep a
+[copy of the files of pydantic](https://github.com/pywui/pywui/releases/tag/wheels) for Android and iPhone. The other
+packages of the index have no copy.
 :::
 
 **On iPhones**, it is the same, with the table `[tool.pywui.ios]`: numpy and pillow are on PyPI for iOS, and Flet
