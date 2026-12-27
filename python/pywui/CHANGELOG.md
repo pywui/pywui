@@ -7,6 +7,9 @@
 - **`pywui.audio` on computers**: the same code plays on macOS, Windows and Linux.
 - **`files.page_url(path)`**: the address of a video, a sound or a picture of the disk, for the page. On every system, with nothing to allow in `app.toml`.
 
+- **`pywui.microphone`, `pywui.camera` and `pywui.scanner` on computers**, with the same code: macOS, Windows and Linux. The scanner needs `pywui[scanner]` there.
+- **The camera in your own page**, on every system: `getUserMedia` works on Linux too, and on Android with `[plugins.camera] page = true` (CLI).
+
 ### Fixed
 
 - `set_orientation("auto")` on an iPhone turns the page back at once, no longer when the phone moves.

@@ -70,14 +70,15 @@ uv run pywui build
 1. signs every binary inside the app, then the app itself, with the **hardened runtime**
    and the entitlements an embedded Python needs
    (`com.apple.security.cs.disable-library-validation`,
-   `com.apple.security.cs.allow-unsigned-executable-memory`);
+   `com.apple.security.cs.allow-unsigned-executable-memory`), plus the camera and the
+   microphone if a plugin of `app.toml` uses them;
 2. sends the app to Apple's notary service, waits for it and staples the ticket;
 3. signs the `.dmg`.
 
 | Setting | |
 |---|---|
 | `bundle.macOS.signingIdentity` in `app.toml` | instead of `APPLE_SIGNING_IDENTITY` |
-| `bundle.macOS.entitlements` | your own entitlements `.plist`, relative to `app.toml` |
+| `bundle.macOS.entitlements` | your own entitlements `.plist`, relative to `app.toml`: with the camera or the microphone too, if you use them |
 | `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD` | the certificate as a base64 `.p12`, imported into a temporary keychain (CI) |
 
 Export the `.p12` from *Keychain Access* (*My Certificates* → your Developer ID →

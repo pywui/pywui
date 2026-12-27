@@ -33,18 +33,18 @@ What matters is the moment you **use** it:
 
 | You use | On a computer | On a phone |
 |---|---|---|
-| `notifications`, `background`, `store`, `sql`, `log`, `reports`, `files`, `links`, `keyring`, `audio`, dialogs, files, HTTP | works | works |
+| `notifications`, `background`, `store`, `sql`, `log`, `reports`, `files`, `links`, `keyring`, `audio`, `microphone`, `camera`, `scanner`, dialogs, files, HTTP | works | works |
 | `screen` | fullscreen only, the rest does nothing | works |
 | `share_target` | nothing ever comes | works (iPhone: files only) |
 | `device` | does nothing; sharing raises `MobilePluginError` | works |
-| `camera`, `scanner`, `microphone`, `location` | raises `MobilePluginError` | works |
+| `location` | raises `MobilePluginError` | works |
 | `sensors`, `biometric` | `available()` says that there is none; the rest raises `MobilePluginError` | works |
 | `tray`, `menu` | works | raises `RuntimeError`: *only exists on a computer* |
 | the page: `pywui/global-shortcut`, `pywui/autostart`, `pywui/window-state`, `pywui/positioner` | works | the promise is rejected |
 | the page: `checkForUpdate()` | works | `null`: the stores do the updates |
 
 **`app.toml` is the same everywhere.** A plugin that does not exist on a system is left out there: `[plugins.global-shortcut]` does no harm on a phone,
-nor `[plugins.camera]` on a computer.
+nor `[plugins.sensors]` on a computer.
 
 ## Use it only where it exists
 

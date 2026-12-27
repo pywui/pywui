@@ -186,6 +186,41 @@ _ENTITLEMENTS = {
 }
 
 
+_DEVICES = {
+    "camera": ("NSCameraUsageDescription", "com.apple.security.device.camera"),
+    "microphone": (
+        "NSMicrophoneUsageDescription",
+        "com.apple.security.device.audio-input",
+    ),
+}
+_USES = {
+    "camera": {
+        "camera": "To take pictures and videos.",
+        "microphone": "To record the sound of the videos.",
+    },
+    "scanner": {"camera": "To scan a code."},
+    "microphone": {"microphone": "To record a sound."},
+}
+
+
+def _devices(config: dict[str, Any]) -> tuple[dict[str, str], dict[str, bool]]:
+    """What `[plugins.camera]`... add to `Info.plist`, and to the entitlements.
+
+    macOS ends an app that opens the camera without the first. `reason`, in the table, is
+    the text that it shows.
+    """
+    info: dict[str, str] = {}
+    rights: dict[str, bool] = {}
+    tables: dict[str, Any] = config.get("plugins", {})
+    for table, devices in _USES.items():
+        if table in tables:
+            for device, why in devices.items():
+                key, right = _DEVICES[device]
+                info[key] = str((tables[table] or {}).get("reason") or why)
+                rights[right] = True
+    return info, rights
+
+
 @dataclass
 class _MacSigning:
     """`codesign` with an identity: ad hoc (`-`) by default, or a Developer ID.
@@ -216,7 +251,7 @@ class _MacSigning:
 
 @contextmanager
 def _mac_signing(
-    bundle_cfg: dict[str, Any], app_dir: Path
+    bundle_cfg: dict[str, Any], app_dir: Path, rights: dict[str, bool]
 ) -> Generator[_MacSigning, None, None]:
     macos_cfg: dict[str, Any] = bundle_cfg.get("macOS", {})
     identity = (
@@ -232,7 +267,7 @@ def _mac_signing(
             shutil.copyfile(app_dir / custom, signing.entitlements)
         else:
             with signing.entitlements.open("wb") as f:
-                plistlib.dump(_ENTITLEMENTS, f)
+                plistlib.dump(_ENTITLEMENTS | rights, f)
         certificate = os.environ.get("APPLE_CERTIFICATE")
         if certificate and not signing.adhoc:
             import base64  # noqa: PLC0415
@@ -585,10 +620,12 @@ def bundle_macos(
         info["CFBundleIconFile"] = "icon.icns"
     info |= links.url_types(tauri_config, identifier)
     info |= documents.apple(tauri_config, identifier)
+    uses, rights = _devices(tauri_config)
+    info |= uses
     with (contents / "Info.plist").open("wb") as f:
         plistlib.dump(info, f)
 
-    with _mac_signing(bundle_cfg, tauri_dir) as signing:
+    with _mac_signing(bundle_cfg, tauri_dir, rights) as signing:
         _slim(contents, exe, pyver, signing)
         if sidecars:  # signed before the app: signing goes inside out
             signing.sign(sidecars, entitlements=True)

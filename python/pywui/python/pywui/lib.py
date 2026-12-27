@@ -494,6 +494,7 @@ def _merge(target: Any, patch: Any) -> Any:
 
 from pywui import (  # noqa: E402
     _page_audio,
+    _page_capture,
     _page_media,
     screen,
 )
@@ -621,6 +622,8 @@ def run(  # noqa: C901, PLR0915
         def on_setup(handle: AppHandle) -> None:
             # Tauri's setup hook, on the main thread: waiting here for the event loop
             # could deadlock with window calls made there, so async setup is not awaited
+            if not IS_MOBILE:
+                _page_capture.page.open()
             try:
                 result = setup(handle) if setup is not None else None
             except Exception:
@@ -659,6 +662,8 @@ def run(  # noqa: C901, PLR0915
             running.add(task)
             task.add_done_callback(running.discard)
 
+        if not IS_MOBILE:
+            _page_capture.page.enable(config.get("plugins", {}))
         app = builder_factory().build(
             context=context_factory(commands.app_dir),
             invoke_handler=invoke_handler,
@@ -807,6 +812,10 @@ def _built_in_commands() -> _PyCommands:
     @built_in.command("audio:changed")
     async def audio_changed(body: dict[str, Any]) -> None:
         _page_audio.player.changed(body)
+
+    @built_in.command("capture:page")
+    async def capture_page(body: bytes) -> Any:
+        return await _page_capture.page.heard(body)
 
     @built_in.command("updater:target")
     async def update_target() -> UpdateTarget:

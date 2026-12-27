@@ -1,0 +1,18 @@
+productName = "capture test"
+version = "0.1.0"
+identifier = "dev.pywui.capture-test"
+
+[build]
+frontendDist = "./frontend"
+
+[[app.windows]]
+title = "capture test"
+width = 500
+height = 400
+
+[app.security]
+csp = "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost"
+
+[plugins.camera]
+[plugins.microphone]
+[plugins.scanner]

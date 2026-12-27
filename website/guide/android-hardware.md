@@ -41,7 +41,8 @@ await device.share(path=photo)  # a file
 [plugins.camera]
 ```
 
-It opens the camera app of the phone, then gives you the picture. There is no permission to ask.
+It opens the camera app of the phone, then gives you the picture. There is no permission to ask. On a computer (after `pywui` 0.11.1), the camera is
+shown over your page, with a button.
 
 ```python
 from pywui import camera, data_dir
@@ -64,7 +65,8 @@ image.style.width = "100%";
 document.body.append(image);
 ```
 
-`camera.record_video(path)` does the same for a video, in MP4.
+`camera.record_video(path)` does the same for a video, in MP4. A computer with Linux needs GStreamer 1.22 (Ubuntu 24.04, Debian 12) for a
+video, with `gstreamer1.0-plugins-bad` and `gstreamer1.0-libav`; `MobilePluginError` says so otherwise.
 
 ::: tip The picture is very big
 A phone makes pictures of several MB. Make it smaller before you show or send it, with
@@ -79,6 +81,35 @@ with Image.open(path) as picture:
     picture.save(path)
 ```
 :::
+
+## The camera in your page
+
+For your own frame, filters or buttons, the camera is a `<video>`, and the rest is HTML over it. No Kotlin, on every system:
+
+```toml
+[plugins.camera]
+page = true  # Android then asks the user for the camera
+reason = "To take the picture of your badge."  # the text of an iPhone, and of a Mac
+```
+
+```ts
+const stream = await navigator.mediaDevices.getUserMedia({
+  video: { facingMode: "environment" }, // "user": the one in front
+});
+video.srcObject = stream; // <video autoplay playsinline muted>
+
+// a picture, for Python
+const canvas = document.createElement("canvas");
+canvas.width = video.videoWidth;
+canvas.height = video.videoHeight;
+canvas.getContext("2d")!.drawImage(video, 0, 0);
+const blob = await new Promise<Blob>((ok) => canvas.toBlob((b) => ok(b!), "image/jpeg"));
+await pyInvoke("keep_picture", await blob.arrayBuffer()); // async def keep_picture(body: bytes)
+
+stream.getTracks().forEach((track) => track.stop()); // the light of the camera goes off
+```
+
+Give the element that is over the video a `z-index`, or an iPhone draws the video on top.
 
 ## Scan a code
 
@@ -100,7 +131,7 @@ async def product() -> str | None:
     return code and code.text  # None: the user closed the camera
 ```
 
-It opens the camera over the whole screen, until a code is read. Without `kinds`, it reads them all: `qr`, `aztec`, `datamatrix`, `pdf417`,
+It opens the camera over the whole screen, until a code is read. For a computer, add what reads the codes: `uv add "pywui[scanner]"`. Without `kinds`, it reads them all: `qr`, `aztec`, `datamatrix`, `pdf417`,
 `ean13`, `ean8`, `upce`, `code39`, `code93`, `code128` and `itf`. `code.kind` says which one it was.
 
 ::: warning A code comes from a stranger

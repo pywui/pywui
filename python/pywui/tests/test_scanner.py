@@ -1,4 +1,4 @@
-"""`scanner` on a computer: checked, and an error that says why; a phone is imitated."""
+"""`scanner`: what is asked is checked; a phone is imitated."""
 
 import asyncio
 from typing import Any, cast
@@ -8,8 +8,8 @@ from pywui import scanner
 from pywui.mobile import MobilePluginError
 
 
-def test_it_needs_a_phone() -> None:
-    with pytest.raises(MobilePluginError, match="only exists on a phone"):
+def test_it_needs_the_table_and_known_kinds() -> None:
+    with pytest.raises(MobilePluginError, match=r"plugins.scanner|pywui\[scanner\]"):
         asyncio.run(scanner.scan())
     for kinds in (["qrcode"], []):
         with pytest.raises(ValueError, match="kinds are some of qr"):

@@ -582,6 +582,15 @@ _NATIVE_LISTS = {
 }
 
 
+def _for_the_page(tables: dict[str, Any], table: str | None) -> list[str]:
+    """`[plugins.camera] page = true`: the page shows the camera itself (`getUserMedia`).
+
+    Not asked otherwise: `pywui.camera` opens the camera app of the phone, without it.
+    """
+    page = table == "camera" and (tables["camera"] or {}).get("page")
+    return ["android.permission.CAMERA"] if page else []
+
+
 def find_native(site: Path, config: dict[str, Any]) -> list[NativePlugin]:  # noqa: C901, PLR0912
     """The Kotlin plugins of the packages in `site`.
 
@@ -626,7 +635,7 @@ def find_native(site: Path, config: dict[str, Any]) -> list[NativePlugin]:  # no
             name=name,
             class_path=str(data["class"]),
             sources=sources,
-            permissions=list(data.get("permissions", [])),
+            permissions=[*data.get("permissions", []), *_for_the_page(tables, table)],
             features=list(data.get("features", [])),
             dependencies=list(data.get("dependencies", [])),
             manifest=(

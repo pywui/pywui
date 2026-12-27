@@ -1,4 +1,4 @@
-"""Read a QR code or a bar code with the camera of the phone.
+"""Read a QR code or a bar code with the camera of the phone, or of the computer.
 
 ```toml
 # app.toml
@@ -14,6 +14,8 @@ if code:
     print(code.kind, code.text)  # "ean13", "3017620422003"
 ```
 
+On a computer, the app needs `pywui[scanner]`: it adds what reads the codes, 1 MB.
+
 A code comes from a stranger: check its text before you open an address or run anything.
 """
 
@@ -21,6 +23,7 @@ from collections.abc import Collection
 from dataclasses import dataclass
 from typing import Literal, Optional, get_args
 
+from pywui._page_capture import check_reader, page
 from pywui.mobile import IS_MOBILE, MobilePlugin, MobilePluginError
 
 __all__ = ["Code", "Kind", "scan"]
@@ -63,7 +66,10 @@ async def scan(
     if unknown or not kinds:
         raise ValueError(f"kinds are some of {', '.join(get_args(Kind))}")
     if not IS_MOBILE:
-        raise MobilePluginError("`scan` only exists on a phone (see `is_mobile`)")
+        check_reader()
+        args = {"hint": hint, "close": "Close", "quality": 1280}
+        found, _ = await page.ask("scanner", "scan", args, kinds)
+        return found and Code(**found)
     try:
         found = await _native.call("scan", {"hint": hint, "kinds": sorted(kinds)})
     except MobilePluginError as e:

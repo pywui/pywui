@@ -20,6 +20,7 @@ def test_values_are_checked() -> None:
 def test_the_page_has_commands_that_the_app_does_not_list() -> None:
     names = {
         "audio:changed",
+        "capture:page",
         "screen:set_bars",
         "screen:set_fullscreen",
         "screen:set_orientation",

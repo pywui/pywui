@@ -20,6 +20,7 @@ dependencies = [
 [project.optional-dependencies]
 pil = ["pywui-core[pil]"] # `Image.from_pil`...
 keyring = ["pywui-core[keyring]"] # `pywui.keyring`
+scanner = ["zxing-cpp >= 3"] # `pywui.scanner` on a computer
 
 [project.urls]
 # see: <https://packaging.python.org/en/latest/specifications/well-known-project-urls/#well-known-labels>

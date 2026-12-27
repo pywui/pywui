@@ -1,4 +1,4 @@
-"""`microphone` on a computer says what to use; the errors of a phone are those of Python."""
+"""`microphone`: a computer needs the table too; the errors of a phone are those of Python."""
 
 import asyncio
 from typing import Any
@@ -8,8 +8,8 @@ from pywui import microphone
 from pywui.mobile import MobilePluginError
 
 
-def test_a_computer_says_what_to_use() -> None:
-    with pytest.raises(MobilePluginError, match="getUserMedia"):
+def test_a_computer_needs_the_table() -> None:
+    with pytest.raises(MobilePluginError, match=r"\[plugins.microphone\]"):
         asyncio.run(microphone.start("x.m4a"))
 
 
