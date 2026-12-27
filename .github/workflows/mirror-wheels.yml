@@ -67,10 +67,16 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - run: uvx "$CIBUILDWHEEL" --platform android --output-dir built pydantic_core
+      - name: Build, and try the one of the emulator
+        run: |
+          for arch in ${{ needs.copy.outputs.android }}; do
+            case $arch in arm64_v8a) target=aarch64;; x86_64) target=x86_64;; esac
+            # maturin takes this computer for the target, whatever cibuildwheel says
+            MATURIN_PEP517_ARGS="--target $target-linux-android" CIBW_ARCHS=$arch \
+              uvx "$CIBUILDWHEEL" --platform android --output-dir built pydantic_core
+          done
         env:
           CIBW_BUILD: cp314-*
-          CIBW_ARCHS: ${{ needs.copy.outputs.android }}
       - uses: actions/upload-artifact@v4
         with:
           name: built-android
@@ -90,10 +96,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-ios,aarch64-apple-ios-sim
-      - run: uvx "$CIBUILDWHEEL" --platform ios --output-dir built pydantic_core
+      - name: Build, and try the one of the simulator
+        run: |
+          for arch in ${{ needs.copy.outputs.ios }}; do
+            case $arch in arm64_iphoneos) target=ios;; *) target=ios-sim;; esac
+            MATURIN_PEP517_ARGS="--target aarch64-apple-$target" CIBW_ARCHS=$arch \
+              uvx "$CIBUILDWHEEL" --platform ios --output-dir built pydantic_core
+          done
         env:
           CIBW_BUILD: cp314-*
-          CIBW_ARCHS: ${{ needs.copy.outputs.ios }}
       - uses: actions/upload-artifact@v4
         with:
           name: built-ios

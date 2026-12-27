@@ -22,7 +22,7 @@ assert from_json(to_json(value)) == value
 try:
     person.validate_python({"name": "Bob", "age": -1})
 except ValidationError as e:
-    assert [x["type"] for x in e.errors()] == [
+    assert [x["type"] for x in e.errors()] == [  # noqa: PT017 - no pytest there
         "string_pattern_mismatch",
         "greater_than_equal",
     ]
