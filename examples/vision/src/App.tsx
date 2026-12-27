@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useCamera } from "./useCamera";
+import People, { type Face } from "./People";
 import { useEyes, type Box, type Mode } from "./useEyes";
 
 const modes: { id: Mode; name: string; hint: string }[] = [
   { id: "plates", name: "Plates", hint: "Point at a number plate" },
   { id: "codes", name: "Codes", hint: "Point at a QR code or a bar code" },
   { id: "objects", name: "Objects", hint: "Point at a street, a table, a pet" },
+  { id: "faces", name: "Faces", hint: "Point at someone who agrees" },
 ];
 
 /** Seen this many times before it is kept: one look can be wrong. */
@@ -16,10 +18,10 @@ const NOTHING = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAA
 
 /** What was read, the last one first; each text once. */
 function useNotes(mode: Mode, boxes: Box[]) {
-  const [notes, setNotes] = useState<Record<Mode, string[]>>({ plates: [], codes: [], objects: [] });
+  const [notes, setNotes] = useState<Record<Mode, string[]>>({ plates: [], codes: [], objects: [], faces: [] });
   const times = useRef(new Map<string, number>());
   useEffect(() => {
-    if (mode === "objects") return;
+    if (mode === "objects" || mode === "faces") return;
     for (const { text, score } of boxes) {
       if (text.length < (mode === "plates" ? 4 : 1) || score < 0.6) continue;
       const key = `${mode} ${text}`;
@@ -60,10 +62,13 @@ export default function App() {
   const [light, setLight] = useState(false);
   const [copied, setCopied] = useState("");
   const camera = useCamera(video, still, front);
-  const eyes = useEyes(video, mode, camera.on);
+  const [face, setFace] = useState<Face>(); // to give it a name; without `id`: the list
+  const [people, setPeople] = useState(0); // how often they changed
+  const eyes = useEyes(video, mode, camera.on, people);
   const { notes, clear } = useNotes(mode, eyes.boxes);
   const problem = camera.problem || eyes.problem;
   const things = count(mode === "objects" ? eyes.boxes : []);
+  const faces = mode === "faces" ? eyes.boxes : [];
   const chosen = modes.findIndex((m) => m.id === mode);
 
   useEffect(() => setLight(false), [camera.on]);
@@ -92,8 +97,8 @@ export default function App() {
             );
           })}
         </svg>
-        {mode === "objects" &&
-          eyes.boxes.map((box, i) => (
+        {(mode === "objects" || mode === "faces") &&
+          eyes.boxes.map((box, i) => box.text && (
             <span key={i} style={{ left: `${Math.max(0, front ? 1 - box.x - box.width : box.x) * 100}%`, top: `${Math.max(0, box.y) * 100}%` }}>
               {box.text}
             </span>
@@ -122,9 +127,17 @@ export default function App() {
         </div>
       )}
 
+      {face && (
+        <People
+          face={face}
+          onChange={() => setPeople((n) => n + 1)}
+          onClose={() => setFace(undefined)}
+        />
+      )}
+
       <footer>
         <div className="results" role="status">
-          {notes.length === 0 && things.length === 0 && !problem && <p className="hint">{modes[chosen].hint}</p>}
+          {notes.length === 0 && things.length === 0 && faces.length === 0 && !problem && <p className="hint">{modes[chosen].hint}</p>}
 
           {mode === "plates" && notes.length > 0 && (
             <>
@@ -155,6 +168,20 @@ export default function App() {
               ))}
               <button className="clear" onClick={clear}>
                 Clear
+              </button>
+            </div>
+          )}
+
+          {mode === "faces" && (
+            <div className="faces">
+              {faces.length > 0 && faces.every((box) => !box.score) && <p className="hint">Come closer</p>}
+              {faces.filter((box) => box.score).map((box) => (
+                <button key={box.id} className={box.text ? "known" : ""} onClick={() => setFace({ id: box.id, name: box.text })}>
+                  {box.text || "Name this face"}
+                </button>
+              ))}
+              <button className="clear" onClick={() => setFace({ name: "" })}>
+                People
               </button>
             </div>
           )}

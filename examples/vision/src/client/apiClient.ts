@@ -68,3 +68,43 @@ export async function objects(
 ): Promise<Commands["objects"]["output"]> {
     return await pyInvoke("objects", body, options);
 }
+
+/**
+ * The faces, with the names that are known.
+ */
+export async function faces(
+    body: Commands["faces"]["input"],
+    options?: InvokeOptions
+): Promise<Commands["faces"]["output"]> {
+    return await pyInvoke("faces", body, options);
+}
+
+/**
+ * Who can be recognized.
+ */
+export async function people(
+    body: Commands["people"]["input"],
+    options?: InvokeOptions
+): Promise<Commands["people"]["output"]> {
+    return await pyInvoke("people", body, options);
+}
+
+/**
+ * Recognize this face from now on. Ask the person first.
+ */
+export async function nameFace(
+    body: Commands["name_face"]["input"],
+    options?: InvokeOptions
+): Promise<Commands["name_face"]["output"]> {
+    return await pyInvoke("name_face", body, options);
+}
+
+/**
+ * Remove a name and its face.
+ */
+export async function forgetPerson(
+    body: Commands["forget_person"]["input"],
+    options?: InvokeOptions
+): Promise<Commands["forget_person"]["output"]> {
+    return await pyInvoke("forget_person", body, options);
+}

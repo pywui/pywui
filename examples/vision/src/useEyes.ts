@@ -2,11 +2,11 @@ import { useEffect, useState, type RefObject } from "react";
 import { pyInvoke } from "pywui";
 import type { Seen } from "./client/_apiTypes";
 
-export type Mode = "plates" | "codes" | "objects";
+export type Mode = "plates" | "codes" | "objects" | "faces";
 export type Box = Seen["boxes"][number];
 
 /** The longest side of the pictures for Python: small ones go faster. */
-const SIZE: Record<Mode, number> = { plates: 1280, codes: 1280, objects: 416 };
+const SIZE: Record<Mode, number> = { plates: 1280, codes: 1280, objects: 416, faces: 800 };
 
 /** Milliseconds between two looks: faster is not seen, and a phone gets hot. */
 const PACE = 125;
@@ -52,9 +52,10 @@ function visible(video: HTMLVideoElement): View {
 
 /**
  * Sends what the camera shows to Python, again and again. Each picture waits for the answer
- * of the one before: a slow phone looks less often, and is never late.
+ * of the one before: a slow phone looks less often, and is never late. When `again` changes,
+ * it looks once more at a picture that did not.
  */
-export function useEyes(video: RefObject<HTMLVideoElement | null>, mode: Mode, on: boolean) {
+export function useEyes(video: RefObject<HTMLVideoElement | null>, mode: Mode, on: boolean, again: unknown) {
   const [seen, setSeen] = useState<{ mode: Mode; boxes: Box[] }>({ mode, boxes: [] });
   const [speed, setSpeed] = useState(0);
   const [problem, setProblem] = useState("");
@@ -107,7 +108,7 @@ export function useEyes(video: RefObject<HTMLVideoElement | null>, mode: Mode, o
     return () => {
       going = false;
     };
-  }, [video, mode, on]);
+  }, [video, mode, on, again]);
 
   return { boxes: seen.mode === mode && on ? seen.boxes : [], speed, problem };
 }

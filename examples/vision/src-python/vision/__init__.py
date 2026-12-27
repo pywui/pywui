@@ -1,4 +1,4 @@
-"""Vision: number plates, QR codes and objects, live, without the internet. No Kotlin.
+"""Vision: number plates, QR codes, objects and faces, live, without the internet. No Kotlin.
 
 The page shows the camera and sends small pictures of it, one after the other
 (`src/useEyes.ts`); Python says what is there and where (`eyes.py`); the page draws it.
@@ -7,15 +7,16 @@ The page shows the camera and sends small pictures of it, one after the other
 import threading
 import time
 from collections.abc import Callable
-from functools import partial
+from functools import cache, partial
 
 import cv2
 import numpy as np
 from anyio import to_thread
-from pydantic import BaseModel
-from pywui import Commands, InvokeException, run
+from pydantic import BaseModel, Field
+from pywui import Commands, InvokeException, data_dir, run
 
 from vision import eyes
+from vision.faces import Faces
 
 commands = Commands()
 
@@ -30,6 +31,8 @@ class Point(BaseModel):
 class Box(BaseModel):
     """A thing that is seen; its place goes from 0 to 1 in the picture."""
 
+    id: int
+    """Of a face, to give it a name; else 0."""
     text: str
     score: float
     x: float
@@ -64,6 +67,7 @@ def _look(search: Callable[[np.ndarray], list[eyes.Found]], jpeg: bytes) -> Seen
     height, width = picture.shape[:2]
     boxes = [
         Box(
+            id=f.id,
             text=f.text,
             score=f.score,
             x=f.x / width,
@@ -102,6 +106,65 @@ async def codes(body: bytes) -> Seen:
 async def objects(body: bytes) -> Seen:
     """The usual things."""
     return await to_thread.run_sync(partial(look, eyes.objects, body))
+
+
+# --- faces -----------------------------------------------------------------------
+
+
+class Name(BaseModel):
+    """Of a person."""
+
+    name: str = Field(min_length=1, max_length=40)
+
+
+class NewName(Name):
+    """For the face with this `id`."""
+
+    id: int
+
+
+@cache
+def _faces() -> Faces:
+    return Faces(data_dir() / "faces.json")
+
+
+def _with_faces(action: Callable[[Faces], object]) -> None:
+    with _one:  # not during a look
+        action(_faces())
+
+
+@commands.command()
+async def faces(body: bytes) -> Seen:
+    """The faces, with the names that are known."""
+    return await to_thread.run_sync(
+        partial(look, lambda picture: _faces().look(picture), body)
+    )
+
+
+@commands.command()
+async def people() -> list[str]:
+    """Who can be recognized."""
+    found: list[str] = []
+    await to_thread.run_sync(_with_faces, lambda f: found.extend(f.people()))
+    return found
+
+
+@commands.command()
+async def name_face(body: NewName) -> None:
+    """Recognize this face from now on. Ask the person first."""
+    done: list[bool] = []
+    name = body.name.strip()
+    await to_thread.run_sync(
+        _with_faces, lambda f: done.append(bool(name) and f.remember(body.id, name))
+    )
+    if not done[0]:
+        raise InvokeException("Look at this face again, then give the name.")
+
+
+@commands.command()
+async def forget_person(body: Name) -> None:
+    """Remove a name and its face."""
+    await to_thread.run_sync(_with_faces, lambda f: f.forget(body.name))
 
 
 def main() -> int:

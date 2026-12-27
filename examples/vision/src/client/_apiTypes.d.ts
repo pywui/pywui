@@ -22,6 +22,7 @@ export type Pywui = string;
 export type Python = string;
 export type System = string;
 export type RootModelListReport = Report[];
+export type Id1 = number;
 export type Text = string;
 export type Score = number;
 export type X = number;
@@ -33,6 +34,10 @@ export type Y1 = number;
 export type Corners = Point[];
 export type Boxes = Box[];
 export type Milliseconds = number;
+export type RootModelListStr = string[];
+export type Name = string;
+export type Id2 = number;
+export type Name2 = string;
 
 /**
  * Commands Input and Output Schemas
@@ -61,6 +66,22 @@ export interface Commands {
   objects: {
     input: ArrayBuffer;
     output: Seen;
+  };
+  faces: {
+    input: ArrayBuffer;
+    output: Seen;
+  };
+  people: {
+    input: void | undefined;
+    output: RootModelListStr;
+  };
+  name_face: {
+    input: NewName;
+    output: RootModelNoneType;
+  };
+  forget_person: {
+    input: Name1;
+    output: RootModelNoneType;
   };
 }
 /**
@@ -102,6 +123,7 @@ export interface Seen {
  * A thing that is seen; its place goes from 0 to 1 in the picture.
  */
 export interface Box {
+  id: Id1;
   text: Text;
   score: Score;
   x: X;
@@ -117,5 +139,20 @@ export interface Box {
 export interface Point {
   x: X1;
   y: Y1;
+  [k: string]: unknown;
+}
+/**
+ * For the face with this `id`.
+ */
+export interface NewName {
+  name: Name;
+  id: Id2;
+  [k: string]: unknown;
+}
+/**
+ * Of a person.
+ */
+export interface Name1 {
+  name: Name2;
   [k: string]: unknown;
 }

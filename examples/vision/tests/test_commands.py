@@ -3,7 +3,16 @@ import numpy as np
 import pytest
 from pywui import InvokeException
 from pywui.testing import invoke
+import vision
 from vision import eyes
+
+
+@pytest.fixture(autouse=True)
+def folder(tmp_path, monkeypatch):
+    """Each test knows nobody."""
+    monkeypatch.setattr(vision, "data_dir", lambda: tmp_path)
+    vision._faces.cache_clear()
+
 
 needs_models = pytest.mark.skipif(
     not (eyes.MODELS / "plates.onnx").is_file(), reason="python get_models.py"
@@ -53,8 +62,34 @@ def test_many_plates_without_a_car(commands):
 
 
 @needs_models
+def test_a_face_gets_a_name_and_loses_it(tmp_path):
+    from vision.faces import Faces
+
+    file = tmp_path / "faces.json"
+    faces = Faces(file)
+    first, other = np.random.default_rng(1).normal(size=(2, 1, 128)).astype(np.float32)
+    faces._features = {1: first, 2: other}
+    assert faces.remember(1, "Ada")
+    assert not faces.remember(9, "Nobody")
+
+    again = Faces(file)
+    assert again.people() == ["Ada"]
+    from vision.faces import _Track
+
+    close = _Track(3, (0, 0, 9, 9), feature=first + 0.3 * other)
+    far = _Track(4, (0, 0, 9, 9), feature=other)
+    again._name(close)
+    again._name(far)
+    assert (close.name, far.name) == ("Ada", "")
+
+    again.forget("Ada")
+    assert Faces(file).people() == []
+    assert "Ada" not in file.read_text()
+
+
+@needs_models
 def test_nothing_there(commands):
-    for name in ("plates", "codes", "objects"):
+    for name in ("plates", "codes", "objects", "faces"):
         seen = invoke(commands, name, jpeg(np.zeros((480, 640, 3), np.uint8)))
         assert seen["boxes"] == []
 

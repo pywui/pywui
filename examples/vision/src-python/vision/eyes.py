@@ -106,6 +106,8 @@ class Found(NamedTuple):
     height: float
     corners: tuple[tuple[float, float], ...] = ()
     """When it is not straight; else those of the box."""
+    id: int = 0
+    """Of a face: the same while it is followed."""
 
 
 @cache
