@@ -386,6 +386,11 @@ def release(
 ) -> str | None:
     """Write the version, commit, tag, and push: the CI does the rest. Returns the tag."""
     tag = f"v{version}"
+    if not any((folder / ".git").exists() for folder in (root, *root.parents)):
+        raise CiError(
+            "this project is not in git yet: put it on GitHub or GitLab first, see "
+            "https://pywui.vercel.app/guide/ci"
+        )
     if _run("git", "status", "--porcelain", "--untracked-files=no", cwd=root):
         raise CiError("commit your changes first: a release is made of what is in git")
     if _run("git", "tag", "--list", tag, cwd=root):

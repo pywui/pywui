@@ -11,7 +11,7 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and [Node
 ## 1. Create the project
 
 ```sh
-uvx pywui new coins -m npm -t react-ts --identifier com.example.coins -y
+uvx pywui-cli new coins -m npm -t react-ts --identifier com.example.coins -y
 cd coins
 npm install
 uv sync
@@ -310,7 +310,7 @@ uv run pywui build
 
 | On | In `target/bundle/` |
 |---|---|
-| macOS | `coins.app`, and `coins_0.1.0.dmg` (18 MB) |
+| macOS | `coins.app`, and `coins_0.1.0.dmg` (21 MB) |
 | Windows | an installer, `-setup.exe` |
 | Linux | an `.AppImage` and a `.deb` |
 
@@ -318,15 +318,22 @@ For Android, with [its tools](android-install.md):
 
 ```sh
 uv run pywui android keystore      # your key, once: keep it
-uv run pywui android build --apk   # 21 MB
+uv run pywui android build --apk   # 22 MB
 ```
 
-You have only one computer? GitHub builds for the others:
+You have only one computer? GitHub builds for the others. Make an empty repository on [GitHub](https://github.com/new), then, with its address:
 
 ```sh
-uv run pywui ci --github
-uv run pywui release 0.1.0
+uv run pywui ci --github      # writes the file that GitHub follows
+git init -b main
+git add -A
+git commit -m "My first app"
+git remote add origin https://github.com/YOU/coins.git
+git push -u origin main
+uv run pywui release 0.1.0    # the version 0.1.0, for every system
 ```
+
+After some minutes, the files are in a draft, in the *Releases* page of the repository. More: [Release from GitHub or GitLab](ci.md).
 
 ## And now
 

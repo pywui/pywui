@@ -7,7 +7,7 @@ import type { IconName } from "./icons";
 import { minute } from "./helio";
 import type { Platform } from "./scene";
 
-const CREATE = "uvx pywui new my-app";
+const CREATE = "uvx pywui-cli new my-app";
 
 // ---------------------------------------------------------------- copy
 const copied = ref("");

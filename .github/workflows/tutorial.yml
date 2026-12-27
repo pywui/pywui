@@ -1,0 +1,69 @@
+name: Tutorial
+
+# A new user: the tutorial of the site, with what is on PyPI and npm today, on a clean machine.
+
+on:
+  schedule:
+    - cron: "41 6 * * 1"
+  push:
+    branches: [main]
+    paths: ["website/guide/tutorial-app.md", ".github/workflows/tutorial.yml", ".github/e2e/tutorial.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  follow:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ runner.temp }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: What the installation page asks for
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1 xvfb
+      - name: The first command, with an old Python only
+        # like a new Mac: `uvx pywui` then compiled instead of taking the wheel
+        run: uvx --python 3.9 pywui-cli --version
+      - name: 1. Create the project
+        run: |
+          $(grep -m1 "^uvx .* new coins" "$GITHUB_WORKSPACE/website/guide/tutorial-app.md" | tr -d '\r')
+          cd coins
+          npm install
+          uv sync
+      - name: 2 and 3. The code
+        working-directory: ${{ runner.temp }}/coins
+        run: uv run python "$GITHUB_WORKSPACE/.github/e2e/tutorial.py" "$GITHUB_WORKSPACE/website/guide/tutorial-app.md"
+      - name: 4. Test it
+        working-directory: ${{ runner.temp }}/coins
+        run: uv run pywui test
+      - name: 6. The files to share
+        working-directory: ${{ runner.temp }}/coins
+        run: |
+          uv run pywui build
+          ls -l target/bundle/*
+      - name: The app starts
+        if: runner.os == 'Linux'
+        working-directory: ${{ runner.temp }}/coins
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          code=0; timeout 20 xvfb-run -a ./target/bundle/appimage/*.AppImage || code=$?
+          test "$code" = 124  # still open

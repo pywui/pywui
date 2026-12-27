@@ -1,6 +1,6 @@
 # Release from GitHub or GitLab
 
-One command writes the file that builds your app on every system. Then one command releases a version.
+Your project has to be [on GitHub](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github) or on GitLab. One command writes the file that builds your app on every system. Then one command releases a version.
 
 ```bash
 uv run pywui ci --github       # once: .github/workflows/release.yml

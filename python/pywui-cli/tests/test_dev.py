@@ -1,5 +1,6 @@
 """The dev loops: the port of the dev server, the keys, the packages of a device."""
 
+import dataclasses
 import io
 import socket
 import sys
@@ -111,3 +112,42 @@ def test_only_the_new_packages_go_to_the_device(
         return
     assert added == ["new 2.0"]
     assert sorted(p.name for p in out.iterdir()) == ["new", "new-2.0.dist-info"]
+
+
+def test_a_restart_writes_the_typescript_client_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The commands and `app.toml` are often saved together, by an editor or an agent."""
+    project = dataclasses.replace(
+        _project(tmp_path, 1, ""), before_dev=None, dev_url=None, ts_client=tmp_path
+    )
+    (tmp_path / "app.toml").write_text("", "utf-8")
+    done: list[str] = []
+
+    class App:
+        stdin = None
+
+        def poll(self) -> None:
+            return None
+
+    def spawn(*_: Any, **__: Any) -> App:
+        done.append("start")
+        return App()
+
+    def gen_ts(_: cli.Project) -> int:
+        done.append("client")
+        return 0
+
+    monkeypatch.setattr(cli, "gen_ts", gen_ts)
+    monkeypatch.setattr(cli, "_spawn", spawn)
+    monkeypatch.setattr(cli, "_stop", lambda _: None)
+    monkeypatch.setattr(cli, "_runner_cmd", lambda _: ["python"])
+    monkeypatch.setattr(cli.sidecar, "external_bins", lambda *_: [])
+    monkeypatch.setattr(cli.sidecar, "place", lambda *_, **__: None)
+    monkeypatch.setattr(cli.update_check, "check_in_background", lambda _: None)
+    monkeypatch.setattr(cli.signal, "signal", lambda *_: None)
+    monkeypatch.setattr(
+        cli, "watch", lambda *_, **__: [{(1, str(tmp_path / "app.toml"))}]
+    )
+    assert cli.dev(project) == 0
+    assert done == ["client", "start", "client", "start"]

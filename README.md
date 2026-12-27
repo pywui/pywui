@@ -16,7 +16,7 @@ Android and iPhone. No Rust, Kotlin or Swift to know. Say "pie-wee".
 <p align="center"><a href="https://pywui.vercel.app/demo.mp4"><img src="website/public/demo.gif" width="800" alt="An app made with Pywui: its Python code, then the app on a Mac, on Android and on an iPhone"></a></p>
 
 ```sh
-uvx pywui new my-app
+uvx pywui-cli new my-app
 ```
 
 [Documentation](https://pywui.vercel.app) · [Tutorial: a complete app](https://pywui.vercel.app/guide/tutorial-app) ·
@@ -27,7 +27,7 @@ uvx pywui new my-app
 You need [uv](https://docs.astral.sh/uv/) and [Node.js](https://nodejs.org/).
 
 ```sh
-uvx pywui new my-app -m npm -t react-ts -y    # or vue-ts, svelte-ts, solid-ts, preact-ts, vanilla-ts
+uvx pywui-cli new my-app -m npm -t react-ts -y    # or vue-ts, svelte-ts, solid-ts, preact-ts, vanilla-ts
 cd my-app
 npm install
 uv sync

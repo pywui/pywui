@@ -69,7 +69,7 @@ uv run pywui signer generate # ~/.pywui/my-app.key (+ .pub)
 ```
 
 Point the app at your GitHub releases (replace `me/my-app`), with the public key
-`signer generate` printed:
+`signer generate` printed. These tables **are already in the files**: add the lines under them, a table written twice is an error.
 
 ```toml [src-python/my_app/app.toml]
 [bundle]

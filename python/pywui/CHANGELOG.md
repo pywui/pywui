@@ -9,6 +9,8 @@
 - When the connection fails during a phone build, the CLI says so, instead of only that a package does not exist (CLI 0.12.3).
 - `onnxruntime` of pypi.flet.dev starts on Android: its native file had a name that Python does not look for (CLI 0.12.1).
 - A built app with OpenCV starts on a computer: the CLI had removed a file that `cv2` reads (CLI 0.12.2).
+- `pywui dev` writes the TypeScript client again when a `.py` file and `app.toml` are saved together: the page said that a new command is not a function (CLI 0.12.4).
+- `pywui release` says what to do when the project is not in git (CLI 0.12.4).
 
 ## [0.12.0]
 

@@ -3,7 +3,7 @@
 **Native apps for computers and phones, in Python with a web page.** One project for macOS, Windows, Linux, Android and iOS.
 
 ```sh
-uvx pywui new my-app
+uvx pywui-cli new my-app
 ```
 
 ```python

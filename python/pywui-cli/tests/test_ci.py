@@ -283,3 +283,10 @@ def test_actionlint(project: Path) -> None:
         ["actionlint"], cwd=project, capture_output=True, text=True, check=False
     )
     assert not re.search(r"error|:\d+:", result.stdout), result.stdout
+
+
+def test_a_release_needs_git(tmp_path: Path) -> None:
+    with pytest.raises(ci.CiError, match="not in git yet"):
+        ci.release(
+            tmp_path, tmp_path, tmp_path, "1.0.0", push=False, confirm=lambda _: True
+        )

@@ -670,6 +670,9 @@ def dev(  # noqa: C901, PLR0912, PLR0915
                     what = ", ".join(sorted({p.name for p in paths}))
                     _log(f"restarting: {what}" if what else "restarting")
                     _stop(runner)
+                    # a hot reload does it in the app, that is stopped here
+                    if project.ts_client is not None and gen_ts(project) != 0:
+                        _log("warning: the TypeScript client was not generated")
                     if frontend is None and not (
                         project.before_dev is None or project.before_dev.wait
                     ):
