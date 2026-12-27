@@ -81,6 +81,7 @@ def test_a_face_gets_a_name_and_loses_it(tmp_path):
     again._name(close)
     again._name(far)
     assert (close.name, far.name) == ("Ada", "")
+    assert close.match > 0.9 > 0.4 > far.match >= 0
 
     again.forget("Ada")
     assert Faces(file).people() == []

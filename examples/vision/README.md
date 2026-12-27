@@ -37,6 +37,8 @@ or not, 4 to 8 for the objects, and 8 for the codes, the most that is allowed. T
 - **Large pictures for small things:** with 640 points, ten plates on the screen were not seen; with 1280, all of them.
 - **The model is not enough for plates:** it learned cars. The shape of a plate is looked for too, and the reader decides.
 - **A face is followed, not recognized again:** 7 ms for a picture on a Mac, 22 if each one was recognized.
+- **The percentage of a face** says how much it is like the closest person that you named. From 45 % it gets the name. With
+  our few test photos, other pictures of the same person gave 72 to 88 %, and someone else 3 to 12 %. It is not a chance of being right.
 - **Not faster than useful:** without a limit, the phone went over 46 °C and slowed down.
 
 The models are not in this repository: see their licenses in `get_models.py`. A plate and a face tell who someone is: ask

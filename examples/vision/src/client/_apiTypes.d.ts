@@ -25,6 +25,7 @@ export type RootModelListReport = Report[];
 export type Id1 = number;
 export type Text = string;
 export type Score = number;
+export type Match = number;
 export type X = number;
 export type Y = number;
 export type Width = number;
@@ -126,6 +127,7 @@ export interface Box {
   id: Id1;
   text: Text;
   score: Score;
+  match: Match;
   x: X;
   y: Y;
   width: Width;

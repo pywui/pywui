@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useCamera } from "./useCamera";
-import Marks from "./Marks";
+import Marks, { label } from "./Marks";
 import People, { type Face } from "./People";
 import { useEyes, type Box, type Mode } from "./useEyes";
 
@@ -165,7 +165,7 @@ export default function App() {
               {faces.length > 0 && faces.every((box) => !box.score) && <p className="hint">Come closer</p>}
               {faces.filter((box) => box.score).map((box) => (
                 <button key={box.id} className={box.text ? "known" : ""} onClick={() => setFace({ id: box.id, name: box.text })}>
-                  {box.text || "Name this face"}
+                  {box.text ? label(box) : "Name this face"}
                 </button>
               ))}
               <button className="clear" onClick={() => setFace({ name: "" })}>

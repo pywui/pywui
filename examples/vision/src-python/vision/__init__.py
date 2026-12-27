@@ -35,6 +35,8 @@ class Box(BaseModel):
     """Of a face, to give it a name; else 0."""
     text: str
     score: float
+    match: float
+    """Of a face: how much it is like the closest person that is known."""
     x: float
     y: float
     width: float
@@ -70,6 +72,7 @@ def _look(search: Callable[[np.ndarray], list[eyes.Found]], jpeg: bytes) -> Seen
             id=f.id,
             text=f.text,
             score=f.score,
+            match=f.match,
             x=f.x / width,
             y=f.y / height,
             width=f.width / width,

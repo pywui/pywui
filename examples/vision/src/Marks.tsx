@@ -2,6 +2,12 @@ import { useLayoutEffect, useRef } from "react";
 import type { Shot, Tracker } from "./tracker";
 import type { Box } from "./useEyes";
 
+/** `Ada 84 %`; `Unknown 9 %` for a face that is like nobody known. */
+export function label({ id, text, match }: Box) {
+  if (!id || !match) return text;
+  return `${text || "Unknown"} ${Math.round(match * 100)} %`;
+}
+
 type Props = { tracker: Tracker | undefined; shot: Shot | undefined; boxes: Box[]; names: boolean; mirror: boolean };
 
 /** The boxes. React makes them; the tracker moves them, 30 times per second. */
@@ -37,8 +43,8 @@ export default function Marks({ tracker, shot, boxes, names, mirror }: Props) {
       </svg>
       {names &&
         boxes.map((box, i) => (
-          <span key={i} hidden={!box.text}>
-            {box.text}
+          <span key={i} hidden={!label(box)}>
+            {label(box)}
           </span>
         ))}
     </div>

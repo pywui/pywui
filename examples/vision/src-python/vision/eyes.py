@@ -108,6 +108,8 @@ class Found(NamedTuple):
     """When it is not straight; else those of the box."""
     id: int = 0
     """Of a face: the same while it is followed."""
+    match: float = 0.0
+    """Of a face: how much it is like the closest person that is known, from 0 to 1."""
 
 
 @cache

@@ -28,7 +28,7 @@ class _Track:
     id: int
     box: tuple[float, float, float, float]
     name: str = ""
-    score: float = 0.0
+    match: float = 0.0
     feature: np.ndarray | None = None
     looks: int = 0
     missed: int = 0
@@ -65,15 +65,14 @@ class Faces:
         seen = self._follow([] if rows is None else list(rows))
         # one at a time: the boxes go on moving meanwhile
         for track, row in sorted(seen, key=lambda s: (s[0].looks, -s[0].box[2])):
-            again = 40 if track.name else 10
-            if track.box[2] >= SMALL and track.looks % again == 0:
+            if track.box[2] >= SMALL and track.looks % 10 == 0:
                 self._recognize(track, picture, row)
                 break
         for track, _ in seen:
             if track.feature is not None:
                 track.looks += 1
         return [
-            Found(t.name, float(t.feature is not None), *t.box, (), t.id)
+            Found(t.name, float(t.feature is not None), *t.box, (), t.id, t.match)
             for t, _ in seen
         ]
 
@@ -120,7 +119,8 @@ class Faces:
             ),
             default=(0.0, ""),
         )
-        track.name, track.score = (name, best) if best >= ALIKE else ("", 0.0)
+        track.name = name if best >= ALIKE else ""
+        track.match = min(1.0, max(0.0, best))
 
     # --- the people ---
 
