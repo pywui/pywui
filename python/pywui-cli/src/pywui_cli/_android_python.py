@@ -365,6 +365,29 @@ def install(
     index_urls: list[str],
 ) -> None:
     """Install `requirements` for a phone into `site`, building the missing wheels."""
+    down: list[str] = []
+    try:
+        _install(requirements, site, abi, env, wheels, index_urls, down)
+    except AndroidError as e:
+        if not down:
+            raise
+        # what is missing may be there: do not let the user look elsewhere
+        raise type(e)(
+            f"{' and '.join(down)} did not answer: check your connection, and try "
+            f"again. Without it:\n\n{e}"
+        ) from e
+
+
+def _install(
+    requirements: list[str],
+    site: Path,
+    abi: Abi | Slice,
+    env: dict[str, str],
+    wheels: list[Path],
+    index_urls: list[str],
+    left_out: list[str],
+) -> None:
+    """See `install`; the indexes that do not answer are added to `left_out`."""
     python = host_python()
     built = abi.cache / "wheels"
     built.mkdir(parents=True, exist_ok=True)  # uv refuses a missing directory
@@ -419,12 +442,18 @@ def install(
             indexes = [i for i in indexes if i not in down]
             for _, url in down:
                 print(f"[{abi.side}] {url} does not answer: going on without it")
+                left_out.append(url)
             continue
         missing = [
             n for n in map(_normal, _MISSING.findall(result.stderr)) if n not in tried
         ]
         if not missing:
             print(result.stderr, file=sys.stderr, end="")
+            if _UNREACHABLE.search(result.stderr):  # PyPI itself
+                raise AndroidError(
+                    f"could not download the dependencies for {abi.system} (see above): "
+                    "check your connection, and try again"
+                )
             _check_exists(result.stderr, abi.system)
             raise AndroidError(
                 f"could not install the dependencies for {abi.system} (see above). Wheels "

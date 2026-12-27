@@ -613,6 +613,38 @@ def test_an_index_that_is_down_does_not_stop_the_build(
     assert not _android_python._is_down(flet, f"x was not found in {flet}")
 
 
+@pytest.mark.parametrize(
+    ("errors", "says"),
+    [
+        (
+            [
+                f"Failed to read `--find-links` URL: {_android_python.FALLBACK}",
+                "all versions of x have no wheels with a matching platform tag",
+            ],
+            "^https://github.*did not answer.*x does not exist for Android",
+        ),
+        (["Failed to fetch: https://pypi.org/simple/x/"], "check your connection"),
+    ],
+)
+def test_a_network_error_is_not_taken_for_a_missing_package(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, errors: list[str], says: str
+) -> None:
+    answers = iter(errors)
+
+    def run(cmd: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(cmd, 1, "", next(answers))
+
+    monkeypatch.setattr(_android_python, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(_android_python, "host_python", lambda: "python")
+    monkeypatch.setattr(_android_python, "uv", lambda: "uv")
+    monkeypatch.setattr(_android_python.subprocess, "run", run)
+    abi = next(iter(_android_python.ABIS.values()))
+    with pytest.raises(android.AndroidError, match=f"(?s){says}"):
+        _android_python.install(
+            ["x"], tmp_path / "site", abi, env={}, wheels=[], index_urls=[]
+        )
+
+
 def test_keystore_properties_escape_what_java_reads(tmp_path: Path) -> None:
     env = {
         "PYWUI_ANDROID_KEYSTORE": r"D:\a\_temp\app.keystore",
