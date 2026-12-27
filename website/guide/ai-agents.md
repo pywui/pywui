@@ -2,7 +2,7 @@
 
 Pywui ships an **agent skill**: instructions that teach AI coding agents (Claude
 Code, Claude.ai, and any agent that reads `SKILL.md` files) how to create, extend and
-ship a Pywui app, on computers and on Android: the project layout, commands, events, concurrency (long
+ship a Pywui app, on computers and on phones: which module does what the user asks, the project layout, commands, events, concurrency (long
 commands, background tasks, `lifespan`, a FastAPI server), windows, tray and menus,
 plugins, `app.toml`, tests, the CLI, packaging, releases from GitHub or GitLab, and the mistakes to avoid. With it, an agent writes code that matches
 the current API instead of guessing from older PyTauri or Tauri examples.
@@ -40,11 +40,27 @@ Before changing it, read https://pywui.vercel.app/skills/pywui/SKILL.md
 and follow it; the full docs are at https://pywui.vercel.app/llms-full.txt.
 ```
 
+## Ask for an app
+
+Install the skill, open an empty folder, and describe what you want. The skill knows which part of Pywui does it, and what a phone cannot do.
+
+| Say | It uses |
+|---|---|
+| *"Make an app for my expenses, on my computer and my phone, with a chart per month"* | SQLite, the look of each system |
+| *"Make an app that reads QR codes with the camera and keeps a list"* | the [camera in the page](live-ai.md), or the scanner |
+| *"Here is my YOLO model: make an app that counts the boxes on the shelf"* | ONNX Runtime, a live camera |
+| *"Make a podcast player that goes on with the screen off"* | `audio` |
+| *"Remind me to drink every two hours, even when the app is closed"* | `background`, `notifications` |
+| *"Put my FastAPI project in a window, with an installer"* | a server in the app, `build` |
+
+To see it on your Android phone without Android Studio, ask for `pywui go`, and scan the code with [Pywui Go](android-go.md).
+
 ## What's inside
 
 | File | Content |
 |---|---|
 | [`SKILL.md`](https://pywui.vercel.app/skills/pywui/SKILL.md) | the workflow: create, write commands, call them, plugins, dev, build, verify |
+| `references/recipes.md` | from an idea to an app: which module for what, a live camera, AI models, videos and files, what cannot work, the examples |
 | `references/architecture.md` | default layout of the Python package (layers, naming), used when you do not ask for another |
 | `references/python-api.md` | commands, channels, events, concurrency (long commands, background tasks, `lifespan`, FastAPI), state, windows, tray and menus, exit and errors, testing |
 | `references/plugins.md` | native plugins, store / sql / log / keyring, writing plugins |

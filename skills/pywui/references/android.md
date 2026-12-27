@@ -56,11 +56,14 @@ Each needs its table at the end of `app.toml`.
 | none | `screen`: `set_bars("#rrggbb" \| None)`, `set_fullscreen(on)`, `set_orientation("auto" \| "portrait" \| "landscape")`. From the page: `setBars()` (its background), `setFullscreen`, `setOrientation` of `pywui/screen` | `set_fullscreen` only |
 | `[plugins.device]` | `device` | `battery()` is `None`, `vibrate()`... do nothing, `share()` raises `MobilePluginError` |
 | `[plugins.sensors]` | `sensors` | `available()` is `[]`, `watch()` raises |
-| `[plugins.location]` | `location` | raises `AndroidPluginError` |
-| `[plugins.camera]` | `camera` | raises `AndroidPluginError` |
+| `[plugins.location]` | `location` | raises `MobilePluginError` |
+| `[plugins.camera]` | `camera`; `page = true` for `getUserMedia` in the page (recipes.md) | the same, over the page |
+| `[plugins.microphone]`, `[plugins.files]`, `[plugins.audio]` | `microphone`, `files`, `audio` | the same |
+| `[plugins.scanner]` | `scanner` | the same, with `pywui[scanner]` |
+| `[plugins.share-target]` | `share_target` | nothing comes |
 | `[plugins.biometric]` | `biometric` | `available()` is `False` |
 
-`AndroidPluginError` (from `pywui.android`): turn it into `InvokeException(str(e))` for the page.
+`MobilePluginError` (from `pywui.mobile`): turn it into `InvokeException(str(e))` for the page.
 
 ### Notifications
 

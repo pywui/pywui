@@ -16,5 +16,6 @@ for (const link of links) {
   const text = readFileSync(file, "utf8").replace(/^---\n[\s\S]*?\n---\n/, "").trim();
   parts.push(`<!-- ${base}${link} -->\n\n${text}`);
 }
+if (/^(<{7}|>{7}) /m.test(parts.join("\n"))) throw new Error("llms-full: a conflict of git was left");
 writeFileSync(`${site}public/llms-full.txt`, parts.join("\n\n---\n\n") + "\n");
 console.log(`llms-full.txt: ${links.length} pages`);

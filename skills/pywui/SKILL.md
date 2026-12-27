@@ -1,6 +1,6 @@
 ---
 name: pywui
-description: Build desktop, Android and iPhone apps with Python and a web frontend using Pywui (pywui, pywui-cli, the `pywui` npm package) on Tauri 2, without Rust. Use this skill whenever the user wants to create, extend, debug, test, package or ship a Pywui / pywui app, a Python desktop or phone app with a React/Vue/Svelte/Solid/Preact/vanilla UI, or asks about the `pywui` command, `app.toml`, `pyInvoke`, Python commands called from JavaScript, events, channels, background tasks, a FastAPI server inside the app, windows, tray, plugins (dialog, fs, updater, store, sql...), hot reload, installers (`.dmg`, `.deb`, AppImage, Windows), auto-updates, releases from GitHub Actions or GitLab CI, or phones with Python (Android: APK, Google Play, `src-android`, Kotlin; iOS: simulator, App Store, `src-ios`, Swift; notifications, background, camera, GPS, sensors), even if they only say "Tauri with Python", "an Electron alternative in Python" or "a mobile app in Python".
+description: Build desktop, Android and iPhone apps with Python and a web frontend using Pywui (pywui, pywui-cli, the `pywui` npm package) on Tauri 2, without Rust. Use it whenever the user wants to create, extend, debug, test, package or ship a Pywui app, or a Python desktop or phone app with a React/Vue/Svelte/Solid/Preact/vanilla UI, or asks about the `pywui` command, `app.toml`, `pyInvoke`, commands, events, channels, background tasks, FastAPI inside the app, windows, tray, plugins, hot reload, installers, auto-updates, releases from GitHub or GitLab CI, phones with Python (APK, Google Play, Kotlin, App Store, Swift, notifications, background, camera, GPS, sensors), or a live camera, AI models (OpenCV, YOLO, ONNX), QR codes, music and videos in an app, even if they only say "Tauri with Python", "an Electron alternative in Python", "a mobile app in Python", or describe an app to make in a folder that has `[tool.pywui]`.
 ---
 
 # Pywui
@@ -18,6 +18,17 @@ Pywui runs a web frontend in the system webview (Tauri 2) and your app logic in
 
 Requirements: Python ≥ 3.10, [uv](https://docs.astral.sh/uv/), Node.js. On Linux:
 `libwebkit2gtk-4.1-0 libgtk-3-0`. Windows needs WebView2 (preinstalled on 10/11).
+
+## From one sentence to an app
+
+When the user describes an app ("an app to scan my receipts"), read **`references/recipes.md`** first: which module does what they
+want, working code for the camera, AI models, videos and files, what cannot work on a phone, and the example to copy
+from. Then follow the workflow. Rules for a good result:
+
+- The same code for computers and phones. Guard only what a system does not have.
+- Make one useful thing work from end to end (service, test, command, page), then the next one.
+- Keep the look of the template, and give each screen its empty, loading and error states.
+- Say what you did not check: you have not seen the camera, the sensors, nor a real phone.
 
 ## Workflow
 
@@ -130,7 +141,7 @@ Rules that matter (each one is a common source of bugs):
   raw arguments.
 - One app, several systems: `from pywui import get_platform, is_mobile, is_desktop` (the page: `getPlatform`, `isMobile`,
   `isDesktop` from `"pywui"`). Every `pywui` module can be imported everywhere; guard the **use**: `tray` and `menu` raise on
-  phones, `camera` and `location` raise `MobilePluginError` on computers. A third-party package of one system needs a marker
+  phones, `location` and `sensors.watch` raise `MobilePluginError` on computers (`camera`, `microphone`, `scanner`, `audio` and `files` work there). A third-party package of one system needs a marker
   (`uv add "pywin32; sys_platform == 'win32'"`) and its import under `if sys.platform == "win32":`.
 - Exceptions do not crash the app: commands reject the promise, tasks and event handlers
   log, `setup` makes `run()` return 1.
@@ -212,7 +223,7 @@ uv run pywui ios dev               # in the iPhone simulator
 ```
 
 `pywui` has `notifications`, `background` (services, periodic tasks), `device`, `sensors`, `location`, `camera`,
-`biometric`, `files` (`pick("image", multiple=True)` -> list of `Path`, `save(path, name)` to Downloads or the iPhone app Files, `show(saved)`), `scanner` (`scan(hint, kinds=)` -> `Code(text, kind)` or `None`), `microphone` (`start(path)`, `stop()` -> seconds, `level()`), `share_target` (`[plugins.share-target] accept = ["image", "text"]`, `received()` in a background task -> `Shared(files, text, title)`), `audio` (`play([Track(source, title=, artist=, artwork=)])`, `pause/resume/stop/seek/set_speed`, `state()`, `changes()`), and `data_dir()`. Each one needs its `[plugins.x]` table.
+`biometric`, `files` (`pick("image", multiple=True)` -> list of `Path`, `page_url(path)` -> the `src` of a video or a picture for the page, `save(path, name)` to Downloads or the iPhone app Files, `show(saved)`), `scanner` (`scan(hint, kinds=)` -> `Code(text, kind)` or `None`), `microphone` (`start(path)`, `stop()` -> seconds, `level()`), `share_target` (`[plugins.share-target] accept = ["image", "text"]`, `received()` in a background task -> `Shared(files, text, title)`), `audio` (`play([Track(source, title=, artist=, artwork=)])`, `pause/resume/stop/seek/set_speed`, `state()`, `changes()`), and `data_dir()`. Each one needs its `[plugins.x]` table.
 
 ### 9. Test
 
@@ -257,6 +268,7 @@ You usually cannot see the window, so check what can be checked headlessly:
 
 | File | Read it when |
 |---|---|
+| `references/recipes.md` | the user describes an app; camera in the page, live analysis, AI models, videos, files; what cannot work; examples |
 | `references/architecture.md` | organizing the Python package: layers, files, naming, where new code goes |
 | `references/python-api.md` | commands, channels, events, concurrency (long commands, background, lifespan, FastAPI), state, windows, tray/menus, exit and errors, tests |
 | `references/plugins.md` | using a built-in plugin, store/sql/log/keyring, writing a plugin |

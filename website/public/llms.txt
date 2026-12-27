@@ -25,11 +25,9 @@ Key facts:
 - [Project Structure](https://pywui.vercel.app/guide/project-structure): `src-python/<pkg>/` with `__init__.py`, `app.toml`, `capabilities/`, `icons/`
 - [Stability](https://pywui.vercel.app/guide/stability): computers stable, Android beta, iPhone preview (never on a real device); renames keep the old name for one minor version
 - [Links and Sign-In](https://pywui.vercel.app/guide/links): `[plugins.deep-link] schemes`, `pywui.links`, OAuth with PKCE in the browser, tokens in `pywui.keyring`
-<<<<<<< HEAD
 - [Open Documents](https://pywui.vercel.app/guide/documents): `[plugins.documents] extensions = ["csv"]`, `documents.opened()` gives the path of a file opened by a double click (computers, installed app)
-=======
-- [Music and Podcasts](https://pywui.vercel.app/guide/audio): `pywui.audio`, tracks that go on with the screen off, lock screen, headset
->>>>>>> 04092100 (feat: audio, music and podcasts on a phone with the screen off)
+- [Music and Podcasts](https://pywui.vercel.app/guide/audio): `pywui.audio`, tracks that go on with the screen off, lock screen, headset; computers too
+- [Live Camera and AI](https://pywui.vercel.app/guide/live-ai): the camera in the page, pictures to Python, boxes over the video; ONNX models on computers and Android; what works on a phone
 - [AI Agents](https://pywui.vercel.app/guide/ai-agents): the agent skill and these files
 
 ## Essentials
