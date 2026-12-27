@@ -146,6 +146,9 @@ video.src = (await api.watch()) ?? "";
 
 It works on every system, and the page gets this file only. The address is good while the app runs: store the path, not the address.
 
+For your own buttons over a video, and the whole screen on a phone, see `src/Theater.tsx` in the example
+[`player`](https://github.com/pywui/pywui/tree/main/examples/player).
+
 ### A whole folder
 
 `convertFileSrc()` makes the address in the page, for the folders that `app.toml` opens. It is fine for pictures; a video plays badly this way on

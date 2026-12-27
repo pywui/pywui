@@ -76,6 +76,7 @@ Computers are stable, Android is a beta, and the iPhone a preview: it was only t
 ## Examples
 
 - [`coins`](examples/coins): the app of the tutorial. What you spend, with SQLite.
+- [`player`](examples/player): music and videos on every system, with your own buttons.
 - [`video-downloader`](examples/video-downloader): search, watch and download videos. [Installers and APK](https://github.com/pywui/pywui/releases/latest).
 - [`accounting`](examples/accounting): invoices and double-entry accounting, with SQLModel.
 - [`scene-viewer`](examples/scene-viewer): buildings in 3D, with WebGPU.

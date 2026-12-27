@@ -58,6 +58,8 @@ tell you each second: to draw a progress bar, ask `state()` once per second whil
 A `Playback` has `index`, `playing`, `position`, `duration` (`None` when it is not known, or for a radio), `ended`, and `error` with the
 reason when a track cannot be played. After an error, `resume()` tries again.
 
+The example [`player`](https://github.com/pywui/pywui/tree/main/examples/player) is a complete app: a list, the buttons, and videos too.
+
 ## Remember where the user was
 
 ```python
