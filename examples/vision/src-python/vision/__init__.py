@@ -20,6 +20,13 @@ from vision import eyes
 commands = Commands()
 
 
+class Point(BaseModel):
+    """From 0 to 1 in the picture."""
+
+    x: float
+    y: float
+
+
 class Box(BaseModel):
     """A thing that is seen; its place goes from 0 to 1 in the picture."""
 
@@ -29,6 +36,8 @@ class Box(BaseModel):
     y: float
     width: float
     height: float
+    corners: list[Point]
+    """Around it, one after the other; it may be tilted."""
 
 
 class Seen(BaseModel):
@@ -61,6 +70,16 @@ def _look(search: Callable[[np.ndarray], list[eyes.Found]], jpeg: bytes) -> Seen
             y=f.y / height,
             width=f.width / width,
             height=f.height / height,
+            corners=[
+                Point(x=x / width, y=y / height)
+                for x, y in f.corners
+                or (
+                    (f.x, f.y),
+                    (f.x + f.width, f.y),
+                    (f.x + f.width, f.y + f.height),
+                    (f.x, f.y + f.height),
+                )
+            ],
         )
         for f in search(picture)
     ]

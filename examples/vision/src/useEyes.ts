@@ -6,10 +6,30 @@ export type Mode = "plates" | "codes" | "objects";
 export type Box = Seen["boxes"][number];
 
 /** The longest side of the pictures for Python: small ones go faster. */
-const SIZE: Record<Mode, number> = { plates: 640, codes: 800, objects: 416 };
+const SIZE: Record<Mode, number> = { plates: 1280, codes: 1280, objects: 416 };
 
 /** Milliseconds between two looks: faster is not seen, and a phone gets hot. */
 const PACE = 125;
+
+/** Looks at a picture that does not change, before a rest. */
+const ENOUGH = 5;
+
+/** Whether the camera shows something else than the last time it was asked. */
+function watcher() {
+  const small = document.createElement("canvas");
+  small.width = small.height = 24;
+  const context = small.getContext("2d", { willReadFrequently: true })!;
+  let last: Uint8ClampedArray | undefined;
+  return (canvas: HTMLCanvasElement) => {
+    context.drawImage(canvas, 0, 0, 24, 24);
+    const now = context.getImageData(0, 0, 24, 24).data;
+    let change = 0;
+    if (last) for (let i = 1; i < now.length; i += 4) change += Math.abs(now[i] - last[i]);
+    const moved = !last || change / (24 * 24) > 3;
+    if (moved) last = now;
+    return moved;
+  };
+}
 
 type View = { x: number; y: number; width: number; height: number };
 
@@ -45,6 +65,8 @@ export function useEyes(video: RefObject<HTMLVideoElement | null>, mode: Mode, o
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d")!;
     const ends: number[] = [];
+    const moved = watcher();
+    let same = 0;
 
     async function look() {
       const began = performance.now();
@@ -58,6 +80,12 @@ export function useEyes(video: RefObject<HTMLVideoElement | null>, mode: Mode, o
       canvas.width = Math.round(view.width * scale);
       canvas.height = Math.round(view.height * scale);
       context.drawImage(source, view.x, view.y, view.width, view.height, 0, 0, canvas.width, canvas.height);
+      same = moved(canvas) ? 0 : same + 1;
+      if (same > ENOUGH) {
+        ends.length = 0;
+        await new Promise((next) => setTimeout(next, 150));
+        return;
+      }
       const answer = await pyInvoke<Seen>(mode, jpeg(canvas));
       if (!going) return;
       setSeen({ mode, boxes: answer.boxes });

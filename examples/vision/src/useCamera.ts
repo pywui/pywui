@@ -7,7 +7,7 @@ const reasons: Record<string, string> = {
 };
 
 // not in the types of TypeScript yet
-type Light = MediaTrackCapabilities & { torch?: boolean };
+type Light = MediaTrackCapabilities & { torch?: boolean; focusMode?: string[] };
 
 /** The last picture of the camera, small: the page blurs it while the other camera opens. */
 function keep(video: HTMLVideoElement, still: HTMLCanvasElement | null) {
@@ -49,12 +49,16 @@ export function useCamera(
     void (async () => {
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: front ? "user" : "environment", width: { ideal: 1280 }, height: { ideal: 960 }, frameRate: { ideal: 24 } },
+          video: { facingMode: front ? "user" : "environment", width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 24 } },
         });
         if (gone) return stop();
         screen.srcObject = stream;
         await screen.play();
-        setTrack(stream.getVideoTracks()[0]);
+        const [seen] = stream.getVideoTracks();
+        if ((seen.getCapabilities?.() as Light | undefined)?.focusMode?.includes("continuous"))
+          await seen.applyConstraints({ advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet] });
+        if (gone) return;
+        setTrack(seen);
         setProblem("");
       } catch (reason) {
         if (!gone) setProblem(reasons[(reason as DOMException).name] ?? String(reason));

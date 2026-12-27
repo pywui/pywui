@@ -28,6 +28,9 @@ export type X = number;
 export type Y = number;
 export type Width = number;
 export type Height = number;
+export type X1 = number;
+export type Y1 = number;
+export type Corners = Point[];
 export type Boxes = Box[];
 export type Milliseconds = number;
 
@@ -105,5 +108,14 @@ export interface Box {
   y: Y;
   width: Width;
   height: Height;
+  corners: Corners;
+  [k: string]: unknown;
+}
+/**
+ * From 0 to 1 in the picture.
+ */
+export interface Point {
+  x: X1;
+  y: Y1;
   [k: string]: unknown;
 }

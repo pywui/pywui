@@ -3,7 +3,6 @@ import numpy as np
 import pytest
 from pywui import InvokeException
 from pywui.testing import invoke
-
 from vision import eyes
 
 needs_models = pytest.mark.skipif(
@@ -35,6 +34,22 @@ def test_a_plate(commands):
     cv2.putText(picture, "1234 TBA", (215, 345), font, 1.4, (0, 0, 0), 4)
     (box,) = invoke(commands, "plates", jpeg(picture))["boxes"]
     assert box["text"] == "1234TBA"
+
+
+@needs_models
+def test_many_plates_without_a_car(commands):
+    picture = np.full((1280, 720, 3), 70, np.uint8)
+    font, texts = cv2.FONT_HERSHEY_DUPLEX, []
+    for i in range(8):
+        x, y = 40 + 340 * (i % 2), 80 + 200 * (i // 2)
+        cv2.rectangle(picture, (x, y), (x + 280, y + 68), (255, 255, 255), -1)
+        cv2.rectangle(picture, (x, y), (x + 280, y + 68), (0, 0, 0), 3)
+        cv2.putText(
+            picture, f"{1234 + i} TBA", (x + 14, y + 49), font, 1.35, (0, 0, 0), 4
+        )
+        texts.append(f"{1234 + i}TBA")
+    seen = invoke(commands, "plates", jpeg(picture))["boxes"]
+    assert len({b["text"] for b in seen} & set(texts)) >= 6  # a thin 1 is hard
 
 
 @needs_models

@@ -4,7 +4,7 @@ import { useEyes, type Box, type Mode } from "./useEyes";
 
 const modes: { id: Mode; name: string; hint: string }[] = [
   { id: "plates", name: "Plates", hint: "Point at a number plate" },
-  { id: "codes", name: "Codes", hint: "Point at a QR code" },
+  { id: "codes", name: "Codes", hint: "Point at a QR code or a bar code" },
   { id: "objects", name: "Objects", hint: "Point at a street, a table, a pet" },
 ];
 
@@ -13,18 +13,6 @@ const SURE = 3;
 
 // else Android draws its own grey picture while a video has nothing to show
 const NOTHING = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-
-const colors = ["#ffd23f", "#5ce1e6", "#ff8a5c", "#9be564", "#c79bff", "#ff7eb6", "#7fb2ff", "#f4f1de"];
-
-const words: string[] = [];
-
-/** Always the same for a word: the box and its name in the list go together. */
-function colorOf(text: string) {
-  if (!words.includes(text)) words.push(text);
-  return colors[words.indexOf(text) % colors.length];
-}
-
-const tint = (color: string) => ({ "--tint": color }) as CSSProperties;
 
 /** What was read, the last one first; each text once. */
 function useNotes(mode: Mode, boxes: Box[]) {
@@ -91,22 +79,25 @@ export default function App() {
       <canvas ref={still} className="still" aria-hidden="true" />
       <video ref={video} playsInline muted poster={NOTHING} />
 
+      {/* each look draws them again: a box never slides to the thing next to it */}
       <div className="marks" aria-hidden="true">
-        {eyes.boxes.map((box, i) => (
-          <div
-            key={`${mode} ${i}`}
-            className="mark"
-            style={{
-              ...(mode === "objects" ? tint(colorOf(box.text)) : {}),
-              left: `${(front ? 1 - box.x - box.width : box.x) * 100}%`,
-              top: `${box.y * 100}%`,
-              width: `${box.width * 100}%`,
-              height: `${box.height * 100}%`,
-            }}
-          >
-            {mode === "objects" && <span>{box.text}</span>}
-          </div>
-        ))}
+        <svg viewBox="0 0 1 1" preserveAspectRatio="none">
+          {eyes.boxes.map((box, i) => {
+            const points = box.corners.map(({ x, y }) => `${front ? 1 - x : x},${y}`).join(" ");
+            return (
+              <g key={i}>
+                <polygon className="edge" points={points} />
+                <polygon points={points} />
+              </g>
+            );
+          })}
+        </svg>
+        {mode === "objects" &&
+          eyes.boxes.map((box, i) => (
+            <span key={i} style={{ left: `${Math.max(0, front ? 1 - box.x - box.width : box.x) * 100}%`, top: `${Math.max(0, box.y) * 100}%` }}>
+              {box.text}
+            </span>
+          ))}
       </div>
 
       <header>
@@ -171,7 +162,7 @@ export default function App() {
           {things.length > 0 && (
             <ul>
               {things.map(([name, n]) => (
-                <li key={name} style={tint(colorOf(name))}>
+                <li key={name}>
                   {n > 1 && <b>{n}</b>} {name}
                 </li>
               ))}
