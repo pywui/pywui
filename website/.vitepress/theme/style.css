@@ -71,5 +71,4 @@ html:has(.pt-home) .VPNavBar .divider { border-bottom-color: transparent !import
 html:has(.pt-home) .VPNavBar .divider-line { background-color: transparent !important; }
 
 /* a video that plays like a GIF: no button, even on hover, or on an iPhone that saves its battery */
-video.gif { pointer-events: none; }
-video.gif::-webkit-media-controls, video.gif::-webkit-media-controls-start-playback-button { display: none !important; }
+.clip video::-webkit-media-controls, .clip video::-webkit-media-controls-start-playback-button { display: none !important; }

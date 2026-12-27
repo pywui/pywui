@@ -3,7 +3,7 @@
 We will make **Coins**: you write what you spend, it shows the total of the month, and it makes a file for Excel. One project,
 for your computer and your phone. About 30 minutes.
 
-<video class="gif" src="/demo.mp4" autoplay loop muted playsinline disablepictureinpicture poster="/demo.jpg" style="width: 100%; border-radius: 12px"></video>
+<Clip src="/demo.mp4" label="The code of a small app, then the app on a Mac, on Android and on an iPhone" />
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and [Node.js](https://nodejs.org). The finished app is in
 [`examples/coins`](https://github.com/pywui/pywui/tree/main/examples/coins).

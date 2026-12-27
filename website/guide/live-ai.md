@@ -3,7 +3,7 @@
 An app that looks at the camera and says what is there: QR codes, number plates, objects, faces. On computers and phones, without the
 internet, and without Kotlin.
 
-<video class="gif" src="/assets/vision.mp4" autoplay loop muted playsinline disablepictureinpicture poster="/assets/vision.jpg" style="height: 560px; max-width: 100%; margin: auto; border-radius: 12px"></video>
+<Clip src="/assets/vision.mp4" ratio="9 / 16" style="width: 315px" label="Number plates, QR codes and objects, found live in front of a camera" />
 
 This is the example [`vision`](https://github.com/pywui/pywui/tree/main/examples/vision), in front of a camera that is simulated.
 [Download it](https://github.com/pywui/pywui/releases/tag/demo/vision/v0.1.0) for Android, macOS, Windows or Linux. This page makes a small one.

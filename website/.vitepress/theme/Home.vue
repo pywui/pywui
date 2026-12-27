@@ -147,8 +147,7 @@ onBeforeUnmount(() => { gone = true; clearInterval(clock); hero?.stop(); });
     <!-- demo -->
     <section class="block oss">
       <h2 class="title">One app, 46 seconds.</h2>
-      <video class="demo gif" :src="withBase('/demo.mp4')" :poster="withBase('/demo.jpg')" autoplay loop muted playsinline disablepictureinpicture
-        aria-label="No sound. The code of a small app, then the app on a Mac, on Android and on an iPhone" />
+      <Clip src="/demo.mp4" label="The code of a small app, then the app on a Mac, on Android and on an iPhone" />
       <div class="actions">
         <a class="btn metal" :href="withBase('/guide/tutorial-app')"><Icon name="book" />Make this app</a>
         <a class="btn dark" :href="withBase('/guide/compare')">Pywui and the others</a>
@@ -379,7 +378,6 @@ section { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 .fw { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; margin-top: 28px; color: var(--muted); font-size: 14px; }
 .fw b { display: inline-flex; align-items: center; gap: 7px; color: var(--fg); font-weight: 500; }
 
-.demo { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 0 auto 28px; border: 1px solid var(--line); border-radius: 16px; }
 .oss p { color: var(--muted); max-width: 620px; margin: 0 auto; line-height: 1.7; }
 .oss .actions { margin-top: 24px; }
 .end { text-align: center; padding-bottom: 96px; }
