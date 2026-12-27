@@ -53,14 +53,14 @@ jobs:
           grep -q "^version = \"$version\"" src-python/vision/app.toml \
             || { echo "app.toml version is not $version"; exit 1; }
 
-      - name: Build, with the CLI of this commit
+      - name: Build
         run: |
           npm ci
           uv sync --python 3.14
           # GitHub sometimes answers 503
           for i in 1 2 3; do uv run python get_models.py && break; sleep 20; done
           uv run --with pytest python -m pytest -q tests
-          uv run --with ../../python/pywui-cli pywui build -b "${{ matrix.bundles }}"
+          uv run pywui build -b "${{ matrix.bundles }}"
           find target/bundle -maxdepth 2
 
       - name: Use the real app (Linux)

@@ -16,7 +16,7 @@ uv run pywui test
 node --experimental-strip-types tests/motion.test.ts
 ```
 
-For Android, `pywui-cli` 0.12.1 at least: `onnxruntime` does not start with the older ones.
+For a built app, `pywui-cli` 0.12.2 at least: OpenCV or `onnxruntime` does not start with the older ones.
 [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp), that reads the codes, is not on PyPI for Android: the CLI finds the one that
 we built, with `zxing-android.patch`, for the phones (arm64) and not for the emulators of Intel computers.
 
