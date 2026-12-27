@@ -1,5 +1,5 @@
-// The files: photographed materials and sky (CC0, polyhaven.com), and the vehicles, modelled
-// by tools/car.
+// The files: photographed materials and sky (CC0, polyhaven.com), the vehicles, modelled by
+// tools/car, and the pieces of the town, by tools/town.
 import * as THREE from "three/webgpu";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
@@ -17,18 +17,22 @@ import pavementNormal from "../assets/pavement_normal.webp";
 import plasterColor from "../assets/plaster_color.webp";
 import rockColor from "../assets/rock_color.webp";
 import rockNormal from "../assets/rock_normal.webp";
-import { mergeParts } from "./finish";
+import leatherGrain from "../assets/leather.webp";
+import weaveGrain from "../assets/weave.webp";
+import { type Grains, mergeParts } from "./finish";
 import skyLight from "../assets/sky.hdr?url";
 import skyPicture from "../assets/sky.jpg";
 import tilesColor from "../assets/tiles_color.webp";
+import town from "../assets/town.glb?url";
 import traffic from "../assets/traffic.glb?url";
 
 const LIVE = /glass|-lens|taillight|mirror|dials|screen/; // transparent, or drawn by the game
 const CABIN = /cabin|steering|arm|helmet/;
 
-function mergeAll(group: THREE.Object3D) {
-  for (const child of [...group.children]) if (!(child instanceof THREE.Mesh)) mergeAll(child);
-  mergeParts(group, LIVE, CABIN.test(group.name));
+function mergeAll(group: THREE.Object3D, grains: Grains) {
+  for (const child of [...group.children])
+    if (!(child instanceof THREE.Mesh)) mergeAll(child, grains);
+  mergeParts(group, LIVE, CABIN.test(group.name) ? grains : undefined);
 }
 
 /**
@@ -73,9 +77,12 @@ export async function loadAssets(onProgress: (share: number) => void) {
     light,
     model,
     vehicles,
+    townPieces,
     pavement,
     plaster,
     tiles,
+    leather,
+    weave,
   ] = await Promise.all([
     material(asphaltColor, asphaltNormal),
     material(grassColor, grassNormal),
@@ -87,12 +94,15 @@ export async function loadAssets(onProgress: (share: number) => void) {
     count(new HDRLoader().loadAsync(skyLight)),
     count(new GLTFLoader().loadAsync(car)),
     count(new GLTFLoader().loadAsync(traffic)),
+    count(new GLTFLoader().loadAsync(town)),
     material(pavementColor, pavementNormal),
     load(plasterColor, THREE.SRGBColorSpace),
     load(tilesColor, THREE.SRGBColorSpace),
+    load(leatherGrain, THREE.NoColorSpace),
+    load(weaveGrain, THREE.NoColorSpace),
   ]);
   // the glass is transparent, the lamps change: they stay on their own
-  for (const root of model.scene.children) mergeAll(root);
+  for (const root of model.scene.children) mergeAll(root, { leather, weave });
   for (const group of vehicles.scene.children) mergeParts(group, /paint|light/);
   return {
     asphalt,
@@ -105,6 +115,7 @@ export async function loadAssets(onProgress: (share: number) => void) {
     light,
     car: model.scene,
     traffic: vehicles.scene,
+    town: townPieces.scene,
     pavement,
     plaster: { color: plaster },
     tiles: { color: tiles },

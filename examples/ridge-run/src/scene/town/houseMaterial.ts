@@ -19,9 +19,7 @@ import type { Node } from "three/webgpu";
 import type { Assets } from "../assets";
 import { lamps } from "../daylight";
 import { BASEMENT } from "./houses";
-
-const FLOOR = 3.1; // metres, same as in services/town.py
-const WINDOW = 2.6; // metres from one window to the next
+import { CELL, FLOOR, SHOPS, SHUTTERS, WOODS } from "./houseStyle";
 
 /** 1 inside the rectangle from (x0, y0) to (x1, y1), in shares of a window. */
 const inside = (p: Node<"vec2">, x0: number, y0: number, x1: number, y1: number) =>
@@ -35,13 +33,13 @@ export function houseMaterial({ plaster }: Assets) {
   const across = mix(positionGeometry.z, positionGeometry.x, face).mul(wide);
   const up = positionGeometry.y.mul(size.y.add(BASEMENT)).sub(BASEMENT);
 
-  const columns = floor(wide.div(WINDOW));
+  const columns = floor(wide.div(CELL));
   const place = vec2(across.div(wide).add(0.5).mul(columns), up.div(FLOOR));
   const cell = floor(place);
   const at = fract(place);
   const upstairs = step(1, cell.y).mul(step(cell.y, floor(size.y.div(FLOOR)).sub(1)));
   const ground = step(cell.y.abs(), 0.5);
-  const shop = ground.mul(step(0.45, tint));
+  const shop = ground.mul(step(SHOPS, tint));
 
   // the sides have few windows
   const open = mix(step(0.7, hash(cell.x.add(tint.mul(97)))), 1, face);
@@ -61,7 +59,7 @@ export function houseMaterial({ plaster }: Assets) {
     .mul(upstairs)
     .mul(open)
     .mul(face)
-    .mul(step(0.35, fract(tint.mul(7.3))));
+    .mul(step(SHUTTERS, fract(tint.mul(7.3))));
 
   // cream, ochre, rose, grey green: the plaster of a mountain town
   const warm = mix(color(0xe8dcc0), color(0xd9b27c), fract(tint.mul(3.7)));
@@ -70,11 +68,11 @@ export function houseMaterial({ plaster }: Assets) {
   const dirt = smoothstep(-0.2, 1.4, up).mul(0.35).add(0.65);
   const wall = mix(warm, cool, step(0.6, tint)).mul(grain).mul(dirt);
   const slats = fract(at.y.mul(26)).mul(0.4).add(0.7);
-  const wood = mix(color(0x2f4a3c), color(0x5a3a26), step(0.5, fract(tint.mul(11)))).mul(slats);
+  const wood = mix(color(WOODS[0]), color(WOODS[1]), step(0.5, fract(tint.mul(11)))).mul(slats);
   const glass = open.mul(opening).mul(bars.oneMinus());
   const ledge = smoothstep(0.045, 0.03, fract(up.div(FLOOR)).sub(0.985).abs()).mul(step(1, up));
 
-  const painted = mix(mix(wall, vec3(0.72, 0.7, 0.66), frame.max(ledge)), wood, shutters);
+  const painted = mix(mix(wall, vec3(0.6, 0.57, 0.51), frame.max(ledge)), wood, shutters);
   // the top of each window is in the shade of the wall
   const depth = smoothstep(0.8, 0.62, at.y).mul(0.75).add(0.25);
   const material = new THREE.MeshStandardNodeMaterial();

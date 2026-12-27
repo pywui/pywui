@@ -19,3 +19,9 @@ Photographs by [Poly Haven](https://polyhaven.com), CC0 (public domain), resized
 [auto5.wav](https://freesound.org/s/141459/) by escortmarius, CC0.
 
 `car.glb` and `traffic.glb` are made by [`tools/car`](../../tools/car).
+
+`town.glb` is made by [Sculta](https://github.com/wrong-nebula/sculta) from
+[`tools/town/town.sculta`](../../tools/town/town.sculta).
+
+`leather.webp` is computed and `weave.webp` comes from the photograph `poly_wool_herringbone` of
+Poly Haven (CC0): see [`tools/car/grain.py`](../../tools/car/grain.py).

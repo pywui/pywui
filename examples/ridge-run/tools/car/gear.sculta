@@ -1,0 +1,52 @@
+# What the driver wears: helmet, buckle, cuffs of the gloves, for tools/car/driver.py. The person
+# and the race suit come from suit.py.
+#   npx -y sculta-3d eval --strict --scene --out tools/car/models/gear.glb tools/car/gear.sculta
+# Metres. x: to the left of the driver, -y: towards the road, z: up. A name is <part>_<material>.
+
+def ball(rx, ry, rz, x, y, z) = sphere(1, segs=40, rings=24) | scale(rx, ry, rz) | move(x, y, z)
+# --- buckle of the six belts
+buckle_steel = cyl(0.034, 0.014, segs=36, axis=y)
+  | bevel(sharp, 0.003, segs=2)
+  | add(cyl(0.020, 0.024, segs=24, axis=y))
+  | mat("steel")
+buckle_caliper = box(0.012, 0.008, 0.052, at=(0, -0.012, 0)) | mat("caliper")
+
+# --- helmet, around its own middle
+_shell = ball(0.126, 0.150, 0.132, 0, 0.004, 0.006)
+  | smooth_add(ball(0.088, 0.070, 0.056, 0, -0.095, -0.072), 0.055, voxel_size=0.004)
+  | smooth_add(ball(0.104, 0.104, 0.070, 0, 0.030, -0.070), 0.05, voxel_size=0.004)
+  | cut(box(0.5, 0.6, 0.2, at=(0, 0, -0.227)))
+_eyes = fillet2d([(-0.30, -0.040, 0), (-0.020, -0.030, 0.022), (-0.004, 0.046, 0.026), (-0.30, 0.066, 0)], segs=8)
+_port = extrude2d(_eyes, -0.3, 0.3, plane="yz")
+_portwide = extrude2d(offset2d(_eyes, 0.007, join="round"), -0.3, 0.3, plane="yz")
+_middle = box(0.0507, 0.6, 0.6, at=(0.00021, 0, 0))
+helmet_helmet = _shell | cut(_portwide) | cut(box(0.0773, 0.6, 0.6, at=(0.00017, 0, 0)))
+  | decimate(ratio=0.45)
+  | mat("helmet")
+helmet_paint = _shell | cut(_portwide) | intersect(_middle)
+  | decimate(ratio=0.45)
+  | mat("paint")
+helmet_yellow = _shell | cut(_portwide) | intersect(box(0.0773, 0.6, 0.6, at=(0.00017, 0, 0))) | cut(_middle)
+  | decimate(ratio=0.45)
+  | mat("yellow")
+helmet_rubber = _shell | intersect(_portwide) | cut(_port) | scale(1.006)
+  | add(torus(1, 0.075, segs=48, rings=10) | scale(0.093, 0.118, 0.10) | move(0, 0.002, -0.127))
+  | mat("rubber")
+helmet_gloss = _shell | intersect(_port) | scale(1.012, 1.012, 1.0)
+  | add([cyl(0.017, 0.012, segs=28, axis=x, at=(s * 0.128, -0.022, 0.010)) for s in [-1, 1]])
+  | decimate(ratio=0.45)
+  | mat("gloss")
+# air: two inlets on top, a grille on the chin, a lip behind
+helmet_plastic = union([ball(0.009, 0.030, 0.006, 0, 0, 0) | rot(26, 0, 0) | move(s * 0.054, -0.070, 0.1085) for s in [-1, 1]] + [box(0.050, 0.02, 0.005, at=(0, -0.160, -0.066 - 0.011 * i)) for i in range(3)])
+  | add(ball(0.075, 0.030, 0.012, 0, 0.138, 0.056) | rot(-6, 0, 0))
+  | mat("plastic")
+
+# --- cuff of the right glove: from its wrist towards the elbow, along z; y is its wide side
+cuff_glove = revolve([(0.022, -0.016), (0.0290, -0.016), (0.0310, 0.004), (0.0355, 0.022), (0.0400, 0.046), (0.0430, 0.064), (0.0425, 0.068), (0.0405, 0.066), (0.0370, 0.044), (0.026, 0.020)], segs=40)
+  | scale(0.86, 1.06, 1)
+  | mat("glove")
+cuff_yellow = pipe(0.0452, 0.0400, 0.007, segs=40, z0=0.060) | bevel(sharp, 0.0015, segs=2) | scale(0.86, 1.06, 1)
+  | mat("yellow")
+cuff_rubber = pipe(0.0345, 0.0270, 0.020, segs=40, z0=-0.006) | bevel(sharp, 0.0012, segs=2) | scale(0.88, 1.07, 1)
+  | add(box(0.006, 0.030, 0.015, at=(0.0298, 0.004, 0.004)) | bevel(all, 0.0015, segs=2))
+  | mat("rubber")

@@ -6,8 +6,8 @@ import { Driver } from "./driver";
 export const WHEEL_RADIUS = 0.33;
 const LOWERED = 0.035; // metres: the body sits close to its wheels
 const AXLES = [
-  { z: 1.32, track: 0.8, width: 1 }, // `track`: from the middle of the car to a wheel
-  { z: -1.32, track: 0.82, width: 1.18 },
+  { z: 1.32, track: 0.79, width: 1 }, // `track`: from the middle of the car to a wheel
+  { z: -1.32, track: 0.805, width: 1.18 },
 ];
 
 export type CarModel = {

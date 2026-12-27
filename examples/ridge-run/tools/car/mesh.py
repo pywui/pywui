@@ -8,6 +8,15 @@ import numpy as np
 from mathutils import Matrix
 
 TO_BLENDER = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]])  # game axes to Z up
+GRAINED = {
+    "leather",
+    "cloth",
+    "headliner",
+    "carpet",
+    "suit",
+    "suitdark",
+    "glove",
+}  # they get the tiles of grain.py
 
 
 @dataclass
@@ -35,9 +44,22 @@ def to_blender(
         )
     if material:
         data.materials.append(material)
+        if material.name in GRAINED:
+            _lay_flat(data)
     obj = bpy.data.objects.new(name, data)
     bpy.context.collection.objects.link(obj)
     return obj
+
+
+def _lay_flat(data: bpy.types.Mesh) -> None:
+    """Texture coordinates in metres: each face seen along the axis it looks at most."""
+    layer = data.uv_layers.new(name="grain")
+    vertices = np.array([v.co for v in data.vertices])
+    for face in data.polygons:
+        away = int(np.argmax(np.abs(face.normal)))
+        axes = [a for a in range(3) if a != away]
+        for loop in face.loop_indices:
+            layer.data[loop].uv = vertices[data.loops[loop].vertex_index][axes]
 
 
 def place(

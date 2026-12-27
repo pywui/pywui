@@ -8,6 +8,7 @@ import numpy as np
 from body import AXLE_HEIGHT, AXLES
 from mesh import Mesh, join, keep, mirrored
 from primitives import beam, blade, box, ellipsoid, lathe, placed
+from tubes import tube
 
 Part = tuple[str, Mesh]
 
@@ -15,11 +16,12 @@ Part = tuple[str, Mesh]
 def parts(skin: Mesh) -> Iterator[Part]:
     yield from _face(skin)
     yield "plastic", _both_sides(*(_arch(z) for z in AXLES))
+    yield "gloss", _both_sides(*(_lip(skin, z) for z in AXLES))
     yield "gloss", join(*_grille())
     yield from mirrors.outside()
     yield "chrome", _both_sides(_exhaust())
     # the rear stands on its own under the bumper, between the tyres
-    yield "plastic", box((1.18, 0.13, 0.42), (0, 0.425, -1.82), 0.03, tilt=0.16)
+    yield "plastic", box((1.30, 0.19, 0.46), (0, 0.415, -1.80), 0.03, tilt=0.16)
     yield "plastic", box((1.10, 0.10, 0.95), (0, 0.33, -1.25), 0.02)
     yield "plate", box((0.50, 0.11, 0.008), (0, 0.585, -2.088), 0.003)
     yield (
@@ -72,8 +74,12 @@ def _face(skin: Mesh) -> Iterator[Part]:
     edge = [nose(v, 0.29)[2] for v in x]
     curve = np.polynomial.Polynomial.fit(x**2, edge, 3)(x**2)  # one clean line
     yield (
-        "gloss",
-        blade(np.stack([x, np.full_like(x, 0.232), curve + 0.022], 1), 0.16, 0.012),
+        "plastic",
+        join(
+            blade(np.stack([x, np.full_like(x, 0.232), curve + 0.022], 1), 0.20, 0.012),
+            # what closes the front between the lip and the mouth
+            blade(np.stack([x, np.full_like(x, 0.300), curve - 0.012], 1), 0.16, 0.075),
+        ),
     )
     for start in (0.02, 0.60):  # both rest towards the passenger
         path = [
@@ -99,6 +105,20 @@ def _nearest(
 
 def _both_sides(*meshes: Mesh) -> Mesh:
     return join(*meshes, *(mirrored(m) for m in meshes))
+
+
+def _lip(skin: Mesh, z: float) -> Mesh:
+    """The edge of a wing around the wheel."""
+    side = skin.vertices[:, 0] > 0.6
+    path = []
+    for a in np.linspace(-0.22, np.pi + 0.22, 40):
+        at = (z + 0.389 * np.cos(a), AXLE_HEIGHT + 0.389 * np.sin(a))
+        lowest = (
+            0.44 if at[0] < AXLES[1] - 0.2 else 0.25
+        )  # the body is higher at the tail
+        if at[1] > lowest:
+            path.append((_nearest(skin, (2, 1), at, side) - 0.004, at[1], at[0]))
+    return tube(path, [(0.013, 0.008)] * len(path), (1, 0, 0), 8)
 
 
 def _arch(z: float) -> Mesh:

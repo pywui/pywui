@@ -68,8 +68,10 @@ def parts(skin: Mesh) -> Iterator[Part]:
         edge = rim(panel, FOLD)
         panel, badges = _livery(panel, outline)
         yield from badges
-        yield "paint", join(panel, edge)
-    yield "paint", _folded(skin)
+        yield "paint", panel
+        yield "plastic", edge  # a gap between two panels is dark
+    yield "paint", skin
+    yield "plastic", rim(skin, FOLD)
 
 
 def _livery(panel: Mesh, outline: Outline) -> tuple[Mesh, list[Part]]:
@@ -82,10 +84,6 @@ def _livery(panel: Mesh, outline: Outline) -> tuple[Mesh, list[Part]]:
     panel, left = livery.badge(panel, livery.left_door, lambda p: -p[:, 0])
     panel, right = livery.badge(panel, livery.right_door, lambda p: p[:, 0])
     return panel, left + right
-
-
-def _folded(panel: Mesh) -> Mesh:
-    return join(panel, rim(panel, FOLD))
 
 
 def _windows(skin: Mesh) -> tuple[Mesh, list[Part]]:
