@@ -655,3 +655,32 @@ def test_native_modules_with_the_wrong_name(tmp_path: Path) -> None:
         good.removeprefix("a/"),
     ]
     assert (info / "RECORD").read_text() == f"a/state.so,sha256=0,1\n{good},,\n"
+
+
+def test_rust_packages_are_compiled_without_python_in_the_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The Python given to maturin is the one of uv: `python3.14` may not be a command."""
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "pyproject.toml").write_text(
+        '[build-system]\nbuild-backend = "maturin"\n', "utf-8"
+    )
+    commands: list[list[str]] = []
+
+    def run(cmd: list[str], **_: object) -> None:
+        commands.append(cmd)
+        out = Path(cmd[cmd.index("--out") + 1])
+        out.mkdir()
+        (out / "x-1-cp314-cp314-android_24_arm64_v8a.whl").touch()
+
+    monkeypatch.setattr(_android_python, "download_sdist", lambda *_: src)
+    monkeypatch.setattr(_android_python, "host_python", lambda: "/uv/python3.14")
+    monkeypatch.setattr(_android_python, "python_prefix", lambda _: tmp_path)
+    monkeypatch.setattr(_android_python, "cross_env", lambda env, *_: env)
+    monkeypatch.setattr(_android_python.shutil, "which", lambda name: name)
+    monkeypatch.setattr(_android_python, "_run", run)
+    abi = next(iter(_android_python.ABIS.values()))
+    wheel = _android_python.build_wheel("x", "1", abi, {}, tmp_path / "wheels")
+    assert wheel.is_file()
+    assert commands[0][commands[0].index("-i") + 1] == "/uv/python3.14"
