@@ -32,6 +32,8 @@ class ScannerActivity : ComponentActivity() {
   private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    // the one of the manifest only keeps the app visible below: Android paints black bars on it
+    setTheme(applicationInfo.theme)
     val bars = SystemBarStyle.dark(Color.TRANSPARENT) // white icons, on the picture
     enableEdgeToEdge(bars, bars)
     if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
