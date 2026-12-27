@@ -131,7 +131,25 @@ Android and iOS read the list when the app is installed: after a change, build i
 ## Show a file of the disk in the page
 
 A downloaded video, a picture the user picked, a cover in the app data: the page cannot
-open `file://` paths, but `convertFileSrc()` turns a path into a URL the app serves.
+open `file://` paths. Ask Python for an address (after `pywui` 0.11.1), with `[plugins.files]` in `app.toml`:
+
+```python
+@commands.command()
+async def watch() -> str | None:
+    chosen = await files.pick("video")
+    return files.page_url(chosen[0]) if chosen else None
+```
+
+```ts
+video.src = (await api.watch()) ?? "";
+```
+
+It works on every system, and the page gets this file only. The address is good while the app runs: store the path, not the address.
+
+### A whole folder
+
+`convertFileSrc()` makes the address in the page, for the folders that `app.toml` opens. It is fine for pictures; a video plays badly this way on
+Linux and on Android.
 
 ```toml
 # app.toml: allow it, for these directories only

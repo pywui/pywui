@@ -447,12 +447,10 @@ def _tauri_config(src_dir: Path, app_config: Mapping[str, Any]) -> dict[str, Any
             for window in app.get("windows", [])
         ]
     enabled, python = _enabled(app_config)
-    if "audio" in python and not IS_MOBILE:
+    if "files" in python or ("audio" in python and not IS_MOBILE):
         app = config["app"] = dict(config.get("app", {}))
         security = app["security"] = dict(app.get("security", {}))
-        for key in ("csp", "devCsp"):
-            if key in security:
-                security[key] = _page_media.allow(security[key])
+        _page_media.configure(security)
     # an empty table only enables the plugin: plugins without a config reject `{}`;
     # Python plugins are configured in Python
     config["plugins"] = {

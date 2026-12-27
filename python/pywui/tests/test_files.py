@@ -1,6 +1,7 @@
 """`files`, on a computer: the copy, the names, and what `show` refuses."""
 
 import asyncio
+import urllib.request
 from pathlib import Path
 
 import pytest
@@ -56,3 +57,14 @@ def test_only_saved_files_are_shown(tmp_path: Path, folder: Path) -> None:
 def test_a_kind_is_checked() -> None:
     with pytest.raises(ValueError, match="any, image, video, not 'pdf'"):
         asyncio.run(files.pick("pdf"))  # pyright: ignore[reportArgumentType]
+
+
+def test_an_address_for_the_page(tmp_path: Path) -> None:
+    clip = tmp_path / "a clip.mp4"
+    clip.write_bytes(b"0123")
+    url = files.page_url(clip)
+    assert files.page_url(str(clip)) == url
+    with urllib.request.urlopen(url) as answer:
+        assert (answer.read(), answer.headers["Content-Type"]) == (b"0123", "video/mp4")
+    with pytest.raises(FileNotFoundError):
+        files.page_url(tmp_path / "none.mp4")

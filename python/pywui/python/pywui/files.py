@@ -13,6 +13,8 @@ for picture in await files.pick("image", multiple=True):
 
 saved = await files.save(report, "May.pdf")
 await files.show(saved)
+
+video = files.page_url(clip)  # for the page: `<video src={video}>`
 ```
 
 | | `save()` puts it in | `show()` opens |
@@ -36,9 +38,10 @@ from typing import Literal, Optional, Union, get_args
 import anyio
 import anyio.to_thread
 
+from pywui import _page_media
 from pywui.mobile import IS_ANDROID, IS_IOS, MobilePlugin, MobilePluginError
 
-__all__ = ["Kind", "pick", "save", "show"]
+__all__ = ["Kind", "page_url", "pick", "save", "show"]
 
 Kind = Literal["any", "image", "video"]
 """What the user can choose."""
@@ -88,6 +91,19 @@ def _dialog(kind: Kind, multiple: bool) -> list[Path]:
         one = dialog.blocking_pick_file(**options)
         found = [one] if one else []
     return [Path(str(p)) for p in found]
+
+
+def page_url(path: Union[str, "PathLike[str]"]) -> str:
+    """The address of a file of the disk, for `<video>`, `<audio>` or `<img>` in the page.
+
+    Only for this app, while it runs: do not store it, ask again. The page gets this file, and
+    no other of its folder. On an iPhone, the file has to be in the folders of the app, as
+    those of [pick][pywui.files.pick] are.
+    """
+    file = Path(path).absolute()
+    if not file.is_file():
+        raise FileNotFoundError(str(file))
+    return _page_media.page_url(file)
 
 
 async def save(

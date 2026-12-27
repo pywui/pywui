@@ -43,11 +43,11 @@ def test_the_files_given_and_nothing_else(tmp_path: Path) -> None:
 def test_the_page_may_play_them() -> None:
     assert allow(None) is None
     rules = allow("default-src 'self'; media-src 'none'; script-src 'self'")
-    assert "media-src http://127.0.0.1:* https: blob:" in rules
-    assert "img-src 'self' http://127.0.0.1:* https: blob:" in rules
+    assert "media-src http://127.0.0.1:* https: blob: asset:" in rules
+    assert "img-src 'self' http://127.0.0.1:* https: blob: asset:" in rules
     assert "script-src 'self'" in rules.split("; ")
     assert allow({"img-src": ["'self'"]}) == (
-        "img-src 'self' http://127.0.0.1:* https: blob:"
+        "img-src 'self' http://127.0.0.1:* https: blob: asset:"
     )
 
 

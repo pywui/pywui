@@ -5,6 +5,7 @@
 ### Added
 
 - **`pywui.audio` on computers**: the same code plays on macOS, Windows and Linux.
+- **`files.page_url(path)`**: the address of a video, a sound or a picture of the disk, for the page. On every system, with nothing to allow in `app.toml`.
 
 ## [0.11.1]
 

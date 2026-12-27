@@ -1,7 +1,9 @@
-"""Files of the disk for `<audio>` in the page, on a computer. Not a public API.
+"""Files of the disk for `<video>` and `<audio>` in the page. Not a public API.
 
-By HTTP on this computer only: WebKitGTK does not play the `asset:` addresses, and an app
-does not have to open its folders to the page. An address cannot be guessed.
+By HTTP, on the device only: WebKitGTK does not play the `asset:` addresses, Android is very
+slow to move in their videos, and an app does not have to open its folders to the page. An
+address cannot be guessed. An iPhone closes such a server when the app sleeps: there, it is
+`asset:`, for the folders of the app.
 """
 
 import mimetypes
@@ -12,9 +14,34 @@ from collections.abc import Mapping
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import IO, Any, Optional, cast
+from urllib.parse import quote
 
-SOURCES = ("http://127.0.0.1:*", "https:", "blob:")
+from pywui.mobile import IS_IOS
+
+SOURCES = ("http://127.0.0.1:*", "https:", "blob:", "asset:")
 """What the page may play and show, once a plugin needs this module."""
+
+
+IPHONE_FOLDERS = (
+    "$DOCUMENT/**",
+    "$TEMP/**",
+    "$CACHE/**",
+    "$APPDATA/**",
+    "$APPCACHE/**",
+)
+
+
+def configure(security: dict[str, Any]) -> None:
+    """Let the page use this module, in `[app.security]`."""
+    for key in ("csp", "devCsp"):
+        if key in security:
+            security[key] = allow(security[key])
+    if IS_IOS:
+        own = dict(security.get("assetProtocol") or {})
+        scope = own.get("scope", [])
+        if isinstance(scope, list):  # else `allow` and `deny`: the app chose
+            own["scope"] = [*cast("list[str]", scope), *IPHONE_FOLDERS]
+        security["assetProtocol"] = {**own, "enable": True}
 
 
 def allow(csp: Any) -> Any:
@@ -130,3 +157,21 @@ class Files(ThreadingHTTPServer):
     def clear(self) -> None:
         """Forget the files."""
         self.paths = {}
+
+
+_files: Optional[Files] = None
+_urls: dict[Path, str] = {}
+_lock = threading.Lock()
+
+
+def page_url(path: Path) -> str:
+    """The same one for the same file, until the app ends."""
+    global _files
+    if IS_IOS:
+        return f"asset://localhost/{quote(str(path), safe='')}"
+    with _lock:
+        if _files is None:
+            _files = Files()
+        if path not in _urls:
+            _urls[path] = _files.url(path)
+        return _urls[path]
