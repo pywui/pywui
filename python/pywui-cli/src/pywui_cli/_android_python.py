@@ -318,7 +318,7 @@ def build_wheel(
             _run(
                 [
                     *(uv(), "tool", "run", MATURIN, "build", "--release"),
-                    *("--target", abi.triple, "-i", f"python{PYTHON}"),
+                    *("--target", abi.triple, "-i", host_python()),
                     *("--out", str(built)),
                 ],
                 cwd=src,

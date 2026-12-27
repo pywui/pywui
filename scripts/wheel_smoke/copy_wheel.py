@@ -7,8 +7,8 @@ from pathlib import Path
 
 def build_wheel(
     wheel_directory: str,
-    config_settings: object = None,
-    metadata_directory: object = None,
+    config_settings: object = None,  # noqa: ARG001
+    metadata_directory: object = None,  # noqa: ARG001
 ) -> str:
     """PEP 517."""
     end = {"android": "x86_64", "ios": "iphonesimulator"}[sys.platform]
