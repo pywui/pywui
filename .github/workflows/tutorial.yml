@@ -25,7 +25,6 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: ${{ runner.temp }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -43,6 +42,7 @@ jobs:
         # like a new Mac: `uvx pywui` then compiled instead of taking the wheel
         run: uvx --python 3.9 pywui-cli --version
       - name: 1. Create the project
+        working-directory: ${{ runner.temp }}
         run: |
           $(grep -m1 "^uvx .* new coins" "$GITHUB_WORKSPACE/website/guide/tutorial-app.md" | tr -d '\r')
           cd coins
