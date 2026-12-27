@@ -1,22 +1,117 @@
-# Keep our copy of the phone wheels that every app needs: see `scripts/mirror_wheels.py`.
+# The wheels for phones that every app needs, in the release `wheels`: copied from Flet,
+# or built here when Flet does not have the version of the last pydantic yet.
+# See `scripts/mirror_wheels.py`.
 name: Mirror wheels
 
 on:
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish them (off: only build and test)"
+        type: boolean
+        default: true
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency: mirror-wheels
 
+env:
+  PUBLISH: ${{ (github.event_name == 'schedule' || inputs.publish) && '--publish' || '' }}
+  CIBUILDWHEEL: cibuildwheel>=4,<5
+  # each wheel is tried on the emulator or simulator that this computer can run
+  CIBW_TEST_SOURCES: smoke.py
+  CIBW_TEST_COMMAND: python -m smoke
+
 jobs:
-  mirror:
+  copy:
     if: github.repository == 'pywui/pywui'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      android: ${{ steps.mirror.outputs.android }}
+      ios: ${{ steps.mirror.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: mirror
+        run: |
+          python3 scripts/mirror_wheels.py wheels --source source $PUBLISH
+          if [ -d source/pydantic_core ]; then cp scripts/wheel_smoke/smoke.py source/pydantic_core/; fi
+      - uses: actions/upload-artifact@v4
+        if: steps.mirror.outputs.android || steps.mirror.outputs.ios
+        with:
+          name: source
+          path: source/pydantic_core/
+
+  android:
+    needs: copy
+    if: needs.copy.outputs.android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: source
+          path: pydantic_core
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: uvx "$CIBUILDWHEEL" --platform android --output-dir built pydantic_core
+        env:
+          CIBW_BUILD: cp314-*
+          CIBW_ARCHS: ${{ needs.copy.outputs.android }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: built-android
+          path: built/
+
+  ios:
+    needs: copy
+    if: needs.copy.outputs.ios
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: source
+          path: pydantic_core
+      - uses: astral-sh/setup-uv@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+      - run: uvx "$CIBUILDWHEEL" --platform ios --output-dir built pydantic_core
+        env:
+          CIBW_BUILD: cp314-*
+          CIBW_ARCHS: ${{ needs.copy.outputs.ios }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: built-ios
+          path: built/
+
+  # one side can be late (macOS runners are rare): what is ready goes, the rest tomorrow
+  publish:
+    needs: [copy, android, ios]
+    if: always() && (needs.android.result == 'success' || needs.ios.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/mirror_wheels.py wheels --publish
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: built-*
+          path: built
+      - run: python3 scripts/mirror_wheels.py wheels --add built $PUBLISH
