@@ -7,6 +7,7 @@
 - Android and iPhone builds go on when pypi.flet.dev, or another of the `index-urls`, does not answer: the CLI leaves it out, and finds `pydantic-core` in our own copy, updated every day (CLI 0.12.1).
 - A package in Rust that has no wheel can be compiled for iPhone, and for Android on a computer without the command `python3.14` (next CLI).
 - `onnxruntime` of pypi.flet.dev starts on Android: its native file had a name that Python does not look for (CLI 0.12.1).
+- A built app with OpenCV starts on a computer: the CLI had removed a file that `cv2` reads (CLI 0.12.2).
 
 ## [0.12.0]
 

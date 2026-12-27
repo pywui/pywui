@@ -22,8 +22,17 @@ MODELS = {
     "who.onnx": f"{ZOO}/face_recognition_sface/face_recognition_sface_2021dec_int8.onnx",
 }
 
+RAW = "https://raw.githubusercontent.com"
+LICENSES = {  # they go with the models, in the app
+    "plates.LICENSE": f"{RAW}/ankandrew/open-image-models/main/LICENSE",
+    "letters.LICENSE": f"{RAW}/ankandrew/fast-plate-ocr/master/LICENSE",
+    "objects.LICENSE": f"{RAW}/Megvii-BaseDetection/YOLOX/main/LICENSE",
+    "faces.LICENSE": f"{RAW}/opencv/opencv_zoo/main/models/face_detection_yunet/LICENSE",
+    "who.LICENSE": f"{RAW}/opencv/opencv_zoo/main/models/face_recognition_sface/LICENSE",
+}
+
 FOLDER.mkdir(exist_ok=True)
-for name, url in MODELS.items():
+for name, url in {**MODELS, **LICENSES}.items():
     if not (FOLDER / name).is_file():
         print(f"{name}...", flush=True)
         part = FOLDER / f"{name}.part"

@@ -1,7 +1,7 @@
 # App config, shipped inside the Python package.
 productName = "Vision"
 version = "0.1.0"
-identifier = "com.example.vision"
+identifier = "com.pywui.vision"
 
 [build]
 # relative to this file: the built frontend ships inside the Python package

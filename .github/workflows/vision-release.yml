@@ -1,0 +1,104 @@
+name: Demo release (Vision)
+
+# Build Vision for Linux and Windows and put it in a draft release:
+#   git tag demo/vision/v0.1.0 && git push origin demo/vision/v0.1.0
+# Then add the .dmg and the .apk built on a Mac (the key of the .apk is only there), check,
+# and publish. Never as "latest": the updates of Video Downloader read the latest release.
+
+on:
+  push:
+    tags: ["demo/vision/v*"]
+  workflow_dispatch: # builds and tests only
+
+jobs:
+  bundle:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, bundles: "appimage,deb" }
+          - { os: ubuntu-22.04-arm, bundles: "appimage,deb" }
+          - { os: windows-2022, bundles: nsis }
+          - { os: windows-11-arm, bundles: nsis }
+    defaults:
+      run:
+        shell: bash
+        working-directory: examples/vision
+    env:
+      # never a real camera
+      PYWUI_FAKE_CAPTURE: "1"
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--use-fake-device-for-media-stream --use-fake-ui-for-media-stream"
+      WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Linux runtime libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0 xvfb gstreamer1.0-plugins-good gstreamer1.0-plugins-bad
+          fc-cache -f >/dev/null
+
+      - name: Check the tag matches app.toml
+        if: github.ref_type == 'tag'
+        run: |
+          version="${GITHUB_REF_NAME##*/v}"
+          grep -q "^version = \"$version\"" src-python/vision/app.toml \
+            || { echo "app.toml version is not $version"; exit 1; }
+
+      - name: Build, with the CLI of this commit
+        run: |
+          npm ci
+          uv sync --python 3.14
+          uv run python get_models.py
+          uv run --with pytest python -m pytest -q tests
+          uv run --with ../../python/pywui-cli pywui build -b "${{ matrix.bundles }}"
+          find target/bundle -maxdepth 2
+
+      - name: Use the real app (Linux)
+        if: runner.os == 'Linux'
+        run: dbus-run-session -- xvfb-run -a ./target/bundle/appimage/*.AppImage "$PWD/e2e/drive.py" vision
+
+      - name: Install it and use it (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process -Wait -FilePath (Get-Item target/bundle/nsis/*-setup.exe).FullName -ArgumentList '/P'
+          & "$env:LOCALAPPDATA\Programs\Vision\python.exe" "$PWD\e2e\drive.py" vision
+          if ($LASTEXITCODE -ne 0) { throw "the app failed" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-${{ matrix.os }}
+          path: |
+            examples/vision/target/bundle/**/*.AppImage
+            examples/vision/target/bundle/**/*.deb
+            examples/vision/target/bundle/**/*-setup.exe
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: bundle
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bundle-*
+          path: bundles
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find bundles -type f -print0 | xargs -0 gh release create "$GITHUB_REF_NAME" \
+            -R "$GITHUB_REPOSITORY" --draft --latest=false \
+            --title "Vision ${GITHUB_REF_NAME##*/}" --notes-file examples/vision/RELEASE.md

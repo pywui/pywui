@@ -30,6 +30,7 @@ if TYPE_CHECKING:
     from pywui_cli._ios_python import Slice
 
 from pywui_cli import legacy
+from pywui_cli.bundle import drop_sources
 
 if sys.version_info >= (3, 11):
     import tomllib
@@ -632,9 +633,7 @@ def compile_bytecode(root: Path, *, sources: bool) -> None:
     # exit code 1: some package ships a file that is not for this Python
     subprocess.run([*cmd, *([] if sources else ["-b"]), str(root)], check=False)
     if not sources:
-        for path in root.rglob("*.py"):
-            if path.with_suffix(".pyc").is_file():
-                path.unlink()
+        drop_sources(root)
 
 
 def build_root(

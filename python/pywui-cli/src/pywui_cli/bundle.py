@@ -91,6 +91,18 @@ def _zip_stdlib(stdlib: Path, archive: Path) -> None:
                 top.unlink()
 
 
+def drop_sources(root: Path) -> None:
+    """Remove each `.py` that has its `.pyc` beside it.
+
+    Not `cv2/config*.py`: OpenCV opens them as texts, and does not start without them.
+    """
+    for path in root.rglob("*.py"):
+        if path.match("cv2/config*.py"):
+            path.with_suffix(".pyc").unlink(missing_ok=True)
+        elif path.with_suffix(".pyc").is_file():
+            path.unlink()
+
+
 def _compile_and_zip(python: Path, stdlib: Path, archive: Path) -> None:
     """Bytecode only, then the standard library zipped into `archive`.
 
@@ -103,8 +115,7 @@ def _compile_and_zip(python: Path, stdlib: Path, archive: Path) -> None:
     for path in list(stdlib.rglob("*")):
         if path.name == "__pycache__" and path.is_dir():
             shutil.rmtree(path)
-        elif path.suffix == ".py" and path.with_suffix(".pyc").is_file():
-            path.unlink()
+    drop_sources(stdlib)
     _zip_stdlib(stdlib, archive)
 
 

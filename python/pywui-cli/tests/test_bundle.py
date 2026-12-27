@@ -23,3 +23,15 @@ def test_the_disk_image_is_tried_again(
     signing = SimpleNamespace(adhoc=True)
     bundle._dmg(app, "App", "1.0", tmp_path, signing)  # pyright: ignore[reportArgumentType]
     assert len(calls) == 3
+
+
+def test_opencv_keeps_the_files_that_it_reads(tmp_path: Path) -> None:
+    """`cv2` opens `config.py` as a text."""
+    package = tmp_path / "site-packages" / "cv2"
+    package.mkdir(parents=True)
+    for name in ("config", "config-3", "__init__"):
+        for suffix in (".py", ".pyc"):
+            (package / f"{name}{suffix}").touch()
+    bundle.drop_sources(tmp_path)
+    left = sorted(p.name for p in package.iterdir())
+    assert left == ["__init__.pyc", "config-3.py", "config.py"]
