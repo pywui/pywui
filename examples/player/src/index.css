@@ -753,6 +753,10 @@ progress::-webkit-progress-value {
   font-weight: 600;
 }
 
+[role="status"] {
+  margin-top: 12px;
+}
+
 .add {
   align-self: flex-start;
   width: auto;
@@ -843,6 +847,7 @@ time {
 }
 
 .controls {
+  z-index: 1; /* else an iPhone draws the video over the text */
   display: flex;
   flex-direction: column;
   justify-content: space-between;
