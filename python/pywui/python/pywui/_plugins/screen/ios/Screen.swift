@@ -56,13 +56,26 @@ final class ScreenPlugin: Plugin {
         #selector(getter: UIViewController.supportedInterfaceOrientations), get, of: controller)
       if #available(iOS 16, *) {
         controller.setNeedsUpdateOfSupportedInterfaceOrientations()
-        window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: mask))
+        // iOS keeps the side it has while it is allowed: `auto` turns back to how the phone is held
+        let held = value == "auto" ? Self.held.intersection(mask) : mask
+        window?.windowScene?.requestGeometryUpdate(
+          .iOS(interfaceOrientations: held.isEmpty ? mask : held))
       } else {
         let side: UIInterfaceOrientation = value == "landscape" ? .landscapeRight : .portrait
         if value != "auto" { UIDevice.current.setValue(side.rawValue, forKey: "orientation") }
         UIViewController.attemptRotationToDeviceOrientation()
       }
       return nil
+    }
+  }
+
+  /// How the user holds the phone; lying on a table, as if upright.
+  private static var held: UIInterfaceOrientationMask {
+    switch UIDevice.current.orientation {
+    case .landscapeLeft: return .landscapeRight  // the sides of the phone, and of the page
+    case .landscapeRight: return .landscapeLeft
+    case .portraitUpsideDown: return .portraitUpsideDown
+    default: return .portrait
     }
   }
 
