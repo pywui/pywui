@@ -13,6 +13,7 @@
 ### Fixed
 
 - `set_orientation("auto")` on an iPhone turns the page back at once, no longer when the phone moves.
+- `pywui.testing.invoke` gives `bytes` to a command as they are.
 
 ## [0.11.1]
 

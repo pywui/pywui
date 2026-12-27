@@ -109,6 +109,8 @@ await pyInvoke("keep_picture", await blob.arrayBuffer()); // async def keep_pict
 stream.getTracks().forEach((track) => track.stop()); // the light of the camera goes off
 ```
 
+The example [`camera`](https://github.com/pywui/pywui/tree/main/examples/camera) is a complete app: a frame, filters and a gallery.
+
 Give the element that is over the video a `z-index`, or an iPhone draws the video on top.
 
 ## Scan a code

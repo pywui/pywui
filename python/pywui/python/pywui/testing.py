@@ -47,7 +47,9 @@ def invoke(
     handler = commands[name].handler
     kwargs: dict[str, Any] = dict(states)
     if body is not None:
-        kwargs["body"] = json.dumps(body).encode()
+        # a file is sent as it is, like an `ArrayBuffer` of the page
+        raw = isinstance(body, (bytes, bytearray))
+        kwargs["body"] = bytes(body) if raw else json.dumps(body).encode()
 
     async def _call() -> Any:
         return await handler(**kwargs)
