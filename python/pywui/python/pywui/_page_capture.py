@@ -35,13 +35,13 @@ window.__pywuiCapture ??= (() => {
     const record = new MediaRecorder(stream, { mimeType: kind });
     const parts = [];
     record.ondataavailable = (e) => parts.push(e.data);
-    const failed = new DOMException(kind, "EncodingError");
     const done = new Promise((ok, no) => {
+      const failed = (why) => no(new DOMException(`${kind} (${why})`, "EncodingError"));
       record.onstop = () => {
         const file = new Blob(parts, { type: kind });
-        file.size ? ok(file) : no(failed);
+        file.size ? ok(file) : failed("nothing was written");
       };
-      record.onerror = () => no(failed);
+      record.onerror = (e) => failed(e.error?.message || e.error?.name || "unknown");
     });
     done.catch(() => {});  // heard when it is stopped
     record.start();
@@ -276,7 +276,7 @@ class Page:
         what = "microphone" if table == "microphone" else "camera"
         script = f"{_ENGINE}\n__pywuiCapture({order}, {json.dumps(name)}, {json.dumps(args or {})})"
         try:
-            for tries in range(600):  # 30 s: an app that starts has no page yet
+            for tries in range(1200):  # 60 s: an app that starts has no page yet
                 if tries % 20 == 0:
                     self._eval(script)
                 await asyncio.wait([ask.end], timeout=0.05)
@@ -342,8 +342,8 @@ class _PageError(Exception):
             "NotFoundError": f"this computer has no {what}",
             "OverconstrainedError": f"this computer has no {what}",
             "NotReadableError": f"the {what} is used by another app",
-            "EncodingError": f"this system cannot write {message}: a Linux needs "
-            "gstreamer1.0-libav and gstreamer1.0-plugins-bad",
+            "EncodingError": f"this system cannot write {message}"
+            + (": install gstreamer1.0-libav" * sys.platform.startswith("linux")),
             "gone": "the page was closed",
         }.get(name, f"{name}: {message}")
         return MobilePluginError(reason)

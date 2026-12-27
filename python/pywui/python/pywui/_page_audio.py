@@ -210,7 +210,7 @@ class Player:
         script = (
             f"{_ENGINE}\n__pywuiAudio({order}, {json.dumps(name)}, {json.dumps(args)})"
         )
-        for tries in range(600):  # 30 s
+        for tries in range(1200):  # 60 s: the first start on a slow computer
             if tries % 20 == 0:
                 self._eval(script)
             await asyncio.sleep(0.005 if tries == 0 else 0.05)
