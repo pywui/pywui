@@ -1,8 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
+        <!-- Translucent, so that the activity of the app stays visible under it: the pictures fill
+             the memory, and Android would destroy an activity that is not visible to free some -->
         <activity
             android:name="pywui.scanner.ScannerActivity"
             android:exported="false"
-            android:theme="@android:style/Theme.Material.NoActionBar" />
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>
