@@ -69,10 +69,12 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Build, and try the one of the emulator
         run: |
+          uv python install -q 3.14
+          # maturin refuses the Python of cibuildwheel, that says it is the one of the phone
+          python=$(uv python find --no-project --managed-python 3.14)
           for arch in ${{ needs.copy.outputs.android }}; do
             case $arch in arm64_v8a) target=aarch64;; x86_64) target=x86_64;; esac
-            # by its name: maturin runs the Python of a path, and refuses that it is of Android
-            MATURIN_PEP517_ARGS="--target $target-linux-android -i python3.14" CIBW_ARCHS=$arch \
+            MATURIN_PEP517_ARGS="--target $target-linux-android -i $python" CIBW_ARCHS=$arch \
               uvx "$CIBUILDWHEEL" --platform android --output-dir built pydantic_core
           done
         env:
@@ -98,9 +100,12 @@ jobs:
           targets: aarch64-apple-ios,aarch64-apple-ios-sim
       - name: Build, and try the one of the simulator
         run: |
+          uv python install -q 3.14
+          # maturin refuses the Python of cibuildwheel, that says it is the one of the phone
+          python=$(uv python find --no-project --managed-python 3.14)
           for arch in ${{ needs.copy.outputs.ios }}; do
             case $arch in arm64_iphoneos) target=ios;; *) target=ios-sim;; esac
-            MATURIN_PEP517_ARGS="--target aarch64-apple-$target -i python3.14" CIBW_ARCHS=$arch \
+            MATURIN_PEP517_ARGS="--target aarch64-apple-$target -i $python" CIBW_ARCHS=$arch \
               uvx "$CIBUILDWHEEL" --platform ios --output-dir built pydantic_core
           done
         env:
