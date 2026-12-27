@@ -1,6 +1,7 @@
 import { useEffect, useState, type RefObject } from "react";
 import { pyInvoke } from "pywui";
 import type { Seen } from "./client/_apiTypes";
+import { Tracker, visible, type Shot } from "./tracker";
 
 export type Mode = "plates" | "codes" | "objects" | "faces";
 export type Box = Seen["boxes"][number];
@@ -8,8 +9,10 @@ export type Box = Seen["boxes"][number];
 /** The longest side of the pictures for Python: small ones go faster. */
 const SIZE: Record<Mode, number> = { plates: 1280, codes: 1280, objects: 416, faces: 800 };
 
-/** Milliseconds between two looks: faster is not seen, and a phone gets hot. */
-const PACE = 125;
+/** Milliseconds between two looks. The tracker moves the boxes meanwhile: a phone stays cooler. */
+const PACE: Record<Mode, number> = { plates: 300, codes: 160, objects: 200, faces: 160 };
+
+const NONE: Box[] = [];
 
 /** Looks at a picture that does not change, before a rest. */
 const ENOUGH = 5;
@@ -31,8 +34,6 @@ function watcher() {
   };
 }
 
-type View = { x: number; y: number; width: number; height: number };
-
 /**
  * The picture as a file. Not `toBlob()`: Chrome does that one when the page has nothing else
  * to do, seconds later on a busy phone, and the boxes come too late.
@@ -42,26 +43,26 @@ function jpeg(canvas: HTMLCanvasElement) {
   return Uint8Array.from(text, (letter) => letter.charCodeAt(0));
 }
 
-/** The part of the camera that `object-fit: cover` shows. */
-function visible(video: HTMLVideoElement): View {
-  const scale = Math.max(video.clientWidth / video.videoWidth, video.clientHeight / video.videoHeight);
-  const width = video.clientWidth / scale;
-  const height = video.clientHeight / scale;
-  return { x: (video.videoWidth - width) / 2, y: (video.videoHeight - height) / 2, width, height };
-}
-
 /**
  * Sends what the camera shows to Python, again and again. Each picture waits for the answer
  * of the one before: a slow phone looks less often, and is never late. When `again` changes,
  * it looks once more at a picture that did not.
  */
 export function useEyes(video: RefObject<HTMLVideoElement | null>, mode: Mode, on: boolean, again: unknown) {
-  const [seen, setSeen] = useState<{ mode: Mode; boxes: Box[] }>({ mode, boxes: [] });
+  const [seen, setSeen] = useState<{ mode: Mode; boxes: Box[]; shot?: Shot }>({ mode, boxes: [] });
+  const [tracker, setTracker] = useState<Tracker>();
   const [speed, setSpeed] = useState(0);
   const [problem, setProblem] = useState("");
 
   useEffect(() => {
-    if (!on) return;
+    if (!on || !video.current) return;
+    const made = new Tracker(video.current);
+    setTracker(made);
+    return made.start();
+  }, [video, on]);
+
+  useEffect(() => {
+    if (!on || !tracker) return;
     let going = true;
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d")!;
@@ -87,10 +88,11 @@ export function useEyes(video: RefObject<HTMLVideoElement | null>, mode: Mode, o
         await new Promise((next) => setTimeout(next, 150));
         return;
       }
+      const shot = tracker!.shoot();
       const answer = await pyInvoke<Seen>(mode, jpeg(canvas));
       if (!going) return;
-      setSeen({ mode, boxes: answer.boxes });
-      const early = PACE - (performance.now() - began);
+      setSeen({ mode, boxes: answer.boxes, shot });
+      const early = PACE[mode] - (performance.now() - began);
       if (early > 0) await new Promise((next) => setTimeout(next, early));
       ends.push(performance.now());
       if (ends.length > 12) ends.shift();
@@ -108,7 +110,8 @@ export function useEyes(video: RefObject<HTMLVideoElement | null>, mode: Mode, o
     return () => {
       going = false;
     };
-  }, [video, mode, on, again]);
+  }, [video, mode, on, again, tracker]);
 
-  return { boxes: seen.mode === mode && on ? seen.boxes : [], speed, problem };
+  const mine = seen.mode === mode && on;
+  return { boxes: mine ? seen.boxes : NONE, shot: mine ? seen.shot : undefined, tracker, speed, problem };
 }

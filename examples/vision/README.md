@@ -11,6 +11,7 @@ uv run python get_models.py   # 25 MB, once
 uv run pywui dev              # this computer
 uv run pywui android run --release --wheels FOLDER
 uv run pywui test
+node --experimental-strip-types tests/motion.test.ts
 ```
 
 For Android, two things are not published yet:
@@ -22,15 +23,18 @@ For Android, two things are not published yet:
 | | |
 |---|---|
 | The camera, the light, the other camera | the page: `src/useCamera.ts` |
-| One small picture at a time to Python, 8 per second at most | `src/useEyes.ts` |
+| One small picture at a time to Python, 3 to 6 per second | `src/useEyes.ts` |
+| Between two answers, the boxes follow each picture of the camera | `src/tracker.ts`, `src/motion.ts` |
 | What is there: OpenCV, ZXing, and three models with ONNX Runtime | `src-python/vision/eyes.py` |
 | The faces: found with YuNet, told apart with SFace | `src-python/vision/faces.py` |
-| The boxes | HTML over the `<video>`: `src/App.tsx` |
+| The boxes | SVG over the `<video>`: `src/Marks.tsx` |
 
 On a Pixel 6, 12 plates and 12 QR codes at once are all read from a screen. It looks 1 to 4 times per second for the plates, as the phone is hot
 or not, 4 to 8 for the objects, and 8 for the codes, the most that is allowed. The APK is 75 MB.
 
 - **Python answers with numbers, the page draws.** To draw in Python and send the picture back is much slower.
+- **The boxes do not wait for Python:** the page finds how the picture moved, 30 times per second, and moves them. With a
+  code that moves in front of the camera, the box was 54 points late; now 1 or 2.
 - **Not `canvas.toBlob()` in a loop:** Chrome puts it off when the page is busy, 2.6 seconds here, and the boxes come too late.
 - **Large pictures for small things:** with 640 points, ten plates on the screen were not seen; with 1280, all of them.
 - **The model is not enough for plates:** it learned cars. The shape of a plate is looked for too, and the reader decides.

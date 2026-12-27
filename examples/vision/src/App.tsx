@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useCamera } from "./useCamera";
+import Marks from "./Marks";
 import People, { type Face } from "./People";
 import { useEyes, type Box, type Mode } from "./useEyes";
 
@@ -84,26 +85,13 @@ export default function App() {
       <canvas ref={still} className="still" aria-hidden="true" />
       <video ref={video} playsInline muted poster={NOTHING} />
 
-      {/* each look draws them again: a box never slides to the thing next to it */}
-      <div className="marks" aria-hidden="true">
-        <svg viewBox="0 0 1 1" preserveAspectRatio="none">
-          {eyes.boxes.map((box, i) => {
-            const points = box.corners.map(({ x, y }) => `${front ? 1 - x : x},${y}`).join(" ");
-            return (
-              <g key={i}>
-                <polygon className="edge" points={points} />
-                <polygon points={points} />
-              </g>
-            );
-          })}
-        </svg>
-        {(mode === "objects" || mode === "faces") &&
-          eyes.boxes.map((box, i) => box.text && (
-            <span key={i} style={{ left: `${Math.max(0, front ? 1 - box.x - box.width : box.x) * 100}%`, top: `${Math.max(0, box.y) * 100}%` }}>
-              {box.text}
-            </span>
-          ))}
-      </div>
+      <Marks
+        tracker={eyes.tracker}
+        shot={eyes.shot}
+        boxes={eyes.boxes}
+        names={mode === "objects" || mode === "faces"}
+        mirror={front}
+      />
 
       <header>
         {camera.hasLight && (
