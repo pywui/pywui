@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pywui-cli"
-version = "0.12.5"
+version = "0.13.0"
 description = "Command line for pywui apps: new, init, dev with hot reload, build, bundle, add, info, icon"
 readme = "README.md"
 license = "Apache-2.0"

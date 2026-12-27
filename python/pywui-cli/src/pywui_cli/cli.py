@@ -2004,6 +2004,7 @@ def _android_build(
             release=release,
             wheels=[*args.wheels, android.CACHE / "wheels"],
             pywui_src=src,
+            project=project.root,
         )
     native = android.find_native(
         next(iter(roots.values())), android.app_config(project.tauri_dir)
@@ -2121,6 +2122,7 @@ def _android_ensure_apk(
             index_urls=config.index_urls,
             wheels=[*args.wheels, android.CACHE / "wheels"],
             pywui_src=src,
+            project=project.root,
         )
         if added is not None:
             android.push_packages(device, work / "dev-site")
@@ -2368,6 +2370,7 @@ def _ios_prepare(
         release=release,
         wheels=[*args.wheels, _ios_python.CACHE / "wheels"],
         pywui_src=src,
+        project=project.root,
     )
     ios.write_config(root, project.app, release=release)
     plugins = ios.find_native(root / "python", config)
@@ -2424,6 +2427,7 @@ def _ios_ensure_app(
             index_urls=config.index_urls,
             wheels=[*args.wheels, _ios_python.CACHE / "wheels"],
             pywui_src=src,
+            project=project.root,
         )
         if added is not None:
             files = {

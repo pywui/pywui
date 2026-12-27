@@ -1,6 +1,6 @@
 [project]
 name = "pywui"
-version = "0.12.0" # ❗ when bumping, remember to update workspace dependencies
+version = "0.13.0" # ❗ when bumping, remember to update workspace dependencies
 readme = "README.md"
 license = "Apache-2.0"
 authors = [
@@ -14,7 +14,7 @@ dependencies = [
     "typing-extensions >= 4.14",
     "tomli >= 1.1; python_version < '3.11'",  # `app.toml`
     # ❗ workspaces, must use `==`
-    "pywui-core >= 0.11, < 0.12", # the crates can stay behind: no change in Rust since 0.10.1
+    "pywui-core >= 0.11.1, < 0.12", # the crates can stay behind: no change in Rust since 0.10.1
 ]
 
 [project.optional-dependencies]

@@ -355,6 +355,102 @@ _MISSING = re.compile(r"Wheels are required for `([\w.-]+)`")
 _PIN = re.compile(r"^([\w.-]+)(?:\[[^\]]*\])?==([^\s;]+)", re.MULTILINE)
 
 
+@dataclass(frozen=True)
+class Pins:
+    """What `uv.lock` says of the packages that have a wheel for the phone."""
+
+    lines: dict[str, str] = field(default_factory=dict)
+    """`{name: a line of requirements, with the hashes}`: uv refuses any other file."""
+    loose: frozenset[str] = frozenset()
+    """Those that need, even from afar, a package without such a wheel: when it has none for
+    the version of the lock, another version of them may be needed."""
+    indexes: tuple[str, ...] = ()
+    """Where the packages of the lock come from."""
+
+
+def locked(
+    root: Path,
+    abi: Abi | Slice,
+    wheels: list[Path],
+    env: dict[str, str],
+    *,
+    ours: bool = True,
+) -> Pins:
+    """The `Pins` of the project `root`; none without `uv.lock`.
+
+    A phone then gets the versions of the computer, and an index of `index-urls` cannot put
+    its own file in the place of a package of PyPI. `ours`: also `pywui`, unless another one
+    is given.
+    """
+    lock = root / "uv.lock"
+    if not lock.is_file():
+        return Pins()
+    packages: list[dict[str, Any]] = tomllib.loads(lock.read_text("utf-8")).get(
+        "package", []
+    )
+    names = [str(p["name"]) for p in packages]
+    # given by hand, as files: those must win
+    links = [Path(d) for d in env.get("UV_FIND_LINKS", "").split(",") if d]
+    given = {
+        _normal(f.name.split("-")[0])
+        for d in [*wheels, *links]
+        if d.is_dir()
+        for f in d.glob("*.whl")
+    }
+    if not ours:
+        given |= {"pywui", "pywui-core"}
+    lines: dict[str, str] = {}
+    compiled: set[str] = set()
+    for package in packages:
+        name = str(package["name"])
+        if "registry" not in package.get("source", {}) or name in given:
+            continue
+        files = [*package.get("wheels", []), package.get("sdist", {})]
+        usable = [
+            f
+            for f in package.get("wheels", [])
+            if _is_for(str(f.get("url", f.get("path", ""))), abi)
+        ]
+        if not usable:
+            compiled.add(name)
+        elif names.count(name) == 1:  # else one for each version of Python
+            hashes = [f"--hash={f['hash']}" for f in files if "hash" in f]
+            lines[name] = " ".join([f"{name}=={package['version']}", *hashes])
+    loose = set(compiled)
+    while more := {
+        str(p["name"])
+        for p in packages
+        if p["name"] not in loose
+        and any(d["name"] in loose for d in p.get("dependencies", []))
+    }:
+        loose |= more
+    registries = [p["source"]["registry"] for p in packages if p["name"] in lines]
+    return Pins(lines, frozenset(loose & set(lines)), tuple(dict.fromkeys(registries)))
+
+
+def _is_for(url: str, abi: Abi | Slice) -> bool:
+    """Whether a phone can use this wheel."""
+    parts = url.rpartition("/")[2].removesuffix(".whl").split("-")
+    if len(parts) < 5:  # not a wheel
+        return False
+    python, binary, platform = parts[-3:]
+    if platform == "any":
+        return binary == "none" and "py3" in python.split(".")
+    if python != f"cp{PYTHON.replace('.', '')}" and binary != "abi3":
+        return False
+    # `android_24_arm64_v8a`, `ios_13_0_arm64_iphoneos`: the first number is a minimum
+    end = abi.tag.split("_", 3 if abi.side == "ios" else 2)[-1]
+    system, _, rest = platform.partition("_")
+    minimum = rest.partition("_")[0]
+    newest = 15 if abi.side == "ios" else API  # `_ios_python.MIN_VERSION`
+    return (
+        system == abi.side
+        and platform.endswith(f"_{end}")
+        and minimum.isdigit()
+        and int(minimum) <= newest
+    )
+
+
 def install(
     requirements: list[str],
     site: Path,
@@ -363,11 +459,12 @@ def install(
     env: dict[str, str],
     wheels: list[Path],
     index_urls: list[str],
+    pins: Pins | None = None,
 ) -> None:
     """Install `requirements` for a phone into `site`, building the missing wheels."""
     down: list[str] = []
     try:
-        _install(requirements, site, abi, env, wheels, index_urls, down)
+        _install(requirements, site, abi, env, wheels, index_urls, down, pins or Pins())
     except AndroidError as e:
         if not down:
             raise
@@ -378,7 +475,7 @@ def install(
         ) from e
 
 
-def _install(
+def _install(  # noqa: C901
     requirements: list[str],
     site: Path,
     abi: Abi | Slice,
@@ -386,6 +483,7 @@ def _install(
     wheels: list[Path],
     index_urls: list[str],
     left_out: list[str],
+    lock: Pins,
 ) -> None:
     """See `install`; the indexes that do not answer are added to `left_out`."""
     python = host_python()
@@ -408,20 +506,27 @@ def _install(
             for arg in ("--find-links", link)
         ),
     ]
+    # for the same version, uv takes the file of the first index: the one of the lock
     indexes = [
-        *(("--extra-index-url", url) for url in index_urls),
+        *(("--index", url) for url in lock.indexes if url not in index_urls),
+        *(("--index", url) for url in index_urls),
         ("--find-links", FALLBACK),
     ]
     cmd = [uv(), "pip", "install", "--python", python, "--target", str(site)]
     uv_env = {**env, **abi.env}
     pins: dict[str, str] | None = None
     tried: set[str] = set()
+    # a version of the lock may have no build for the phone: less and less strict
+    strict = [set(lock.lines), set(lock.lines) - lock.loose, set[str]()]
+    levels = list({len(names): names for names in strict}.values())
+    level = 0
     while True:
         result = subprocess.run(
             [
                 *cmd,
                 *platform,
                 *chain(*indexes),
+                *_constraints([lock.lines[n] for n in sorted(levels[level])], built),
                 "--only-binary",
                 ":all:",
                 *requirements,
@@ -434,6 +539,11 @@ def _install(
         )
         if result.returncode == 0:
             print(result.stderr, file=sys.stderr, end="")
+            if other := sorted(levels[0] - levels[level]):
+                print(
+                    f"[{abi.side}] the versions of uv.lock do not all exist for "
+                    f"{abi.system}: they were not asked for {', '.join(other)}"
+                )
             _loadable(site)
             return
         # uv gives up when one index does not answer: go on with the others
@@ -444,11 +554,19 @@ def _install(
                 print(f"[{abi.side}] {url} does not answer: going on without it")
                 left_out.append(url)
             continue
+        if level + 1 < len(levels) and not _UNREACHABLE.search(result.stderr):
+            level += 1
+            continue
         missing = [
             n for n in map(_normal, _MISSING.findall(result.stderr)) if n not in tried
         ]
         if not missing:
             print(result.stderr, file=sys.stderr, end="")
+            if "Hash mismatch" in result.stderr:
+                raise AndroidError(
+                    "a package is not the one of uv.lock (see above): an index of "
+                    "`index-urls` gives another file with the same version"
+                )
             if _UNREACHABLE.search(result.stderr):  # PyPI itself
                 raise AndroidError(
                     f"could not download the dependencies for {abi.system} (see above): "
@@ -480,6 +598,19 @@ def _install(
             )
         print(f"[{abi.side}] {name} {pins[name]} has no wheel for {abi.name}")
         abi.build(name, pins[name], env)
+        level = 0
+
+
+def _constraints(lines: list[str], folder: Path) -> list[str]:
+    """The options of uv for the requirements `lines`."""
+    if not lines:
+        return []
+    text = "\n".join(lines)
+    name = hashlib.sha256(text.encode()).hexdigest()[:16]
+    file = folder.parent / "locks" / f"{name}.txt"
+    file.parent.mkdir(exist_ok=True)
+    file.write_text(text, "utf-8")
+    return ["--constraints", str(file)]
 
 
 def _loadable(site: Path) -> None:
@@ -675,6 +806,7 @@ def build_root(
     release: bool,
     wheels: list[Path],
     pywui_src: Path | None = None,
+    project: Path | None = None,
 ) -> Path:
     """The Python root of the APK for `abi`: stdlib, packages, app, all compiled.
 
@@ -694,6 +826,9 @@ def build_root(
         env=env,
         wheels=wheels,
         index_urls=config.index_urls,
+        pins=locked(project, abi, wheels, env, ours=pywui_src is None)
+        if project
+        else None,
     )
     if pywui_src is not None:
         copy_pywui(pywui_src, site)
@@ -729,9 +864,12 @@ def new_packages(  # noqa: C901
     index_urls: list[str],
     wheels: list[Path],
     pywui_src: Path | None,
+    project: Path | None = None,
+    ours: bool = True,
 ) -> list[str] | None:
     """Install in `out` the packages of `requirements` that `installed` does not have.
 
+    `ours`: `pywui` has the version of `uv.lock`, else the one of `requirements`.
     For `android dev`, `ios dev`: `installed` is the site-packages of the app on the device.
     Returns their names, or `None` if the app must be built again for their native side.
     """
@@ -745,6 +883,9 @@ def new_packages(  # noqa: C901
         env=env,
         wheels=wheels,
         index_urls=index_urls,
+        pins=locked(project, abi, wheels, env, ours=ours and pywui_src is None)
+        if project
+        else None,
     )
     old = {p.name for p in installed.glob("*.dist-info")}
     added: list[str] = []

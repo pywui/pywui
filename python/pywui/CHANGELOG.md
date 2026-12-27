@@ -2,8 +2,20 @@
 
 ## [Unreleased]
 
+## [0.13.0]
+
+### Security
+
+- The page can no longer reach a file outside of the app with the plugin `sql`: `ATTACH` and `VACUUM INTO` are for Python (`pywui-core` 0.11.1).
+- `[plugins.files]`, and `[plugins.audio]` on a computer, no longer let the page load pictures and sounds from any site.
+- A plugin is given to the windows that can call Python, no longer to all of them.
+- Phone builds take the versions of `uv.lock` and check their files: another index cannot replace a package (CLI 0.13.0).
+
 ### Changed
 
+- **An app with several windows**: one that uses a plugin must be in a capability with `pywui:default`, like those that call Python: `windows = ["main", "settings"]` in `capabilities/default.toml`.
+- **`pywui.audio` on a computer, for a sound of the internet**: add its site to the `csp` of `app.toml`, `media-src 'self' https://radio.example.com`. Files need nothing, and phones neither.
+- **Packages of a phone**: the version of `uv.lock`, when it has a build for phones; `uv lock --upgrade` for newer ones.
 - The typed client of the page is `src/client/py.ts`, and no longer `apiClient.ts`: `import * as py from "./client/py"`, then `await py.greet({ name })`. It calls Python in the app, not a web API. A project that has `apiClient.ts` goes on: the file then gives what is in `py.ts` (CLI 0.12.5).
 
 ### Fixed

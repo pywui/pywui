@@ -88,7 +88,11 @@ window.__pywuiAudio ??= (() => {
     ended = true; send();
   };
   audio.onerror = () => {
-    if (index >= 0) failed(audio.error?.message || `cannot play it (${audio.error?.code})`);
+    if (index < 0) return;
+    const { protocol, hostname, origin } = new URL(audio.src);
+    const far = protocol.startsWith("http") && hostname !== "127.0.0.1";
+    failed((audio.error?.message || `cannot play it (${audio.error?.code})`) +
+      (far ? ` (is ${origin} in the media-src of csp, in app.toml?)` : ""));
   };
   for (const name of ["playing", "pause", "seeked", "ratechange", "durationchange"])
     audio.addEventListener(name, () => { if (index >= 0 && !audio.ended) send(); });
@@ -125,6 +129,13 @@ class Player:
             tuple[asyncio.AbstractEventLoop, asyncio.Queue[dict[str, Any]]]
         ] = []
 
+    def server(self) -> Files:
+        """The one of the tracks, started the first time."""
+        with self._lock:
+            if self._files is None:
+                self._files = Files()
+            return self._files
+
     async def call(self, name: str, args: Optional[dict[str, Any]] = None) -> Any:
         """The commands of `Audio.kt`."""
         self._check()
@@ -132,9 +143,7 @@ class Player:
             return self._now()
         args = dict(args or {})
         if name == "play":
-            if self._files is None:
-                self._files = Files()
-            self._files.clear()
+            self.server().clear()
             args["tracks"] = [self._served(t) for t in args["tracks"]]
             state = {**_IDLE, "index": args["index"], "position": args["position"]}
             self.changed({**state, "speed": self._state["speed"]})

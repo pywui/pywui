@@ -64,7 +64,8 @@ capabilities to use (by default: every file of `capabilities/`).
 ### `plugins`
 
 Each `[plugins.<name>]` table enables a [built-in plugin](plugins.md) and grants its
-default permissions to every window; the keys inside the table configure it:
+default permissions to the windows that can call Python (those of a [capability](#capabilities) with `pywui:default`);
+the keys inside the table configure it:
 
 ```toml
 [plugins.dialog]

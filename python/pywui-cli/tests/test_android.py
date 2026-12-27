@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import ClassVar, cast
 
 import pytest
-from pywui_cli import _android_dev, _android_python, android
+from pywui_cli import _android_dev, _android_python, _ios_python, android
 
 if sys.version_info >= (3, 11):
     pass
@@ -716,3 +716,77 @@ def test_rust_packages_are_compiled_without_python_in_the_path(
     wheel = _android_python.build_wheel("x", "1", abi, {}, tmp_path / "wheels")
     assert wheel.is_file()
     assert commands[0][commands[0].index("-i") + 1] == "/uv/python3.14"
+
+
+def test_the_lock_says_which_files_a_phone_gets(tmp_path: Path) -> None:
+    def package(name: str, wheel: str, *needs: str, version: str = "1.0") -> str:
+        found = f"{name}-{version}-{wheel}.whl"
+        deps = ", ".join(f'{{ name = "{n}" }}' for n in needs)
+        return (
+            f'[[package]]\nname = "{name}"\nversion = "{version}"\n'
+            f'source = {{ registry = "https://pypi.org/simple" }}\n'
+            f"dependencies = [{deps}]\n"
+            f'sdist = {{ url = "https://x/{name}.tar.gz", hash = "sha256:s-{name}" }}\n'
+            f'wheels = [{{ url = "https://x/{found}", hash = "sha256:w-{name}" }}]\n'
+        )
+
+    (tmp_path / "uv.lock").write_text(
+        "version = 1\n"
+        '[[package]]\nname = "app"\nversion = "0"\nsource = { editable = "." }\n'
+        + package("pure", "py3-none-any")
+        + package("phone", "cp314-cp314-android_24_arm64_v8a")
+        + package("later", "cp314-cp314-android_33_arm64_v8a")
+        + package("desktop", "cp314-cp314-macosx_11_0_arm64")
+        + package("near", "py3-none-any", "desktop")
+        + package("far", "py3-none-any", "near")
+        + package("mine", "py3-none-any")
+        + package("pywui", "cp314-cp314-android_24_arm64_v8a")
+        + package("twice", "py3-none-any")
+        + package("twice", "py3-none-any", version="2.0"),
+        "utf-8",
+    )
+    wheels = tmp_path / "wheels"
+    wheels.mkdir()
+    (wheels / "mine-2.0-py3-none-any.whl").touch()
+    abi = _android_python.ABIS["aarch64"]
+    pins = _android_python.locked(tmp_path, abi, [wheels], {})
+    assert set(pins.lines) == {"pure", "phone", "near", "far", "pywui"}
+    assert pins.lines["pure"] == "pure==1.0 --hash=sha256:w-pure --hash=sha256:s-pure"
+    assert pins.loose == {"near", "far"}
+    assert pins.indexes == ("https://pypi.org/simple",)
+    # Pywui Go, or a checkout, has its own
+    assert (
+        "pywui" not in _android_python.locked(tmp_path, abi, [], {}, ours=False).lines
+    )
+    phone = _ios_python.SLICES["device"]
+    assert "phone" not in _android_python.locked(tmp_path, phone, [], {}).lines
+    assert _android_python.locked(wheels, abi, [], {}) == _android_python.Pins()
+
+
+def test_a_lock_without_build_for_the_phone_is_loosened(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    asked: list[list[str]] = []
+
+    def run(cmd: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        lines = Path(cmd[cmd.index("--constraints") + 1]).read_text("utf-8")
+        asked.append(lines.splitlines())
+        code = 1 if len(asked) == 1 else 0
+        return subprocess.CompletedProcess(cmd, code, "", "no solution" if code else "")
+
+    monkeypatch.setattr(_android_python, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(_android_python, "host_python", lambda: "python")
+    monkeypatch.setattr(_android_python, "uv", lambda: "uv")
+    monkeypatch.setattr(_android_python.subprocess, "run", run)
+    lines = {"a": "a==1 --hash=sha256:x", "b": "b==1 --hash=sha256:y"}
+    _android_python.install(
+        ["a"],
+        tmp_path / "site",
+        _android_python.ABIS["aarch64"],
+        env={},
+        wheels=[],
+        index_urls=[],
+        pins=_android_python.Pins(lines, frozenset({"b"})),
+    )
+    assert asked == [[lines["a"], lines["b"]], [lines["a"]]]
+    assert "they were not asked for b" in capsys.readouterr().out

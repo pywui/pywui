@@ -74,8 +74,10 @@ A small app is a file of 21 MB. Each package adds its size.
 
 ## The versions can be different
 
-On the phone, the newest version that has an Android build is taken: it may not be the one of `uv.lock`. To fix one,
-write it in `pyproject.toml`: `"pillow == 12.1.0"`.
+The phone gets the versions of `uv.lock`, and exactly the same files: an index cannot replace a package by another.
+
+Some versions have no build for phones yet. Then the newest one that has it is taken, and also for the packages that need
+it: the terminal says which. To choose one, write it in `pyproject.toml`: `"pillow == 12.1.0"`.
 
 ## Build a package yourself
 

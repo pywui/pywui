@@ -331,6 +331,7 @@ def build_root(
     release: bool,
     wheels: list[Path],
     pywui_src: Path | None = None,
+    project: Path | None = None,
 ) -> Path:
     """What the app has besides its own code: `out/python`, and `out/Frameworks`."""
     if out.exists():
@@ -357,6 +358,9 @@ def build_root(
         env=env,
         wheels=wheels,
         index_urls=config.index_urls,
+        pins=phone.locked(project, target, wheels, env, ours=pywui_src is None)
+        if project
+        else None,
     )
     if pywui_src is not None:
         phone.copy_pywui(pywui_src, site)

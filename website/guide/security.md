@@ -10,7 +10,7 @@ more than your own frontend.
 | From the page | Allowed by |
 |---|---|
 | call your Python commands | the `pywui:default` permission of a [capability](./configuration.md), per window |
-| call a built-in plugin (files, dialogs, shell...) | `[plugins.<name>]` in `app.toml`, and the plugin's permissions |
+| call a built-in plugin (files, dialogs, shell...) | `[plugins.<name>]` in `app.toml`, for the windows with `pywui:default`, and the plugin's permissions |
 | load scripts, images, styles, make requests | the Content Security Policy (`app.security.csp`) |
 | read files of the disk | `[app.security.assetProtocol]` and its `scope` |
 
@@ -50,7 +50,7 @@ settings = ["get_settings", "set_settings", "store:*"]
 
 Windows not listed call every command, unless `"*"` is set. A refused call is rejected
 with the reason, before your code runs. Better still, give such a window no capability
-with `pywui:default` at all: see [Multiple Windows](./multi-window.md).
+with `pywui:default` at all: it then has no plugin either. See [Multiple Windows](./multi-window.md).
 
 ## Commands are an API
 
@@ -62,6 +62,10 @@ Treat command arguments as untrusted input, like the body of an HTTP request:
   `subprocess.run([...])` with a list, query parameters (`?`), and check that paths stay
   inside a directory: the `store` and `sql` plugins refuse `..`, absolute paths, roots
   and drives.
+- With `sql`, the page can run any query on the databases of the app, but reach no other file: `ATTACH` and
+  `VACUUM INTO` are for Python. If the page shows what others wrote, prefer your own commands to this plugin.
+- `upload` has no limit: the page can send any file that the user can read. Do not give it to a window that shows
+  what is not trusted.
 - Raise `InvokeException("message")` for errors meant for the user. Other exceptions
   reach the page as `repr(e)` in built apps, with the traceback only in `pywui dev`.
 

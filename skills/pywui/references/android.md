@@ -172,8 +172,8 @@ Back.
 `uv add` as usual. Pure Python always works. Compiled ones come from PyPI, then from `index-urls` (new projects have
 `https://pypi.flet.dev`, which pydantic needs), else are compiled (needs the NDK, and Rust for some). If there is no wheel, look for
 another package before you ask the user to install a compiler. If an index is down, the CLI goes on without it, and has its own
-copy of `pydantic-core`. `exclude = ["numpy/f2py"]` leaves files out. The version may be
-older than in `uv.lock`: the newest that has an Android wheel.
+copy of `pydantic-core`. `exclude = ["numpy/f2py"]` leaves files out. The versions, and the
+files, are those of `uv.lock`; without a build for phones, the newest that has one.
 
 ## Kotlin plugins
 

@@ -77,7 +77,8 @@ await audio.play(tracks, index=index, position=position)
 - **iPhone**: Apple looks at what plays in the background. An app that does not really play something is refused.
 - **On a computer** (`pywui` 0.12), the page of the app plays the sound, without showing it. It goes on while the window is hidden or minimized,
   and stops if the page is left for another address. The media keys of the keyboard work where the system gives them to web pages.
-  Pywui adds what it needs to your `csp`.
+  Your files need nothing more. For a sound of the internet, add its site to your `csp`, like for any page:
+  `media-src 'self' https://radio.example.com`.
 - **Linux** plays what GStreamer can: for MP3 and AAC, the user may need `gstreamer1.0-plugins-good` and `gstreamer1.0-libav`.
 
 ::: warning New

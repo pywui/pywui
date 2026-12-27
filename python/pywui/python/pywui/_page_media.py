@@ -10,7 +10,7 @@ import mimetypes
 import re
 import secrets
 import threading
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import IO, Any, Optional, cast
@@ -18,8 +18,9 @@ from urllib.parse import quote
 
 from pywui.mobile import IS_IOS
 
-SOURCES = ("http://127.0.0.1:*", "https:", "blob:", "asset:")
-"""What the page may play and show, once a plugin needs this module."""
+SOURCES = ("blob:", "asset:")
+"""What the page may play and show, once a plugin needs this module, with the addresses of its
+servers. Not `https:`: a script in the page could send data in the address of a picture."""
 
 
 IPHONE_FOLDERS = (
@@ -31,11 +32,12 @@ IPHONE_FOLDERS = (
 )
 
 
-def configure(security: dict[str, Any]) -> None:
-    """Let the page use this module, in `[app.security]`."""
+def configure(security: dict[str, Any], servers: Sequence["Files"] = ()) -> None:
+    """Let the page use this module and its `servers`, in `[app.security]`."""
+    sources = [*(f"http://127.0.0.1:{s.server_port}" for s in servers), *SOURCES]
     for key in ("csp", "devCsp"):
         if key in security:
-            security[key] = allow(security[key])
+            security[key] = allow(security[key], sources)
     if IS_IOS:
         own = dict(security.get("assetProtocol") or {})
         scope = own.get("scope", [])
@@ -44,8 +46,8 @@ def configure(security: dict[str, Any]) -> None:
         security["assetProtocol"] = {**own, "enable": True}
 
 
-def allow(csp: Any) -> Any:
-    """`csp`, the one of `app.toml`, with the addresses of this module."""
+def allow(csp: Any, sources: Sequence[str]) -> Any:
+    """`csp`, the one of `app.toml`, with `sources` for what the page plays and shows."""
     if not csp:
         return csp  # everything is allowed
     if isinstance(csp, str):
@@ -60,7 +62,7 @@ def allow(csp: Any) -> Any:
         old = rules.get(name, rules.get("default-src"))
         if old is not None:
             old = [s for s in old if s != "'none'"]
-            rules[name] = [*old, *(s for s in SOURCES if s not in old)]
+            rules[name] = [*old, *(s for s in sources if s not in old)]
     return "; ".join(" ".join([k, *v]) for k, v in rules.items())
 
 
@@ -164,14 +166,21 @@ _urls: dict[Path, str] = {}
 _lock = threading.Lock()
 
 
-def page_url(path: Path) -> str:
-    """The same one for the same file, until the app ends."""
+def server() -> Files:
+    """The one of `page_url`, started the first time."""
     global _files
-    if IS_IOS:
-        return f"asset://localhost/{quote(str(path), safe='')}"
     with _lock:
         if _files is None:
             _files = Files()
+        return _files
+
+
+def page_url(path: Path) -> str:
+    """The same one for the same file, until the app ends."""
+    if IS_IOS:
+        return f"asset://localhost/{quote(str(path), safe='')}"
+    files = server()
+    with _lock:
         if path not in _urls:
-            _urls[path] = _files.url(path)
+            _urls[path] = files.url(path)
         return _urls[path]

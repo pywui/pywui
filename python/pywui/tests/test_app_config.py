@@ -3,17 +3,20 @@
 import asyncio
 import json
 import logging
+import sqlite3
 import sys
+from contextlib import closing
 from pathlib import Path
 
 import anyio
 import pytest
+from pywui import _page_audio, _page_media, lib
 from pywui import keyring as phone_keyring
-from pywui import lib
 from pywui_core import Commands
 from pywui_core.ipc import InvokeException
 from pywui_utils.keyring import Keyring, Secret, SecretKey
 from pywui_utils.log import Log, LogLine, Tail, app_log_dir
+from pywui_utils.sql import Query, Sql
 from pywui_utils.store import Store
 
 
@@ -42,11 +45,38 @@ def test_app_config_plugins_and_capabilities(tmp_path: Path) -> None:
         "default",
         {
             "identifier": "app-plugins",
-            "windows": ["*"],
+            "windows": [],
             "permissions": ["dialog:default", "fs:default"],
         },
     ]
     assert len(lib.plugins(src)) == 3
+
+
+def test_plugins_are_for_the_windows_that_call_python(tmp_path: Path) -> None:
+    """Not for one that shows what is not trusted."""
+    src = _project(tmp_path, "[plugins.dialog]\n")
+    caps = src / "capabilities"
+    (caps / "app.toml").write_text(
+        'identifier = "app"\nwindows = ["main", "tool-*"]\n'
+        'permissions = ["core:default", "pywui:default"]\n',
+        "utf-8",
+    )
+    (caps / "preview.toml").write_text(
+        'identifier = "preview"\nwindows = ["preview"]\n'
+        'permissions = ["core:default"]\n',
+        "utf-8",
+    )
+
+    def windows(security: dict[str, object]) -> object:
+        config = {"plugins": {"dialog": {}}, "app": {"security": security}}
+        found = lib._tauri_config(src, config)["app"]["security"]["capabilities"]  # pyright: ignore[reportPrivateUsage]
+        return found[-1]["windows"]
+
+    assert windows({}) == ["main", "tool-*"]
+    # the list of `app.toml` says which files are used
+    assert windows({"capabilities": ["preview"]}) == []
+    own = {"identifier": "x", "windows": ["x"], "permissions": ["pywui:default"]}
+    assert windows({"capabilities": ["preview", own]}) == ["x"]
 
 
 def test_app_config_unknown_plugin(tmp_path: Path) -> None:
@@ -276,3 +306,55 @@ def test_the_secrets_of_a_phone(monkeypatch: pytest.MonkeyPatch) -> None:
         assert await phone_keyring.get("token") is None
 
     asyncio.run(main())
+
+
+def test_the_page_stays_in_its_database(tmp_path: Path) -> None:
+    other = tmp_path / "other.db"
+    with closing(sqlite3.connect(other)) as conn:
+        conn.execute("CREATE TABLE t (x)")
+        conn.execute("INSERT INTO t VALUES ('secret')")
+        conn.commit()
+    sql = Sql(base_dir=tmp_path / "app")
+    db = "sqlite:a.db"
+
+    def page(query: str, *values: str) -> object:
+        body = Query(db=db, query=query, values=list(values))
+        return sql._select(None, body)  # pyright: ignore[reportPrivateUsage, reportArgumentType]
+
+    new = tmp_path / "new.db"
+    attach = f"ATTACH DATABASE '{other}' AS o"
+    for query, values in [
+        (attach, []),
+        ("ATTACH DATABASE ? AS o", [str(other)]),
+        (f"VACUUM INTO '{new}'", []),
+        ("VACUUM INTO ?", [str(new)]),
+        (f"PRAGMA temp_store_directory = '{tmp_path}'", []),
+    ]:
+        with pytest.raises(InvokeException, match="one by one"):
+            page(query, *values)
+    assert not new.exists()
+    # what a page needs
+    page("CREATE TABLE todo (title TEXT)")
+    page("INSERT INTO todo VALUES (?)", "milk")
+    page("VACUUM")
+    page("ATTACH DATABASE ':memory:' AS m")
+    page("DETACH DATABASE m")
+    assert page("SELECT * FROM todo") == [{"title": "milk"}]
+    # Python may, and the page cannot use again the same statement
+    with sql.connection(None, db) as conn:
+        conn.execute(attach)
+        assert conn.execute("SELECT x FROM o.t").fetchone()[0] == "secret"
+        conn.execute("DETACH DATABASE o")
+    with pytest.raises(InvokeException, match="one by one"):
+        page(attach)
+
+
+def test_a_plugin_does_not_open_the_page_to_the_web(tmp_path: Path) -> None:
+    src = _project(tmp_path, "")
+    security = {"csp": "default-src 'self'; img-src 'self' data:"}
+    config = {"plugins": {"files": {}, "audio": {}}, "app": {"security": security}}
+    csp = lib._tauri_config(src, config)["app"]["security"]["csp"]  # pyright: ignore[reportPrivateUsage]
+    assert "https:" not in csp
+    assert "*" not in csp  # only the ports of our servers
+    assert f"http://127.0.0.1:{_page_media.server().server_port}" in csp
+    assert f"http://127.0.0.1:{_page_audio.player.server().server_port}" in csp

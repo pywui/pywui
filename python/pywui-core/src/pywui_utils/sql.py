@@ -26,8 +26,9 @@ with sql.connection(app_handle, "sqlite:app.db") as conn:
 ```
 
 !!! warning
-    The frontend can run any SQL on the databases of the
-    app data directory. Only install this plugin if your frontend is trusted.
+    The frontend can run any SQL on the databases of the app data directory, and on no
+    other file: `ATTACH` and `VACUUM INTO` are for Python only. Only install this plugin if
+    your frontend is trusted.
 """
 
 import sqlite3
@@ -49,6 +50,29 @@ from pywui_utils.plugin import Plugin
 __all__ = ["Database", "Query", "QueryResult", "Sql"]
 
 _PREFIX = "sqlite:"
+_DIRECTORIES = {"temp_store_directory", "data_store_directory"}
+
+
+def _for_the_page(
+    action: int, name: Optional[str], _value: Optional[str], _db: Any, _trigger: Any
+) -> int:
+    """What SQLite asks for each statement of the page: it must not reach another file."""
+    if action == sqlite3.SQLITE_ATTACH and name not in ("", ":memory:"):
+        return sqlite3.SQLITE_DENY  # also `VACUUM INTO`; `""` is a plain `VACUUM`
+    if action == sqlite3.SQLITE_PRAGMA and (name or "").lower() in _DIRECTORIES:
+        return sqlite3.SQLITE_DENY
+    return sqlite3.SQLITE_OK
+
+
+def _error(error: sqlite3.Error) -> InvokeException:
+    text = f"{type(error).__name__}: {error}"
+    if "authoriz" in text:  # "not authorized", "authorization denied"
+        text += ": the page only uses the databases of the app, one by one"
+    return InvokeException(text)
+
+
+def _for_python(*_: Any) -> int:
+    return sqlite3.SQLITE_OK
 
 
 class Database(BaseModel):
@@ -128,20 +152,33 @@ class Sql(Plugin):
                 self._connections[path] = conn
             yield conn
 
+    @contextmanager
+    def _page_connection(
+        self, app_handle: Optional[AppHandle], db: str
+    ) -> Generator[sqlite3.Connection, None, None]:
+        """`connection`, that only reaches the file `db`."""
+        with self.connection(app_handle, db) as conn:
+            # each time: it also makes SQLite check again the statements that it keeps
+            conn.set_authorizer(_for_the_page)
+            try:
+                yield conn
+            finally:
+                conn.set_authorizer(_for_python)
+
     def _execute(self, app_handle: AppHandle, body: Query) -> QueryResult:
-        with self.connection(app_handle, body.db) as conn:
+        with self._page_connection(app_handle, body.db) as conn:
             try:
                 cursor = conn.execute(body.query, body.values)
             except sqlite3.Error as e:
-                raise InvokeException(f"{type(e).__name__}: {e}") from e
+                raise _error(e) from e
             return {"rowsAffected": cursor.rowcount, "lastInsertId": cursor.lastrowid}
 
     def _select(self, app_handle: AppHandle, body: Query) -> list[dict[str, Any]]:
-        with self.connection(app_handle, body.db) as conn:
+        with self._page_connection(app_handle, body.db) as conn:
             try:
                 rows = conn.execute(body.query, body.values).fetchall()
             except sqlite3.Error as e:
-                raise InvokeException(f"{type(e).__name__}: {e}") from e
+                raise _error(e) from e
             return [dict(row) for row in rows]
 
     async def execute(self, body: Query, app_handle: AppHandle) -> QueryResult:

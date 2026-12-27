@@ -342,7 +342,9 @@ class GoPhone:
         pins = [p.replace("-", "==") for p in packages if p.partition("-")[0] in ours]
         requirements = _android_python.dependencies(self.root)
         index_urls = _android_python.settings(self.root).index_urls or _INDEX_URLS
-        used = [machine, sorted(packages), requirements, index_urls]
+        lock = self.root / "uv.lock"
+        versions = lock.read_text("utf-8") if lock.is_file() else ""
+        used = [machine, sorted(packages), requirements, index_urls, versions]
         key = hashlib.sha256(json.dumps(used).encode()).hexdigest()[:16]
         out = self.root / "target" / "go" / key
         stamp = out.with_name(f"{key}.ok")
@@ -364,6 +366,8 @@ class GoPhone:
                         index_urls=index_urls,
                         wheels=[*self.wheels, android.CACHE / "wheels"],
                         pywui_src=None,
+                        project=self.root,
+                        ours=False,  # its version is the one of Pywui Go
                     )
                 except android.AndroidError as e:
                     if "not exist" in str(e):

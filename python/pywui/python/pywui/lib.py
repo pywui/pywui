@@ -185,7 +185,7 @@ def context_factory(
         for label in _windows_without_python(src_tauri_dir, config):
             _logger.warning(
                 "window `%s` is in no capability with `pywui:default`: its calls "
-                "to Python will be refused. Add it to `windows` in capabilities/default.toml",
+                "to Python and to the plugins will be refused. Add it to `windows` in capabilities/default.toml",
                 label,
             )
         tauri_config = config
@@ -352,8 +352,8 @@ def plugins(src_dir: Path, commands: Optional[_PyCommands] = None, /) -> list[Pl
     ```
 
     Built-in plugins are returned, for `builder.build(plugins=...)`; their
-    `<name>:default` permissions are granted to every window (see
-    [pywui.lib.context_factory][]). Python plugins (packages declaring a
+    `<name>:default` permissions are granted to the windows that can call Python: those
+    of the capabilities with `pywui:default`. Python plugins (packages declaring a
     `pywui.plugins` entry point, like `store` and `sql`) are created with the
     table as keyword arguments and installed into `commands`: call this where
     `commands` is created, so that hot reload and `pywui gen-ts` see them.
@@ -414,15 +414,26 @@ def _capability_ids(src_dir: Path) -> list[str]:
     return [str(c["identifier"]) for c in _capabilities(src_dir) if "identifier" in c]
 
 
+def _python_windows(src_dir: Path, config: Mapping[str, Any]) -> list[str]:
+    """The windows that a capability in use lets call Python: labels, or patterns."""
+    listed = config.get("app", {}).get("security", {}).get("capabilities") or []
+    files = _capabilities(src_dir)
+    if listed:  # then, the other files are not used
+        files = [c for c in files if c.get("identifier") in listed]
+    return list(
+        dict.fromkeys(
+            str(w)
+            for c in [*files, *(c for c in listed if isinstance(c, dict))]
+            if {"pywui:default", "pytauri-next:default"}
+            & {str(p) for p in c.get("permissions", [])}
+            for w in c.get("windows", [])
+        )
+    )
+
+
 def _windows_without_python(src_dir: Path, config: Mapping[str, Any]) -> list[str]:
     """Labels of the windows of `app.toml` that no capability lets call Python."""
-    patterns = [
-        str(w)
-        for c in _capabilities(src_dir)
-        if {"pywui:default", "pytauri-next:default"}
-        & {str(p) for p in c.get("permissions", [])}
-        for w in c.get("windows", [])
-    ]
+    patterns = _python_windows(src_dir, config)
     labels = [
         str(w.get("label", "main")) for w in config.get("app", {}).get("windows", [])
     ]
@@ -450,7 +461,11 @@ def _tauri_config(src_dir: Path, app_config: Mapping[str, Any]) -> dict[str, Any
     if "files" in python or ("audio" in python and not IS_MOBILE):
         app = config["app"] = dict(config.get("app", {}))
         security = app["security"] = dict(app.get("security", {}))
-        _page_media.configure(security)
+        # their addresses are in the rules of the page: they start before it
+        servers = [_page_media.server()] if "files" in python and not IS_IOS else []
+        if "audio" in python and not IS_MOBILE:
+            servers.append(_page_audio.player.server())
+        _page_media.configure(security, servers)
     # an empty table only enables the plugin: plugins without a config reject `{}`;
     # Python plugins are configured in Python
     config["plugins"] = {
@@ -468,9 +483,14 @@ def _tauri_config(src_dir: Path, app_config: Mapping[str, Any]) -> dict[str, Any
         security = app["security"] = dict(app.get("security", {}))
         # listing capabilities in the config disables the files that are not listed
         listed = security.get("capabilities") or _capability_ids(src_dir)
+        # not every window: one may show what is not trusted
         security["capabilities"] = [
             *listed,
-            {"identifier": _CAPABILITY, "windows": ["*"], "permissions": permissions},
+            {
+                "identifier": _CAPABILITY,
+                "windows": _python_windows(src_dir, config),
+                "permissions": permissions,
+            },
         ]
     return config
 

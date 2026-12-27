@@ -68,7 +68,11 @@ class Track:
     """What to play, and what the lock screen says of it."""
 
     source: _Source
-    """The path of a file, or an `https://` address."""
+    """The path of a file, or an `https://` address.
+
+    On a computer, the page plays it: its site has to be in the `media-src` of `csp`, in
+    `app.toml`.
+    """
     title: str = ""
     artist: str = ""
     album: str = ""

@@ -21,7 +21,8 @@ uv run pywui remove <name>
 requireLiteralLeadingDot = false # keys = the plugin's config
 ```
 
-An enabled plugin gets `<name>:default` permissions for every window automatically.
+An enabled plugin gets `<name>:default` permissions for the windows that can call Python: those of a capability with
+`pywui:default`. Add a new window there (`windows = ["main", "settings"]`), or its plugin calls are refused.
 Finer permissions (e.g. `"fs:allow-download-write"`, scoped paths) go in
 `capabilities/*.toml`. An unknown name in `[plugins]` makes `Commands()` raise at import,
 listing the valid names. `[plugins.single-instance]` keeps one running app: launching it

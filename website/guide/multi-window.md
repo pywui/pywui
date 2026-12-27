@@ -58,7 +58,7 @@ This needs the `core:webview:allow-create-webview-window` permission in a capabi
 
 ::: warning
 A capability lists the windows it applies to. The default one of a new app only has
-`main`: the calls to Python of any other window are refused.
+`main`: the calls to Python, and to the plugins, of any other window are refused.
 :::
 
 ```toml
