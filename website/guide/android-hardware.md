@@ -106,7 +106,7 @@ canvas.getContext("2d")!.drawImage(video, 0, 0);
 const blob = await new Promise<Blob>((ok) => canvas.toBlob((b) => ok(b!), "image/jpeg"));
 await pyInvoke("keep_picture", await blob.arrayBuffer()); // async def keep_picture(body: bytes)
 
-// at the end, in this order: else the page of an old Linux may hang
+// at the end, and when the app is hidden (`visibilitychange`: Android leaves it on), in this order: else the page of an old Linux may hang
 video.pause();
 video.srcObject = null;
 stream.getTracks().forEach((track) => track.stop()); // the light of the camera goes off

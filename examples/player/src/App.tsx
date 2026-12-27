@@ -7,6 +7,8 @@ import { Bar, Icon } from "./ui";
 type Item = { id: number; title: string; kind: "music" | "video" };
 type Now = Awaited<ReturnType<typeof api.now>>;
 
+const goBack = () => history.back();
+
 export default function App() {
   const [page, setPage] = useState("home");
   const [items, setItems] = useState<Item[]>([]);
@@ -31,6 +33,12 @@ export default function App() {
   }
 
   useEffect(() => onPage(setPage), []);
+  // Back, on a phone, closes the video: `open` adds a step to the history
+  useEffect(() => {
+    const back = () => setVideo(undefined);
+    addEventListener("popstate", back);
+    return () => removeEventListener("popstate", back);
+  }, []);
   useEffect(() => {
     void refresh();
     // the lock screen and the headset move it too
@@ -42,14 +50,21 @@ export default function App() {
 
   const add = () =>
     act(async () => {
+      const known = new Set(items.map((item) => item.id));
       const refused = await api.add();
+      const added = (await api.library()).filter((item) => !known.has(item.id));
+      const here = page === "home" ? "music" : "video";
+      if (added.length && !added.some((item) => item.kind === here)) location.hash = here === "music" ? "/videos" : "/home";
       if (refused) setMessage(`${refused} not added: neither music nor a video.`);
     });
 
   const open = (item: Item) =>
     act(async () => {
       if (item.kind === "music") await api.play({ id: item.id });
-      else setVideo({ title: item.title, url: await api.watch({ id: item.id }) });
+      else {
+        setVideo({ title: item.title, url: await api.watch({ id: item.id }) });
+        history.pushState(null, "");
+      }
     });
 
   const shown = items.filter((item) => item.kind === (page === "home" ? "music" : "video"));
@@ -97,7 +112,7 @@ export default function App() {
         )}
       </main>
 
-      {video && <Theater {...video} onClose={() => setVideo(undefined)} />}
+      {video && <Theater {...video} onClose={goBack} />}
     </div>
   );
 }
