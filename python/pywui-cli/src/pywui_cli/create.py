@@ -56,7 +56,7 @@ _STYLES = {
 """The stylesheet that the page of create-vite imports, in `src/`."""
 _JS_DEPENDENCIES = {
     # pyInvoke, Channel, events, windows and the built-in plugins' APIs
-    "pywui": "^0.10.2",
+    "pywui": "^0.11.0",
 }
 _GITIGNORE = "\n# pywui\n.venv/\n__pycache__/\ntarget/\n{frontend}"
 _ARTIFACTS = (

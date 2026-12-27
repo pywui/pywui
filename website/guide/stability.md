@@ -25,11 +25,11 @@ Pywui was never tested on a real one: the camera, the sensors, Face ID, the back
 The names in the [Python reference](/reference/python/pywui), in `pywui/...` of the npm package, the commands of the
 [CLI](../reference/cli.md), and the keys of [`app.toml` and `[tool.pywui]`](../reference/config.md) follow one rule:
 
-**Nothing is renamed or removed at once.** The old name goes on working in the next minor version (0.11, 0.12...), with a
+**Nothing is renamed or removed at once.** The old name goes on working in the next minor version (0.12, 0.13...), with a
 `DeprecationWarning` that gives the new one. The [changelog](https://github.com/pywui/pywui/blob/main/python/pywui/CHANGELOG.md) lists
 them. Our tests compare each change with the last release, and refuse one that would break your code.
 
-Fixes come in patch versions (0.10.3), and can be installed without reading anything: `uv lock --upgrade`.
+Fixes come in patch versions (0.11.1), and can be installed without reading anything: `uv lock --upgrade`.
 
 Three things are outside the promise:
 

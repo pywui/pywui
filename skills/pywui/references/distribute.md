@@ -112,7 +112,7 @@ variables or CI secrets.
 
 ## CI and releases
 
-Do not write a workflow by hand. `pywui-cli` >= 0.10.3:
+Do not write a workflow by hand. `pywui-cli` >= 0.11:
 
 ```bash
 uv run pywui ci --github        # .github/workflows/release.yml (--gitlab: .gitlab-ci.yml; --no-android)

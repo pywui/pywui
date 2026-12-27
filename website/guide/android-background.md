@@ -53,6 +53,9 @@ await api.remind(true);
 - `@background.every(...)` only **declares** the task. `schedule()` starts it, once: it goes on after the app is
   closed, and after the phone restarts.
 - Android chooses the exact moment, to do the work of several apps together. The shortest interval is 15 minutes.
+- **The less the user opens your app, the less often it runs.** An app of every day keeps about 15 minutes. After some hours or days without
+  being opened, Android waits longer, up to one time a day; the battery saver stops the tasks until the phone is charged. Nothing is lost: the
+  task runs later. For an exact hour, plan a [notification](android-notifications.md); for work that must not stop, use a service.
 - `days=1`, `minutes=30`, `network=True` (only with internet) and `charging=True` (only on the charger) exist too.
 
 ::: tip Do not wait an hour to test it

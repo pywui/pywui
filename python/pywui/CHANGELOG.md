@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.11.0]
+
 ### Added
 
 - **`pywui.documents`**, with `[plugins.documents] extensions = ["csv"]`: the files that the user opens with the app, by a double click or *Open with*, on computers.
