@@ -1,9 +1,7 @@
 package pywui
 
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
-import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -42,15 +40,9 @@ internal object Bridge {
   /** In `onCreate` of the activity or of the service: whichever comes first in a process. */
   fun attach(context: Context) {
     this.context = context.applicationContext
-    if (processName() != context.packageName) System.loadLibrary("pywui_host")
+    System.loadLibrary("pywui_host") // Tauri also does it, but later
     Native.attach(Bridge::class.java)
   }
-
-  @SuppressLint("PrivateApi", "DiscouragedPrivateApi")
-  fun processName(): String =
-    if (android.os.Build.VERSION.SDK_INT >= 28) Application.getProcessName()
-    else Class.forName("android.app.ActivityThread")
-      .getDeclaredMethod("currentProcessName").invoke(null) as String
 
   fun plugin(className: String): Plugin = plugins.getOrPut(className) {
     val plugin = Class.forName(className).getDeclaredConstructor().newInstance() as? Plugin

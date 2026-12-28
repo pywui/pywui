@@ -1,6 +1,7 @@
 use std::{
     error::Error,
     fmt::{Debug, Display, Formatter},
+    sync::{Mutex, PoisonError},
 };
 
 use pyo3::{prelude::*, types::PyDict};
@@ -202,11 +203,14 @@ impl NotificationBuilderArgs {
 /// See also: [tauri_plugin_notification::NotificationBuilder]
 #[pyclass(frozen)]
 #[non_exhaustive]
-pub struct NotificationBuilder(pub PyWrapper<PyWrapperT2<plugin::NotificationBuilder<Runtime>>>);
+pub struct NotificationBuilder(
+    // `Mutex`: on Linux, it is `Send` but not `Sync`
+    pub PyWrapper<PyWrapperT2<Mutex<plugin::NotificationBuilder<Runtime>>>>,
+);
 
 impl NotificationBuilder {
     fn new(builder: plugin::NotificationBuilder<Runtime>) -> Self {
-        Self(PyWrapper::new2(builder))
+        Self(PyWrapper::new2(Mutex::new(builder)))
     }
 }
 
@@ -216,7 +220,11 @@ impl NotificationBuilder {
     fn show(&self, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<()> {
         let args = NotificationBuilderArgs::from_kwargs(kwargs)?;
 
-        let mut builder = self.0.try_take_inner()??;
+        let mut builder = self
+            .0
+            .try_take_inner()??
+            .into_inner()
+            .unwrap_or_else(PoisonError::into_inner);
 
         if let Some(args) = args {
             builder = args.apply_to_builder(builder);
