@@ -276,9 +276,8 @@ def python_of(app: Path, into: Path) -> Path:
 def _slim(contents: Path, exe: Path, pyver: str, signing: _MacSigning) -> None:
     """macOS: bytecode only, zipped standard library, stripped and re-signed binaries."""
     lib = contents / "lib"
-    _mac_launcher(exe, lib)
     _compile_and_zip(exe, lib / pyver, lib / f"{pyver.replace('.', '')}.zip")
-    _drop_libpython(lib, exe)
+    _mac_launcher(exe, lib)  # after the last use of this Python, for its bytecode
     machos = [exe, *lib.rglob("*.so"), *lib.rglob("*.dylib")]
     machos = [m for m in machos if m.is_file() and not m.is_symlink()]
     # stripping invalidates signatures: each binary is re-signed below
