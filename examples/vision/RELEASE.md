@@ -3,8 +3,8 @@ the internet. It is an example app of [Pywui](https://pywui.vercel.app), in Pyth
 
 | Your device | File |
 |---|---|
-| Android 10 or later | `Vision_0.1.0_android.apk`: open it, and allow your browser to install apps |
-| Mac (Apple Silicon) | `Vision_0.1.0_aarch64.dmg`: not notarized. After the first try, *System Settings → Privacy & Security → Open Anyway* |
+| Android 10 or later | `Vision_0.1.1_android.apk`: open it, and allow your browser to install apps |
+| Mac (Apple Silicon) | `Vision_0.1.1_aarch64.dmg`: not notarized. After the first try, *System Settings → Privacy & Security → Open Anyway* |
 | Windows | `x64-setup.exe`, or `arm64-setup.exe`: not signed. *More info*, then *Run anyway* |
 | Linux | `.deb` or `.AppImage`. The camera needs `gstreamer1.0-plugins-good` |
 

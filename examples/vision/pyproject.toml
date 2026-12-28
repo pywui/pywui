@@ -1,10 +1,10 @@
 [project]
 name = "vision"
-version = "0.1.0"
+version = "0.1.1"
 description = "Reads plates, codes and objects live, on every system: a pywui example app"
 requires-python = ">=3.11, <3.15" # those of onnxruntime
 dependencies = [
-    "pywui >= 0.12",
+    "pywui >= 0.15",
     "pydantic >= 2",
     "anyio >= 4",
     "numpy >= 2",
@@ -17,7 +17,7 @@ dependencies = [
 vision = "vision:main"
 
 [dependency-groups]
-dev = ["pywui-cli >= 0.12.5", "debugpy >= 1.8"]  # debugpy: `pywui dev --debug`
+dev = ["pywui-cli >= 0.15", "debugpy >= 1.8"]  # debugpy: `pywui dev --debug`
 
 [tool.pywui]
 app = "vision:main"
