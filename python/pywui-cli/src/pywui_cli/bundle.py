@@ -924,6 +924,22 @@ def _linux_share(
         shutil.copyfile(png, icon_dir / f"{slug}.png")
 
 
+_BUNDLE_TYPE = b"__TAURI_BUNDLE_TYPE_VAR_"
+
+
+def _mark_deb(root: Path) -> None:
+    """Tell the updater that the app is a `.deb`, like the CLI of Tauri does in its binaries.
+
+    Without this mark, the updater of Tauri 2.13 takes the new `.deb` for an AppImage.
+    """
+    for module in root.rglob("site-packages/pywui/ext_mod*.so"):
+        data = module.read_bytes()
+        if _BUNDLE_TYPE + b"UNK" in data:  # not in the module of an older pywui
+            module.write_bytes(
+                data.replace(_BUNDLE_TYPE + b"UNK", _BUNDLE_TYPE + b"DEB")
+            )
+
+
 def bundle_linux(
     *,
     entry: str,
@@ -974,6 +990,7 @@ def bundle_linux(
             )
 
         if "deb" in bundles:
+            _mark_deb(data)  # after the `.rpm`, that something else updates
             size_kb = (
                 sum(p.stat().st_size for p in data.rglob("*") if p.is_file()) // 1024
             )

@@ -35,3 +35,13 @@ def test_opencv_keeps_the_files_that_it_reads(tmp_path: Path) -> None:
     bundle.drop_sources(tmp_path)
     left = sorted(p.name for p in package.iterdir())
     assert left == ["__init__.pyc", "config-3.py", "config.py"]
+
+
+def test_a_deb_says_what_it_is_to_the_updater(tmp_path: Path) -> None:
+    """Of the same size: it is in the middle of a library."""
+    package = tmp_path / "usr/lib/app/lib/python3.14/site-packages/pywui"
+    package.mkdir(parents=True)
+    module = package / "ext_mod.abi3.so"
+    module.write_bytes(b"\x7fELF..__TAURI_BUNDLE_TYPE_VAR_UNK..\x00")
+    bundle._mark_deb(tmp_path)  # pyright: ignore[reportPrivateUsage]
+    assert module.read_bytes() == b"\x7fELF..__TAURI_BUNDLE_TYPE_VAR_DEB..\x00"
