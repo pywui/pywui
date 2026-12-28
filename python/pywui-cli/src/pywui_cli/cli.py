@@ -1014,7 +1014,7 @@ def _version() -> str:
 
 
 def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
-    from pywui_cli.create import MANAGERS, TEMPLATES  # noqa: PLC0415
+    from pywui_cli.create import EXAMPLES, MANAGERS, TEMPLATES  # noqa: PLC0415
     from pywui_cli.tools import PLUGINS  # noqa: PLC0415
 
     parser = argparse.ArgumentParser(
@@ -1037,6 +1037,12 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
         choices=templates,
         metavar="TEMPLATE",
         help=f"UI template: {', '.join(templates)}",
+    )
+    p.add_argument(
+        "--from",
+        dest="example",
+        choices=list(EXAMPLES),
+        help="start from a whole app instead of an empty one",
     )
     p.add_argument("--identifier", help="app identifier, e.g. com.example.my-app")
     p.add_argument(
@@ -1672,6 +1678,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915
                 template=args.template,
                 identifier=args.identifier,
                 fastapi=args.fastapi,
+                example=args.example,
                 yes=args.yes,
                 force=args.force,
             )

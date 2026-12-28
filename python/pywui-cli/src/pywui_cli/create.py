@@ -13,12 +13,14 @@ import re
 import shutil
 import subprocess
 import sys
+import zipfile
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
 __all__ = [
+    "EXAMPLES",
     "FLAVORS",
     "MANAGERS",
     "TEMPLATES",
@@ -45,6 +47,12 @@ _TEMPLATE_LABELS = {
     "solid": "Solid",
     "preact": "Preact",
 }
+EXAMPLES = {
+    "coins": "Coins: what you spend, with a database and an export (React)",
+    "habits": "Habits: a tracker with streaks (no framework)",
+    "player": "Player: music and videos (React)",
+}
+"""Whole apps to start from: `scripts/pack_examples.py` puts them in `templates/examples`."""
 _STYLES = {
     "vanilla": "style.css",
     "react": "index.css",
@@ -368,6 +376,60 @@ def _create_vite(dest: Path, manager: Manager, template: str) -> None:
         raise CreateError("create-vite failed")
 
 
+def _from_example(
+    example: str, dest: Path, *, name: str, identifier: str, manager: Manager
+) -> None:
+    """Copy the app `example`, with the name of the new one where a name is needed.
+
+    What it is about stays: its commands, its texts, the name of its files of data.
+    """
+    package = name.replace("-", "_")
+    command = re.compile(r"npm run (\w+)(?: -- ([^\"]*))?")
+    renamed: dict[str, Callable[[str], str]] = {
+        "pyproject.toml": lambda t: re.sub(
+            rf'^name = "{example}"|^{example}(?= = )',
+            lambda m: f'name = "{name}"' if m[0].startswith("name") else name,
+            t.replace(f'"{example}:main"', f'"{package}:main"'),
+            flags=re.MULTILINE,
+        ),
+        "app.toml": lambda t: re.sub(
+            r'^(productName|title|identifier) = "[^"]*"',
+            lambda m: f'{m[1]} = "{identifier if m[1] == "identifier" else name}"',
+            command.sub(lambda m: manager.script(m[1], m[2] or ""), t),
+            flags=re.MULTILINE,
+        ),
+        "index.html": lambda t: re.sub(
+            r"<title>.*?</title>", f"<title>{name}</title>", t
+        ),
+    }
+    with zipfile.ZipFile(_TEMPLATES / "examples" / f"{example}.zip") as archive:
+        for file in archive.namelist():
+            content = archive.read(file)
+            path = dest / file.replace(
+                f"src-python/{example}/", f"src-python/{package}/"
+            )
+            path.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                text = content.decode("utf-8")
+            except UnicodeDecodeError:
+                path.write_bytes(content)
+                continue
+            text = text.replace(f"src-python/{example}/", f"src-python/{package}/")
+            text = text.replace(f'"src-python/{example}"', f'"src-python/{package}"')
+            if path.suffix == ".py":
+                text = re.sub(
+                    rf"^from {example}\b", f"from {package}", text, flags=re.M
+                )
+                alias = f"import {package} as {example}"
+                text = re.sub(rf"^import {example}$", alias, text, flags=re.M)
+            if path.name in renamed:
+                text = renamed[path.name](text)
+            path.write_bytes(text.encode())
+    _add_js_dependencies(dest / "package.json", name)
+    if manager.name == "yarn":
+        (dest / ".yarnrc.yml").write_text("nodeLinker: node-modules\n", "utf-8")
+
+
 # --- new ------------------------------------------------------------------------
 
 
@@ -382,7 +444,7 @@ def _behind_the_bars(index: Path) -> None:
         index.write_text(text, "utf-8")
 
 
-def new(  # noqa: C901, PLR0912
+def new(  # noqa: C901, PLR0912, PLR0915
     name: str | None = None,
     directory: Path | None = None,
     *,
@@ -390,6 +452,7 @@ def new(  # noqa: C901, PLR0912
     template: str | None = None,
     identifier: str | None = None,
     fastapi: bool | None = None,
+    example: str | None = None,
     yes: bool = False,
     force: bool = False,
     create_vite: bool = True,
@@ -442,6 +505,21 @@ def new(  # noqa: C901, PLR0912
             f"unknown package manager {manager!r}, choose one of {', '.join(MANAGERS)}"
         )
     pm = MANAGERS[manager]
+
+    if example is None and template is None and fastapi is None and ask:
+        choices = [("", "An empty app"), *EXAMPLES.items()]
+        example = _ask_select("Start from", choices, "") or None
+    if example is not None:
+        if example not in EXAMPLES:
+            raise CreateError(
+                f"unknown example {example!r}, choose one of {', '.join(EXAMPLES)}"
+            )
+        if template is not None or fastapi:
+            raise CreateError(
+                "an example has its own page: no --template nor --fastapi"
+            )
+        _from_example(example, dest, name=name, identifier=identifier, manager=pm)
+        return dest, pm
 
     if template is None:
         if ask:

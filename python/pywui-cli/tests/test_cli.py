@@ -1,7 +1,10 @@
+import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
+import zipfile
 from collections import UserDict
 from pathlib import Path
 from typing import Any
@@ -14,8 +17,13 @@ from pywui_cli.bundle import (
     sitecustomize_source,
 )
 from pywui_cli.cli import build_parser, is_config_file, load_project, main
-from pywui_cli.create import CreateError, init, new
+from pywui_cli.create import EXAMPLES, CreateError, init, new
 from pywui_cli.tools import ToolError, add_plugin, remove_plugin
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib  # pyright: ignore[reportMissingImports]
 
 
 class Registry(UserDict[str, Any]):
@@ -393,3 +401,59 @@ def test_free_threaded_detection(tmp_path: Path) -> None:
     assert bundle._free_threaded(fake) is True
     gil_disabled = int(sysconfig.get_config_var("Py_GIL_DISABLED") or 0)
     assert bundle._free_threaded(Path(sys.executable)) is (gil_disabled == 1)
+
+
+REPOSITORY = Path(__file__).parents[3]
+
+
+@pytest.mark.parametrize("example", ["coins", "habits", "player"])
+def test_new_from_an_example(example: str, tmp_path: Path) -> None:
+    dest, _ = new(
+        "my-money",
+        tmp_path / "app",
+        example=example,
+        manager="pnpm",
+        identifier="com.ada.money",
+        yes=True,
+    )
+    package = dest / "src-python" / "my_money"
+    config = tomllib.loads((package / "app.toml").read_text("utf-8"))
+    assert config["productName"] == "my-money"
+    assert config["identifier"] == "com.ada.money"
+    assert config["build"]["beforeBuildCommand"] == (
+        "pnpm build --outDir src-python/my_money/frontend --emptyOutDir"
+    )
+    project = tomllib.loads((dest / "pyproject.toml").read_text("utf-8"))
+    assert project["project"]["name"] == "my-money"
+    assert project["project"]["gui-scripts"] == {"my-money": "my_money:main"}
+    assert project["tool"]["pywui"]["app"] == "my_money:main"
+    assert load_project(dest).tauri_dir == package
+    assert json.loads((dest / "package.json").read_text())["name"] == "my-money"
+    left = re.compile(
+        rf"src-python/{example}|^(from|import) {example}\b|{example}:main", re.M
+    )
+    kinds = {".py", ".toml", ".json", ".html"}
+    for path in dest.rglob("*"):
+        if path.suffix in kinds or path.name == ".gitignore":
+            assert left.search(path.read_text("utf-8")) is None, path
+
+
+@pytest.mark.skipif(not (REPOSITORY / ".git").exists(), reason="needs the repository")
+def test_the_examples_are_packed() -> None:
+    """Else: `python scripts/pack_examples.py`."""
+    path = REPOSITORY / "scripts" / "pack_examples.py"
+    spec = importlib.util.spec_from_file_location("pack_examples", path)
+    assert spec is not None
+    assert spec.loader is not None
+    pack = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pack)
+    assert sorted(EXAMPLES) == sorted(pack.EXAMPLES)
+    for example in EXAMPLES:
+        with zipfile.ZipFile(pack.OUT / f"{example}.zip") as archive:
+            packed = {n: archive.read(n) for n in archive.namelist()}
+        # Git may write other ends of lines on Windows
+        files = {
+            n: c if b"\0" in c else c.replace(b"\r\n", b"\n")
+            for n, c in pack.files(example).items()
+        }
+        assert packed == files, example

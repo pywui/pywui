@@ -28,7 +28,7 @@ section.
 ## `new`
 
 ```text
-pywui new [NAME] [DIRECTORY] [-m MANAGER] [-t TEMPLATE] [--identifier ID] [--fastapi | --no-fastapi] [--ci {github,gitlab}] [-y] [-f]
+pywui new [NAME] [DIRECTORY] [-m MANAGER] [-t TEMPLATE | --from EXAMPLE] [--identifier ID] [--fastapi | --no-fastapi] [--ci {github,gitlab}] [-y] [-f]
 ```
 
 Creates a project: a [create-vite](https://vite.dev/guide/#scaffolding-your-first-vite-project)
@@ -41,11 +41,20 @@ everything not given as an option.
 | `DIRECTORY` | `./NAME` | target directory |
 | `-m`, `--manager` | the one running the command, else `npm` | `npm`, `pnpm`, `yarn`, `bun` |
 | `-t`, `--template` | `vanilla-ts` | `vanilla`, `react`, `vue`, `svelte`, `solid`, `preact`; add `-ts` for TypeScript |
+| `--from` | | a whole app to start from: `coins`, `habits`, `player` (below) |
 | `--identifier` | `com.NAME.app` | reverse domain name |
 | `--fastapi`, `--no-fastapi` | asked | add a FastAPI server inside the app |
 | `--ci` | | write the file of [`ci`](#ci) for `github` or `gitlab` |
 | `-y`, `--yes` | | do not ask, use the defaults |
 | `-f`, `--force` | | overwrite a non-empty directory |
+
+With `--from`, the project is a finished app, with your name, that you change:
+
+| Example | What it shows |
+|---|---|
+| `coins` | what you spend: a database, an export, two pages; React |
+| `habits` | a tracker with streaks: a small file of data, tests; no framework |
+| `player` | your music and videos: files of the user, sound with the screen off; React |
 
 Adds the `pywui` npm package to `package.json`, and
 `target/` and the built frontend to `.gitignore`. Yarn projects get
@@ -286,6 +295,7 @@ goes through the cable and `adb` instead. An app with its own Kotlin code needs 
 pywui android dev      [--device SERIAL] [--cold] [--rebuild] [--wheels DIR]
 pywui android run      [--device SERIAL] [--release] [--no-logs] [--wheels DIR]
 pywui android build    [--apk] [--debug] [--target {aarch64,x86_64}] [--wheels DIR]
+pywui android publish  [--check] [--screenshot] [--device SERIAL]
 pywui android init
 pywui android keystore [PATH]
 pywui android wheel    NAME==VERSION [--target {aarch64,x86_64}] [--out DIR]
@@ -295,7 +305,8 @@ See the [Android guide](../guide/android.md). With several devices, choose one w
 `ANDROID_SERIAL` like `adb`. `dev` runs the app on a device with hot reload; `run`
 installs and starts an APK, and follows its logs; `build` makes the release, signed with the key
 that `keystore` made in `~/.pywui`, or with the one of `PYWUI_ANDROID_KEYSTORE`, `PYWUI_ANDROID_KEYSTORE_PASSWORD`, `PYWUI_ANDROID_KEY_ALIAS` and
-`PYWUI_ANDROID_KEY_PASSWORD`. No command needs Rust, but to build a package from its source. `init` only writes the project (`src-android/`), which the others
+`PYWUI_ANDROID_KEY_PASSWORD`. `publish` prepares
+and checks what [Google Play](../guide/android-publish.md#publish-on-google-play) asks for, then builds. No command needs Rust, but to build a package from its source. `init` only writes the project (`src-android/`), which the others
 do too. `keystore` creates a signing key; `wheel` builds the Android wheel of a package.
 
 ## `ios` { #ios }

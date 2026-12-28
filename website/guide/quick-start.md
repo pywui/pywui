@@ -38,6 +38,14 @@ defaults for the rest):
 uvx pywui-cli new my-app --manager pnpm --template react-ts --identifier com.example.my-app
 ```
 
+Or start from a finished app, and change it: `coins` (what you spend), `habits` (a tracker) or `player` (music and videos).
+
+```bash
+uvx pywui-cli new my-money --from coins
+```
+
+Something does not work? `uvx pywui-cli doctor`, in the folder of the project, finds what is wrong and repairs what it can.
+
 | Option | Values |
 |---|---|
 | `-m`, `--manager` | `npm`, `pnpm`, `yarn`, `bun` |
