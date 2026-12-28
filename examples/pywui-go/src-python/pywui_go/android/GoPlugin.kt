@@ -3,6 +3,7 @@ package pywui.go
 import android.app.Activity
 import android.content.Intent
 import android.os.Build
+import java.io.File
 import pywui.Call
 import pywui.Command
 import pywui.Plugin
@@ -23,6 +24,22 @@ class GoPlugin : Plugin() {
     activity.intent?.data = null
     return link
   }
+
+  /** Whether the launcher takes the icons of the projects: since Android 8. */
+  @Command
+  fun canPin() = canPin(context)
+
+  @Command
+  fun pin(call: Call) =
+    pin(context, call.string("name"), call.string("address"), File(call.string("icon")))
+
+  @Command
+  fun refresh(call: Call) =
+    refresh(context, call.string("name"), call.string("address"), File(call.string("icon")))
+
+  /** The project at this address starts in this process. */
+  @Command
+  fun runs(call: Call) = runs(call.string("address"), activity)
 
   /** Python starts only once in a process: start another one. */
   @Command

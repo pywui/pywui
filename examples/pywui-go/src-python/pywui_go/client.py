@@ -30,6 +30,8 @@ ROOT = SITE.parents[3] / "go" if ON_PHONE else Path(tempfile.gettempdir()) / "py
 DEV = ROOT / "dev"
 SESSION = ROOT / "session.json"
 RECENT = ROOT / "recent.json"
+SHORTCUT = ROOT / "shortcut.json"
+ICONS = ROOT / "icons"
 
 _ADDRESS = re.compile(r"(?:pywui-go://)?([A-Za-z0-9.-]+):(\d{1,5})/([a-z0-9]{8})/?")
 
@@ -89,6 +91,23 @@ def recent() -> list[dict[str, str]]:
     return _read(RECENT) or []
 
 
+def icon(address: str) -> Path:
+    """The icon of a project, if its computer sent one."""
+    return ICONS / f"{address.partition('/')[2]}.png"
+
+
+def shortcut() -> dict[str, str] | None:
+    """The project whose icon was touched on the home screen, once: like in `recent()`."""
+    asked = _read(SHORTCUT)
+    SHORTCUT.unlink(missing_ok=True)
+    if asked is None:
+        return None
+    # the computer may have another address since the icon was added, not another token
+    token = asked["address"].partition("/")[2]
+    known = (r for r in recent() if r["address"].endswith(f"/{token}"))
+    return next(known, asked)
+
+
 def machine() -> str:
     """The processor, as the computer names it."""
     return (
@@ -127,6 +146,9 @@ def open_app(address: str, model: str = "") -> None:
     for name in names:
         shutil.rmtree(ROOT / name, ignore_errors=True)
         (new / name).rename(ROOT / name)
+    if (new / "icon.png").is_file():  # from `pywui-cli` 0.16.1
+        ICONS.mkdir(exist_ok=True)
+        (new / "icon.png").replace(icon(address))
     shutil.rmtree(new)
     _write(SESSION, {**session, "address": address, "model": model, "run": True})
     if address.startswith("127.0.0.1:"):  # `go --usb`: another port each time
@@ -306,6 +328,8 @@ def run(session: dict[str, Any]) -> int:
     _write(SESSION, {**session, "run": False})
     link = _Link(session)
     link.start()
+    if ON_PHONE:
+        _native("runs", {"address": session["address"]})
     try:
         runpy.run_path(str(DEV / "main.py"), run_name="__main__")
         code = 0

@@ -863,6 +863,23 @@ def icon_source(app_dir: Path) -> Path:
     return next(templates.glob("python/**/icons/icon.png"))
 
 
+def shortcut_icon(app_dir: Path) -> bytes:
+    """The icon of the app as `set_icon` makes it, in one PNG: for Pywui Go."""
+    import io  # noqa: PLC0415
+
+    from PIL import Image  # noqa: PLC0415
+
+    size = 432  # 108 dp
+    inner = round(size * 0.82)  # `_ADAPTIVE_ICON`
+    image = Image.open(icon_source(app_dir)).convert("RGBA")
+    image = image.resize((inner, inner), Image.Resampling.LANCZOS)  # pyright: ignore[reportUnknownMemberType]
+    icon = Image.new("RGBA", (size, size), "white")
+    icon.alpha_composite(image, ((size - inner) // 2, (size - inner) // 2))
+    out = io.BytesIO()
+    icon.convert("RGB").save(out, "PNG")
+    return out.getvalue()
+
+
 def set_icon(host: Path, app_dir: Path) -> bool:
     """Make the first PNG of `bundle.icon` (`app.toml`) the launcher icon of the app.
 

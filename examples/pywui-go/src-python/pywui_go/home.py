@@ -27,6 +27,10 @@ class Home(BaseModel):
     recent: list[App]
     link: str | None
     """The address of the link that opened Pywui Go: the user confirms it."""
+    shortcut: App | None
+    """The project whose icon was touched on the home screen: opened at once."""
+    can_pin: bool
+    """Whether the projects can be added to the home screen."""
     versions: str
     """What an app gets here."""
 
@@ -45,7 +49,25 @@ async def home() -> Home:
         f"Python {platform.python_version()}"
     )
     recent = [App(**r) for r in client.recent()]
-    return Home(recent=recent, link=link, versions=versions)
+    touched = client.shortcut()
+    return Home(
+        recent=recent,
+        link=link,
+        shortcut=App(**touched) if touched else None,
+        can_pin=IS_ANDROID and await _native.call("canPin"),
+        versions=versions,
+    )
+
+
+def _shown(app: App) -> dict[str, str]:
+    return {**app.model_dump(), "icon": str(client.icon(app.address))}
+
+
+@commands.command()
+async def pin(body: App) -> None:
+    """Add the project to the home screen; Android asks the user."""
+    if not await _native.call("pin", _shown(body)):
+        raise InvokeException("This home screen does not take the icons of apps.")
 
 
 @commands.command()
@@ -86,6 +108,9 @@ async def open_app(body: str) -> None:
     except client.GoError as e:
         raise InvokeException(str(e)) from e
     if IS_ANDROID:
+        for app in client.recent()[:1]:  # its icon, if it is on the home screen
+            if app["address"] == address:
+                await _native.call("refresh", _shown(App(**app)))
         await _native.call("restart")
 
 

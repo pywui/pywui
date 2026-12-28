@@ -31,6 +31,8 @@ def phone(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
         "DEV": "dev",
         "SESSION": "session.json",
         "RECENT": "recent.json",
+        "SHORTCUT": "shortcut.json",
+        "ICONS": "icons",
     }
     for name, path in names.items():
         monkeypatch.setattr(client, name, root / path)
@@ -99,6 +101,7 @@ def test_open_then_change(
     assert code.read_text("utf-8") == "one = 1\n"
     assert (phone.DEV / "pywui_cli" / "_runner.py").is_file()
     assert (phone.ROOT / "dev-site" / "extra.py").is_file()
+    assert phone.icon(address).read_bytes().startswith(b"\x89PNG")
     # never another version than the native side of Pywui Go
     assert installs == [["extra", "pywui==0.9.20"]]
 
@@ -117,6 +120,20 @@ def test_open_then_change(
     phone.open_app(address, "Pixel")
     assert len(installs) == 1
     assert (phone.ROOT / "dev-site" / "extra.py").is_file()
+
+
+def test_the_icon_on_the_home_screen(phone: ModuleType) -> None:
+    assert phone.shortcut() is None
+    phone.ROOT.mkdir()
+    old = {"name": "Old", "address": "10.0.0.9:1/abcd2345"}
+    phone.SHORTCUT.write_text(json.dumps(old), "utf-8")
+    assert phone.shortcut() == old  # cleared from the apps opened before
+    assert phone.shortcut() is None  # once
+    # the same project, from another network since
+    new = {"name": "New", "address": "10.0.0.7:2/abcd2345"}
+    phone.RECENT.write_text(json.dumps([new]), "utf-8")
+    phone.SHORTCUT.write_text(json.dumps(old), "utf-8")
+    assert phone.shortcut() == new
 
 
 def test_a_number_of_an_older_server_restarts_the_app(go: GoPhone) -> None:

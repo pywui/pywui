@@ -137,6 +137,18 @@ button {
 .row:active {
   background: var(--line);
 }
+li {
+  display: flex;
+}
+.pin {
+  flex: none;
+  width: 48px; /* a finger */
+  border-left: 1px solid var(--line);
+  cursor: pointer;
+}
+.pin:active {
+  background: var(--line);
+}
 small {
   display: block;
   font-size: 12px;

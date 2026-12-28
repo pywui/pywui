@@ -7,7 +7,7 @@ of the app and the packages that are not in Pywui Go. Then it asks for the chang
 All the routes are `POST /<token>/<route>`:
 
 - `open`: the phone says what it has (`machine`, `packages`, `site`); answers a tar archive
-  with `session.json`, `dev/` and, unless the phone has this one already, `dev-site/`
+  with `session.json`, `icon.png`, `dev/` and, unless the phone has this one already, `dev-site/`
 - `events`: those after the number `since`; waits for one
 - `log`: what the app printed
 - `exit`: the code of Python is over
@@ -317,6 +317,10 @@ class GoPhone:
             "orientation": options.orientation,
         }
         files = {"session.json": json.dumps(session).encode()}
+        try:  # for the home screen of the phone
+            files["icon.png"] = android.shortcut_icon(self.app_dir)
+        except OSError as e:
+            self.log(f"warning: the icon of the app cannot be read: {e}")
         for name, content in android.dev_files(self._package_dir, self._env).items():
             files[f"dev/{name}"] = content
         if phone.get("site") != key:

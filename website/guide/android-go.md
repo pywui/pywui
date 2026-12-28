@@ -43,6 +43,17 @@ is on the red screen of the phone: correct it and save.
 In the terminal, `r` starts the app again and `q` stops. The phone then goes back to Pywui Go, which remembers your
 app in **Recently opened**. To go back without stopping, close the app from the recent apps, and open Pywui Go again.
 
+## Your project on the home screen
+
+In **Recently opened**, touch the button at the right of your project, then **Add to home screen**. It gets its own icon, with its name:
+one touch opens it, without a scan. `pywui go` must be running on the computer.
+
+It is a shortcut of Pywui Go, not an app: it is not in the list of all apps, and it has the permissions of Pywui Go. For a real app, use
+[`android dev`](android-dev.md). To remove it, drag it away like any icon.
+
+This needs Pywui Go 0.8 and Android 8. The icon is the one of `bundle.icon` in `app.toml`, from `pywui-cli` 0.16.1; with an older one, it is
+the icon of Pywui Go. A project opened with `--usb` has no such button: its address changes each time.
+
 ## The phone does not connect
 
 - **The terminal says that the firewall stops the phones.** Do what it says. On a Mac, the official

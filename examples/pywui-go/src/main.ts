@@ -3,11 +3,18 @@ import "./style.css";
 
 // written by hand: `gen-ts` imports `pywui_go`, which must not import its commands
 type App = { name: string; address: string };
-type Home = { recent: App[]; link: string | null; versions: string };
+type Home = {
+  recent: App[];
+  link: string | null;
+  shortcut: App | null;
+  can_pin: boolean;
+  versions: string;
+};
 const api = {
   home: () => pyInvoke<Home>("home"),
   scan: () => pyInvoke<string | null>("scan"),
   openApp: (address: string) => pyInvoke<null>("open_app", address),
+  pin: (app: App) => pyInvoke<null>("pin", app),
   clearRecent: () => pyInvoke<null>("clear_recent"),
 };
 
@@ -58,7 +65,7 @@ $("clear").onclick = () =>
     $("recent").hidden = true;
   });
 
-function row(app: App) {
+function row(app: App, canPin: boolean) {
   const text = document.createElement("span");
   const where = document.createElement("small");
   where.textContent = app.address.split("/")[0];
@@ -69,14 +76,24 @@ function row(app: App) {
   button.onclick = () => busy(() => open(app.address, app.name));
   const item = document.createElement("li");
   item.append(button);
+  if (canPin) {
+    const pin = document.createElement("button");
+    pin.className = "pin";
+    pin.ariaLabel = `Add ${app.name} to the home screen`;
+    pin.append($<HTMLTemplateElement>("pin-icon").content.cloneNode(true));
+    pin.onclick = () => busy(async () => void (await api.pin(app)));
+    item.append(pin);
+  }
   return item;
 }
 
-api.home().then(({ recent, link, versions }) => {
+api.home().then(({ recent, link, shortcut, can_pin, versions }) => {
   $("versions").textContent = versions;
   $("recent").hidden = recent.length === 0;
-  $("apps").append(...recent.map(row));
-  if (link) {
+  $("apps").append(...recent.map((app) => row(app, can_pin)));
+  if (shortcut) {
+    busy(() => open(shortcut.address, shortcut.name));
+  } else if (link) {
     address.value = link;
     $<HTMLDetailsElement>("manual").open = true;
     const host = link.split(":")[0];
