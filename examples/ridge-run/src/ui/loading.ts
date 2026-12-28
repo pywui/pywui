@@ -1,5 +1,6 @@
-// The screen that hides everything until it is ready. Its look is in index.html, so that it
-// is there from the first moment, before any other file.
+// The screen that hides everything until it is ready. For the first road, it is the one of the
+// system (`[plugins.splash]` in app.toml); then, and for an error, the one of index.html.
+import { splash } from "pywui";
 import { byId } from "./dom";
 
 export const loading = {
@@ -8,6 +9,7 @@ export const loading = {
     byId("loading").classList.remove("done");
     byId("loading-text").textContent = text;
     byId("loading-road").style.setProperty("--done", String(share));
+    void splash.step(text, share);
   },
 
   /** Wait for it to be on the screen: what follows may keep the page busy. */
@@ -19,10 +21,12 @@ export const loading = {
   hide() {
     byId("loading-road").style.setProperty("--done", "1");
     byId("loading").classList.add("done");
+    void splash.hide();
   },
 
   fail(reason: string) {
     byId("loading").classList.add("failed");
     byId("loading-text").textContent = reason;
+    void splash.hide();
   },
 };

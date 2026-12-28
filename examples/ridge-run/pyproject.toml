@@ -4,7 +4,7 @@ version = "0.2.2"
 description = "A mountain time trial: WebGPU rendering, tracks and records in Python (pywui example)"
 requires-python = ">=3.11"
 dependencies = [
-    "pywui >= 0.10",
+    "pywui >= 0.14",
     "pydantic >= 2",
     "anyio >= 4",
     "numpy>=2.2.6",
@@ -14,7 +14,7 @@ dependencies = [
 ridge-run = "ridge_run:main"
 
 [dependency-groups]
-dev = ["pywui-cli >= 0.10", "debugpy >= 1.8"]  # debugpy: `pywui dev --debug`
+dev = ["pywui-cli >= 0.14", "debugpy >= 1.8"]  # debugpy: `pywui dev --debug`
 
 [tool.pywui]
 app = "ridge_run:main"

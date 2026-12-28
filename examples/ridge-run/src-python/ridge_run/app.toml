@@ -28,3 +28,9 @@ csp = "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src
 
 [bundle]
 icon = ["icons/icon.png", "icons/icon.ico"]
+
+# From the touch on the icon to the first picture of the road: src/ui/loading.ts hides it
+[plugins.splash]
+hide = "manual"
+background = "#17191c"
+color = "#ffc331"
