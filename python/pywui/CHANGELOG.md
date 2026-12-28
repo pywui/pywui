@@ -5,6 +5,7 @@
 ### Added
 
 - `pywui.notifications` on macOS and Linux: `actions`, `opened()`, `image`, `important`, `cancel()`. On every computer, `at=`: even if the app is closed on a Mac, while it is open elsewhere.
+- **`pywui.push`, messages from your server** on Android (Firebase) and iPhone (Apple), even when the app is closed. Needs the CLI 0.16. [Guide](https://pywui.vercel.app/guide/push)
 - `pywui.biometric` on a Mac: Touch ID, or the password of the session.
 - `pywui.location` on a Mac (built app) and on Linux (GeoClue).
 - `pywui.device.share()` on a Mac.

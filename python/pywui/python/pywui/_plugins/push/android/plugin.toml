@@ -1,0 +1,5 @@
+name = "pywui-push"
+class = "pywui.push.PushPlugin"
+enabled-by = "push"
+permissions = ["android.permission.POST_NOTIFICATIONS"]
+dependencies = ["com.google.firebase:firebase-messaging:25.1.3"]

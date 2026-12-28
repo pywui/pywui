@@ -20,6 +20,29 @@ private const val OPENED = "pywui.notification"
 /** Of a notification shown before the update of an app to Pywui 0.10. */
 private const val OPENED_BEFORE = "pytauri.notification"
 
+/** A message of the server, that came while the app is open: see `pywui.push`. */
+internal fun showRemote(context: Context, title: String, body: String, data: JSONObject) {
+  if (!context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()) return
+  val spec = JSONObject().put("id", (System.currentTimeMillis() % 100_000_000).toInt())
+    .put("title", title).put("body", body).put("data", data)
+    .put("channel", "General").put("important", true).put("ongoing", false)
+    .put("actions", JSONObject())
+  show(context, spec)
+}
+
+/** What Firebase adds to the data of the server, in the intent of a touch. */
+private fun isOfFirebase(key: String) =
+  key.startsWith("google.") || key.startsWith("gcm.") || key in setOf("from", "collapse_key", "profile")
+
+/** The touch of a message that Android showed itself, the app being closed. */
+private fun touchedRemote(intent: Intent): JSONObject? {
+  val extras = intent.extras ?: return null
+  if (!extras.containsKey("google.message_id")) return null
+  val data = JSONObject()
+  extras.keySet().filterNot(::isOfFirebase).forEach { data.put(it, extras.getString(it)) }
+  return JSONObject().put("id", 0).put("action", JSONObject.NULL).put("data", data)
+}
+
 private fun show(context: Context, spec: JSONObject) {
   val manager = context.getSystemService(NotificationManager::class.java)
   val channel = spec.getString("channel")
@@ -111,6 +134,11 @@ class NotificationPlugin : Plugin() {
 
   override fun onNewIntent(intent: Intent) {
     val call = opened ?: return
+    touchedRemote(intent)?.let {
+      intent.removeExtra("google.message_id")
+      call.send(it)
+      return
+    }
     val json = intent.getStringExtra(OPENED) ?: intent.getStringExtra(OPENED_BEFORE) ?: return
     intent.removeExtra(OPENED)
     intent.removeExtra(OPENED_BEFORE)

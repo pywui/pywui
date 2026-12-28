@@ -35,6 +35,7 @@ What matters is the moment you **use** it:
 |---|---|---|
 | `notifications`, `background`, `store`, `sql`, `log`, `reports`, `files`, `links`, `keyring`, `audio`, `microphone`, `camera`, `scanner`, `splash`, dialogs, files, HTTP | works | works |
 | `screen` | fullscreen only, the rest does nothing | works |
+| `push` | `token()` is `None`, nothing ever comes | works |
 | `share_target` | nothing ever comes | works (iPhone: files only) |
 | `device` | does nothing; sharing works on a Mac, and raises `MobilePluginError` on Windows and Linux | works |
 | `location` | works in a built app on a Mac, and on Linux with GeoClue; raises `MobilePluginError` on Windows | works |

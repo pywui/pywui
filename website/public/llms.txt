@@ -44,6 +44,7 @@ Key facts:
 - [Android tools](https://pywui.vercel.app/guide/android-install): Android Studio (SDK and Java), a phone or an emulator, `pywui info`
 - [First Android app](https://pywui.vercel.app/guide/android-first-app): a complete tutorial
 - [Android dev mode](https://pywui.vercel.app/guide/android-dev): what each change does, the keys `r` `b` `q`, logs, `chrome://inspect`
+- [Messages From Your Server](https://pywui.vercel.app/guide/push): `[plugins.push]`, `pywui.push` (FCM, APNs), touches in `notifications.opened()`
 - [Phone Features](https://pywui.vercel.app/guide/phone): `[plugins.x]` in app.toml, then `pywui.x`: [notifications](https://pywui.vercel.app/guide/android-notifications), [background](https://pywui.vercel.app/guide/android-background) (services, periodic tasks, `data_dir()`), [device, camera, location, sensors, biometric](https://pywui.vercel.app/guide/android-hardware)
 - [Android packages](https://pywui.vercel.app/guide/android-packages), [name, icon, colors](https://pywui.vercel.app/guide/android-customize), [APK and Google Play](https://pywui.vercel.app/guide/android-publish), [Kotlin plugins](https://pywui.vercel.app/guide/android-kotlin), [errors](https://pywui.vercel.app/guide/android-help)
 - [iPhone and iPad](https://pywui.vercel.app/guide/ios): `pywui ios dev|run|build` on a Mac with Xcode, no Rust; same code as Android

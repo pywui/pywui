@@ -27,7 +27,8 @@ Needs `pywui >= 0.12` and `pywui-cli >= 0.12.5`. The same code runs on computers
 | to record a voice | `microphone` | `[plugins.microphone]` | the same |
 | music, podcasts, with the screen off | `audio.play([Track(...)])` | `[plugins.audio]` | the same |
 | an empty start, a long job that blocks the whole app | `splash.during("Loading")`, `splash.step(text, 0.4)`; page: `import { splash } from "pywui"` | `[plugins.splash]` | the same |
-| reminders | `notifications.show(..., at=)` | `[plugins.notification]` | title and text, now |
+| reminders | `notifications.show(..., at=)` | `[plugins.notification]` | works; Windows and Linux: while the app is open |
+| messages of a server, app closed | `push.token()`, touches in `notifications.opened()` | `[plugins.push]` + `[plugins.notification]`, `[plugins.push.android]` from `google-services.json` | none |
 | work when the app is closed | `background.every`, `background.service` | `[plugins.background]` | while the app is open |
 | the place, the moves | `location`, `sensors` | `[plugins.location]`, `[plugins.sensors]` | no: guard the use |
 | to call a web API | `httpx` in an `async def` command | nothing | the same |

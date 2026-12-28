@@ -1,0 +1,3 @@
+name = "pywui-push"
+class = "PushPlugin"
+enabled-by = "push"

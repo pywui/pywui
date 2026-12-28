@@ -51,7 +51,7 @@ Each needs its table at the end of `app.toml`.
 
 | Table | Module of `pywui` | On a computer |
 |---|---|---|
-| `[plugins.notification]` | `notifications` | title and text only |
+| `[plugins.notification]` | `notifications` | macOS, Linux: the same; Windows: title and text |
 | `[plugins.background]` | `background` | runs while the app is open |
 | none | `screen`: `set_bars("#rrggbb" \| None)`, `set_fullscreen(on)`, `set_orientation("auto" \| "portrait" \| "landscape")`. From the page: `setBars()` (its background), `setFullscreen`, `setOrientation` of `pywui/screen` | `set_fullscreen` only |
 | `[plugins.device]` | `device` | `battery()` is `None`, `vibrate()`... do nothing, `share()` raises `MobilePluginError` |

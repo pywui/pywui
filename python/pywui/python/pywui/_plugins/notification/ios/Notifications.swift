@@ -1,6 +1,18 @@
 import UIKit
 import UserNotifications
 
+/// Posted for a message of the server that comes while the app is open: see `PushPlugin`.
+let remoteNotification = Notification.Name("pywui.push")
+
+/// What the server sent with it, without the part of Apple.
+private func remoteData(_ content: UNNotificationContent) -> [String: Any] {
+  var data: [String: Any] = [:]
+  for (key, value) in content.userInfo {
+    if let key = key as? String, key != "aps" { data[key] = value }
+  }
+  return data
+}
+
 /// `pywui.notifications`
 final class NotificationPlugin: Plugin, UNUserNotificationCenterDelegate {
   private let center = UNUserNotificationCenter.current()
@@ -85,7 +97,16 @@ final class NotificationPlugin: Plugin, UNUserNotificationCenterDelegate {
     _: UNUserNotificationCenter, willPresent notification: UNNotification,
     withCompletionHandler answer: @escaping (UNNotificationPresentationOptions) -> Void
   ) {
-    let important = notification.request.content.userInfo["important"] as? Bool ?? false
+    let content = notification.request.content
+    if notification.request.trigger is UNPushNotificationTrigger {
+      let event: [String: Any?] = [
+        "title": content.title, "body": content.body, "data": remoteData(content),
+      ]
+      NotificationCenter.default.post(name: remoteNotification, object: nil, userInfo: ["event": event])
+      answer([.banner, .list, .sound])
+      return
+    }
+    let important = content.userInfo["important"] as? Bool ?? false
     answer(important ? [.banner, .list, .sound] : [.banner, .list])
   }
 
@@ -97,10 +118,13 @@ final class NotificationPlugin: Plugin, UNUserNotificationCenterDelegate {
     let action = response.actionIdentifier
     let known = action != UNNotificationDefaultActionIdentifier && action != UNNotificationDismissActionIdentifier
     let json = Data((request.content.userInfo["data"] as? String ?? "null").utf8)
+    let remote = request.trigger is UNPushNotificationTrigger
     let event: [String: Any?] = [
-      "id": Int(request.identifier),
+      "id": remote ? 0 : Int(request.identifier),
       "action": known ? action : nil,
-      "data": try? JSONSerialization.jsonObject(with: json, options: .fragmentsAllowed),
+      "data": remote
+        ? remoteData(request.content)
+        : try? JSONSerialization.jsonObject(with: json, options: .fragmentsAllowed),
     ]
     MainActor.assumeIsolated {
       if let opened { opened.send(event) } else { waiting.append(event) }

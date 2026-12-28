@@ -57,6 +57,7 @@ const guide: DefaultTheme.SidebarItem[] = [
         link: "/guide/phone",
         items: [
           { text: "Notifications", link: "/guide/android-notifications" },
+          { text: "Messages From Your Server", link: "/guide/push" },
           { text: "When the App Is Closed", link: "/guide/android-background" },
           { text: "Camera, GPS, Sensors", link: "/guide/android-hardware" },
           { text: "Music and Podcasts", link: "/guide/audio" },

@@ -10,7 +10,7 @@ import tarfile
 import threading
 import zipfile
 from pathlib import Path
-from typing import ClassVar, cast
+from typing import Any, ClassVar, cast
 
 import pytest
 from pywui_cli import _android_dev, _android_python, _ios_python, android
@@ -790,3 +790,28 @@ def test_a_lock_without_build_for_the_phone_is_loosened(
     )
     assert asked == [[lines["a"], lines["b"]], [lines["a"]]]
     assert "they were not asked for b" in capsys.readouterr().out
+
+
+def test_push(tmp_path: Path) -> None:
+    """`[plugins.push.android]` becomes what Firebase reads when it starts."""
+    values = {
+        "project_id": "a",
+        "sender_id": "1",
+        "app_id": "1:1:android:<x>",
+        "api_key": "k",
+    }
+    path = tmp_path / "app/src/main/res/values/pywui_push.xml"
+
+    def config(**push: Any) -> dict[str, Any]:
+        return {"plugins": {"notification": {}, "push": push}}
+
+    android.write_push(tmp_path, config(android=values))
+    text = path.read_text("utf-8")
+    assert '<string name="gcm_defaultSenderId" translatable="false">1</string>' in text
+    assert "1:1:android:&lt;x&gt;" in text
+    with pytest.raises(android.AndroidError, match="needs sender_id, api_key"):
+        android.write_push(tmp_path, config(android={"project_id": "a", "app_id": "b"}))
+    with pytest.raises(android.AndroidError, match="notification"):
+        android.write_push(tmp_path, {"plugins": {"push": {"android": values}}})
+    android.write_push(tmp_path, {"plugins": {}})
+    assert not path.exists()

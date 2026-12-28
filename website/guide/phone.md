@@ -48,6 +48,7 @@ reason = "To show the shops around you."
 | Feature | In `app.toml` | Module | On a computer |
 | --- | --- | --- | --- |
 | [Notifications](android-notifications.md) | `[plugins.notification]` | `notifications` | macOS and Linux: the same; Windows: title and text |
+| [Messages from your server](push.md) | `[plugins.push]` | `push` | there is none |
 | [Work when the app is closed](android-background.md) | `[plugins.background]` | `background` | while the app is open |
 | [Color of the bars, fullscreen, orientation](android-customize.md#while-the-app-runs) | nothing | `screen` | fullscreen only |
 | [Vibration, battery, network, flashlight, sharing](android-hardware.md#device) | `[plugins.device]` | `device` | does nothing; sharing works on a Mac |

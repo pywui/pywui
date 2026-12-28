@@ -123,6 +123,7 @@ class Tap:
     """The user touched a notification."""
 
     id: int
+    """0 for a message of [pywui.push][]."""
     action: Optional[str]
     """The name of the button; `None` for the notification itself."""
     data: Any

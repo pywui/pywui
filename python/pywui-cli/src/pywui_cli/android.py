@@ -501,6 +501,7 @@ def sync_host(
     options = settings(root)
     write_activity(host, config, options)
     write_splash(host, _splash.look(config, app_dir))
+    write_push(host, config)
     if runtime is not None:
         libraries = runtime / MAVEN
         mirror(
@@ -889,6 +890,39 @@ def set_icon(host: Path, app_dir: Path) -> bool:
     (res / "mipmap-anydpi-v26" / "ic_launcher.xml").write_text(_ADAPTIVE_ICON, "utf-8")
     stamp.write_text(digest + "\n", "utf-8")
     return True
+
+
+_FIREBASE = {
+    "app_id": "google_app_id",
+    "sender_id": "gcm_defaultSenderId",
+    "api_key": "google_api_key",
+    "project_id": "project_id",
+}
+"""Key of `[plugins.push.android]` -> the resource that Firebase reads when it starts."""
+
+
+def write_push(host: Path, config: dict[str, Any]) -> None:
+    """The project of Firebase, that `google-services.json` gives: for `pywui.push`."""
+    path = host / "app" / "src" / "main" / "res" / "values" / "pywui_push.xml"
+    tables: dict[str, Any] = config.get("plugins", {})
+    if "push" not in tables:
+        path.unlink(missing_ok=True)
+        return
+    if "notification" not in tables:
+        raise AndroidError("app.toml: `[plugins.push]` needs `[plugins.notification]`")
+    given: dict[str, Any] = (tables["push"] or {}).get("android", {})
+    if missing := [k for k in _FIREBASE if not given.get(k)]:
+        raise AndroidError(
+            f"app.toml: `[plugins.push.android]` needs {', '.join(missing)}, from the "
+            "google-services.json of your project in Firebase: "
+            "https://pywui.vercel.app/guide/push"
+        )
+    root = ET.Element("resources")
+    for key, name in _FIREBASE.items():
+        attributes = {"name": name, "translatable": "false"}
+        ET.SubElement(root, "string", attributes).text = str(given[key])
+    ET.indent(root, "    ")
+    write(path, ET.tostring(root, "unicode") + "\n")
 
 
 def write_splash(host: Path, look: _splash.Look | None) -> None:
