@@ -4,7 +4,11 @@ PyAV merges the picture and the sound: it is ffmpeg as a library, that comes wit
 Then `pywui.files` puts the file where its user finds it.
 """
 
+import shutil
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
+from tempfile import mkdtemp
 from typing import Any
 
 import av
@@ -23,6 +27,28 @@ def formats(limit: str, *, audio: bool, tall: bool) -> str:
     if IS_IOS:
         return f"{h264},{sound}"
     return f"{'' if tall else h264 + '/'}bv*{limit},{sound}/ba"
+
+
+_working: set[Path] = set()
+
+
+@contextmanager
+def workspace(data_dir: Path) -> Iterator[Path]:
+    """A folder for one download, removed at its end.
+
+    Not in the cache: a phone that is almost full empties it, even during a download.
+    """
+    parent = data_dir / "downloading"
+    if not _working:  # what an app that was killed left
+        shutil.rmtree(parent, ignore_errors=True)
+    parent.mkdir(parents=True, exist_ok=True)
+    folder = Path(mkdtemp(dir=parent))
+    _working.add(folder)
+    try:
+        yield folder
+    finally:
+        _working.discard(folder)
+        shutil.rmtree(folder, ignore_errors=True)
 
 
 def merge(video: Path, audio: Path, output: Path) -> None:

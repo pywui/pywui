@@ -2,6 +2,10 @@
 
 The section of a version becomes the release notes shown in the app when it updates.
 
+## [0.5.2]
+
+- Android: a download no longer fails on a phone that is almost full, with "The downloaded file is empty".
+
 ## [0.5.1]
 
 - Security fixes, from Pywui 0.15 and Tauri 2.13.

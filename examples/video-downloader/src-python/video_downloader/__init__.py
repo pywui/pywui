@@ -292,9 +292,17 @@ async def download(
     body: DownloadRequest, app_handle: AppHandle, webview_window: WebviewWindow
 ) -> str:
     """Download into the Downloads folder; returns the path of the file."""
-    channel = body.channel.channel_on(webview_window.as_ref_webview())
     paths = Manager.path(app_handle)
-    out_dir = paths.app_cache_dir() if IS_PHONE else paths.download_dir()
+    if not IS_PHONE:
+        return await _download(body, webview_window, paths.download_dir())
+    with phone.workspace(paths.app_local_data_dir()) as folder:
+        return await _download(body, webview_window, folder)
+
+
+async def _download(
+    body: DownloadRequest, webview_window: WebviewWindow, out_dir: Path
+) -> str:
+    channel = body.channel.channel_on(webview_window.as_ref_webview())
     # a phone: the picture and the sound in two files, merged at the end
     name = "%(title)s [%(id)s]" + (".%(format_id)s" if IS_PHONE else "")
 
