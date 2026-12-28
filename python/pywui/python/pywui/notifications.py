@@ -22,7 +22,9 @@ async with notifications.opened() as taps:
         print(tap.action, tap.data)  # "reply", {"chat": 12}
 ```
 
-On a computer, only the title and the text are used, and `opened()` is always empty.
+On a computer, the same: with the notifications of macOS, and those of the desktop on Linux.
+On Windows, and in `pywui dev` on a Mac, only the title and the text are used, and `opened()`
+is always empty.
 """
 
 import itertools
@@ -34,21 +36,22 @@ from datetime import datetime
 from os import PathLike, fspath
 from typing import Any, Optional, Union
 
-import anyio
-
-from pywui.mobile import IS_MOBILE, MobilePlugin, MobilePluginError
+from pywui.mobile import IS_MOBILE, MobilePlugin
 
 __all__ = ["Tap", "cancel", "opened", "request_permission", "show"]
 
-_native = MobilePlugin("pywui-notification")
+if IS_MOBILE:
+    _native = MobilePlugin("pywui-notification")
+else:
+    from pywui._notifications import Computer
+
+    _native = Computer()
 # not those of the previous run, that may still be shown
 _ids = itertools.count(int(time.time()) % 100_000_000)
 
 
 async def request_permission() -> bool:
     """Ask the user, the first time; `show()` does it too."""
-    if not IS_MOBILE:
-        return True
     names = ["android.permission.POST_NOTIFICATIONS"]
     return bool(await _native.call("requestPermission", {"names": names}))
 
@@ -78,22 +81,13 @@ async def show(
         actions: up to 3 buttons: name -> label. They open the app.
         data: a JSON value, for [opened][pywui.notifications.opened].
         image: a picture file.
-        progress: a bar, from 0 to 1 (Android).
-        ongoing: the user cannot swipe it away (Android).
-        at: later, to the nearest minutes, even if the app is closed; on Android, not
-            after a reboot.
+        progress: a bar, from 0 to 1 (Android, some desktops of Linux).
+        ongoing: the user cannot swipe it away (Android); it stays until then (Linux).
+        at: later, even if the app is closed; on Android, to the nearest minutes and not
+            after a reboot. On Windows and Linux, only while the app is open.
     """
     if id is None:
         id = next(_ids)  # noqa: A001
-    if not IS_MOBILE:
-        if at is not None:
-            raise MobilePluginError("`at` only works on a phone (see `is_mobile`)")
-        from pywui_plugins.notification import NotificationExt  # noqa: PLC0415
-
-        from pywui.lib import current_app  # noqa: PLC0415
-
-        NotificationExt.builder(current_app()).show(title=title, body=body)
-        return id
     # from a background task, there is nobody to ask: what the user decided before
     from pywui import background  # noqa: PLC0415
 
@@ -120,7 +114,7 @@ async def show(
 
 async def cancel(id: Optional[int]) -> None:  # noqa: A002
     """Remove a notification, shown or planned; nothing for the `None` of a refused one."""
-    if IS_MOBILE and id is not None:
+    if id is not None:
         await _native.call("cancel", {"id": id})
 
 
@@ -137,13 +131,5 @@ class Tap:
 @asynccontextmanager
 async def opened() -> AsyncIterator[AsyncIterator[Tap]]:
     """The notifications touched, from now on, and the one that started the app."""
-
-    async def never() -> AsyncIterator[Tap]:
-        await anyio.sleep_forever()
-        yield Tap(0, None, None)
-
-    if not IS_MOBILE:
-        yield never()
-        return
     async with _native.stream("opened") as events:
         yield (Tap(e["id"], e.get("action"), e.get("data")) async for e in events)

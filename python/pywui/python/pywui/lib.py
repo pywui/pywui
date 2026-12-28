@@ -267,17 +267,22 @@ SECOND_INSTANCE = "second-instance"
 while `[plugins.single-instance]` is enabled."""
 
 
+def focus(app: AppHandle) -> None:
+    """Show the first window of the app, before those of the other apps."""
+    windows = Manager.webview_windows(app)
+    window = windows.get("main") or next(iter(windows.values()), None)
+    if window is not None:
+        window.unminimize()
+        window.show()
+        window.set_focus()
+
+
 def _single_instance() -> Plugin:
     """Launching the app again focuses its first window and emits `SECOND_INSTANCE`."""
     from pywui_plugins import single_instance  # noqa: PLC0415
 
     def on_second_instance(app: AppHandle, args: list[str], cwd: str) -> None:
-        windows = Manager.webview_windows(app)
-        window = windows.get("main") or next(iter(windows.values()), None)
-        if window is not None:
-            window.unminimize()
-            window.show()
-            window.set_focus()
+        focus(app)
         Emitter.emit_str(app, SECOND_INSTANCE, json.dumps({"args": args, "cwd": cwd}))
 
     return single_instance.init(on_second_instance)
@@ -715,6 +720,10 @@ def run(  # noqa: C901, PLR0915
             links._listen(handle)  # pyright: ignore[reportPrivateUsage]
         if "audio" in config.get("plugins", {}) and not IS_MOBILE:
             _page_audio.player.enabled = True
+        if "notification" in config.get("plugins", {}) and not IS_MOBILE:
+            from pywui import notifications  # noqa: PLC0415
+
+            notifications._native.start()  # pyright: ignore
         if "documents" in config.get("plugins", {}):
             from pywui import documents  # noqa: PLC0415
 

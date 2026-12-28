@@ -4,11 +4,12 @@ WebKit hides them from a page while the `Info.plist` of the app does not say why
 them. `pywui build` writes it; the `python` of `pywui dev` has none, so it is told here.
 """
 
-import ctypes
 import logging
 from collections.abc import Collection
-from ctypes import c_bool, c_char_p, c_ulong, c_void_p
+from ctypes import c_bool
 from typing import Any
+
+from pywui._objc import ObjC
 
 _logger = logging.getLogger(__name__)
 
@@ -18,38 +19,10 @@ _KEYS = {
 }
 
 
-class _ObjC:
-    def __init__(self) -> None:
-        self._lib = ctypes.CDLL("/usr/lib/libobjc.A.dylib")
-        for function in (self._lib.objc_getClass, self._lib.sel_registerName):
-            function.restype = c_void_p
-            function.argtypes = [c_char_p]
-
-    def type(self, name: str) -> Any:
-        return self._lib.objc_getClass(name.encode())
-
-    def send(self, to: Any, name: str, *args: Any, result: Any = c_void_p) -> Any:
-        """`[to name]`; an argument that is not an object gives its type: `c_bool(True)`."""
-        types = [
-            type(a) if isinstance(a, ctypes._SimpleCData) else c_void_p for a in args
-        ]  # pyright: ignore
-        method = ctypes.CFUNCTYPE(result, c_void_p, c_void_p, *types)
-        call = method(("objc_msgSend", self._lib))
-        return call(to, self._lib.sel_registerName(name.encode()), *args)
-
-    def text(self, value: str) -> Any:
-        string = self.type("NSString")
-        return self.send(string, "stringWithUTF8String:", c_char_p(value.encode()))
-
-    def items(self, array: Any) -> list[Any]:
-        count = self.send(array, "count", result=c_ulong) if array else 0
-        return [self.send(array, "objectAtIndex:", c_ulong(i)) for i in range(count)]
-
-
 def explain(devices: Collection[str]) -> None:
     """Say why the app wants the `camera`, the `microphone`, if its `Info.plist` does not."""
     try:
-        objc = _ObjC()
+        objc = ObjC()
         bundle = objc.send(objc.type("NSBundle"), "mainBundle")
         info = objc.send(bundle, "infoDictionary")
         for device in devices:
@@ -63,7 +36,7 @@ def explain(devices: Collection[str]) -> None:
 
 def fake() -> None:
     """Devices that are not there, for our tests: these names are private to WebKit."""
-    objc = _ObjC()
+    objc = ObjC()
     web_view = objc.type("WKWebView")
 
     def visit(view: Any) -> None:
