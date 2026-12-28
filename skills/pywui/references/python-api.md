@@ -344,6 +344,26 @@ def test_greet(commands):
 # a rejection raises pywui.ipc.InvokeException; other params by name: app_handle=app_handle
 ```
 
+A command that takes `app_handle` gets it by name; the one of the tests is a stub, that has no folder. So when the app keeps
+data, **give the tests a folder**, in `conftest.py` (`my_app` is the module that has `store = Store()`, or that imports `data_dir`):
+
+```python
+import my_app
+from pywui.store import Store
+
+@pytest.fixture(autouse=True)
+def folder(tmp_path, monkeypatch):
+    """Each test starts with nothing."""
+    monkeypatch.setattr(my_app, "store", Store(base_dir=tmp_path))    # with a Store
+    monkeypatch.setattr(my_app, "data_dir", lambda: tmp_path)         # or with data_dir()
+```
+
+```python
+def test_add(commands, app_handle):
+    invoke(commands, "add_task", {"title": "Milk"}, app_handle=app_handle)
+    assert len(invoke(commands, "list_tasks", app_handle=app_handle)) == 1
+```
+
 Run with `uv run pywui test`. Bundled-app checks: a driver run as
 `<app executable> driver.py <package>` prints one JSON object (boolean checks) as its last
 line and exits 0; `pywui build --smoke driver.py` (macOS) or the `e2e_run` fixture

@@ -247,6 +247,9 @@ def test_greet(commands):
     assert invoke(commands, "greet", {"name": "Ada"}) == "Hello, Ada!"
 ```
 
+A command with `app_handle`: `invoke(commands, "add", body, app_handle=app_handle)`, with the fixture of that name. If the app keeps data, give
+the tests a folder: `monkeypatch.setattr(my_app, "store", Store(base_dir=tmp_path))`, or `data_dir` with `lambda: tmp_path`.
+
 `uv run pywui test` runs them. `pywui build --smoke driver.py` checks the
 bundled macOS app with an e2e driver.
 

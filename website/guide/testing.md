@@ -42,6 +42,21 @@ def test_version(commands, app_handle):
 `app_handle` is a stand-in that does nothing: a command that really uses the app (windows,
 events) is tested in the bundled app, below.
 
+An app that keeps data needs a folder for its tests, in `conftest.py`:
+
+```python
+import my_app
+from pywui.store import Store
+
+
+@pytest.fixture(autouse=True)
+def folder(tmp_path, monkeypatch):
+    """Each test starts with nothing."""
+    monkeypatch.setattr(my_app, "store", Store(base_dir=tmp_path))
+```
+
+With `data_dir()`: `monkeypatch.setattr(my_app, "data_dir", lambda: tmp_path)`.
+
 Run the tests:
 
 ```bash

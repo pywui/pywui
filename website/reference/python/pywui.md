@@ -4,7 +4,7 @@ outline: [2, 3]
 
 # pywui
 
-Pywui: native apps for computers and phones, in Python with a web page.
+Pywui: apps in Python, for desktop and mobile, with a web page.
 
 ```python
 from pywui import Commands, run
