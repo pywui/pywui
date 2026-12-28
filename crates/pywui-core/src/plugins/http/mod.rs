@@ -38,6 +38,7 @@ impl From<PluginError> for PyErr {
             | plugin::Error::RequestCanceled
             | plugin::Error::DataUrlError
             | plugin::Error::DataUrlDecodeError
+            | plugin::Error::InvalidResponseStatus(_)
             | plugin::Error::DangerousSettings) => PyRuntimeError::new_err(e.to_string()),
         }
     }

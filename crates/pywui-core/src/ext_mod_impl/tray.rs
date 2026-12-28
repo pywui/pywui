@@ -158,6 +158,7 @@ impl TrayIcon {
         py.detach(|| delegate_inner!(self, set_temp_dir_path, path))
     }
 
+    #[expect(deprecated)] // the new one takes the icon too: another function of Python
     fn set_icon_as_template(&self, py: Python<'_>, is_template: bool) -> PyResult<()> {
         py.detach(|| delegate_inner!(self, set_icon_as_template, is_template))
     }

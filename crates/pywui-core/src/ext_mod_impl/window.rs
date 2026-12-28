@@ -70,15 +70,6 @@ macro_rules! effect_impl {
             $($variant,)*
         }
 
-        impl From<tauri::window::Effect> for $ident {
-            fn from(val: tauri::window::Effect) -> Self {
-                #[expect(deprecated)]
-                match val {
-                    $(tauri::window::Effect::$variant => $ident::$variant,)*
-                }
-            }
-        }
-
         impl From<$ident> for tauri::window::Effect {
             fn from(val: $ident) -> Self {
                 #[expect(deprecated)]

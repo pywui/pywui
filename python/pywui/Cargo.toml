@@ -56,7 +56,7 @@ plugin-websocket = ["dep:tauri-plugin-websocket", "pywui/plugin-websocket"]
 tauri-build = { version = "2.4" }
 
 [dependencies]
-tauri = { version = "2.8", features = [
+tauri = { version = "2.13", features = [
     "config-toml",
     "config-json5",
     "devtools",
@@ -68,7 +68,7 @@ tauri = { version = "2.8", features = [
 ] }
 # NOTE: pin the minor version of `tauri-utils` because it's unstable,
 # see: <https://github.com/tauri-apps/tauri/pull/12890#discussion_r2008992986>
-tauri-utils = { version = "~2.7", features = [
+tauri-utils = { version = "~2.11", features = [
     "config-toml",
     "config-json5",
     "build",
