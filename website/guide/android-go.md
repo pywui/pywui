@@ -11,7 +11,7 @@ Pywui Go is new. It was tested on a Pixel 6 with Android 17, from a Mac.
 
 On the phone, open this link and accept the installation:
 
-**[Download Pywui Go 0.5.0](https://github.com/pywui/pywui/releases/download/demo/pywui-go/v0.5.0/Pywui.Go_0.5.0_aarch64.apk)** (APK, 22 MB)
+**[Download Pywui Go 0.6.0](https://github.com/pywui/pywui/releases/download/demo/pywui-go/v0.6.0/Pywui.Go_0.6.0_aarch64.apk)** (APK, 22 MB)
 
 Do you have PyTauri Go, its old name? It only opens the projects of PyTauri Next: you can uninstall it.
 

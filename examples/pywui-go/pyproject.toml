@@ -1,10 +1,10 @@
 [project]
 name = "pywui-go"
-version = "0.5.0"
+version = "0.6.0"
 description = "Try your Pywui apps on a phone: scan the QR code of `pywui go`"
 requires-python = ">=3.10"
 dependencies = [
-    "pywui >= 0.14",
+    "pywui >= 0.15",
     "pydantic >= 2",
     "anyio >= 4",
 ]
@@ -13,7 +13,7 @@ dependencies = [
 pywui-go = "pywui_go:main"
 
 [dependency-groups]
-dev = ["pywui-cli >= 0.13", "pytest >= 8"]
+dev = ["pywui-cli >= 0.15", "pytest >= 8"]
 
 [tool.pywui]
 app = "pywui_go:main"
