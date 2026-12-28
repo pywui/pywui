@@ -101,6 +101,7 @@ pywui gen-ts            generate the typed TypeScript client of the commands
 pywui test              run the app's pytest suite
 pywui icon <png>        generate the app icons from a square PNG
 pywui info              show the environment, packages and app config
+pywui audit             check the security of the project, before you publish it
 pywui inspect           show the app config as Tauri resolves it, and its capabilities
 pywui capability list   list the capabilities (windows and permissions)
 pywui capability new ID --window main --permission dialog:default

@@ -1161,6 +1161,17 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     )
 
     p = sub.add_parser(
+        "audit", help="check the security of the project, before you publish it"
+    )
+    p.add_argument(
+        "--offline",
+        action="store_true",
+        help="do not ask osv.dev for the known vulnerabilities of the packages",
+    )
+    p.add_argument("--strict", action="store_true", help="fail on a warning too")
+    p.add_argument("--json", action="store_true", help="for a program")
+
+    p = sub.add_parser(
         "capability",
         help="list and create capabilities (which windows get which permissions)",
     )
@@ -1665,6 +1676,14 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915
         if args.command == "inspect":
             print(inspect_text(project.tauri_dir))
             return 0
+        if args.command == "audit":
+            from pywui_cli import audit  # noqa: PLC0415
+
+            project = load_project(Path.cwd())
+            config = _read_tauri_config(project.tauri_dir)
+            found = audit.audit(project, config, offline=args.offline)
+            print(audit.report(found, as_json=args.json))
+            return int(any(args.strict or f.level == "error" for f in found))
         if args.command == "capability":
             return _capability_command(project.tauri_dir, args)
         if args.command == "permission":

@@ -197,6 +197,22 @@ It also checks the build tools of this OS (`✔` found, `✘` missing, with the 
 install it): the Linux WebKitGTK library, WebView2 and WiX on Windows, `codesign` on macOS...
 Run it first when `dev` or `build` fails.
 
+## `audit`
+
+```bash
+pywui audit [--strict] [--offline] [--json]
+```
+
+Checks the security of the project, before you publish it, and changes nothing:
+
+- `app.toml` and the capabilities: the CSP, the web inspector, scopes that give the whole disk, updates without a key;
+- keys and tokens left in the files that Git has or would take;
+- risky calls in the Python code: `shell=True`, `verify=False`, values written in SQL...
+- the known vulnerabilities of the packages that go in the app, from `uv.lock` and `package-lock.json`.
+
+The exit code is 1 when there is an error; with `--strict`, for a warning too. The names and the versions of the packages are sent to
+[osv.dev](https://osv.dev), and nothing else; `--offline` sends nothing. `--json` is for a program, or an AI.
+
 ## `inspect`
 
 ```text

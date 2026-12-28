@@ -81,6 +81,9 @@ the user installed for their own Python are never loaded in the app.
 
 ## Before you publish
 
+`uv run pywui audit` checks a good part of this list, and the known vulnerabilities of your packages: see
+[the command](../reference/cli.md#audit).
+
 - [ ] A CSP, as narrow as the app needs.
 - [ ] Only the plugins the app uses in `app.toml`, with narrow scopes (`fs`, `shell`,
       `http`, `assetProtocol`).
