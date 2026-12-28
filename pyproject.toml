@@ -25,10 +25,10 @@ docs = [
     "griffe >= 1.7, <2", # `website/scripts/gen_api.py`
 ]
 test = [
-    "pytest ==8.4.*",
+    "pytest ==9.*",
     "pytest-cov ==6.2.*",
     "pytest-timeout ==2.4.*",
-    "trio ==0.30.0",          # for `pyfuture`
+    "trio >=0.31, <1",        # for `pyfuture`
 ]
 tools = ["pre-commit ==4.2.0"]
 "build-system" = [
@@ -77,6 +77,11 @@ pywui-cli = { workspace = true }
 pywui-test = { workspace = true }
 
 # https://docs.astral.sh/uv/concepts/workspaces/
+[tool.uv]
+# this lock is for those who work on Pywui: old versions of Python need old versions of
+# packages, with known vulnerabilities. The packages themselves are tested on them by the CI
+environments = ["python_full_version >= '3.11'"]
+
 [tool.uv.workspace]
 members = [
     "python/*",

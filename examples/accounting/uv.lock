@@ -15,13 +15,13 @@ dependencies = [
     { name = "anyio" },
     { name = "fpdf2" },
     { name = "pydantic" },
-    { name = "pytauri-next-wheel" },
+    { name = "pywui" },
     { name = "sqlmodel" },
 ]
 
 [package.dev-dependencies]
 dev = [
-    { name = "pytauri-next-cli" },
+    { name = "pywui-cli" },
 ]
 
 [package.metadata]
@@ -29,12 +29,12 @@ requires-dist = [
     { name = "anyio", specifier = ">=4" },
     { name = "fpdf2", specifier = ">=2.8" },
     { name = "pydantic", specifier = ">=2" },
-    { name = "pytauri-next-wheel", specifier = ">=0.9.19" },
+    { name = "pywui", specifier = ">=0.10" },
     { name = "sqlmodel", specifier = ">=0.0.24" },
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pytauri-next-cli", specifier = ">=0.9.12" }]
+dev = [{ name = "pywui-cli", specifier = ">=0.10" }]
 
 [[package]]
 name = "annotated-types"
@@ -585,57 +585,60 @@ wheels = [
 ]
 
 [[package]]
-name = "pytauri-next"
-version = "0.9.10"
+name = "pywui"
+version = "0.14.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pywui-core" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/79/9b/535bdee1fd334ef1e2906b12adb32a749c2910b22e2a9144ce25f0cc52af/pywui-0.14.0.tar.gz", hash = "sha256:529d344e7cf8ab2027183ad53ffd5faf4635a1fd3e38477be15d4ff23f2ae55f", size = 247313, upload-time = "2026-12-28T05:18:11.156Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a4/cc/5cfbd053a8d23e8ec636164a547741eb513c82e116d70c902fef37e0cf54/pywui-0.14.0-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:dacac7d23e10888830bb8bf201d21ee4f0e87aa9bacd3549d27492157516c63d", size = 5852737, upload-time = "2026-12-28T05:21:04.673Z" },
+    { url = "https://files.pythonhosted.org/packages/2d/4f/630ca6f539bb7dbe29ca547a275ef935735e1dca15c630ad2a13347ed678/pywui-0.14.0-cp310-abi3-macosx_11_0_x86_64.whl", hash = "sha256:50eb9c6ab24a273b2bdb12decad163be99d9d5def7a006f0e8060019ce8487f3", size = 6107042, upload-time = "2026-12-28T05:21:17.921Z" },
+    { url = "https://files.pythonhosted.org/packages/9b/4c/4c6d7c228869d5aaf4f6e416f046bf4715ac1593a97bfda08dc1c5dc65c6/pywui-0.14.0-cp310-abi3-manylinux_2_35_aarch64.whl", hash = "sha256:1402b1e11c77d5d61f4454eab6824a57b307dbee9113b0b5d9bd74f33ed88c38", size = 6592936, upload-time = "2026-12-28T05:17:56.594Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/b8/2374a05c66bfbcf67a574ee88cd93ad1a4103f63a5dd32129b695cb804cf/pywui-0.14.0-cp310-abi3-manylinux_2_35_x86_64.whl", hash = "sha256:20fa89f2b039b0ebf29840a54cc1bd1043c4bcb9840dc71cfdc8b25892c00e3f", size = 6912414, upload-time = "2026-12-28T05:17:58.069Z" },
+    { url = "https://files.pythonhosted.org/packages/29/21/fcca74c99a3ba8875c3916c7cb466be11bcc4f6407cdfb786256233ac25c/pywui-0.14.0-cp310-abi3-win_amd64.whl", hash = "sha256:fc08e67f182f935fb45c1b6ef678ed05d268028ce59c47c1d222fa88c4e1af94", size = 6443994, upload-time = "2026-12-28T05:17:59.584Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/2c/a7a2fc5a1cbb15ad1680c571569b8fb9e359a00a38e9b3117e83afacf620/pywui-0.14.0-cp310-abi3-win_arm64.whl", hash = "sha256:0f7d2a08612191bb73eb16ad20374f68e6683b65004d588f8bb47c754453dfb5", size = 6166131, upload-time = "2026-12-28T05:18:00.884Z" },
+    { url = "https://files.pythonhosted.org/packages/54/52/07ad7ff79692f08715c8b5fa74036e04481d688b82fe1b213c4fe3e6be88/pywui-0.14.0-cp314-cp314-android_24_arm64_v8a.whl", hash = "sha256:2f4bce41a153e756a657b400b74d5b2051290a9254003d594ec077805569d741", size = 5381308, upload-time = "2026-12-28T05:18:02.287Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/9f/bc95cc915857c57d43a3abab5b829024cbdf1e441ef933b807372207eab6/pywui-0.14.0-cp314-cp314-android_24_x86_64.whl", hash = "sha256:dc742a23c72708b73a737fa1f280d51f61c882fa613a304f82217c8bccd4a3fe", size = 5625603, upload-time = "2026-12-28T05:18:03.457Z" },
+    { url = "https://files.pythonhosted.org/packages/65/1e/3dfd9195d12107f5c54bd3a2aa21fbdd1dea99ef560949a45cfa1614809c/pywui-0.14.0-cp314-cp314-ios_13_0_arm64_iphoneos.whl", hash = "sha256:4e617bfe67662e4dd6a95167fb05be5066ca1c2f1052fd329bb6bb0613ac7b59", size = 4502227, upload-time = "2026-12-28T05:21:26.97Z" },
+    { url = "https://files.pythonhosted.org/packages/b6/3e/b8fbd3ea3ee3561f2a722f6938aa0272b514360eb3fc15628720107fbdcd/pywui-0.14.0-cp314-cp314-ios_13_0_arm64_iphonesimulator.whl", hash = "sha256:87641fe547afad55714928caa4bca96d1e9f3e3c5a7e142f9423c73d53ca0489", size = 4578997, upload-time = "2026-12-28T05:21:36.721Z" },
+    { url = "https://files.pythonhosted.org/packages/13/49/7d8a105b7b8085e2d759f617e1100057d0671dd1e8b11b09b184c69f1503/pywui-0.14.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:c643867c8c316eb9aa7659a63ccc0ca603d7676f4422bfabcbf219ddea046f32", size = 5834747, upload-time = "2026-12-28T05:21:49.184Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/24/6cd1339366199e6c91c15abd68f9c2c48fd4c80037094324a352e7f07698/pywui-0.14.0-cp314-cp314t-manylinux_2_35_aarch64.whl", hash = "sha256:252812ecdfdebbb7bea7b6bab7032ac2f0033ef63a62ef51fcdf2848ab138144", size = 6583491, upload-time = "2026-12-28T05:18:04.77Z" },
+    { url = "https://files.pythonhosted.org/packages/81/6e/4b5db720d466e3a5bec01a819f2e8f28d2de23627d8f1fd134eb0478fa85/pywui-0.14.0-cp314-cp314t-manylinux_2_35_x86_64.whl", hash = "sha256:8f24310a3b3dd5dc6ceee38dd14cd6e6de3186d368fb02cd69a973521792b5b7", size = 6898866, upload-time = "2026-12-28T05:18:06.782Z" },
+    { url = "https://files.pythonhosted.org/packages/de/2f/69d8e2668e013cf8b5356672b8be981367a96681a79cfb94bee539d383fa/pywui-0.14.0-cp314-cp314t-win_amd64.whl", hash = "sha256:f0e80bb1c8cbacd15f2dd86a3c9476a799354693f48e1b6c20d71051c780d063", size = 6643936, upload-time = "2026-12-28T05:18:08.204Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/88/0fa4f329a04f0e3a17b74c6554370f37ff9f09a708d0708f6349873c4d0f/pywui-0.14.0-cp314-cp314t-win_arm64.whl", hash = "sha256:077cfce4f954660b383076e99bdefd23dd97b510ec1bdd45a6072ff608f68554", size = 6434308, upload-time = "2026-12-28T05:18:09.825Z" },
+]
+
+[[package]]
+name = "pywui-cli"
+version = "0.13.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cryptography" },
+    { name = "pillow" },
+    { name = "questionary" },
+    { name = "segno" },
+    { name = "watchfiles" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/67/d0/aaef47d969a052ba2946255b8dbfef75a25462b0552ad9ef7a15aba327c9/pywui_cli-0.13.0.tar.gz", hash = "sha256:28b9e921b122acc6899ecad23a6c1963f244e87bd2efbb167cedaf87a2ba8099", size = 317075, upload-time = "2026-12-28T04:47:35.124Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/77/c5/eba3210b78986b629b7c1aaed70111d875fa88096daea942e34b08a2659d/pywui_cli-0.13.0-py3-none-any.whl", hash = "sha256:4aadac654f873d6d9489c244553dd0d388e757d3d4108fd0e5cd70627d0ca7d7", size = 319344, upload-time = "2026-12-28T04:47:33.914Z" },
+]
+
+[[package]]
+name = "pywui-core"
+version = "0.11.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
     { name = "pydantic" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/94/8f/208f7d8326d4f4e2741e711104a805841b087c93c75bbcb70e77d1c6ffc7/pytauri_next-0.9.10.tar.gz", hash = "sha256:9c0b61a7557e3523f0951ccddd6472998713ccfbc97724421a55a687fdcce5de", size = 50206, upload-time = "2026-12-23T20:09:19.415Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6d/57/6e9e8c74eea437094af585458b7fcf3d0bd59910bc753c214169e14becda/pywui_core-0.11.1.tar.gz", hash = "sha256:9a97f097a5f44fae4bd6e63bce674614372dbfd1a6d27e58355b92c1d0f6b982", size = 55053, upload-time = "2026-12-28T04:31:13.483Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/14/ae/e0c090941e95ef2fe5d43185982c1d99fb5bc689783973455cfd82d1edc4/pytauri_next-0.9.10-py3-none-any.whl", hash = "sha256:f78de0d44ba52a40c6392fb6a2421011532a3281f62dc6f8a16d3fa3191644d6", size = 74214, upload-time = "2026-12-23T20:09:18.672Z" },
-]
-
-[[package]]
-name = "pytauri-next-cli"
-version = "0.9.12"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "cryptography" },
-    { name = "pillow" },
-    { name = "questionary" },
-    { name = "watchfiles" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/88/06/424e1c3af4c615206f5f80b3c9e78421d0ae1673720dce2764ac02f60447/pytauri_next_cli-0.9.12.tar.gz", hash = "sha256:f31221668041fdf0211693311e4fa272a6310d7ee4fbbf4d40ed2ff2f3f6f0f1", size = 289680, upload-time = "2026-12-25T19:03:40.578Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/cb/40/5c68dc385b486416b5b7b45a33f887aa36dae33e2ff271840c452724770a/pytauri_next_cli-0.9.12-py3-none-any.whl", hash = "sha256:605af508c4d596c3164f2aaabc3409b00c24c3a7c3bd58ce3b8a4b13b97df424", size = 297738, upload-time = "2026-12-25T19:03:39.418Z" },
-]
-
-[[package]]
-name = "pytauri-next-wheel"
-version = "0.9.19"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "pytauri-next" },
-    { name = "typing-extensions" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/bf/51/81087004f496ce002c406b3ee3bff170d13bccbb510c3d6caf19cac326b6/pytauri_next_wheel-0.9.19.tar.gz", hash = "sha256:f01a269a757770363d67853e466243bada390faed684bc9535073ee99713da9c", size = 99005, upload-time = "2026-12-25T18:53:17.183Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/4e/bc/e7b0625f7d2859482f2ab0306f61c758444f8c94a12a434f7dc8812780f3/pytauri_next_wheel-0.9.19-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:55767af24683c7c0a2c238589934f5edbff205e3cd722ce5e56bf9c2ce210e56", size = 5747582, upload-time = "2026-12-25T18:54:23.295Z" },
-    { url = "https://files.pythonhosted.org/packages/67/5b/32782276c1c2ae8596371165ec669ffcf8fc8b7c2646098a09b9b74e3eba/pytauri_next_wheel-0.9.19-cp310-abi3-macosx_11_0_x86_64.whl", hash = "sha256:0920492a4f32556fc20528e472e7455c8880b7d6d8e622a37edb52d9bd9d71b0", size = 6003177, upload-time = "2026-12-25T18:54:26.852Z" },
-    { url = "https://files.pythonhosted.org/packages/18/a6/91df97ae8256c94a025b9ff509b2c0afdb6805efe2543f58cf1245f08587/pytauri_next_wheel-0.9.19-cp310-abi3-manylinux_2_35_aarch64.whl", hash = "sha256:f3a3a04cdb60fb8c595ceab4838926214dbe2b0acfadc78fc27ee67c2906616b", size = 6489365, upload-time = "2026-12-25T18:53:03.074Z" },
-    { url = "https://files.pythonhosted.org/packages/f6/c0/0138998198f01c9ae1098f490bf601f953c56118ad051306359bc3a5df08/pytauri_next_wheel-0.9.19-cp310-abi3-manylinux_2_35_x86_64.whl", hash = "sha256:ecc681d58fc13005bb0c0ee7482b04fd32e9e1a42a52a98345c520682189498a", size = 6810547, upload-time = "2026-12-25T18:53:04.335Z" },
-    { url = "https://files.pythonhosted.org/packages/d3/0a/2e23797e2e2b27b0527478d2b29923e7480f9d7fa5b1c378f3e13733a4e6/pytauri_next_wheel-0.9.19-cp310-abi3-win_amd64.whl", hash = "sha256:15ff57db1d2412cf9cde6e40a896c8141e9492d7a7d436b260f6987dbf7d5103", size = 6336232, upload-time = "2026-12-25T18:53:05.619Z" },
-    { url = "https://files.pythonhosted.org/packages/23/45/f98d8fe29839c54f68ec59871bbdcaeeb2b343c243aa2c6ea11d92804514/pytauri_next_wheel-0.9.19-cp310-abi3-win_arm64.whl", hash = "sha256:3cec6fa10c3552998177f2f40b61b7f737eb0d5d0956760f1441b9f2071d7614", size = 6061744, upload-time = "2026-12-25T18:53:06.989Z" },
-    { url = "https://files.pythonhosted.org/packages/6c/34/5d36809a17227fd713ed2aed3ce398fe16b622282adf4107e04fb61d913c/pytauri_next_wheel-0.9.19-cp314-cp314-android_24_arm64_v8a.whl", hash = "sha256:9c08d3ad5d1922eeda670177fd92a016428696fb88d790cfda378a4a1d0a904c", size = 5266767, upload-time = "2026-12-25T18:53:08.447Z" },
-    { url = "https://files.pythonhosted.org/packages/00/46/cf4d6df9942425f5d414c81c11877377cf73906bceabe08a698f8fc65f9b/pytauri_next_wheel-0.9.19-cp314-cp314-android_24_x86_64.whl", hash = "sha256:f8ed4cf6ff9c01d2bd657d668aca6c1160e001e4acdd0c6c3ae2e104eee92531", size = 5511655, upload-time = "2026-12-25T18:53:09.706Z" },
-    { url = "https://files.pythonhosted.org/packages/98/89/685af3317b5079d99789c2b4224806ee9a2f980e9550c8e746144b66c04b/pytauri_next_wheel-0.9.19-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:fb3a7d00ace090df2cd2beda5603460e26b0ddb7e4aca9af4297b8f7f204e101", size = 5729589, upload-time = "2026-12-25T18:54:30.651Z" },
-    { url = "https://files.pythonhosted.org/packages/0f/ef/404d52ee8856df9f6f3697ea7901e916551f02227a5e1183721f0917e8e9/pytauri_next_wheel-0.9.19-cp314-cp314t-manylinux_2_35_aarch64.whl", hash = "sha256:617eaa8c84402618a0954899f5f2cf5aab894f7f57dae876b69771075e9054e8", size = 6478865, upload-time = "2026-12-25T18:53:10.763Z" },
-    { url = "https://files.pythonhosted.org/packages/3b/da/7dc9b29e30937634b6e3f3f9798696a4b2fa5262ce8d0a078c7d138f5d78/pytauri_next_wheel-0.9.19-cp314-cp314t-manylinux_2_35_x86_64.whl", hash = "sha256:cfe5da34fc89df2f2fccd07c77df3f472f421360bfd020cecf31448720106935", size = 6797873, upload-time = "2026-12-25T18:53:11.96Z" },
-    { url = "https://files.pythonhosted.org/packages/94/17/a0254dc5a5247f5f1aae4dfbd080465e6614fcb29aa15ae4814f25343f26/pytauri_next_wheel-0.9.19-cp314-cp314t-win_amd64.whl", hash = "sha256:b9b4463d060a2df8dec12c61aa3384c0ddd4b4794372506cbd1dc369670953c5", size = 6537566, upload-time = "2026-12-25T18:53:13.211Z" },
-    { url = "https://files.pythonhosted.org/packages/80/30/10ed57c56faf4a7fd4a8116d0396e7eb4c2ade953c486a2a9f797b2fcf02/pytauri_next_wheel-0.9.19-cp314-cp314t-win_arm64.whl", hash = "sha256:32faf4d60cc801923cd92454919cfea9a31fec02cd380874e3a807b58fab97e5", size = 6330025, upload-time = "2026-12-25T18:53:14.403Z" },
+    { url = "https://files.pythonhosted.org/packages/78/a1/599aa92f43429ecec521c92b6670e87474debf7cc382c73037e9acfadf96/pywui_core-0.11.1-py3-none-any.whl", hash = "sha256:c0b6c5c9d66691dd6fc25e9cec20d4a001a3b183c6d548fffbde6a2bc421835e", size = 80109, upload-time = "2026-12-28T04:31:12.325Z" },
 ]
 
 [[package]]
@@ -648,6 +651,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/f6/45/eafb0bba0f9988f6a2520f9ca2df2c82ddfa8d67c95d6625452e97b204a5/questionary-2.1.1.tar.gz", hash = "sha256:3d7e980292bb0107abaa79c68dd3eee3c561b83a0f89ae482860b181c8bd412d", size = 25845, upload-time = "2025-08-28T19:00:20.851Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3c/26/1062c7ec1b053db9e499b4d2d5bc231743201b74051c973dadeac80a8f43/questionary-2.1.1-py3-none-any.whl", hash = "sha256:a51af13f345f1cdea62347589fbb6df3b290306ab8930713bfae4d475a7d4a59", size = 36753, upload-time = "2025-08-28T19:00:19.56Z" },
+]
+
+[[package]]
+name = "segno"
+version = "1.6.6"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/1c/2e/b396f750c53f570055bf5a9fc1ace09bed2dff013c73b7afec5702a581ba/segno-1.6.6.tar.gz", hash = "sha256:e60933afc4b52137d323a4434c8340e0ce1e58cec71439e46680d4db188f11b3", size = 1628586, upload-time = "2025-03-12T22:12:53.324Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d6/02/12c73fd423eb9577b97fc1924966b929eff7074ae6b2e15dd3d30cb9e4ae/segno-1.6.6-py3-none-any.whl", hash = "sha256:28c7d081ed0cf935e0411293a465efd4d500704072cdb039778a2ab8736190c7", size = 76503, upload-time = "2025-03-12T22:12:48.106Z" },
 ]
 
 [[package]]

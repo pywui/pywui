@@ -19,5 +19,8 @@
     "three": "^0.180.0",
     "vitepress": "^1.6.4",
     "vitepress-plugin-tabs": "^0.7.1"
+  },
+  "overrides": {
+    "vite": "^6.4.6"
   }
 }

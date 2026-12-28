@@ -13,6 +13,6 @@ dependencies = ["anyio >= 4", "exceptiongroup >= 1", "typing-extensions >= 4"]
 [tool.uv]
 dev-dependencies = [
     # testing
-    "pytest == 8.*",
+    "pytest == 9.*",
     "anyio[trio] >= 4",
 ]
