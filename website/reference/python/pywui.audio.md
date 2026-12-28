@@ -121,6 +121,9 @@ source: _Source
 
 The path of a file, or an `https://` address.
 
+On a computer, the page plays it: its site has to be in the `media-src` of `csp`, in
+`app.toml`.
+
 ### title <Badge type="info" text="attribute" /> {#pywui-audio-track-title}
 
 ```python

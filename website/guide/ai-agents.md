@@ -10,7 +10,7 @@ the current API instead of guessing from older PyTauri or Tauri examples.
 <Clip src="/assets/ai.mp4" label="An AI makes an app from one sentence, then the app runs on a Mac, on Android and on an iPhone" />
 
 One sentence to Claude Code, with this skill: *"Make a habit tracker with streaks, for my computer and my phone."* The first version came in
-2 minutes 12 seconds, and nobody changed a line: its code is in [`examples/habits`](https://github.com/pywui/pywui/tree/main/examples/habits). The
+1 minute 34 seconds, and nobody changed a line: its code is in [`examples/habits`](https://github.com/pywui/pywui/tree/main/examples/habits). The
 clock of the video is the real one; the phones are an emulator and a simulator.
 
 ## Install

@@ -32,8 +32,9 @@ with sql.connection(app_handle, "sqlite:app.db") as conn:
 ```
 
 ::: warning
-The frontend can run any SQL on the databases of the
-app data directory. Only install this plugin if your frontend is trusted.
+The frontend can run any SQL on the databases of the app data directory, and on no
+other file: `ATTACH` and `VACUUM INTO` are for Python only. Only install this plugin if
+your frontend is trusted.
 :::
 
 

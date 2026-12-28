@@ -8,7 +8,7 @@ watchErrors(); // kept on the device: `[plugins.reports]` in app.toml
 // each one is a tab on a phone, and a line of the sidebar on a computer
 export const pages = [
   { id: "home", title: "Today" },
-  { id: "tasks", title: "Habits" },
+  { id: "tasks", title: "History" },
 ];
 
 /** Calls `show` with the page of the address (`#/tasks`), now and when it changes: Back works. */

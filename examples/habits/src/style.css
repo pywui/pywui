@@ -707,13 +707,9 @@ progress::-webkit-progress-value {
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h8M18 7h2M4 17h2M12 17h8M15 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6M9 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6'/%3E%3C/svg%3E");
 }
 
-/* --- habits ---------------------------------------------------------------------- */
-
-.streak { white-space: nowrap; }
-.habit { display: grid; gap: 4px; flex: 1; min-width: 0; }
-.week { display: flex; gap: 6px; }
-.day {
-  width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%;
-  background: var(--field); color: var(--quiet); border: 1px solid var(--line);
-}
-.day.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+/* habits */
+.list .streak { margin-left: auto; padding-right: 8px; white-space: nowrap; }
+.grid { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin: 8px 0; }
+.cell { aspect-ratio: 1; border-radius: 3px; background: var(--card); border: 1px solid var(--line); }
+.cell.on { background: var(--accent); border-color: var(--accent); }
+@media (max-width: 600px) { .grid { gap: 3px; } }

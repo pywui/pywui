@@ -1,4 +1,4 @@
-import * as api from "./client/apiClient";
+import * as py from "./client/py";
 import { onPage, pages } from "./shell";
 import "./style.css";
 
@@ -11,25 +11,24 @@ document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
     <main id="home">
       <h1>Today</h1>
       <p id="summary" class="quiet"></p>
-      <p id="empty-today" class="empty">No habits yet. Add one in the Habits tab.</p>
-      <ul id="today-list" class="list"></ul>
+      <p id="error" class="empty" hidden></p>
+      <p id="empty" class="empty">No habits yet. Add your first one below.</p>
+      <ul id="habit-list" class="list"></ul>
+      <form id="habit-form" class="composer">
+        <input id="habit-input" placeholder="New habit" aria-label="New habit" maxlength="60" />
+        <button>Add</button>
+      </form>
     </main>
 
     <main id="tasks">
-      <h1>Habits</h1>
-      <p id="empty" class="empty">Nothing here. Add your first habit.</p>
-      <ul id="habit-list" class="list"></ul>
-      <p id="error" class="quiet" role="alert"></p>
-      <form id="habit-form" class="composer">
-        <input id="habit-input" placeholder="New habit" aria-label="New habit" maxlength="80" />
-        <button>Add</button>
-      </form>
+      <h1>History</h1>
+      <p id="empty-history" class="empty">Nothing to show yet.</p>
+      <div id="history"></div>
     </main>
   </div>
 `;
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
-type Habit = Awaited<ReturnType<typeof api.listHabits>>[number];
 
 onPage((id) => {
   for (const p of pages) {
@@ -38,110 +37,79 @@ onPage((id) => {
   }
 });
 
-/** The local date of the device (not UTC), as YYYY-MM-DD. */
-const iso = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const today = () => iso(new Date());
-const dayAgo = (n: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return iso(d);
-};
-const days = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
+type State = Awaited<ReturnType<typeof py.listHabits>>;
 
-let habits: Habit[] = [];
-let shownOn = today();
+function showError(e: unknown) {
+  const box = $("#error");
+  box.textContent = e instanceof Error ? e.message : String(e);
+  box.hidden = false;
+}
 
-const row = (html: string) => {
-  const li = document.createElement("li");
-  li.innerHTML = html;
-  return li;
-};
-
-function show() {
-  $("#empty-today").hidden = $("#empty").hidden = habits.length > 0;
+function render({ habits }: State) {
+  $("#error").hidden = true;
+  $("#empty").hidden = habits.length > 0;
+  $("#empty-history").hidden = habits.length > 0;
   const done = habits.filter((h) => h.done_today).length;
   $("#summary").textContent = habits.length ? `${done} of ${habits.length} done` : "";
 
-  $("#today-list").replaceChildren(
-    ...habits.map((h) => {
-      const li = row(`
-        <label><input type="checkbox" /><span></span></label>
-        <span class="quiet streak"></span>`);
-      const box = li.querySelector("input")!;
-      box.checked = h.done_today;
-      box.onchange = () => toggle(h.id, today());
-      li.querySelector("label span")!.textContent = h.name;
-      li.querySelector(".streak")!.textContent = h.current ? `🔥 ${days(h.current)}` : "";
-      return li;
-    }),
-  );
-
   $("#habit-list").replaceChildren(
     ...habits.map((h) => {
-      const li = row(`
-        <div class="habit">
-          <strong></strong>
-          <span class="quiet stats"></span>
-          <span class="week"></span>
-        </div>
-        <button class="remove" aria-label="Remove"></button>`);
-      li.querySelector("strong")!.textContent = h.name;
-      li.querySelector(".stats")!.textContent = `Current ${days(h.current)} · Best ${days(h.best)}`;
-      // last 7 days, oldest first; tap a day to fix a forgotten check-in
-      li.querySelector(".week")!.replaceChildren(
-        ...h.week.map((on, i) => {
-          const offset = h.week.length - 1 - i;
-          const b = document.createElement("button");
-          b.className = on ? "day on" : "day";
-          b.textContent = new Date(dayAgo(offset) + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" });
-          b.setAttribute("aria-pressed", String(on));
-          b.setAttribute("aria-label", dayAgo(offset));
-          b.onclick = () => toggle(h.id, dayAgo(offset));
-          return b;
+      const line = document.createElement("li");
+      line.innerHTML = `
+        <label><input type="checkbox" /><span></span></label>
+        <span class="streak quiet"></span>
+        <button class="remove" aria-label="Remove"></button>`;
+      const box = line.querySelector("input")!;
+      box.checked = h.done_today;
+      box.onchange = () => act(py.toggleToday({ id: h.id }));
+      line.querySelector("label span")!.textContent = h.name;
+      line.querySelector(".streak")!.textContent = h.streak ? `🔥 ${h.streak}` : "";
+      line.querySelector("button")!.onclick = () => {
+        if (confirm(`Delete "${h.name}" and its history?`)) act(py.deleteHabit({ id: h.id }));
+      };
+      return line;
+    }),
+  );
+
+  $("#history").replaceChildren(
+    ...habits.map((h) => {
+      const section = document.createElement("section");
+      section.innerHTML = `<h2></h2><div class="grid"></div><p class="quiet"></p>`;
+      section.querySelector("h2")!.textContent = h.name;
+      section.querySelector(".grid")!.replaceChildren(
+        ...h.history.map((on) => {
+          const cell = document.createElement("i");
+          cell.className = on ? "cell on" : "cell";
+          return cell;
         }),
       );
-      li.querySelector<HTMLButtonElement>(".remove")!.onclick = async () => {
-        if (confirm(`Delete "${h.name}" and its history?`)) {
-          habits = await api.deleteHabit({ id: h.id, today: today() });
-          show();
-        }
-      };
-      return li;
+      section.querySelector("p")!.textContent =
+        `Current streak ${h.streak} · best ${h.best} · ${h.total} days in total`;
+      return section;
     }),
   );
 }
 
-async function toggle(id: string, day: string) {
+async function act(p: Promise<State>) {
   try {
-    habits = await api.toggleDay({ id, day, today: today() });
+    render(await p);
   } catch (e) {
-    $("#error").textContent = String(e);
+    showError(e);
+    py.listHabits().then(render, () => {});
   }
-  show();
 }
 
-async function refresh() {
-  shownOn = today();
-  habits = await api.listHabits({ today: shownOn });
-  show();
-}
-
-$("#habit-form").addEventListener("submit", async (e) => {
+$("#habit-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const input = $<HTMLInputElement>("#habit-input");
-  $("#error").textContent = "";
-  try {
-    await api.addHabit({ name: input.value });
-    input.value = "";
-    await refresh();
-  } catch (err) {
-    $("#error").textContent = String(err);
-  }
+  const name = input.value.trim();
+  if (!name) return;
+  input.value = "";
+  act(py.addHabit({ name }));
 });
 
-// a new day started while the app was open: streaks and "today" move on
-addEventListener("focus", () => today() !== shownOn && refresh());
-setInterval(() => today() !== shownOn && refresh(), 60_000);
-
-await refresh();
+// a new day starts while the app is open: refresh when it comes back to the front
+const refresh = () => act(py.listHabits());
+addEventListener("focus", refresh);
+document.addEventListener("visibilitychange", () => !document.hidden && refresh());
+refresh();

@@ -1,4 +1,4 @@
-"""habits: a habit tracker with streaks, for computers and phones (pywui)."""
+"""habits: a habit tracker with streaks, for desktop and mobile."""
 
 import uuid
 from datetime import date
@@ -9,111 +9,101 @@ from pywui.store import Store
 
 from .streaks import best_streak, current_streak, last_days
 
-# finds app.toml next to this file
 commands = Commands()
-store = Store()  # habits.json in the data folder of the app (also on phones)
-FILE = "habits.json"
+store = Store()  # a small file in the data folder of the app
+FILE, KEY = "habits.json", "habits"
+HISTORY = 28
 
 
-def _load(app_handle: AppHandle) -> list[dict]:
-    return store.get(app_handle, FILE, "habits") or []
-
-
-def _save(app_handle: AppHandle, habits: list[dict]) -> None:
-    store.set(app_handle, FILE, "habits", habits)
-
-
-def _parse(day: str) -> date:
-    try:
-        return date.fromisoformat(day)
-    except ValueError:
-        raise InvokeException(f"Invalid date: {day}") from None
+class Stored(BaseModel):
+    id: str
+    name: str
+    days: list[date] = []
 
 
 class Habit(BaseModel):
     id: str
     name: str
-    current: int  # streak, in days
-    best: int
     done_today: bool
-    week: list[bool]  # last 7 days, oldest first, ending today
+    streak: int
+    best: int
+    total: int
+    history: list[bool]  # the last 28 days, oldest first
 
 
-class Today(BaseModel):
-    today: str  # YYYY-MM-DD, the local date of the device (sent by the page)
+class Habits(BaseModel):
+    today: date
+    habits: list[Habit]
+
+
+def _load(app_handle: AppHandle) -> list[Stored]:
+    return [Stored(**h) for h in store.get(app_handle, FILE, KEY) or []]
+
+
+def _save(app_handle: AppHandle, items: list[Stored]) -> None:
+    store.set(app_handle, FILE, KEY, [h.model_dump(mode="json") for h in items])
+
+
+def _view(items: list[Stored]) -> Habits:
+    today = date.today()
+    out = []
+    for h in items:
+        days = set(h.days)
+        out.append(
+            Habit(
+                id=h.id,
+                name=h.name,
+                done_today=today in days,
+                streak=current_streak(days, today),
+                best=best_streak(days),
+                total=len(days),
+                history=last_days(days, today, HISTORY),
+            )
+        )
+    return Habits(today=today, habits=out)
+
+
+@commands.command()
+async def list_habits(app_handle: AppHandle) -> Habits:
+    return _view(_load(app_handle))
 
 
 class NewHabit(BaseModel):
     name: str
 
 
-class Toggle(BaseModel):
-    id: str
-    day: str  # YYYY-MM-DD
-    today: str
+@commands.command()
+async def add_habit(body: NewHabit, app_handle: AppHandle) -> Habits:
+    name = body.name.strip()
+    if not name:
+        raise InvokeException("A habit needs a name.")
+    items = _load(app_handle)
+    items.append(Stored(id=uuid.uuid4().hex, name=name[:60]))
+    _save(app_handle, items)
+    return _view(items)
 
 
 class HabitId(BaseModel):
     id: str
-    today: str
-
-
-def _view(habit: dict, today: date) -> Habit:
-    days = habit["checkins"]
-    return Habit(
-        id=habit["id"],
-        name=habit["name"],
-        current=current_streak(days, today),
-        best=best_streak(days),
-        done_today=today.isoformat() in days,
-        week=last_days(days, today),
-    )
-
-
-def _views(habits: list[dict], today: str) -> list[Habit]:
-    t = _parse(today)
-    return [_view(h, t) for h in habits]
 
 
 @commands.command()
-async def list_habits(body: Today, app_handle: AppHandle) -> list[Habit]:
-    return _views(_load(app_handle), body.today)
+async def toggle_today(body: HabitId, app_handle: AppHandle) -> Habits:
+    """Check or uncheck a habit for today."""
+    items = _load(app_handle)
+    today = date.today()
+    for h in items:
+        if h.id == body.id:
+            h.days = [d for d in h.days if d != today] if today in h.days else [*h.days, today]
+    _save(app_handle, items)
+    return _view(items)
 
 
 @commands.command()
-async def add_habit(body: NewHabit, app_handle: AppHandle) -> None:
-    name = body.name.strip()
-    if not name:
-        raise InvokeException("Give the habit a name.")
-    habits = _load(app_handle)
-    habits.append({"id": uuid.uuid4().hex, "name": name[:80], "checkins": []})
-    _save(app_handle, habits)
-
-
-@commands.command()
-async def toggle_day(body: Toggle, app_handle: AppHandle) -> list[Habit]:
-    """Mark or unmark a day (today or a past day to fix a forgotten check-in)."""
-    day, today = _parse(body.day), _parse(body.today)
-    if day > today:
-        raise InvokeException("You can't check in the future.")
-    habits = _load(app_handle)
-    habit = next((h for h in habits if h["id"] == body.id), None)
-    if habit is None:
-        raise InvokeException("Habit not found.")
-    key = day.isoformat()
-    if key in habit["checkins"]:
-        habit["checkins"].remove(key)
-    else:
-        habit["checkins"].append(key)
-    _save(app_handle, habits)
-    return _views(habits, body.today)
-
-
-@commands.command()
-async def delete_habit(body: HabitId, app_handle: AppHandle) -> list[Habit]:
-    habits = [h for h in _load(app_handle) if h["id"] != body.id]
-    _save(app_handle, habits)
-    return _views(habits, body.today)
+async def delete_habit(body: HabitId, app_handle: AppHandle) -> Habits:
+    items = [h for h in _load(app_handle) if h.id != body.id]
+    _save(app_handle, items)
+    return _view(items)
 
 
 def main() -> int:

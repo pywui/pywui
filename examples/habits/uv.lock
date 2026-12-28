@@ -4,18 +4,34 @@ requires-python = ">=3.10"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy'",
     "python_full_version >= '3.11' and python_full_version < '3.15' and platform_python_implementation != 'PyPy'",
-    "python_full_version < '3.11' and platform_python_implementation != 'PyPy'",
     "python_full_version >= '3.11' and platform_python_implementation == 'PyPy'",
-    "python_full_version < '3.11' and platform_python_implementation == 'PyPy'",
+    "python_full_version < '3.11'",
 ]
 
 [[package]]
 name = "annotated-types"
 version = "0.8.0"
 source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version < '3.11'",
+]
 sdist = { url = "https://files.pythonhosted.org/packages/5f/56/a8120250d128bed162cd73c76d45f6ef9991f3e068f62a8ee060afa3104a/annotated_types-0.8.0.tar.gz", hash = "sha256:13b2beaad985e05e2d6407ee4c4f35590b11f8d693a258a561055cac8f64cab7", size = 15893, upload-time = "2026-07-23T20:16:13.995Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl", hash = "sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0", size = 13427, upload-time = "2026-07-23T20:16:12.938Z" },
+]
+
+[[package]]
+name = "annotated-types"
+version = "0.9.0"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.15' and platform_python_implementation != 'PyPy'",
+    "python_full_version >= '3.11' and python_full_version < '3.15' and platform_python_implementation != 'PyPy'",
+    "python_full_version >= '3.11' and platform_python_implementation == 'PyPy'",
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e6/03/54b10bdbc876e04212438dcc5701ed3f5baa5c4ad0ab0af981ffb2479754/annotated_types-0.9.0.tar.gz", hash = "sha256:11f17b0eb9a5cfd57c449c85cc6e642cd0f741ed77b0f9edd66b90d1b693aeb4", size = 30692, upload-time = "2026-12-28T01:24:27.302Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/55/0d/2169574afa94e34f477ceba1e739ae508ddc920b8a54c9e8fa6427054fda/annotated_types-0.9.0-py3-none-any.whl", hash = "sha256:aaec44242fa1ca64010f6ee8b9f5c19108ad9d0ffed1bdf51a6676c639261ed0", size = 13501, upload-time = "2026-12-28T01:24:25.694Z" },
 ]
 
 [[package]]
@@ -304,8 +320,7 @@ name = "pillow"
 version = "12.3.0"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version < '3.11' and platform_python_implementation != 'PyPy'",
-    "python_full_version < '3.11' and platform_python_implementation == 'PyPy'",
+    "python_full_version < '3.11'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/1c/3d/bb7fca845737cf9d7dbde16ed1843984665ff2e0a518f5db43e77ec540b9/pillow-12.3.0.tar.gz", hash = "sha256:3b8182a766685eaa002637e28b4ec8d6b18819a0c71f579bf0dbaa5830297cce", size = 47025035, upload-time = "2026-07-01T11:56:38.965Z" }
 wheels = [
@@ -509,7 +524,7 @@ name = "pycparser"
 version = "3.11"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version < '3.11' and platform_python_implementation != 'PyPy'",
+    "python_full_version < '3.11'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/da/a8/c5fdbeee588bb8ada9458774f43adf1bdd30bd59157055142183e769a024/pycparser-3.11.tar.gz", hash = "sha256:d875f09c3507d00e1aba0eecc6dcadc1352f30fff09dc6bff2f1c2935e97c2bc", size = 113796, upload-time = "2026-10-09T12:56:59.539Z" }
 wheels = [
@@ -534,7 +549,8 @@ name = "pydantic"
 version = "2.14.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "annotated-types" },
+    { name = "annotated-types", version = "0.8.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "annotated-types", version = "0.9.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "pydantic-core" },
     { name = "typing-extensions" },
     { name = "typing-inspection" },
@@ -724,7 +740,7 @@ wheels = [
 
 [[package]]
 name = "pywui-cli"
-version = "0.12.3"
+version = "0.12.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -735,23 +751,23 @@ dependencies = [
     { name = "tomli", marker = "python_full_version < '3.11'" },
     { name = "watchfiles" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/13/53/b1a316f1a1e4590ad557deb3cbab8697593fdd86199795978c731e0efbce/pywui_cli-0.12.3.tar.gz", hash = "sha256:83c7433dd65482a7e3ee4843629b2c2c698de1457e5b2d7169d0447501b2e28e", size = 312653, upload-time = "2026-12-27T19:42:29.779Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ac/3b/88d50207a038f6d0d4cee200b086cf7107582c820d29558820364149eb75/pywui_cli-0.12.5.tar.gz", hash = "sha256:8c4769e314fbe43324fa4a69738c98ca32e9779dfe4388362d51df44b1e3a8f4", size = 313864, upload-time = "2026-12-28T04:26:00.159Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/bd/ee/bbc10abb40cc687e734f8f2a1b9a3c6e159806241d348aa19f5017977b8d/pywui_cli-0.12.3-py3-none-any.whl", hash = "sha256:c60f19c9101125f578059081987945fb2d40ae369be556d8d63c6bea06a5ba5a", size = 316976, upload-time = "2026-12-27T19:42:27.981Z" },
+    { url = "https://files.pythonhosted.org/packages/31/ba/af2eebbd1f1f9eb019247c0e0cbffcf4b93bbdd307d307ed488a1f8b8462/pywui_cli-0.12.5-py3-none-any.whl", hash = "sha256:369c47cd388437abed063ff827faf75710004fffc3967d54df9d3cbe95dac81d", size = 317480, upload-time = "2026-12-28T04:25:59.133Z" },
 ]
 
 [[package]]
 name = "pywui-core"
-version = "0.11.0"
+version = "0.11.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
     { name = "pydantic" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/92/90/a8cd19ec01cc444c1840a2f264fff9e1c8c70483e531a33497599caa39b1/pywui_core-0.11.0.tar.gz", hash = "sha256:f2c3b75976bd67675681e379c99c8fa92063f1a033c5d0cad4649b4f0a0d653b", size = 54576, upload-time = "2026-12-27T03:35:54.783Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6d/57/6e9e8c74eea437094af585458b7fcf3d0bd59910bc753c214169e14becda/pywui_core-0.11.1.tar.gz", hash = "sha256:9a97f097a5f44fae4bd6e63bce674614372dbfd1a6d27e58355b92c1d0f6b982", size = 55053, upload-time = "2026-12-28T04:31:13.483Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c7/b4/df58aeeaaf2e7d6f43cbe5b661e3463aa1e5a21ca17c15779046906374bf/pywui_core-0.11.0-py3-none-any.whl", hash = "sha256:71d475f4ab65dfe9fb8a22fe6989bba3ef50b2baed09814f623e7592ee53274d", size = 79629, upload-time = "2026-12-27T03:35:53.805Z" },
+    { url = "https://files.pythonhosted.org/packages/78/a1/599aa92f43429ecec521c92b6670e87474debf7cc382c73037e9acfadf96/pywui_core-0.11.1-py3-none-any.whl", hash = "sha256:c0b6c5c9d66691dd6fc25e9cec20d4a001a3b183c6d548fffbde6a2bc421835e", size = 80109, upload-time = "2026-12-28T04:31:12.325Z" },
 ]
 
 [[package]]

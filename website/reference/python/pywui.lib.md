@@ -1351,8 +1351,8 @@ requireLiteralLeadingDot = false   # the plugin's own config
 ```
 
 Built-in plugins are returned, for `builder.build(plugins=...)`; their
-`<name>:default` permissions are granted to every window (see
-[`pywui.lib.context_factory`](/reference/python/pywui.lib#pywui-lib-context_factory)). Python plugins (packages declaring a
+`<name>:default` permissions are granted to the windows that can call Python: those
+of the capabilities with `pywui:default`. Python plugins (packages declaring a
 `pywui.plugins` entry point, like `store` and `sql`) are created with the
 table as keyword arguments and installed into `commands`: call this where
 `commands` is created, so that hot reload and `pywui gen-ts` see them.

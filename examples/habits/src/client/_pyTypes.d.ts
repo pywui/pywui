@@ -22,20 +22,17 @@ export type Pywui = string;
 export type Python = string;
 export type System = string;
 export type RootModelListReport = Report[];
-export type Today1 = string;
+export type Today = string;
 export type Id1 = string;
 export type Name = string;
-export type Current = number;
-export type Best = number;
 export type DoneToday = boolean;
-export type Week = boolean[];
-export type RootModelListHabit = Habit[];
+export type Streak = number;
+export type Best = number;
+export type Total = number;
+export type History = boolean[];
+export type Habits1 = Habit[];
 export type Name1 = string;
 export type Id2 = string;
-export type Day = string;
-export type Today2 = string;
-export type Id3 = string;
-export type Today3 = string;
 
 /**
  * Commands Input and Output Schemas
@@ -54,20 +51,20 @@ export interface Commands {
     output: RootModelNoneType;
   };
   list_habits: {
-    input: Today;
-    output: RootModelListHabit;
+    input: void | undefined;
+    output: Habits;
   };
   add_habit: {
     input: NewHabit;
-    output: RootModelNoneType;
+    output: Habits;
   };
-  toggle_day: {
-    input: Toggle;
-    output: RootModelListHabit;
+  toggle_today: {
+    input: HabitId;
+    output: Habits;
   };
   delete_habit: {
     input: HabitId;
-    output: RootModelListHabit;
+    output: Habits;
   };
 }
 /**
@@ -97,31 +94,26 @@ export interface Report {
   system: System;
   [k: string]: unknown;
 }
-export interface Today {
-  today: Today1;
+export interface Habits {
+  today: Today;
+  habits: Habits1;
   [k: string]: unknown;
 }
 export interface Habit {
   id: Id1;
   name: Name;
-  current: Current;
-  best: Best;
   done_today: DoneToday;
-  week: Week;
+  streak: Streak;
+  best: Best;
+  total: Total;
+  history: History;
   [k: string]: unknown;
 }
 export interface NewHabit {
   name: Name1;
   [k: string]: unknown;
 }
-export interface Toggle {
-  id: Id2;
-  day: Day;
-  today: Today2;
-  [k: string]: unknown;
-}
 export interface HabitId {
-  id: Id3;
-  today: Today3;
+  id: Id2;
   [k: string]: unknown;
 }
