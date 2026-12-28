@@ -20,6 +20,7 @@
 
 ### Fixed
 
+- `pywui dev`, started by an editor or a script on Windows, no longer stops at the first restart (CLI 0.13.0).
 - Android and iPhone builds go on when pypi.flet.dev, or another of the `index-urls`, does not answer: the CLI leaves it out, and finds `pydantic-core` in our own copy, updated every day (CLI 0.12.1).
 - A package in Rust that has no wheel can be compiled for iPhone, and for Android on a computer without the command `python3.14` (CLI 0.12.2).
 - When the connection fails during a phone build, the CLI says so, instead of only that a package does not exist (CLI 0.12.3).

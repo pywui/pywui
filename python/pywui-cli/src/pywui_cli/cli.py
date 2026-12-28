@@ -742,6 +742,8 @@ def gen_ts(project: Project) -> int:
             _json2ts(project),
             _ts_api_module(project),
         ],
+        # not the keys that `dev` reads: on Windows, Python would wait for one to start
+        stdin=subprocess.DEVNULL,
         cwd=project.root,
         check=False,
     ).returncode
