@@ -2307,7 +2307,7 @@ wheels = [
 
 [[package]]
 name = "pywui"
-version = "0.14.0"
+version = "0.15.0"
 source = { editable = "python/pywui" }
 dependencies = [
     { name = "pywui-core" },
@@ -2338,7 +2338,7 @@ provides-extras = ["pil", "keyring", "scanner"]
 
 [[package]]
 name = "pywui-cli"
-version = "0.14.0"
+version = "0.15.0"
 source = { editable = "python/pywui-cli" }
 dependencies = [
     { name = "cryptography" },

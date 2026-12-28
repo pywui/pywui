@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.11.0]
+
+### BREAKING
+
+- Tauri 2.13, that needs Rust 1.92.
+- `NotificationBuilder` keeps the one of the plugin in a `Mutex`: on Linux, it is not `Sync` any more.
+
 ## [0.9.6]
 
 ### Fixed

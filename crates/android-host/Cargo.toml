@@ -27,12 +27,12 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 pyo3 = "=0.29.3"
 jni = "0.21"  # the version of tauri
-pywui = { package = "pywui", version = "0.10.1", features = ["standalone"] }
-pywui-core = { package = "pywui-core", version = "0.10" }
+pywui = { package = "pywui", version = "0.11", features = ["standalone"] }
+pywui-core = { package = "pywui-core", version = "0.11" }
 # `pywui.ext_mod`, with every plugin: `app.toml` enables them at run time
 pywui-wheel = { path = "../../python/pywui" }
 # direct deps: tauri-build reads their permissions and Android libraries via `links`
-pywui-ipc = { package = "pywui-ipc", version = "0.10.1" }
+pywui-ipc = { package = "pywui-ipc", version = "0.11" }
 # extract the Python root from the APK; pure-Rust inflate only
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 

@@ -95,12 +95,12 @@ pyo3 = { version = "0.29" }
 # ❗ when bumping, remember to update workspace dependencies.
 # 👇 when adding new workspace dependencies,
 # remember update `[patch.crates-io]` in root `/Cargo.toml` as well.
-pywui = { package = "pywui", version = "0.10.1", features = [
+pywui = { package = "pywui", version = "0.11", features = [
     "tauri-devtools",
     "tauri-macos-private-api",
 ] }
-pywui-core = { package = "pywui-core", version = "0.10" }
-pywui-ipc = { package = "pywui-ipc", version = "0.10.1" }
+pywui-core = { package = "pywui-core", version = "0.11" }
+pywui-ipc = { package = "pywui-ipc", version = "0.11" }
 pyo3-utils = { package = "pywui-pyo3-utils", version = "0.10", features = ["unstable"] }
 # 👆
 
@@ -113,7 +113,7 @@ tauri-plugin-positioner = { version = "2.3", features = ["tray-icon"] }
 tauri-plugin-single-instance = { version = "2.3", features = ["deep-link"] }
 tauri-plugin-window-state = { version = "2.4" }
 tauri-plugin-updater = { version = "2.9" }
-pywui = { package = "pywui", version = "0.10.1", features = [
+pywui = { package = "pywui", version = "0.11", features = [
     "plugin-autostart",
     "plugin-global-shortcut",
     "plugin-positioner",

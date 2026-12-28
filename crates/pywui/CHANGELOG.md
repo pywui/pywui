@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.11.0]
+
+### BREAKING
+
+- Tauri 2.13, that needs Rust 1.92.
+
 ## [0.9.0]
 
 ### BREAKING

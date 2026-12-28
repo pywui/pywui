@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [0.15.0]
+
+**Take `pywui` and `pywui-cli` 0.15 together**: with an older CLI, a `.deb` does not update itself any more.
+
+### Security
+
+- Tauri 2.13 in the place of 2.8, `zip` 9, and newer versions of the other Rust packages: they fix known vulnerabilities. Build your app again and send an update.
+
+### Fixed
+
+- A `.deb` made with this version still updates itself (CLI 0.15.0).
+
+### Internal
+
+- The Rust crates `pywui`, `pywui-core` and `pywui-ipc` 0.11.0 need Rust 1.92, the one of Tauri.
+
 ## [0.14.0]
 
 ### Added

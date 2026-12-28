@@ -61,9 +61,9 @@ dunce = { version = "1", default-features = false }
 tokio = { version = "1", default-features = false }
 
 # ❗ when bumping, remember to update workspace dependencies
-pywui-ipc = { package = "pywui-ipc", path = "crates/pywui-ipc", version = "0.10.1" }
-pywui-core = { package = "pywui-core", path = "crates/pywui-core", version = "0.10" }
-pywui = { package = "pywui", path = "crates/pywui", version = "0.10" }
+pywui-ipc = { package = "pywui-ipc", path = "crates/pywui-ipc", version = "0.11" }
+pywui-core = { package = "pywui-core", path = "crates/pywui-core", version = "0.11" }
+pywui = { package = "pywui", path = "crates/pywui", version = "0.11" }
 pyo3-utils = { package = "pywui-pyo3-utils", path = "crates/pyo3-utils", version = "0.10" }
 
 [patch.crates-io]
