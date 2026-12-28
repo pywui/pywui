@@ -24,6 +24,10 @@ They ask for the permission of the user, and raise `PermissionError` without it.
 [background service](/reference/python/pywui.background#pywui-background-service), set `service_type = "location"` in
 `[plugins.background]`, and ask before with `request_permission()`.
 
+On a computer, the place comes from the networks around: Core Location on a Mac, in a built
+app, and GeoClue on Linux. On Windows, they raise
+[MobilePluginError](/reference/python/pywui.mobile#pywui-mobile-mobilepluginerror).
+
 ## Position <Badge type="info" text="class" /> {#pywui-location-position}
 
 ```python

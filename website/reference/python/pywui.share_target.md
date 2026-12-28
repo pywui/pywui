@@ -55,7 +55,7 @@ What the user shared, once.
 ### files <Badge type="info" text="attribute" /> {#pywui-share_target-shared-files}
 
 ```python
-files: list[Path] = field(default_factory=list[Path])
+files: list[Path] = field(default_factory=(list[Path]))
 ```
 
 ### text <Badge type="info" text="attribute" /> {#pywui-share_target-shared-text}

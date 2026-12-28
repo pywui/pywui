@@ -9,6 +9,7 @@ Secrets of the app, in the keychain of the system: tokens, passwords.
 ```toml
 # app.toml
 [plugins.keyring]
+page = false
 ```
 
 ```python
@@ -29,8 +30,8 @@ await keyring.delete("token")
 On a computer, it needs `uv add "pywui[keyring]"`. On an iPhone, a secret stays when the user
 removes the app, and is there again if they install it back.
 
-The page can do the same with the commands `keyring:get`, `keyring:set` and `keyring:delete`:
-see [Keyring](/reference/python/pywui_utils.keyring#pywui_utils-keyring-keyring).
+With `page = true`, the page can do the same with the commands `keyring:get`, `keyring:set`
+and `keyring:delete`: see [Keyring](/reference/python/pywui_utils.keyring#pywui_utils-keyring-keyring).
 
 ## Keyring <Badge type="info" text="class" /> {#pywui-keyring-keyring}
 
@@ -39,6 +40,7 @@ Keyring(
     name: str = 'keyring',
     *,
     service: Optional[str] = None,
+    page: Optional[bool] = None,
     app_config: Optional[dict[str, Any]] = None,
 )
 ```
@@ -67,7 +69,7 @@ service: str = str(service)
 async def get(body: SecretKey) -> Optional[str]
 ```
 
-`keyring:get`: the secret, or `null`.
+The secret, or `None`.
 
 ### set <Badge type="info" text="method" /> <Badge type="info" text="async" /> {#pywui-keyring-keyring-set}
 
@@ -75,7 +77,7 @@ async def get(body: SecretKey) -> Optional[str]
 async def set(body: Secret) -> None
 ```
 
-`keyring:set`: store a secret.
+Store a secret.
 
 ### delete <Badge type="info" text="method" /> <Badge type="info" text="async" /> {#pywui-keyring-keyring-delete}
 
@@ -83,7 +85,7 @@ async def set(body: Secret) -> None
 async def delete(body: SecretKey) -> bool
 ```
 
-`keyring:delete`: remove a secret; `false` if there was none.
+Remove a secret; `False` if there was none.
 
 ## Secret <Badge type="info" text="class" /> {#pywui-keyring-secret}
 

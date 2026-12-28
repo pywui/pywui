@@ -11,6 +11,7 @@ Keychain (macOS), Credential Manager (Windows) or Secret Service (Linux), throug
 
 ```toml
 [plugins.keyring]
+page = false   # only Python reads them: the best choice when the page does not need it
 # service = "com.example.my-app"   # default: the app's identifier
 ```
 
@@ -20,8 +21,9 @@ const token = await api.keyringGet({ key: "token" }); // "s3cret", or null
 ```
 
 ::: warning
-The frontend can read every secret of the app's service. Only install this plugin
+With `page = true`, the frontend can read every secret of the app's service. Only do it
 if your frontend is trusted (it ships with your app and loads no remote content).
+Without `page`, it still can, with a warning: that will stop in a later version.
 :::
 
 
@@ -32,6 +34,7 @@ Keyring(
     name: str = 'keyring',
     *,
     service: Optional[str] = None,
+    page: Optional[bool] = None,
     app_config: Optional[dict[str, Any]] = None,
 )
 ```
@@ -60,7 +63,7 @@ service: str = str(service)
 async def get(body: SecretKey) -> Optional[str]
 ```
 
-`keyring:get`: the secret, or `null`.
+The secret, or `None`.
 
 ### set <Badge type="info" text="method" /> <Badge type="info" text="async" /> {#pywui_utils-keyring-keyring-set}
 
@@ -68,7 +71,7 @@ async def get(body: SecretKey) -> Optional[str]
 async def set(body: Secret) -> None
 ```
 
-`keyring:set`: store a secret.
+Store a secret.
 
 ### delete <Badge type="info" text="method" /> <Badge type="info" text="async" /> {#pywui_utils-keyring-keyring-delete}
 
@@ -76,7 +79,7 @@ async def set(body: Secret) -> None
 async def delete(body: SecretKey) -> bool
 ```
 
-`keyring:delete`: remove a secret; `false` if there was none.
+Remove a secret; `False` if there was none.
 
 ## Secret <Badge type="info" text="class" /> {#pywui_utils-keyring-secret}
 

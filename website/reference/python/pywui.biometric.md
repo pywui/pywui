@@ -4,7 +4,7 @@ outline: [2, 3]
 
 # pywui.biometric
 
-Check that the user is the owner of the phone: fingerprint, face, or its code.
+Check that the user is the owner: fingerprint, face, or the code of the phone.
 
 ```toml
 # app.toml
@@ -16,6 +16,11 @@ from pywui import biometric
 
 if await biometric.authenticate("Open the safe"): ...
 ```
+
+On a Mac: Touch ID, or the password of the session. On Windows and Linux, `available()` is
+`False`, and `authenticate()` raises [MobilePluginError](/reference/python/pywui.mobile#pywui-mobile-mobilepluginerror).
+
+It says yes or no, and encrypts nothing: keep the secrets in [`pywui.keyring`](/reference/python/pywui.keyring).
 
 ## authenticate <Badge type="info" text="function" /> <Badge type="info" text="async" /> {#pywui-biometric-authenticate}
 
@@ -31,4 +36,4 @@ Ask the user, who reads `reason`; whether it is them.
 async def available() -> bool
 ```
 
-Whether the phone has a fingerprint, a face or a code to check.
+Whether there is a fingerprint, a face, a code or a password to check.

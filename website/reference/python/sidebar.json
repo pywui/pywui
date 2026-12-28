@@ -179,6 +179,10 @@
         "link": "/reference/python/pywui.plugins.window_state"
       },
       {
+        "text": "pywui.push",
+        "link": "/reference/python/pywui.push"
+      },
+      {
         "text": "pywui.reports",
         "link": "/reference/python/pywui.reports"
       },

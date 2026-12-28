@@ -28,7 +28,9 @@ async with notifications.opened() as taps:
         print(tap.action, tap.data)  # "reply", {"chat": 12}
 ```
 
-On a computer, only the title and the text are used, and `opened()` is always empty.
+On a computer, the same: with the notifications of macOS, and those of the desktop on Linux.
+On Windows, and in `pywui dev` on a Mac, only the title and the text are used, and `opened()`
+is always empty.
 
 ## Tap <Badge type="info" text="class" /> {#pywui-notifications-tap}
 
@@ -43,6 +45,8 @@ The user touched a notification.
 ```python
 id: int
 ```
+
+0 for a message of [`pywui.push`](/reference/python/pywui.push).
 
 ### action <Badge type="info" text="attribute" /> {#pywui-notifications-tap-action}
 
@@ -115,6 +119,6 @@ Show a notification. Returns its identifier, `None` if the user refuses them.
 | `actions` | Optional[Mapping[str, str]] | up to 3 buttons: name -> label. They open the app. |
 | `data` | `Any` | a JSON value, for [opened](/reference/python/pywui.notifications#pywui-notifications-opened). |
 | `image` | Optional[Union[str, PathLike[str]]] | a picture file. |
-| `progress` | Optional[float] | a bar, from 0 to 1 (Android). |
-| `ongoing` | `bool` | the user cannot swipe it away (Android). |
-| `at` | Optional[datetime] | later, to the nearest minutes, even if the app is closed; on Android, not after a reboot. |
+| `progress` | Optional[float] | a bar, from 0 to 1 (Android, some desktops of Linux). |
+| `ongoing` | `bool` | the user cannot swipe it away (Android); it stays until then (Linux). |
+| `at` | Optional[datetime] | later, even if the app is closed; on Android, to the nearest minutes and not after a reboot. On Windows and Linux, only while the app is open. |

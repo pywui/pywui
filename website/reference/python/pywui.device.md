@@ -22,8 +22,8 @@ await device.share(path=report)
 
 What a device does not have raises
 [MobilePluginError](/reference/python/pywui.mobile#pywui-mobile-mobilepluginerror) on a phone. On a computer, the
-functions that only make sense on a phone do nothing, but `share()`, which raises
-`MobilePluginError`.
+functions that only make sense on a phone do nothing. `share()` opens the menu of a Mac, and
+raises `MobilePluginError` on Windows and Linux.
 
 ## BatteryState <Badge type="info" text="class" /> {#pywui-device-batterystate}
 
