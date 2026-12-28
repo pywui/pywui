@@ -7,9 +7,17 @@ import sys
 from pathlib import Path
 
 import pytest
+from pywui_cli import bundle
 from pywui_cli.cli import CliError, _smoke
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="POSIX shell stub")
+
+
+@pytest.fixture(autouse=True)
+def _the_script_itself(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        bundle, "python_of", lambda app, _: app / "Contents" / "MacOS" / "app1"
+    )
 
 
 def _fake_app(root: Path, stdout: str, code: int) -> Path:

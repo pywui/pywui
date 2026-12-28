@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from pywui_cli.bundle import sitecustomize_source
+from pywui_cli.bundle import _mac_launcher, sitecustomize_source
 
 APP = """
 import colorsys, ctypes, sys, threading
@@ -51,11 +51,16 @@ def run(request: pytest.FixtureRequest, tmp_path: Path):  # noqa: ANN201
         z.writestr("__main__.py", "print('the document ran')")
     python = _python(request.param)
 
-    def run(*args: str) -> "subprocess.CompletedProcess[str]":
+    def run(*args: str, **env: str) -> "subprocess.CompletedProcess[str]":
         return subprocess.run(
             [python, *args],
             cwd=downloads,
-            env={**os.environ, "PYTHONPATH": str(app), "PYTHONIOENCODING": "utf-8"},
+            env={
+                **os.environ,
+                "PYTHONPATH": str(app),
+                "PYTHONIOENCODING": "utf-8",
+                **env,
+            },
             input="print('from stdin')",
             capture_output=True,
             encoding="utf-8",
@@ -92,3 +97,73 @@ def test_python_stays_python(run) -> None:  # noqa: ANN001
     missing = run("missing.txt")
     assert missing.returncode == 2
     assert "started" not in missing.stdout
+
+
+def test_only_the_packages_of_the_app(run, tmp_path: Path) -> None:  # noqa: ANN001
+    planted = tmp_path / "planted"
+    planted.mkdir()
+    (planted / "colorsys.py").write_text("raise SystemExit('planted')")
+    paths = os.pathsep.join([str(planted), str(tmp_path / "app")])
+    app = run(PYTHONPATH=paths)
+    assert app.returncode == 3, app.stderr
+    assert "started" in app.stdout
+
+
+CHILDREN = """
+import multiprocessing, subprocess, sys
+
+def main():
+    with multiprocessing.get_context("spawn").Pool(1) as pool:
+        print("worker", pool.map(abs, [-7]), flush=True)
+    script = subprocess.run([sys.executable, "-c", "print('child')"], capture_output=True)
+    print(script.stdout.decode(), sys.flags.no_user_site, flush=True)
+    return 3
+"""
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="the executable of macOS")
+@pytest.mark.parametrize("version", ["3.12", "3.14", "3.15"])
+def test_the_executable_of_macos(version: str, tmp_path: Path) -> None:
+    root = Path(_python(version)).resolve().parent.parent
+    contents = tmp_path / "My.app" / "Contents"
+    (contents / "MacOS").mkdir(parents=True)
+    exe = contents / "MacOS" / "My App"
+    shutil.copy2(root / "bin" / f"python{version}", exe)
+    shutil.copytree(root / "lib", contents / "lib", symlinks=True)
+    site = contents / "lib" / f"python{version}" / "site-packages"
+    (site / "my_app.py").write_text(CHILDREN)
+    (site / "sitecustomize.py").write_text(sitecustomize_source("my_app:main"))
+    _mac_launcher(exe, contents / "lib")
+
+    planted = tmp_path / "planted"
+    planted.mkdir()
+    for name in ("sitecustomize", "colorsys", "encodings"):
+        (planted / f"{name}.py").write_text("raise SystemExit('planted')")
+    (planted / "script.py").write_text("print('planted')")
+
+    def run(*args: str) -> "subprocess.CompletedProcess[str]":
+        return subprocess.run(
+            [str(exe), *args],
+            cwd=planted,
+            env={
+                **os.environ,
+                "PYTHONPATH": str(planted),
+                "PYTHONHOME": str(planted),
+                "PYTHONINSPECT": "1",
+            },
+            input="print('planted')",
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=120,
+        )
+
+    for args in ([], ["script.py"], ["coins://a"], ["."]):
+        app = run(*args)
+        assert app.returncode == 3, app.stderr
+        assert app.stdout == "worker [7]\nchild\n 1\n"
+        assert "planted" not in app.stderr
+    for args in (["-c", "print('planted')"], ["-m", "script"], ["-"]):
+        app = run(*args)
+        assert app.returncode == 2
+        assert not app.stdout

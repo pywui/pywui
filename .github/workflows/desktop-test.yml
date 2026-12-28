@@ -37,8 +37,8 @@ jobs:
       # no video can be recorded there: the camera says so
       OLD_GSTREAMER: "${{ matrix.os == 'ubuntu-22.04' && 1 || 0 }}"
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - name: Linux runtime libraries and a virtual display
         if: runner.os == 'Linux'
         run: |
@@ -50,7 +50,7 @@ jobs:
           # a fresh VM builds the font cache on the first WebKit start: do it now, not
           # inside the first test's time limit
           fc-cache -f >/dev/null
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         if: inputs.native
       - uses: ./.github/actions/setup-sys-deps
         if: inputs.native && runner.os == 'Linux'

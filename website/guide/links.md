@@ -139,6 +139,7 @@ Not in a file, nor in `localStorage`: in the keychain of the system.
 
 ```toml
 [plugins.keyring]
+page = false   # only Python reads it: a script in the page cannot steal it
 ```
 
 ```python

@@ -32,6 +32,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from collections.abc import Callable, Iterable
@@ -801,21 +802,23 @@ def _smoke(
     The driver follows `.github/e2e/drive.py`: last stdout line is a JSON object of
     checks (booleans) and extra info, exit 0 when all checks pass.
     """
+    from pywui_cli import bundle as bundler  # noqa: PLC0415
+
     apps = [p for p in created if p.suffix == ".app"]
     if not apps:
         raise CliError("--smoke needs a macOS .app bundle (bundles 'app' or 'dmg')")
     if not driver.is_file():
         raise CliError(f"smoke driver not found: {driver}")
-    exes = sorted(p for p in (apps[0] / "Contents" / "MacOS").iterdir() if p.is_file())
-    _log(f"smoke: running {exes[0]} with {driver}")
+    _log(f"smoke: running {apps[0]} with {driver}")
     try:
-        proc = subprocess.run(
-            [str(exes[0]), str(driver), package],
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            check=False,
-        )
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = subprocess.run(
+                [str(bundler.python_of(apps[0], Path(tmp))), str(driver), package],
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                check=False,
+            )
     except subprocess.TimeoutExpired as e:
         raise CliError(f"smoke: app did not finish within {timeout} s") from e
     report: dict[str, Any] = {}

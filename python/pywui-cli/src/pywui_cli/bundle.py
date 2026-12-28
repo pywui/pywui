@@ -5,8 +5,8 @@ macOS layout (`<productName>.app`):
 ```text
 Contents/
   Info.plist
-  MacOS/<productName>      # the Python executable itself, so macOS ties it to the bundle
-  lib/libpython3.X.dylib   # only if the executable (python-build-standalone) needs it
+  MacOS/<productName>      # `_LAUNCHER`: Python itself, so macOS ties it to the bundle
+  lib/libpython3.X.dylib
   lib/python3.X/site-packages/
     <the app wheel and its dependencies>
     sitecustomize.py       # starts the app when the executable runs without arguments
@@ -18,6 +18,7 @@ The Python is a relocatable python-build-standalone build managed by `uv`.
 
 from __future__ import annotations
 
+import hashlib
 import io
 import os
 import platform
@@ -177,9 +178,105 @@ def _drop_libpython(lib: Path, exe: Path) -> None:
         path.unlink()
 
 
+_LAUNCHER = """\
+#include <dlfcn.h>
+#include <libproc.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+extern char **environ;
+
+/* Python for the processes that the app starts (`multiprocessing`...); for all others,
+   this is the app and nothing else: neither options, nor the variables of Python. */
+static int started_by_the_app(void) {
+#ifdef FOR_TESTS
+    return 1;
+#endif
+    char ours[PROC_PIDPATHINFO_MAXSIZE], parent[PROC_PIDPATHINFO_MAXSIZE];
+    return proc_pidpath(getpid(), ours, sizeof ours) > 0
+        && proc_pidpath(getppid(), parent, sizeof parent) > 0
+        && strcmp(ours, parent) == 0;
+}
+
+static void forget_python_variables(void) {
+    char name[256];
+    for (char **v = environ; *v;) {
+        size_t n = strcspn(*v, "=");
+        if (n < sizeof name
+            && (!strncmp(*v, "PYTHON", 6) || !strncmp(*v, "__PYVENV", 8))) {
+            memcpy(name, *v, n);
+            name[n] = 0;
+            if (unsetenv(name) == 0) {
+                v = environ;
+                continue;
+            }
+        }
+        v++;
+    }
+}
+
+int main(int argc, char **argv) {
+    unsetenv("_PYWUI_APP");
+    if (!started_by_the_app()) {
+        if (argc > 1 && argv[1][0] == '-') {
+            fprintf(stderr, "%s: unknown option %s\\n", argv[0], argv[1]);
+            return 2;
+        }
+        forget_python_variables();
+        setenv("PYTHONNOUSERSITE", "1", 1);
+        setenv("_PYWUI_APP", "1", 1);
+    }
+    void *python = dlopen("@executable_path/../lib/@LIBPYTHON@", RTLD_NOW | RTLD_GLOBAL);
+    int (*run)(int, char **) = python ? dlsym(python, "Py_BytesMain") : NULL;
+    if (!run) {
+        fprintf(stderr, "%s\\n", dlerror());
+        return 1;
+    }
+    return run(argc, argv);
+}
+"""
+
+
+def _mac_launcher(exe: Path, lib: Path, *options: str) -> None:
+    """Put `_LAUNCHER` in the place of the Python executable `exe`.
+
+    macOS gives the permissions of the app (camera, Keychain...) to whatever runs in this
+    executable: `open My.app --args -c "..."` must not run in it, nor the folder of a
+    `PYTHONPATH`. `cc` comes with `strip` and `codesign`, that a bundle needs too.
+    """
+    libpython = next(p for p in sorted(lib.glob("libpython3.*.dylib")))
+    archs = subprocess.run(
+        ["lipo", "-archs", str(exe)], capture_output=True, text=True, check=True
+    ).stdout.split()
+    with tempfile.TemporaryDirectory() as tmp:
+        source = Path(tmp) / "launcher.c"
+        source.write_text(_LAUNCHER.replace("@LIBPYTHON@", libpython.name), "utf-8")
+        exe.unlink()
+        _run(
+            [
+                *("cc", "-Os", "-Wall", "-Werror", "-mmacosx-version-min=11.0"),
+                *options,
+                *(a for arch in archs for a in ("-arch", arch)),
+                *("-o", str(exe), str(source)),
+            ]
+        )
+
+
+def python_of(app: Path, into: Path) -> Path:
+    """The executable of a copy of `app` that is Python for anyone: for a test driver."""
+    contents = Path(shutil.copytree(app, into / app.name, symlinks=True)) / "Contents"
+    with (contents / "Info.plist").open("rb") as f:
+        exe = contents / "MacOS" / plistlib.load(f)["CFBundleExecutable"]
+    _mac_launcher(exe, contents / "lib", "-DFOR_TESTS")
+    return exe
+
+
 def _slim(contents: Path, exe: Path, pyver: str, signing: _MacSigning) -> None:
     """macOS: bytecode only, zipped standard library, stripped and re-signed binaries."""
     lib = contents / "lib"
+    _mac_launcher(exe, lib)
     _compile_and_zip(exe, lib / pyver, lib / f"{pyver.replace('.', '')}.zip")
     _drop_libpython(lib, exe)
     machos = [exe, *lib.rglob("*.so"), *lib.rglob("*.dylib")]
@@ -489,6 +586,8 @@ def sitecustomize_source(entry: str) -> str:
     after it, but raises an audit event before it runs a program: `stdin`, or what it takes
     for a script. By then the folder of this program is in `sys.path`, the current one or the
     one of the document: it must not be, a `json.py` there would run in the app.
+
+    On macOS, `_LAUNCHER` decides instead, before Python starts.
     """
     module, _, func = entry.partition(":")
     return f'''"""Generated by pywui bundle: start the app."""
@@ -526,7 +625,21 @@ def _hook(event, _args):
         _start()
 
 
+def _only_the_app(paths):
+    # packages of this computer must not take the place of those of the app
+    import site
+
+    mine = os.path.dirname(os.path.abspath(__file__))
+    others = os.environ.get("PYTHONPATH", "").split(os.pathsep)
+    others = {{os.path.abspath(p) for p in others if p}} - {{mine}}
+    if site.ENABLE_USER_SITE:
+        others.add(os.path.abspath(site.getusersitepackages()))
+    return [p for p in paths if os.path.abspath(p) not in others]
+
+
 def _started_by_the_user(first):
+    if os.environ.pop("_PYWUI_APP", None):  # said by the executable of macOS
+        return True
     if first in ("", "-c", "-m"):
         return first == ""
     if re.match("[A-Za-z][A-Za-z0-9+.-]*://", first):
@@ -536,7 +649,7 @@ def _started_by_the_user(first):
 
 
 if _started_by_the_user(sys.argv[0]) and not sys.flags.interactive:
-    _path = list(sys.path)
+    _path = _only_the_app(sys.path)
     sys.addaudithook(_hook)
 '''
 
@@ -699,8 +812,11 @@ def _icon(tauri_config: dict[str, Any], tauri_dir: Path, suffix: str) -> Path | 
     return max(found, key=lambda p: p.stat().st_size) if found else None
 
 
-def _cached_tool(name: str, url: str) -> Path:
-    """Download a bundling tool once into the user cache (like tauri-cli does)."""
+def _cached_tool(name: str, url: str, sha256: str | None = None) -> Path:
+    """Download a bundling tool once into the user cache (like tauri-cli does).
+
+    With `sha256`, any other file is refused, also one that is in the cache already.
+    """
     cache = (
         Path(
             os.environ.get("XDG_CACHE_HOME")
@@ -710,12 +826,19 @@ def _cached_tool(name: str, url: str) -> Path:
         / "pywui"
     )
     tool = cache / name
-    if not tool.is_file():
+
+    def right(path: Path) -> bool:
+        return sha256 in (None, hashlib.sha256(path.read_bytes()).hexdigest())
+
+    if not tool.is_file() or not right(tool):
         cache.mkdir(parents=True, exist_ok=True)
         print(f"downloading {url}", file=sys.stderr, flush=True)
         tmp = tool.with_suffix(".part")
         with urllib.request.urlopen(url, timeout=120) as response, tmp.open("wb") as f:
             shutil.copyfileobj(response, f)
+        if not right(tmp):
+            tmp.unlink()
+            raise BundleError(f"{url}: wrong checksum")
         tmp.chmod(0o755)
         tmp.replace(tool)
     return tool
@@ -724,6 +847,11 @@ def _cached_tool(name: str, url: str) -> Path:
 # --- Linux: .deb and AppImage -------------------------------------------------
 
 _LINUX_ARCH = {"x86_64": ("amd64", "x86_64"), "aarch64": ("arm64", "aarch64")}
+_APPIMAGETOOL = "https://github.com/AppImage/appimagetool/releases/download/1.9.1"
+_APPIMAGETOOL_SHA256 = {
+    "x86_64": "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0",
+    "aarch64": "f0837e7448a0c1e4e650a93bb3e85802546e60654ef287576f46c71c126a9158",
+}
 _LINUX_DEPENDS = "libwebkit2gtk-4.1-0, libgtk-3-0"
 
 
@@ -1042,8 +1170,8 @@ def bundle_linux(
             shutil.copyfile(png, appdir / f"{slug}.png")
             tool = _cached_tool(
                 f"appimagetool-{appimage_arch}.AppImage",
-                "https://github.com/AppImage/appimagetool/releases/download/continuous/"
-                f"appimagetool-{appimage_arch}.AppImage",
+                f"{_APPIMAGETOOL}/appimagetool-{appimage_arch}.AppImage",
+                _APPIMAGETOOL_SHA256.get(appimage_arch),
             )
             image = out_dir / "appimage" / f"{slug}_{version}_{appimage_arch}.AppImage"
             image.parent.mkdir(parents=True, exist_ok=True)
@@ -1067,6 +1195,7 @@ _WINDOWS_IGNORE = shutil.ignore_patterns(
     "include", "libs", "Scripts", "share", "NEWS.txt"
 )
 _RCEDIT = "https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe"
+_RCEDIT_SHA256 = "3e7801db1a5edbec91b49a24a094aad776cb4515488ea5a4ca2289c400eade2a"
 _NSIS = """Unicode true
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
@@ -1438,7 +1567,7 @@ def bundle_windows(  # noqa: C901
     ico = _icon(tauri_config, tauri_dir, ".ico")
     if ico is not None:
         try:
-            rcedit = _cached_tool("rcedit-x64.exe", _RCEDIT)
+            rcedit = _cached_tool("rcedit-x64.exe", _RCEDIT, _RCEDIT_SHA256)
             _run(
                 [
                     str(rcedit),

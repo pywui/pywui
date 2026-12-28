@@ -39,7 +39,7 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Check the version and choose the platforms
         id: plan
         shell: python
@@ -93,13 +93,13 @@ jobs:
     outputs:
       package: ${{ steps.dry-run.outputs.package }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: setup-envs-ver
         id: setup-envs-ver
         uses: ./.github/actions/setup-envs-ver
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v4
+        uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a # v4
         with:
           # see: <https://docs.astral.sh/uv/guides/integration/github/>
           #
@@ -109,14 +109,14 @@ jobs:
           python-version: "3.12"
           version: ${{ steps.setup-envs-ver.outputs.uv }}
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
       # see: <https://github.com/dtolnay/rust-toolchain>
       - name: install Rust stable
         if: ${{ matrix.name != 'any' }}
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           targets: ${{ matrix.target }}
 
@@ -164,7 +164,7 @@ jobs:
         run: rm -f dist/*.tar.gz
 
       - name: Store the distribution packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: python-package-distributions-${{ matrix.name }}
           path: dist/
@@ -183,7 +183,7 @@ jobs:
       id-token: write # IMPORTANT: mandatory for trusted publishing
     steps:
       - name: Download all the dists
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           # see: <https://github.com/actions/upload-artifact/blob/v4.6.2/docs/MIGRATION.md#multiple-uploads-to-the-same-named-artifact>
           pattern: python-package-distributions-*
@@ -192,7 +192,7 @@ jobs:
           # so it's ok for matrix jobs.
           merge-multiple: true
       - name: Publish distribution 📦 to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:
           # fork: token-based publishing (set `PYPI_API_TOKEN` in repo secrets)
           password: ${{ secrets.PYPI_API_TOKEN }}
@@ -208,7 +208,7 @@ jobs:
       contents: write # IMPORTANT: mandatory for creating release
     steps:
       - name: Download all the dists
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           # see: <https://github.com/actions/upload-artifact/blob/v4.6.2/docs/MIGRATION.md#multiple-uploads-to-the-same-named-artifact>
           pattern: python-package-distributions-*
@@ -217,7 +217,7 @@ jobs:
           # so it's ok for matrix jobs.
           merge-multiple: true
       - name: Create release
-        uses: ncipollo/release-action@v1
+        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1
         with:
           draft: true
           # "latest" stays on the demo app release: its updater reads releases/latest

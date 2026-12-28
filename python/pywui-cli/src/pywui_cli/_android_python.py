@@ -40,6 +40,10 @@ else:
 PYTHON = "3.14"
 CPYTHON = "3.14.9"
 """The official CPython for Android (python.org) embedded in the app."""
+_CPYTHON_SHA256 = {
+    "aarch64": "e2601ffefb36bd34f49e8743d7ba3dad793bb4478fe879d45773311868b85cc5",
+    "x86_64": "af218190e6ad0fbce98e46c17ea495383db045488298cfdeb081278a86941170",
+}
 API = 24
 """Android 7: the oldest version CPython 3.14 supports."""
 CACHE = Path(
@@ -197,6 +201,10 @@ def python_prefix(abi: Abi, version: str = CPYTHON) -> Path:
     url = f"https://www.python.org/ftp/python/{version}/{name}.tar.gz"
     print(f"[android] downloading {url}")
     urllib.request.urlretrieve(url, archive)
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    if version == CPYTHON and digest != _CPYTHON_SHA256[abi.target]:
+        archive.unlink()
+        raise AndroidError(f"{url}: wrong checksum")
     with tarfile.open(archive) as tar:
         tar.extractall(CACHE / name, filter="data")
     archive.unlink()

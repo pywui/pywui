@@ -3,6 +3,7 @@
 ```toml
 # app.toml
 [plugins.keyring]
+page = false
 ```
 
 ```python
@@ -23,8 +24,8 @@ await keyring.delete("token")
 On a computer, it needs `uv add "pywui[keyring]"`. On an iPhone, a secret stays when the user
 removes the app, and is there again if they install it back.
 
-The page can do the same with the commands `keyring:get`, `keyring:set` and `keyring:delete`:
-see [Keyring][pywui_utils.keyring.Keyring].
+With `page = true`, the page can do the same with the commands `keyring:get`, `keyring:set`
+and `keyring:delete`: see [Keyring][pywui_utils.keyring.Keyring].
 """
 
 from typing import Optional

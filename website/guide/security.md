@@ -69,6 +69,16 @@ Treat command arguments as untrusted input, like the body of an HTTP request:
 - Raise `InvokeException("message")` for errors meant for the user. Other exceptions
   reach the page as `repr(e)` in built apps, with the traceback only in `pywui dev`.
 
+- `biometric` says yes or no: it hides a screen, it does not encrypt anything. A program that reads the files of
+  the app does not meet it. Secrets go in `keyring`.
+
+## The Python of an installed app
+
+On macOS, the executable of the app runs only the app: it takes no option of Python (`-c`, `-m`), no script, and ignores
+the `PYTHON...` variables. Only the processes that the app starts itself, like those of `multiprocessing`, can use it as Python.
+On Windows and Linux, which give no permission to one app rather than another, it can still run a script; the packages that
+the user installed for their own Python are never loaded in the app.
+
 ## Before you publish
 
 - [ ] A CSP, as narrow as the app needs.
@@ -78,7 +88,7 @@ Treat command arguments as untrusted input, like the body of an HTTP request:
       (see [Sidecars](../distribute/index.md#sidecars)), never `shell:allow-execute` without a scope.
 - [ ] `[commands.windows]` for windows with less trusted content.
 - [ ] No web inspector: it is off in built apps unless a window sets `devtools = true`.
-- [ ] Secrets in the OS keychain (`keyring` plugin), not in files or `localStorage`.
+- [ ] Secrets in the OS keychain (`keyring` plugin, with `page = false`), not in files or `localStorage`.
 - [ ] Updates signed (`pywui signer generate`): the app installs only updates
       signed with your key. Keep the key and its password out of the repository.
 

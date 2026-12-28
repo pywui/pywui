@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- `[plugins.keyring]` takes `page`: `false` keeps the secrets in Python, `true` gives them to the page too.
+
+### Deprecated
+
+- `[plugins.keyring]` without `page`: the page still reads the secrets, with a warning. Write `page = true` if it needs them.
+
 ## [0.15.0]
 
 **Take `pywui` and `pywui-cli` 0.15 together**: with an older CLI, a `.deb` does not update itself any more.

@@ -149,7 +149,8 @@ sent: never upload them without asking the user. Needs pywui >= 0.10.1.
 ### keyring: secrets in the OS keychain
 
 Needs `uv add "pywui[keyring]"`. `[plugins.keyring]` (optional `service`, default
-the app identifier). Commands `keyring:get {key}` → value or `null`,
+the app identifier). Write `page = false` when only Python uses it (`from pywui import keyring`), `page = true` to give
+the page the commands `keyring:get {key}` → value or `null`,
 `keyring:set {key, value}`, `keyring:delete {key}`. Use it for tokens and passwords
 instead of store/sql.
 
