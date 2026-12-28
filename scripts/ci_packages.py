@@ -6,19 +6,21 @@ Writes into OUT the wheels of `pywui-core`, `pywui-cli` and `pywui`, and the npm
 `pywui.tgz`. Then `UV_FIND_LINKS=OUT` is enough: their version ends with `+ci`, so uv
 prefers them to the same version on PyPI.
 
-No Rust: the native module is the one of the last release. A change of `crates/` is tested
-by the workflows that build it.
+No Rust: the native module is the one of the last release. With `PYWUI_NATIVE=build`, it is
+the one of this checkout: for a change of `crates/`, or of the version of Tauri.
 
 It changes the versions in the `pyproject.toml` of the checkout: for the CI only.
 """
 
 import hashlib
 import json
+import os
 import platform
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.request
 import zipfile
 from io import BytesIO
@@ -40,6 +42,8 @@ def _platform_tag() -> str:
 
 def _native() -> tuple[str, bytes, str]:
     """The native module of the last release: its name, its content, and its platform."""
+    if os.environ.get("PYWUI_NATIVE") == "build":
+        return _built()
     with urllib.request.urlopen("https://pypi.org/pypi/pywui/json") as r:
         releases = json.load(r)["releases"]
     # the newest one that has it: the wheels of macOS are published after the others
@@ -65,6 +69,17 @@ def _native() -> tuple[str, bytes, str]:
         name = next(n for n in wheel.namelist() if n.startswith("pywui/ext_mod."))
         tag = found["filename"].removesuffix(".whl").rpartition("-")[2]
         return name, wheel.read(name), tag
+
+
+def _built() -> tuple[str, bytes, str]:
+    """The same, compiled here."""
+    with tempfile.TemporaryDirectory() as made:
+        command = ["uv", "build", "--package", "pywui", "--wheel", "--no-sources"]
+        subprocess.run([*command, "--out-dir", made], cwd=ROOT, check=True)
+        built = next(Path(made).glob("*.whl"))
+        with zipfile.ZipFile(built) as wheel:
+            name = next(n for n in wheel.namelist() if n.startswith("pywui/ext_mod."))
+            return name, wheel.read(name), built.stem.rpartition("-")[2]
 
 
 def main() -> None:

@@ -2,10 +2,16 @@ name: Desktop tests
 
 # The wheel's Python code on a real app: shutdown (exit codes, lifespan, signals, no
 # hang), windows, menus and tray. It runs on the packages of this checkout, with the native
-# module of the last release: no Rust build.
+# module of the last release; or, "native", with the one of this checkout, after a change of
+# `crates/` or of the version of Tauri.
 
 on:
   workflow_dispatch:
+    inputs:
+      native:
+        description: "Compile the native module of this checkout"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ["python/pywui/python/**", "python/pywui/tests/**", "python/pywui-core/src/**", "python/pywui/src/**", "scripts/ci_packages.py", ".github/actions/packages/**", ".github/workflows/desktop-test.yml"]
@@ -20,7 +26,7 @@ jobs:
   test:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: ${{ inputs.native && 60 || 20 }}
     strategy:
       fail-fast: false
       matrix:
@@ -44,7 +50,13 @@ jobs:
           # a fresh VM builds the font cache on the first WebKit start: do it now, not
           # inside the first test's time limit
           fc-cache -f >/dev/null
+      - uses: dtolnay/rust-toolchain@stable
+        if: inputs.native
+      - uses: ./.github/actions/setup-sys-deps
+        if: inputs.native && runner.os == 'Linux'
       - uses: ./.github/actions/packages
+        env:
+          PYWUI_NATIVE: ${{ inputs.native && 'build' || '' }}
       - name: Install them
         run: |
           uv venv --python 3.12 .test-venv

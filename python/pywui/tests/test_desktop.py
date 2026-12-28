@@ -29,7 +29,8 @@ def app_handle() -> Iterator[object]:
         invoke_handler=None,
         context=context_factory(_TAURI_DIR),
     )
-    return app.handle()
+    yield app.handle()
+    del app  # until then: its event loop ends with it
 
 
 def test_main_window(app_handle: object) -> None:

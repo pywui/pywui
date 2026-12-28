@@ -93,7 +93,7 @@ fn locate() -> Result<Location> {
                 continue; // Android unpacked it, next to the other libraries
             }
             return Ok(Location {
-                start: root.data_start(),
+                start: root.data_start().ok_or("no data in the archive")?,
                 len: root.size(),
                 path: apk,
             });
@@ -116,7 +116,7 @@ fn extract(location: &Location, root: &Path, first: usize) -> Result<()> {
     for i in (first..archive.len()).step_by(THREADS) {
         let mut entry = archive.by_index(i)?;
         // Only plain components: no `..`, no absolute paths, so an entry cannot escape `root`.
-        let rel = PathBuf::from(entry.name());
+        let rel = PathBuf::from(entry.name()?.into_owned());
         if !rel.components().all(|c| matches!(c, Component::Normal(_))) {
             return Err(format!("unsafe path in the Python root: {}", rel.display()).into());
         }

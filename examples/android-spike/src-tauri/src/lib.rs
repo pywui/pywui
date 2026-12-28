@@ -71,7 +71,7 @@ fn ensure_python_root(root: &Path) -> Result<(), Box<dyn std::error::Error>> {
     for i in 0..archive.len() {
         let mut entry = archive.by_index(i)?;
         // Only plain components: no `..`, no absolute paths, so an entry cannot escape `root`.
-        let rel = PathBuf::from(entry.name());
+        let rel = PathBuf::from(entry.name()?.into_owned());
         if !rel.components().all(|c| matches!(c, Component::Normal(_))) {
             return Err(format!("unsafe path in APK: {}", rel.display()).into());
         }

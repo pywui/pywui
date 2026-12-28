@@ -5,6 +5,11 @@ name: Bundle e2e
 
 on:
   workflow_dispatch:
+    inputs:
+      native:
+        description: "Compile the native module of this checkout"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -63,7 +68,13 @@ jobs:
         # WiX 7 requires accepting a paid maintenance fee EULA (WIX7015): use WiX 6
         run: dotnet tool install --global wix --version 6.0.2
 
+      - uses: dtolnay/rust-toolchain@stable
+        if: inputs.native
+      - uses: ./.github/actions/setup-sys-deps
+        if: inputs.native && runner.os == 'Linux'
       - uses: ./.github/actions/packages
+        env:
+          PYWUI_NATIVE: ${{ inputs.native && 'build' || '' }}
 
       - name: Create a project
         working-directory: ${{ runner.temp }}
