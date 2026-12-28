@@ -202,4 +202,4 @@ If the user closes the app from the list of the apps, nothing runs until they op
 - There is no notification for a service, and no other process: your variables are the ones of the app. For Android,
   write your code as if they were not.
 - To warn the user at a precise time, plan [a notification](android-notifications.md#later): it always comes.
-- For what comes from a server, iOS wants push notifications, that Pywui does not have yet.
+- For what comes from a server, iOS wants [push messages](push.md).
