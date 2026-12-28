@@ -2,6 +2,10 @@
 
 The section of a version becomes the release notes shown in the app when it updates.
 
+## [0.5.1]
+
+- Security fixes, from Pywui 0.15 and Tauri 2.13.
+
 ## [0.5.0]
 
 - On phones too: Android (an APK to download) and iPhone (to build from the source).

@@ -1,10 +1,10 @@
 [project]
 name = "video-downloader"
-version = "0.5.0"
+version = "0.5.1"
 description = "Download videos with yt-dlp: a pywui example app"
 requires-python = ">=3.12"
 dependencies = [
-    "pywui >= 0.11",
+    "pywui >= 0.15",
     "pydantic >= 2",
     "anyio >= 4",
     # `default`: yt-dlp-ejs (YouTube JS challenges), certifi, brotli, websockets...
@@ -17,7 +17,7 @@ dependencies = [
 video-downloader = "video_downloader:main"
 
 [dependency-groups]
-dev = ["pywui-cli >= 0.11"]
+dev = ["pywui-cli >= 0.15"]
 
 [tool.pywui]
 app = "video_downloader:main"
