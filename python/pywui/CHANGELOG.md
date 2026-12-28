@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.16.0]
+
+### Security
+
+- On a Mac, the executable of an app built with the CLI 0.16 only runs the app: it no longer takes the options of Python, nor its `PYTHON...` variables. Build your app again and send an update.
+- On every computer, the packages that the user installed for their own Python are no longer loaded in the app (CLI 0.16).
+- The tools that `pywui` downloads to build an app are checked against a fixed checksum (CLI 0.16).
+
 ### Added
 
 - `pywui.notifications` on macOS and Linux: `actions`, `opened()`, `image`, `important`, `cancel()`. On every computer, `at=`: even if the app is closed on a Mac, while it is open elsewhere.
@@ -9,6 +17,7 @@
 - `pywui.biometric` on a Mac: Touch ID, or the password of the session.
 - `pywui.location` on a Mac (built app) and on Linux (GeoClue).
 - `pywui.device.share()` on a Mac.
+- In the CLI 0.16: [`pywui audit`](https://pywui.vercel.app/reference/cli#audit) checks the security of a project, and [`protect`](https://pywui.vercel.app/distribute/#protect-your-code) compiles the modules that you choose to machine code.
 - `[plugins.keyring]` takes `page`: `false` keeps the secrets in Python, `true` gives them to the page too.
 
 ### Deprecated
