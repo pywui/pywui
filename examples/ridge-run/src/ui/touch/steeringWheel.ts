@@ -1,6 +1,6 @@
 // The wheel under the left thumb: slide to the side to turn it, let go to straighten.
 const TRAVEL = 74; // pixels of the thumb, from straight to full lock
-const LOCK = 115; // degrees of the picture
+const LOCK = 170; // degrees of the picture
 const FINE = 1.35; // above 1: precise around the middle
 
 export class SteeringWheel {

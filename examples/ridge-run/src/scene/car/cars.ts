@@ -55,7 +55,7 @@ export class Cars {
     body.rotation.z = this.roll;
     this.wheelAngle += (car.forward * dt) / WHEEL_RADIUS;
     wheels.forEach((wheel, i) => {
-      if (i < 2) wheel.rotation.y = this.steering * 0.45;
+      if (i < 2) wheel.rotation.y = this.steering * 0.6;
       wheel.getObjectByName("wheel")!.rotation.x = this.wheelAngle;
     });
     driver.steer(this.steering);
@@ -71,7 +71,7 @@ export class Cars {
     const ease = (from: number, to: number, speed: number) =>
       from + (to - from) * (1 - Math.exp(-speed * dt));
     // the faster the car, the less its wheels turn
-    const lock = car.steer * (0.3 + 0.7 / (1 + Math.abs(car.forward) / 14));
+    const lock = car.steer * (0.45 + 0.55 / (1 + Math.abs(car.forward) / 24));
     this.hands = ease(this.hands, lock, 16);
     this.steering = ease(this.steering, this.hands, 16); // twice: it starts gently too
     this.pitch = ease(this.pitch, car.pitch, 12);

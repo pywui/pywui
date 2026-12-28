@@ -6,7 +6,7 @@ export type Input = { throttle: number; brake: number; steer: number; handbrake:
 export const DT = 1 / 120;
 
 // How the car feels. More grip: it holds the road; less: it slides.
-const GRIP = 15; // m/s², sideways
+const GRIP = 22; // m/s², sideways
 const DRIFT_GRIP = 6; // with the handbrake
 const TORQUE = 10.5; // m/s², at low speed
 const POWER = 340; // sets the acceleration at high speed
@@ -99,11 +99,11 @@ export class Car {
     return a - GRAVITY * uphill;
   }
 
-  /** Less lock at speed, and never more than the tyres can hold. */
+  /** A quick wheel, less lock at speed, and never more than the tyres can hold. */
   private turn(input: Input, along: number) {
     const speed = Math.abs(along);
-    this.steer += clamp(input.steer - this.steer, -5 * DT, 5 * DT);
-    const lock = 0.6 / (1 + speed / 16);
+    this.steer += clamp(input.steer - this.steer, -9 * DT, 9 * DT);
+    const lock = 0.85 / (1 + speed / 11);
     const max = (GRIP * (input.handbrake ? 1.5 : 1)) / Math.max(speed, 4);
     const rate = clamp((along / WHEELBASE) * Math.tan(this.steer * lock), -max, max);
     this.yawRate += (rate - this.yawRate) * Math.min(1, 10 * DT);
