@@ -11,7 +11,7 @@ Pywui Go is new. It was tested on a Pixel 6 with Android 17, from a Mac.
 
 On the phone, open this link and accept the installation:
 
-**[Download Pywui Go 0.6.0](https://github.com/pywui/pywui/releases/download/demo/pywui-go/v0.6.0/Pywui.Go_0.6.0_aarch64.apk)** (APK, 22 MB)
+**[Download Pywui Go 0.7.0](https://github.com/pywui/pywui/releases/download/demo/pywui-go/v0.7.0/Pywui.Go_0.7.0_aarch64.apk)** (APK, 23 MB)
 
 Do you have PyTauri Go, its old name? It only opens the projects of PyTauri Next: you can uninstall it.
 
@@ -69,6 +69,7 @@ Pywui Go opens by itself on the phone: tap **Connect**. It needs
 | To install on the computer | nothing more | Android Studio |
 | First start | a scan | a build, about 1 min |
 | Notifications, camera, GPS, sensors, background | yes | yes |
+| [Messages from your server](push.md) | no | yes |
 | Your own [Kotlin](android-kotlin.md) code | no | yes |
 | Your name, icon and permissions | those of Pywui Go | yours |
 | An APK to [share](android-publish.md) | no | `android build` |

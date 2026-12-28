@@ -1,6 +1,6 @@
 # App config, shipped inside the Python package.
 productName = "Pywui Go"
-version = "0.6.0"
+version = "0.7.0"
 identifier = "com.pywui.go"
 
 [build]

@@ -54,6 +54,9 @@ app_id = "1:123456789012:android:0a1b2c"  # client[0].client_info.mobilesdk_app_
 api_key = "AIza..."                       # client[0].api_key[0].current_key
 ```
 
+[Pywui Go](android-go.md) cannot receive them: Firebase knows one app, and it is not yours. `token()` raises `MobilePluginError` there.
+Use [`pywui android dev`](android-dev.md).
+
 They are not secrets: every app that uses Firebase has them in its APK. The key of the **service account**, for your server, is one: never in
 the app.
 
