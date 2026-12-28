@@ -10,7 +10,7 @@
 - What cannot work, and what to do instead
 - Complete examples to read
 
-Needs `pywui >= 0.12` and `pywui-cli >= 0.12.2`. The same code runs on computers and phones, unless the table says otherwise.
+Needs `pywui >= 0.12` and `pywui-cli >= 0.12.5`. The same code runs on computers and phones, unless the table says otherwise.
 
 ## What the app needs
 

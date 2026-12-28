@@ -4,8 +4,8 @@ requires-python = ">=3.10"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy'",
     "python_full_version >= '3.11' and python_full_version < '3.15' and platform_python_implementation != 'PyPy'",
-    "python_full_version < '3.11' and platform_python_implementation != 'PyPy'",
     "python_full_version >= '3.11' and platform_python_implementation == 'PyPy'",
+    "python_full_version < '3.11' and platform_python_implementation != 'PyPy'",
     "python_full_version < '3.11' and platform_python_implementation == 'PyPy'",
 ]
 
@@ -489,7 +489,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "debugpy", specifier = ">=1.8" },
-    { name = "pywui-cli", specifier = ">=0.12" },
+    { name = "pywui-cli", specifier = ">=0.12.5" },
 ]
 
 [[package]]
@@ -724,7 +724,7 @@ wheels = [
 
 [[package]]
 name = "pywui-cli"
-version = "0.12.0"
+version = "0.12.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -735,9 +735,9 @@ dependencies = [
     { name = "tomli", marker = "python_full_version < '3.11'" },
     { name = "watchfiles" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6e/2e/b155e55592c2367fd78bcbba423ab9d0595a35a720c07dc8d08da150e832/pywui_cli-0.12.0.tar.gz", hash = "sha256:1d98dca867cc400429f856d0d9d39e86ccab67b5b6de48a3f03278faf11e5800", size = 309907, upload-time = "2026-12-27T13:16:04.253Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ac/3b/88d50207a038f6d0d4cee200b086cf7107582c820d29558820364149eb75/pywui_cli-0.12.5.tar.gz", hash = "sha256:8c4769e314fbe43324fa4a69738c98ca32e9779dfe4388362d51df44b1e3a8f4", size = 313864, upload-time = "2026-12-28T04:26:00.159Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a6/31/cf733ba2a0b01eb5fd664cdda00a1f79ef9310ee4c8487742499c8cc7ad5/pywui_cli-0.12.0-py3-none-any.whl", hash = "sha256:8d848a13838d806de2584818c2253fb239c1627b7cdc64ccbc45efb6b866e66b", size = 315470, upload-time = "2026-12-27T13:16:02.954Z" },
+    { url = "https://files.pythonhosted.org/packages/31/ba/af2eebbd1f1f9eb019247c0e0cbffcf4b93bbdd307d307ed488a1f8b8462/pywui_cli-0.12.5-py3-none-any.whl", hash = "sha256:369c47cd388437abed063ff827faf75710004fffc3967d54df9d3cbe95dac81d", size = 317480, upload-time = "2026-12-28T04:25:59.133Z" },
 ]
 
 [[package]]
