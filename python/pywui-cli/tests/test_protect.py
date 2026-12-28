@@ -58,6 +58,7 @@ def test_find(tmp_path: Path) -> None:
     or bool(os.environ.get("PYWUI_OFFLINE_TESTS")),
     reason="needs uv, a C compiler and the network",
 )
+@pytest.mark.timeout(240)  # it downloads Cython, and a compiler can be slow
 def test_for_computer(tmp_path: Path) -> None:
     site = _site(tmp_path)
     python = Path(os.path.realpath(sys.executable))

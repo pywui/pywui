@@ -98,8 +98,8 @@ def _python(python: str, modules: dict[str, str], out: str, cwd: Path) -> None:
     tools = [x for tool in _TOOLS for x in ("--with", tool)]
     script = cwd / "_build.py"
     script.write_text(_BUILD, "utf-8")
-    # a file, not a pipe: the compiler of Microsoft leaves `vctip.exe` behind it, which keeps
-    # the pipe open, and Python would wait for its end
+    # a file, not a pipe: the compiler of Microsoft leaves `vctip.exe` behind it, which could
+    # keep a pipe open, and Python would wait for its end
     with tempfile.TemporaryFile() as output:
         code = subprocess.run(
             [

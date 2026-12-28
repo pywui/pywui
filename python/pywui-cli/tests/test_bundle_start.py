@@ -123,6 +123,7 @@ def main():
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="the executable of macOS")
 @pytest.mark.parametrize("version", ["3.12", "3.14", "3.15"])
+@pytest.mark.timeout(240)  # it may download this Python
 def test_the_executable_of_macos(version: str, tmp_path: Path) -> None:
     if shutil.which("uv") is None:
         pytest.skip("needs uv")
