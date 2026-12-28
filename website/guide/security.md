@@ -81,3 +81,8 @@ Treat command arguments as untrusted input, like the body of an HTTP request:
 - [ ] Secrets in the OS keychain (`keyring` plugin), not in files or `localStorage`.
 - [ ] Updates signed (`pywui signer generate`): the app installs only updates
       signed with your key. Keep the key and its password out of the repository.
+
+## Report a vulnerability
+
+You found a hole in Pywui itself? Tell us in [a private report](https://github.com/pywui/pywui/security/advisories/new), not in a
+public issue: see [SECURITY.md](https://github.com/pywui/pywui/blob/main/SECURITY.md).
