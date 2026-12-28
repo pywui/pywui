@@ -63,7 +63,7 @@ data: Mapping[str, Any] = field(default_factory=dict)
 
 On Android, FCM only takes texts as values.
 
-## Token <Badge type="info" text="class" /> {#pywui-push-token}
+## Token <Badge type="info" text="class" /> {#pywui-push-token-class}
 
 ```python
 Token(service: Literal['fcm', 'apns'], value: str)
@@ -71,7 +71,7 @@ Token(service: Literal['fcm', 'apns'], value: str)
 
 The address of the app on this phone, for your server.
 
-### service <Badge type="info" text="attribute" /> {#pywui-push-token-service}
+### service <Badge type="info" text="attribute" /> {#pywui-push-token-class-service}
 
 ```python
 service: Literal['fcm', 'apns']
@@ -79,7 +79,7 @@ service: Literal['fcm', 'apns']
 
 Who delivers: Firebase Cloud Messaging on Android, Apple on an iPhone.
 
-### value <Badge type="info" text="attribute" /> {#pywui-push-token-value}
+### value <Badge type="info" text="attribute" /> {#pywui-push-token-class-value}
 
 ```python
 value: str

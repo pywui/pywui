@@ -50,6 +50,8 @@ def is_public(name: str) -> bool:
 
 def anchor(path: str) -> str:
     name = path.replace(".", "-").lower()
+    if path.startswith("pywui.push.Token"):  # and `token()`
+        name = name.replace("push-token", "push-token-class")
     # `IS_MOBILE` and `is_mobile()` are on the same page
     return f"{name}-const" if path.rpartition(".")[2].startswith("IS_") else name
 
