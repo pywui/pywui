@@ -21,6 +21,7 @@ import tarfile
 import tempfile
 import urllib.request
 import zipfile
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from itertools import chain
 from pathlib import Path
@@ -815,6 +816,7 @@ def build_root(
     wheels: list[Path],
     pywui_src: Path | None = None,
     project: Path | None = None,
+    protected: Sequence[str] = (),
 ) -> Path:
     """The Python root of the APK for `abi`: stdlib, packages, app, all compiled.
 
@@ -843,6 +845,13 @@ def build_root(
     _move_shared_libs(site, lib)
     _move_runtime(site, lib, out.parent / RUNTIME)
     prune(site, config.exclude)
+    if release and protected:
+        from pywui_cli import protect  # noqa: PLC0415
+
+        try:
+            protect.for_android(site, protected, abi, env)
+        except protect.ProtectError as e:
+            raise AndroidError(str(e)) from e
     if release and env.get("NDK_HOME"):  # else a little larger
         strip(sorted(out.rglob("*.so")), Path(env["NDK_HOME"]))
     compile_bytecode(lib / f"python{PYTHON}", sources=config.sources or not release)

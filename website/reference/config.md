@@ -10,6 +10,7 @@ In the project's `pyproject.toml`.
 | `app-dir` | path | shallowest directory with `app.toml` | Directory of `app.toml`, relative to `pyproject.toml`. |
 | `frontend-dir` | path | nearest directory above `app-dir` with a `package.json` | Where `beforeDevCommand` / `beforeBuildCommand` run. |
 | `frontend-dist` | path | | Built frontend copied into the package's `frontend/` by `build` (set by `init`). |
+| `protect` | list of `str` | `[]` | Modules compiled to machine code in a built app, like `"my_app.licence"` or `"my_app.services.*"`: see [Protect your code](../distribute/index.md#protect-your-code). |
 | `python` | `str` | running Python, e.g. `"3.12"` | Python version embedded in the bundles. |
 | `ts-client` | path | | Directory of the generated [TypeScript client](../guide/typescript.md), relative to `pyproject.toml`. |
 | `json2ts` | `str` | `node_modules/.bin/json2ts` | Command converting JSON schemas to TypeScript. |

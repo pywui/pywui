@@ -38,7 +38,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from pywui_cli import documents, links, sidecar
+from pywui_cli import documents, links, protect, sidecar
 
 __all__ = [
     "BundleError",
@@ -120,7 +120,12 @@ def _compile_and_zip(python: Path, stdlib: Path, archive: Path) -> None:
     _zip_stdlib(stdlib, archive)
 
 
-def _install(python: Path, wheel: Path, site_packages: Path, entry: str) -> None:
+def _install(
+    python: Path,
+    wheel: Path,
+    site_packages: Path,
+    entry: str,
+) -> None:
     """Install the app wheel and its dependencies, and the autostart `sitecustomize`."""
     uv = shutil.which("uv")
     assert uv is not None  # checked by `find_python`
@@ -141,6 +146,14 @@ def _install(python: Path, wheel: Path, site_packages: Path, entry: str) -> None
     (site_packages / "sitecustomize.py").write_text(
         sitecustomize_source(entry), "utf-8"
     )
+
+
+def _protect(python: Path, site_packages: Path, protected: Sequence[str]) -> None:
+    """`[tool.pywui] protect`; `python`: that of uv, the copy in the app has no headers."""
+    try:
+        protect.for_computer(python, site_packages, protected)
+    except protect.ProtectError as e:
+        raise BundleError(str(e)) from e
 
 
 # never imported by a running app: test suites, type stubs, C/Cython sources
@@ -699,6 +712,7 @@ def bundle_macos(
     tauri_dir: Path,
     python_version: str,
     out_dir: Path,
+    protected: Sequence[str] = (),
     dmg: bool = True,
 ) -> list[Path]:
     """Build `<productName>.app` (and a `.dmg`) in `out_dir`; returns the created paths."""
@@ -727,6 +741,7 @@ def bundle_macos(
     sidecars = sidecar.place(_sidecars(tauri_config, tauri_dir), contents / "MacOS")
 
     _install(exe, wheel, contents / "lib" / pyver / "site-packages", entry)
+    _protect(python, contents / "lib" / pyver / "site-packages", protected)
 
     icons = [tauri_dir / i for i in bundle_cfg.get("icon", [])]
     has_icon = write_icns(icons, contents / "Resources" / "icon.icns")
@@ -867,6 +882,7 @@ def _linux_tree(
     entry: str,
     pyver: str,
     sidecars: list[tuple[Path, str]],
+    protected: Sequence[str],
 ) -> Path:
     """`root/libexec/<slug>` (the Python executable) and `root/lib/`; returns it.
 
@@ -880,6 +896,7 @@ def _linux_tree(
     shutil.copy2(python, exe)
     sidecar.place(sidecars, exe.parent)  # next to the executable; not stripped below
     _install(exe, wheel, root / "lib" / pyver / "site-packages", entry)
+    _protect(python, root / "lib" / pyver / "site-packages", protected)
     lib = root / "lib"
     _compile_and_zip(exe, lib / pyver, lib / f"{pyver.replace('.', '')}.zip")
     _drop_libpython(lib, exe)
@@ -1085,6 +1102,7 @@ def bundle_linux(
     tauri_dir: Path,
     python_version: str,
     out_dir: Path,
+    protected: Sequence[str] = (),
     bundles: Sequence[str] = ("deb", "appimage"),
 ) -> list[Path]:
     """Build a `.deb`, an `.rpm` and/or an AppImage in `out_dir/<kind>/`."""
@@ -1111,7 +1129,9 @@ def bundle_linux(
         data = Path(tmp) / "data"
         if "deb" in bundles or "rpm" in bundles:
             app_root = data / "usr" / "lib" / slug
-            _linux_tree(python, app_root, slug, wheel, entry, pyver, sidecars)
+            _linux_tree(
+                python, app_root, slug, wheel, entry, pyver, sidecars, protected
+            )
             _linux_share(data, product, slug, png, tauri_config)
 
         if "rpm" in bundles:
@@ -1157,7 +1177,9 @@ def bundle_linux(
 
         if "appimage" in bundles:
             appdir = Path(tmp) / f"{slug}.AppDir"
-            _linux_tree(python, appdir / "usr", slug, wheel, entry, pyver, sidecars)
+            _linux_tree(
+                python, appdir / "usr", slug, wheel, entry, pyver, sidecars, protected
+            )
             apprun = appdir / "AppRun"
             apprun.write_text(
                 '#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\n'
@@ -1541,6 +1563,7 @@ def bundle_windows(  # noqa: C901
     tauri_dir: Path,
     python_version: str,
     out_dir: Path,
+    protected: Sequence[str] = (),
     bundles: Sequence[str] = ("app", "nsis"),
 ) -> list[Path]:
     """Build `out_dir/app/<productName>/<productName>.exe`, an NSIS installer and an MSI."""
@@ -1562,6 +1585,7 @@ def bundle_windows(  # noqa: C901
     shutil.copytree(python.parent, root, ignore=ignore)
     python_exe = root / "python.exe"  # kept: installs, and runs `python.exe script.py`
     _install(python_exe, wheel, root / "Lib" / "site-packages", entry)
+    _protect(python, root / "Lib" / "site-packages", protected)
     _compile_and_zip(
         python_exe, root / "Lib", root / f"python{python_version.replace('.', '')}.zip"
     )

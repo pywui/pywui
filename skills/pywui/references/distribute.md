@@ -200,3 +200,8 @@ Use `shell:allow-spawn` the same way for `spawn()` (long-running sidecars, strea
 Under `dev`, the sidecar sits next to the dev executable (the dev `.app` on macOS, the
 venv's `python` elsewhere): `sidecar_path()` always finds it, and `Command.sidecar` does
 where the process reports that folder as its executable's.
+
+## Protect some modules
+
+`[tool.pywui] protect = ["my_app.licence", "my_app.services.*"]` compiles these modules with Cython in built apps (not in `dev`). Needs a
+C compiler. Not for an `__init__.py`. It slows down a reader, it hides no secret: keys of an API stay on a server.

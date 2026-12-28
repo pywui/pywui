@@ -139,6 +139,9 @@ class Project:
     """Where the update payloads are hosted (`[tool.pywui] updater-url`),
     used for the URLs of `latest.json`."""
 
+    protect: tuple[str, ...] = ()
+    """Modules compiled to machine code in a built app (`[tool.pywui] protect`)."""
+
     @property
     def target(self) -> Path:
         """Where `build` and `bundle` write: wheels in `wheels/`, bundles in `bundle/`."""
@@ -203,6 +206,12 @@ def _parse_command(raw: object, frontend_dir: Path) -> Command | None:
     raise CliError(f"invalid before*Command: {raw!r}")
 
 
+def _protected(value: object) -> tuple[str, ...]:
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        raise CliError('[tool.pywui] `protect` is a list, like ["my_app.licence"]')
+    return tuple(value)
+
+
 def load_project(start: Path) -> Project:
     """Resolve the project from `start` (usually the current directory)."""
     pyproject = _find_pyproject(start.resolve())
@@ -249,6 +258,7 @@ def load_project(start: Path) -> Project:
         updater_url=os.environ.get("PYWUI_UPDATER_URL") or tool.get("updater-url"),
         ts_client=(root / tool["ts-client"]).resolve() if "ts-client" in tool else None,
         json2ts=tool.get("json2ts"),
+        protect=_protected(tool.get("protect", [])),
         python=str(
             tool.get("python", f"{sys.version_info.major}.{sys.version_info.minor}")
         ),
@@ -884,6 +894,7 @@ def bundle(  # noqa: C901, PLR0912
         "tauri_config": _read_tauri_config(project.tauri_dir),
         "tauri_dir": project.tauri_dir,
         "python_version": project.python,
+        "protected": project.protect,
     }
     try:
         if sys.platform == "darwin":
@@ -2029,6 +2040,7 @@ def _android_build(
             wheels=[*args.wheels, android.CACHE / "wheels"],
             pywui_src=src,
             project=project.root,
+            protected=project.protect,
         )
     native = android.find_native(
         next(iter(roots.values())), android.app_config(project.tauri_dir)
@@ -2395,6 +2407,7 @@ def _ios_prepare(
         wheels=[*args.wheels, _ios_python.CACHE / "wheels"],
         pywui_src=src,
         project=project.root,
+        protected=project.protect,
     )
     ios.write_config(root, project.app, release=release)
     plugins = ios.find_native(root / "python", config)

@@ -143,3 +143,27 @@ uv run pywui icon my-logo.png
 It writes `icons/` next to `app.toml`: PNG sizes, `icon.ico` (Windows) and `icon.icns`
 (macOS). `bundle.icon` in `app.toml` lists the icons used by the bundles.
 
+## Protect your code
+
+A built app has no `.py`, only the bytecode of Python. Tools turn it back into something close to your code. For the modules that you
+do not want to give away, ask for machine code:
+
+```toml
+# pyproject.toml
+[tool.pywui]
+protect = ["my_app.licence", "my_app.services.*"]
+```
+
+`pywui build`, `pywui android build` and `pywui ios build` translate them to C with Cython, and compile them. Commands, `async` functions and Pydantic
+models work in them. `pywui dev` runs your sources, as before: try the built app before you publish it.
+
+- It needs a C compiler: Xcode on a Mac, `gcc` on Linux, the [Build Tools of Visual Studio](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
+  on Windows, the NDK for Android.
+- An `__init__.py` cannot be compiled: `my_app.services.*` takes the modules, and leaves it.
+- The docstrings of these modules are removed, and their annotations check nothing, like in Python.
+- The wheel in `target/wheels` still has your sources: do not publish it.
+
+::: warning It slows down, it does not stop
+Somebody patient can still read machine code, and the names of your functions stay in it. **Never put a secret in an app**, protected or not: a key of an API
+belongs on your server.
+:::

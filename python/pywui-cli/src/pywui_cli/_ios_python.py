@@ -16,6 +16,7 @@ import sys
 import tarfile
 import tempfile
 import urllib.request
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -332,6 +333,7 @@ def build_root(
     wheels: list[Path],
     pywui_src: Path | None = None,
     project: Path | None = None,
+    protected: Sequence[str] = (),
 ) -> Path:
     """What the app has besides its own code: `out/python`, and `out/Frameworks`."""
     if out.exists():
@@ -366,6 +368,13 @@ def build_root(
         phone.copy_pywui(pywui_src, site)
     _move_runtime(site, out)
     phone.prune(site, config.exclude)
+    if release and protected:
+        from pywui_cli import protect  # noqa: PLC0415
+
+        try:
+            protect.for_ios(site, protected, target)
+        except protect.ProtectError as e:
+            raise IosError(str(e)) from e
     if release:
         for so in sorted(root.rglob("*.so")):
             subprocess.run(
