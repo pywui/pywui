@@ -2,7 +2,7 @@
 
 # Pywui
 
-**Apps in Python, for computers and phones.** You write Python and a web page; the same project runs on macOS, Windows, Linux,
+**Apps in Python, for desktop and mobile.** You write Python and a web page; the same project runs on macOS, Windows, Linux,
 Android and iPhone. No Rust, Kotlin or Swift to know. Say "pie-wee".
 
 [![PyPI: pywui](https://img.shields.io/pypi/v/pywui?label=pywui)](https://pypi.org/project/pywui/)

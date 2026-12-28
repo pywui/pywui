@@ -1,7 +1,7 @@
 # DO NOT import `pywui_core` here: it imports `pywui.ext_mod`, which needs this package.
 # `pywui` -> `pywui_core` -> `pywui.ext_mod` -> `pywui` again.
 
-"""Pywui: native apps for computers and phones, in Python with a web page.
+"""Pywui: apps in Python, for desktop and mobile, with a web page.
 
 ```python
 from pywui import Commands, run

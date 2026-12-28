@@ -181,7 +181,7 @@ const advanced: DefaultTheme.SidebarItem[] = [
 
 export default defineConfig({
   title: "Pywui",
-  description: "Build apps for macOS, Windows, Linux, Android and iPhone in Python.",
+  description: "Apps in Python, for desktop and mobile: macOS, Windows, Linux, Android and iPhone.",
   cleanUrls: true,
   srcExclude: ["public/**", "scripts/**"],
   lastUpdated: true,
@@ -190,7 +190,7 @@ export default defineConfig({
     ["meta", { name: "theme-color", content: "#3776ab" }],
     ["meta", { property: "og:image", content: "https://pywui.vercel.app/assets/banner.png" }],
     ["meta", { property: "og:title", content: "Pywui" }],
-    ["meta", { property: "og:description", content: "Apps in Python, for computers and phones." }],
+    ["meta", { property: "og:description", content: "Apps in Python, for desktop and mobile." }],
     ["meta", { name: "twitter:card", content: "summary_large_image" }],
   ],
   markdown: {

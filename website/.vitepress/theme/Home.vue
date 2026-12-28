@@ -105,7 +105,7 @@ onBeforeUnmount(() => { gone = true; clearInterval(clock); hero?.stop(); });
       <h1 class="headline">Build apps for every screen,<br />in Python.</h1>
       <p class="sub">
         Write the logic in Python and the page with any web framework. The same project runs on
-        computers and phones, each with its own look. No Rust to install.
+        desktop and mobile, each with its own look. No Rust to install.
       </p>
       <button class="cmd" @click="copy(CREATE)" :aria-label="`Copy: ${CREATE}`">
         <span class="dollar">$</span> {{ CREATE }}

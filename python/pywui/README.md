@@ -1,6 +1,6 @@
 # pywui
 
-**Native apps for computers and phones, in Python with a web page.** One project for macOS, Windows, Linux, Android and iOS.
+**Apps in Python, for desktop and mobile.** One project for macOS, Windows, Linux, Android and iOS.
 
 ```sh
 uvx pywui-cli new my-app
