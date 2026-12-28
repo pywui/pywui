@@ -1,7 +1,7 @@
 # Releasing Scene Viewer
 
 1. Set the version in `pyproject.toml` and `src-python/scene_viewer/app.toml`.
-2. `git tag demo/scene-viewer/v0.5.0 && git push fork demo/scene-viewer/v0.5.0`: the workflow
+2. `git tag demo/scene-viewer/v0.5.1 && git push origin demo/scene-viewer/v0.5.1`: the workflow
    builds and tests on Linux and Windows, and makes a draft with the notes below.
 3. On a Mac: `uv run pywui build --smoke e2e/drive.py`, then add the `.dmg` to the draft.
 4. Check, and publish. Never as "latest".
@@ -9,6 +9,10 @@
 ## Release notes
 
 A viewer and a workshop for architects, made with Python and WebGPU.
+
+**New in 0.5.1**
+
+- Security fixes, from Pywui 0.15 and Tauri 2.13
 
 **New in 0.5**
 

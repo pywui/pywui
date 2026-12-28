@@ -1,10 +1,10 @@
 [project]
 name = "scene-viewer"
-version = "0.5.0"
+version = "0.5.1"
 description = "An architecture viewer: IFC buildings, quantities, sun study and video, with WebGPU and Python (pywui example)"
 requires-python = ">=3.11"
 dependencies = [
-    "pywui >= 0.10",
+    "pywui >= 0.15",
     "pydantic >= 2",
     "anyio >= 4",
     "trimesh>=5.2.6",
@@ -28,7 +28,7 @@ scene-viewer = "scene_viewer:main"
 scene-viewer-mcp = "scene_viewer.agent.server:main"
 
 [dependency-groups]
-dev = ["pywui-cli >= 0.10", "debugpy >= 1.8"]  # debugpy: `pywui dev --debug`
+dev = ["pywui-cli >= 0.15", "debugpy >= 1.8"]  # debugpy: `pywui dev --debug`
 
 [tool.pywui]
 app = "scene_viewer:main"
