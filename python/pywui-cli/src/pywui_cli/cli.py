@@ -1167,6 +1167,14 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     )
     sub.add_parser("info", help="show the environment, packages and app config")
 
+    p = sub.add_parser(
+        "doctor", help="find what is wrong on this computer and in the project"
+    )
+    p.add_argument("-y", "--yes", action="store_true", help="repair without asking")
+    p.add_argument(
+        "--check", action="store_true", help="only look (exit code 1 for an error)"
+    )
+
     sub.add_parser(
         "inspect", help="show the app config as Tauri resolves it, and its capabilities"
     )
@@ -1602,6 +1610,31 @@ def _next_steps(dest: Path, install: str) -> None:
     )
 
 
+def _doctor(*, yes: bool, check: bool) -> int:
+    from pywui_cli import doctor  # noqa: PLC0415
+
+    where = Path.cwd()
+    project, config = None, None
+    try:
+        _find_pyproject(where.resolve())
+    except CliError:
+        _log("not in a project: only this computer is examined")
+    else:
+        project = load_project(where)  # its errors are what is wrong
+        config = _read_tauri_config(project.tauri_dir)
+    problems = doctor.examine(project, config, where)
+    if not problems:
+        _log("all is well")
+        return 0
+
+    def ask(question: str) -> bool:
+        if check or yes or not sys.stdin.isatty():
+            return yes and not check
+        return input(f"{question} [Y/n] ").strip().lower() in ("", "y", "yes")
+
+    return 0 if doctor.repair(problems, ask=ask) else 1
+
+
 def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915
     """Entry point of the `pywui` command."""
     from pywui_cli import create, tools  # noqa: PLC0415
@@ -1682,6 +1715,9 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915
                 info_config, app_dir = None, None
             print(tools.info(info_config, app_dir))
             return 0
+
+        if args.command == "doctor":
+            return _doctor(yes=args.yes, check=args.check)
 
         project = load_project(Path.cwd())
         if args.command == "inspect":

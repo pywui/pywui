@@ -176,9 +176,11 @@ def _webview() -> bool:
     return True  # macOS: WKWebView is part of the system
 
 
-def _build_tools() -> list[str]:
-    """What `dev`/`build` need on this OS: ✔ found, ✘ missing (with how to get it)."""
-    # (found, name, what for, how to get it); "optional" in what: never an error
+def build_tools() -> list[tuple[bool, str, str, str]]:
+    """What `dev`/`build` need on this OS: `(found, name, what for, how to get it)`.
+
+    "optional" in what for: never an error.
+    """
     checks: list[tuple[bool, str, str, str]] = [
         (
             shutil.which("uv") is not None,
@@ -244,6 +246,12 @@ def _build_tools() -> list[str]:
                 "xcode-select --install",
             ),
         ]
+    return checks
+
+
+def _build_tools() -> list[str]:
+    """`build_tools()` as text: ✔ found, ✘ missing (with how to get it)."""
+    checks = build_tools()
     ok = all(found or "optional" in what for found, _, what, _ in checks)
     lines = [f"[{'✔' if ok else '✘'}] Build tools"]
     for found, name, what, hint in checks:
