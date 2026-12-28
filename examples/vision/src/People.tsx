@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import * as api from "./client/apiClient";
+import * as py from "./client/py";
 
 export type Face = { id?: number; name: string };
 
@@ -11,7 +11,7 @@ export default function People({ face, onChange, onClose }: Props) {
   const [name, setName] = useState(face.name);
   const [problem, setProblem] = useState("");
 
-  const refresh = useCallback(async () => setNames(await api.people()), []);
+  const refresh = useCallback(async () => setNames(await py.people()), []);
   useEffect(() => void refresh(), [refresh]);
 
   async function act(action: () => Promise<unknown>, after?: () => void) {
@@ -29,7 +29,7 @@ export default function People({ face, onChange, onClose }: Props) {
   function save(e: FormEvent) {
     e.preventDefault();
     const { id } = face;
-    if (id !== undefined && name.trim()) void act(() => api.nameFace({ id, name: name.trim() }), onClose);
+    if (id !== undefined && name.trim()) void act(() => py.nameFace({ id, name: name.trim() }), onClose);
   }
 
   return (
@@ -53,7 +53,7 @@ export default function People({ face, onChange, onClose }: Props) {
           {names.map((known) => (
             <li key={known}>
               {known}
-              <button onClick={() => act(() => api.forgetPerson({ name: known }))}>Forget</button>
+              <button onClick={() => act(() => py.forgetPerson({ name: known }))}>Forget</button>
             </li>
           ))}
         </ul>

@@ -51,7 +51,7 @@ with `pywui.plugins`.
 | `single-instance` | one running app: launching it again focuses it (see below) |
 
 **Python**: shipped in `pywui`, called through the
-[TypeScript client](typescript.md) (`api.storeGet(...)`).
+[TypeScript client](typescript.md) (`py.storeGet(...)`).
 
 | Plugin | What it does |
 |---|---|

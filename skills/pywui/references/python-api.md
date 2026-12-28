@@ -102,11 +102,11 @@ async def download(body: Download, webview_window: WebviewWindow) -> None:
 
 ```ts
 import { Channel } from "pywui";
-await api.download({ url, channel: new Channel<number>((pct) => setPct(pct)) });
+await py.download({ url, channel: new Channel<number>((pct) => setPct(pct)) });
 ```
 
 When the whole body is the channel: `body: JavaScriptChannelId[Progress]`, then
-`body.channel_on(...)`, and JS calls `api.count(new Channel<number>(cb))`.
+`body.channel_on(...)`, and JS calls `py.count(new Channel<number>(cb))`.
 
 ## Events
 

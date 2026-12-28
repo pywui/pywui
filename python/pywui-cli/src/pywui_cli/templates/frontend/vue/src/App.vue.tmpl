@@ -2,7 +2,7 @@
 import { onMounted, onUnmounted, ref } from "vue";
 import { Channel, listen } from "pywui";
 // the typed client generated from the Python commands (`pywui gen-ts`)
-import * as api from "./client/apiClient";
+import * as py from "./client/py";
 import { onPage, pages } from "./shell";
 
 const page = ref("home");
@@ -21,17 +21,17 @@ const unlisten = listen{{ts:<{ time: string }>}}("tick", (e) => (time.value = e.
 onUnmounted(() => unlisten.then((stop) => stop()));
 
 onMounted(async () => {
-  tasks.value = (await api.loadTasks()).tasks ?? [];
-  about.value = await api.about();
+  tasks.value = (await py.loadTasks()).tasks ?? [];
+  about.value = await py.about();
 });
 
 // frontend -> Python: the `greet` command
 async function greet() {
-  greeting.value = await api.greet({ name: name.value });
+  greeting.value = await py.greet({ name: name.value });
 }
 
 // let Python keep the tasks
-const save = () => api.saveTasks({ tasks: tasks.value });
+const save = () => py.saveTasks({ tasks: tasks.value });
 
 function add() {
   if (text.value.trim()) tasks.value.push({ text: text.value.trim(), done: false });
@@ -46,7 +46,7 @@ function remove(index{{ts:: number}}) {
 
 // Python -> frontend: values streamed by the `count` command
 async function count() {
-  await api.count(new Channel{{ts:<number>}}((n) => (progress.value = n)));
+  await py.count(new Channel{{ts:<number>}}((n) => (progress.value = n)));
 }
 </script>
 

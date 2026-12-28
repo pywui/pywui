@@ -295,7 +295,7 @@ Prints the shell completion script, e.g. `pywui completions zsh > ~/.zfunc/_pywu
 pywui gen-ts
 ```
 
-Writes the typed TypeScript client of the commands (`apiClient.ts`, `_apiTypes.d.ts`)
+Writes the typed TypeScript client of the commands (`py.ts`, `_pyTypes.d.ts`)
 into `ts-client`, and of the events declared with `@commands.event(name)` (`events.ts`,
 `_eventTypes.d.ts`). `dev` runs it at start and after every hot reload, `build` before
 `beforeBuildCommand`. See [TypeScript client](../guide/typescript.md).

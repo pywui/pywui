@@ -84,7 +84,7 @@ permission here.
 ```toml
 [tool.pywui]
 app = "my_app:main"               # required: module:function that calls run(commands)
-ts-client = "src/client"          # where gen-ts writes apiClient.ts and _apiTypes.d.ts
+ts-client = "src/client"          # where gen-ts writes py.ts and _pyTypes.d.ts
 # app-dir = "src-python/my_app"   # dir of app.toml; default: found automatically
 # frontend-dir = "."              # where frontend commands run; default: nearest package.json
 # frontend-dist = "dist"          # copied into the package by build (set by `init`)

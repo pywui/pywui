@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pyInvoke } from "pywui";
-import * as api from "./client/apiClient";
+import * as py from "./client/py";
 import { apply, filters } from "./filters";
 
-type Picture = Awaited<ReturnType<typeof api.gallery>>[number];
+type Picture = Awaited<ReturnType<typeof py.gallery>>[number];
 
 /** Why there is no camera, for the user. */
 const reasons: Record<string, string> = {
@@ -39,7 +39,7 @@ export default function App() {
     }
   }, []);
 
-  useEffect(() => void act(async () => setPictures(await api.gallery())), [act]);
+  useEffect(() => void act(async () => setPictures(await py.gallery())), [act]);
 
   // the camera is only on while it is shown: not in the gallery, nor behind another app
   useEffect(() => {
@@ -123,7 +123,7 @@ export default function App() {
 
   const forget = (picture: Picture) =>
     act(async () => {
-      await api.forget({ name: picture.name });
+      await py.forget({ name: picture.name });
       setPictures((all) => all.filter((p) => p.name !== picture.name));
       history.back();
     });
@@ -136,7 +136,7 @@ export default function App() {
           <h1>{shown ? "" : "Pictures"}</h1>
           {shown && (
             <>
-              <button onClick={() => act(() => api.save({ name: shown.name }))}>Save</button>
+              <button onClick={() => act(() => py.save({ name: shown.name }))}>Save</button>
               <button onClick={() => forget(shown)}>Delete</button>
             </>
           )}

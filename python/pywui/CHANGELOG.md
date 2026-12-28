@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The typed client of the page is `src/client/py.ts`, and no longer `apiClient.ts`: `import * as py from "./client/py"`, then `await py.greet({ name })`. It calls Python in the app, not a web API. A project that has `apiClient.ts` goes on: the file then gives what is in `py.ts` (CLI 0.12.5).
+
 ### Fixed
 
 - Android and iPhone builds go on when pypi.flet.dev, or another of the `index-urls`, does not answer: the CLI leaves it out, and finds `pydantic-core` in our own copy, updated every day (CLI 0.12.1).

@@ -57,7 +57,7 @@ async def greet(body: Person) -> str:
 called from the page, with types that Pywui writes for you:
 
 ```ts
-import { greet } from "./client/apiClient";
+import { greet } from "./client/py";
 
 const message = await greet({ name: "Ada" });
 ```

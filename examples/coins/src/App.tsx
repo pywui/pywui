@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import * as api from "./client/apiClient";
+import * as py from "./client/py";
 import { onPage, pages } from "./shell";
 
 type Expense = { id: number; label: string; cents: number };
@@ -15,7 +15,7 @@ export default function App() {
   const [message, setMessage] = useState("");
 
   async function refresh() {
-    const month = await api.month();
+    const month = await py.month();
     setTotal(month.total);
     setExpenses(month.expenses);
   }
@@ -27,7 +27,7 @@ export default function App() {
     e.preventDefault();
     const cents = Math.round(Number(amount.replace(",", ".")) * 100);
     try {
-      await api.spend({ label: label.trim(), cents });
+      await py.spend({ label: label.trim(), cents });
     } catch {
       return setMessage("Write what you bought, and an amount.");
     }
@@ -38,7 +38,7 @@ export default function App() {
   }
 
   async function remove(id: number) {
-    await api.forget({ id });
+    await py.forget({ id });
     refresh();
   }
 
@@ -78,7 +78,7 @@ export default function App() {
       {page === "settings" && (
         <main>
           <h1>Export</h1>
-          <button onClick={async () => setMessage(`Saved: ${await api.saveFile()}`)}>Make a file for Excel</button>
+          <button onClick={async () => setMessage(`Saved: ${await py.saveFile()}`)}>Make a file for Excel</button>
           <p role="status">{message}</p>
         </main>
       )}

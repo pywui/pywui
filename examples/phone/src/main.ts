@@ -1,12 +1,12 @@
 // the typed client generated from the Python commands (`pywui gen-ts`)
-import * as api from "./client/apiClient";
+import * as py from "./client/py";
 import { on } from "./client/events";
 import "./style.css";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const say = (text: unknown) => ($("status").textContent = String(text));
 
-api.about().then(({ model, battery, walking }) => {
+py.about().then(({ model, battery, walking }) => {
   $("device").textContent =
     battery === null ? model : `${model}, battery ${Math.round(battery * 100)}%`;
   showWalk(walking);
@@ -31,7 +31,7 @@ on("rotation", ({ payload }) => {
 
 $("gyroscope").onclick = async () => {
   try {
-    await (turning ? api.stopGyroscope() : api.startGyroscope());
+    await (turning ? py.stopGyroscope() : py.startGyroscope());
     turning = !turning;
     Object.assign(angle, { x: 0, y: 0, z: 0 });
     $("card").style.transform = "";
@@ -45,7 +45,7 @@ $("gyroscope").onclick = async () => {
 $("photo").onclick = async () => {
   try {
     say("");
-    const jpeg = await api.photo();
+    const jpeg = await py.photo();
     const picture = $<HTMLImageElement>("picture");
     URL.revokeObjectURL(picture.src);
     picture.src = URL.createObjectURL(new Blob([jpeg], { type: "image/jpeg" }));
@@ -67,7 +67,7 @@ on("walked", ({ payload }) => showWalk(payload.seconds < 30, payload.seconds));
 
 $("walk").onclick = async () => {
   try {
-    await (walking ? api.stopWalk() : api.startWalk());
+    await (walking ? py.stopWalk() : py.startWalk());
     showWalk(!walking);
   } catch (e) {
     say(e);
@@ -75,4 +75,4 @@ $("walk").onclick = async () => {
 };
 
 $<HTMLInputElement>("remind").onchange = (e) =>
-  api.remind((e.target as HTMLInputElement).checked).catch(say);
+  py.remind((e.target as HTMLInputElement).checked).catch(say);

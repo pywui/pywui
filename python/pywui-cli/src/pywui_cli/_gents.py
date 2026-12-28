@@ -4,7 +4,7 @@ Runs in the app's environment:
 `python -m pywui_cli._gents APP OUT_DIR JSON2TS [API_MODULE]`.
 It imports the app's package, collects the `Commands` it
 defines (with the commands of the Python plugins installed into them) and writes
-`OUT_DIR/apiClient.ts` and `OUT_DIR/_apiTypes.d.ts`, plus `OUT_DIR/events.ts` and
+`OUT_DIR/py.ts` and `OUT_DIR/_pyTypes.d.ts`, plus `OUT_DIR/events.ts` and
 `OUT_DIR/_eventTypes.d.ts` for the events declared with `@commands.event(name)`.
 """
 
@@ -16,6 +16,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -105,6 +106,30 @@ export function on<K extends keyof Events>(
 """
 
 
+# the names before 0.12.5, and those of now: the page calls Python, not a web API
+_RENAMED = {"apiClient": "py", "_apiTypes": "_pyTypes"}
+
+
+def _write_client(made: Path, out: Path) -> None:
+    """The files of `gen_ts` in `made`, with their names of now, into `out`."""
+    out.mkdir(parents=True, exist_ok=True)
+    for file in made.iterdir():
+        old, dot, suffix = file.name.partition(".")
+        code = file.read_text("utf-8").replace("pywui-gen-ts", "pywui gen-ts")
+        _write(
+            out / f"{_RENAMED[old]}{dot}{suffix}",
+            code.replace('"./_apiTypes.d.ts"', '"./_pyTypes.d.ts"'),
+        )
+        # a page that was written before goes on with the old name
+        if (out / file.name).is_file():
+            _write(
+                out / file.name,
+                f"/* The name before pywui-cli 0.12.5: import from "
+                f'"./{_RENAMED[old]}", then delete this file. */\n'
+                f'export * from "./{_RENAMED[old]}";\n',
+            )
+
+
 def _write(path: Path, content: str) -> None:
     if not path.is_file() or path.read_text("utf-8") != content:
         path.write_text(content, "utf-8")
@@ -137,16 +162,18 @@ def generate(package: str, out_dir: str, json2ts: str, api_module: str = "") -> 
     commands = collect(package)
     if commands:
 
-        async def run() -> None:
+        async def run(made: str) -> None:
             await gen_ts(
                 commands,
-                out_dir,
+                made,
                 json2ts,
                 cmd_alias=js_name,
                 api_module=api_module or None,
             )
 
-        anyio.run(run)
+        with tempfile.TemporaryDirectory() as made:
+            anyio.run(run, made)
+            _write_client(Path(made), Path(out_dir))
     return len(commands)
 
 

@@ -8,8 +8,8 @@ import {
 } from "pywui/notification";
 import { setBars } from "pywui/screen";
 // the typed client generated from the Python commands (`pywui gen-ts`)
-import * as api from "./client/apiClient";
-import type { Note } from "./client/_apiTypes";
+import * as py from "./client/py";
+import type { Note } from "./client/_pyTypes";
 import "./App.css";
 
 type Theme = "light" | "dark";
@@ -39,8 +39,8 @@ export default function App() {
 
   // load the notes (SQLite) and the theme (Store)
   useEffect(() => {
-    api.listNotes().then(setNotes);
-    api.storeGet({ path: SETTINGS, key: "theme" }).then((t) => {
+    py.listNotes().then(setNotes);
+    py.storeGet({ path: SETTINGS, key: "theme" }).then((t) => {
       if (t === "light" || t === "dark") setTheme(t);
     });
   }, []);
@@ -53,13 +53,13 @@ export default function App() {
   async function toggleTheme() {
     const next = theme === "light" ? "dark" : "light";
     setTheme(next);
-    await api.storeSet({ path: SETTINGS, key: "theme", value: next });
+    await py.storeSet({ path: SETTINGS, key: "theme", value: next });
   }
 
   async function add(e: FormEvent) {
     e.preventDefault();
     try {
-      const note = await api.addNote({ title, body });
+      const note = await py.addNote({ title, body });
       setNotes([note, ...notes]);
       setTitle("");
       setBody("");
@@ -70,14 +70,14 @@ export default function App() {
   }
 
   async function remove(id: number) {
-    await api.deleteNote(id);
+    await py.deleteNote(id);
     setNotes(notes.filter((n) => n.id !== id));
   }
 
   async function exportAll() {
     const path = await save({ defaultPath: "notes.md", filters: [{ name: "Markdown", extensions: ["md"] }] });
     if (!path) return;
-    const count = await api.exportNotes({ path });
+    const count = await py.exportNotes({ path });
     setMessage(`Exported ${count} notes to ${path}`);
     await notify("Notes exported", `${count} notes in ${path}`);
   }

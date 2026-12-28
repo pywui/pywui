@@ -1,6 +1,6 @@
 import { useEffect, useState, type RefObject } from "react";
 import { pyInvoke } from "pywui";
-import type { Seen } from "./client/_apiTypes";
+import type { Seen } from "./client/_pyTypes";
 import { Tracker, visible, type Shot } from "./tracker";
 
 export type Mode = "plates" | "codes" | "objects" | "faces";

@@ -139,14 +139,14 @@ def test_new_javascript_flavor(tmp_path: Path) -> None:
         text = (dest / source).read_text()
         for ts_only in ("<string>", "<number>", 'lang="ts"', ": SubmitEvent", "!;"):
             assert ts_only not in text, (framework, ts_only)
-        assert "api.greet(" in text
+        assert "py.greet(" in text
         shell = (dest / "src" / "shell.js").read_text()
         assert "{{" not in shell
         assert ": string" not in shell
         # only the generated TypeScript client (Vite compiles it in JavaScript projects too)
         assert {p.name for p in dest.rglob("*.ts")} == {
-            "apiClient.ts",
-            "_apiTypes.d.ts",
+            "py.ts",
+            "_pyTypes.d.ts",
         }
         assert (
             "npm run dev -- --port 1420"

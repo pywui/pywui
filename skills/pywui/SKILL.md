@@ -154,11 +154,11 @@ Details, channels, events, state, concurrency, tray/menus, windows: read
 Prefer the generated typed client (kept in sync by `dev`, `build`, `gen-ts`):
 
 ```ts
-import * as api from "./client/apiClient";
+import * as py from "./client/py";
 import { Channel, listen } from "pywui";
 
-const msg = await api.greet({ name: "Ada" });            // typed from the Pydantic model
-await api.count(new Channel<number>((n) => setN(n)));    // streaming channel
+const msg = await py.greet({ name: "Ada" });            // typed from the Pydantic model
+await py.count(new Channel<number>((n) => setN(n)));    // streaming channel
 const unlisten = await listen<{ time: string }>("tick", (e) => setTime(e.payload.time));
 // typed (events declared with @commands.event): import { on } from "./client/events";
 // await on("tick", (e) => setTime(e.payload.time));
@@ -180,7 +180,7 @@ http shell os process updater autostart deep-link global-shortcut window-state
 positioner upload websocket persisted-scope single-instance`. Python: `store sql log reports keyring`
 (on computers, `keyring` needs `uv add "pywui[keyring]"`; from Python, `await keyring.get/set/delete` of `pywui.keyring`). Links
 `my-app://...` that open the app: `[plugins.deep-link] schemes = ["my-app"]`, then `async with links.opened() as urls` in a background task. Commands of Python plugins appear in
-the client (`api.storeGet`, `api.sqlSelect`...). Usage of each, and writing your own:
+the client (`py.storeGet`, `py.sqlSelect`...). Usage of each, and writing your own:
 `references/plugins.md`.
 
 Only add a plugin the task needs: each one widens what the frontend may do.

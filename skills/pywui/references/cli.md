@@ -13,7 +13,7 @@ project (it finds the `pyproject.toml` with `[tool.pywui]`).
 | `bundle` | `bundle [-b BUNDLES]` | bundles from the last wheel |
 | `add` / `remove` | `add PLUGIN` | edits `[plugins.PLUGIN]` in `app.toml` |
 | `info` | `info` | versions, Android (SDK, Java, devices), iOS (Xcode, simulators), missing build tools (with install commands), config summary |
-| `gen-ts` | `gen-ts` | writes `ts-client` (`apiClient.ts`, `_apiTypes.d.ts`, and `events.ts` for `@commands.event`); uses the frontend's `json-schema-to-typescript`, else npx |
+| `gen-ts` | `gen-ts` | writes `ts-client` (`py.ts`, `_pyTypes.d.ts`, and `events.ts` for `@commands.event`); uses the frontend's `json-schema-to-typescript`, else npx |
 | `inspect` | `inspect` | app config as the app reads it + each capability (windows, permissions) |
 | `capability` | `capability list` / `capability new ID --window LABEL [--permission P]... [--description D] [--force]` | capability files in `capabilities/` |
 | `permission` | `permission grant CAP PERM` / `permission revoke CAP PERM` | e.g. `permission grant default dialog:default` |

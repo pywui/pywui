@@ -121,9 +121,9 @@ def main() -> int:
 
 ```ts
 import { openUrl } from "pywui/opener";
-import * as api from "./client/apiClient";
+import * as py from "./client/py";
 
-button.onclick = async () => openUrl(await api.signIn());
+button.onclick = async () => openUrl(await py.signIn());
 ```
 
 It is OAuth with *PKCE*, that most sites know: another app that steals the link cannot use the code. The addresses and the names of the

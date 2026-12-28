@@ -1,7 +1,7 @@
 import { createSignal, For, onCleanup, Show } from "solid-js";
 import { Channel, listen } from "pywui";
 // the typed client generated from the Python commands (`pywui gen-ts`)
-import * as api from "./client/apiClient";
+import * as py from "./client/py";
 import { onPage, pages } from "./shell";
 
 export default function App() {
@@ -15,8 +15,8 @@ export default function App() {
   const [progress, setProgress] = createSignal(0);
 
   onCleanup(onPage((id) => setPage(id)));
-  api.loadTasks().then((saved) => setTasks(saved.tasks ?? []));
-  api.about().then((info) => setAbout(info));
+  py.loadTasks().then((saved) => setTasks(saved.tasks ?? []));
+  py.about().then((info) => setAbout(info));
 
   // Python -> frontend: events emitted by the `ticker` background task
   const unlisten = listen{{ts:<{ time: string }>}}("tick", (e) => setTime(e.payload.time));
@@ -25,13 +25,13 @@ export default function App() {
   // frontend -> Python: the `greet` command
   async function greet(e{{ts:: SubmitEvent}}) {
     e.preventDefault();
-    setGreeting(await api.greet({ name: name() }));
+    setGreeting(await py.greet({ name: name() }));
   }
 
   // show the tasks, and let Python keep them
   function update(tasks{{ts:: { text: string; done?: boolean }[]}}) {
     setTasks(tasks);
-    api.saveTasks({ tasks });
+    py.saveTasks({ tasks });
   }
 
   function add(e{{ts:: SubmitEvent}}) {
@@ -42,7 +42,7 @@ export default function App() {
 
   // Python -> frontend: values streamed by the `count` command
   async function count() {
-    await api.count(new Channel{{ts:<number>}}((n) => setProgress(n)));
+    await py.count(new Channel{{ts:<number>}}((n) => setProgress(n)));
   }
 
   return (

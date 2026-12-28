@@ -16,10 +16,10 @@ async def greet(body: Person) -> str:
 ```
 
 ```ts [src/App.tsx]
-import * as api from "./client/apiClient";
+import * as py from "./client/py";
 
-const message = await api.greet({ name: "Ada" }); // message: string
-await api.greet({ nom: "Ada" });                  // error: 'nom' does not exist in type 'Person'
+const message = await py.greet({ name: "Ada" }); // message: string
+await py.greet({ nom: "Ada" });                  // error: 'nom' does not exist in type 'Person'
 ```
 
 New projects use it from the start.
@@ -37,8 +37,13 @@ code:
 
 | File | Content |
 |---|---|
-| `apiClient.ts` | one `async` function per command, named in camelCase (`greet_to_person` → `greetToPerson`, `store:get` → `storeGet`) |
-| `_apiTypes.d.ts` | the types of the bodies and results, from their Pydantic models |
+| `py.ts` | one `async` function per command, named in camelCase (`greet_to_person` → `greetToPerson`, `store:get` → `storeGet`) |
+| `_pyTypes.d.ts` | the types of the bodies and results, from their Pydantic models |
+
+::: details It was `apiClient.ts` before `pywui-cli` 0.12.5
+`import * as api from "./client/apiClient"` goes on: when this file is there, `gen-ts` makes it give what is in `py.ts`. To change, replace
+`api` by `py` in your page, then delete `apiClient.ts` and `_apiTypes.d.ts`.
+:::
 
 ## Setup
 
@@ -54,9 +59,9 @@ JSON schemas of your models to TypeScript (new projects have both).
 ## Channels and plugins
 
 - A command whose body is a `JavaScriptChannelId` takes a `Channel`:
-  `await api.count(new Channel<number>((n) => setProgress(n)))`.
+  `await py.count(new Channel<number>((n) => setProgress(n)))`.
 - The commands of [Python plugins](write-a-plugin.md) installed into your `commands`
-  are included: `api.storeGet({ path, key })`, `api.sqlSelect({ db, query })`...
+  are included: `py.storeGet({ path, key })`, `py.sqlSelect({ db, query })`...
 
 ## Names
 

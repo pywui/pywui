@@ -75,7 +75,7 @@ UI-driven things (pickers, notifications, clipboard).
 
 Shipped in `pywui`; enabled the same way; their commands are namespaced
 `<plugin>:<command>` and appear in the generated client in camelCase
-(`store:get` → `api.storeGet`).
+(`store:get` → `py.storeGet`).
 
 ### store: persistent key-value JSON files (settings, UI state)
 

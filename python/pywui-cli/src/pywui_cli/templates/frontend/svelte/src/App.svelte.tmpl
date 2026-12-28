@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { Channel, listen } from "pywui";
   // the typed client generated from the Python commands (`pywui gen-ts`)
-  import * as api from "./client/apiClient";
+  import * as py from "./client/py";
   import { onPage, pages } from "./shell";
 
   let page = $state("home");
@@ -17,8 +17,8 @@
   onMount(() => onPage((id) => (page = id)));
 
   onMount(() => {
-    api.loadTasks().then((saved) => (tasks = saved.tasks ?? []));
-    api.about().then((info) => (about = info));
+    py.loadTasks().then((saved) => (tasks = saved.tasks ?? []));
+    py.about().then((info) => (about = info));
     // Python -> frontend: events emitted by the `ticker` background task
     const unlisten = listen{{ts:<{ time: string }>}}("tick", (e) => (time = e.payload.time));
     return () => void unlisten.then((stop) => stop());
@@ -27,11 +27,11 @@
   // frontend -> Python: the `greet` command
   async function greet(e{{ts:: SubmitEvent}}) {
     e.preventDefault();
-    greeting = await api.greet({ name });
+    greeting = await py.greet({ name });
   }
 
   // let Python keep the tasks
-  const save = () => api.saveTasks({ tasks });
+  const save = () => py.saveTasks({ tasks });
 
   function add(e{{ts:: SubmitEvent}}) {
     e.preventDefault();
@@ -47,7 +47,7 @@
 
   // Python -> frontend: values streamed by the `count` command
   async function count() {
-    await api.count(new Channel{{ts:<number>}}((n) => (progress = n)));
+    await py.count(new Channel{{ts:<number>}}((n) => (progress = n)));
   }
 </script>
 

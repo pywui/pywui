@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import * as api from "./client/apiClient";
+import * as py from "./client/py";
 import { onPage, pages } from "./shell";
 import Theater from "./Theater";
 import { Bar, Icon } from "./ui";
 
 type Item = { id: number; title: string; kind: "music" | "video" };
-type Now = Awaited<ReturnType<typeof api.now>>;
+type Now = Awaited<ReturnType<typeof py.now>>;
 
 const goBack = () => history.back();
 
@@ -17,8 +17,8 @@ export default function App() {
   const [message, setMessage] = useState("");
 
   const refresh = useCallback(async () => {
-    setItems(await api.library());
-    setNow(await api.now());
+    setItems(await py.library());
+    setNow(await py.now());
   }, []);
 
   /** Does it, then shows what changed; the reason if it cannot. */
@@ -43,7 +43,7 @@ export default function App() {
     void refresh();
     // the lock screen and the headset move it too
     const timer = setInterval(async () => {
-      if (!document.hidden) setNow(await api.now());
+      if (!document.hidden) setNow(await py.now());
     }, 500);
     return () => clearInterval(timer);
   }, [refresh]);
@@ -51,8 +51,8 @@ export default function App() {
   const add = () =>
     act(async () => {
       const known = new Set(items.map((item) => item.id));
-      const refused = await api.add();
-      const added = (await api.library()).filter((item) => !known.has(item.id));
+      const refused = await py.add();
+      const added = (await py.library()).filter((item) => !known.has(item.id));
       const here = page === "home" ? "music" : "video";
       if (added.length && !added.some((item) => item.kind === here)) location.hash = here === "music" ? "/videos" : "/home";
       if (refused) setMessage(`${refused} not added: neither music nor a video.`);
@@ -60,9 +60,9 @@ export default function App() {
 
   const open = (item: Item) =>
     act(async () => {
-      if (item.kind === "music") await api.play({ id: item.id });
+      if (item.kind === "music") await py.play({ id: item.id });
       else {
-        setVideo({ title: item.title, url: await api.watch({ id: item.id }) });
+        setVideo({ title: item.title, url: await py.watch({ id: item.id }) });
         history.pushState(null, "");
       }
     });
@@ -90,7 +90,7 @@ export default function App() {
               <button className="open" aria-current={item.id === now?.id || undefined} onClick={() => open(item)}>
                 {item.title}
               </button>
-              <button className="remove" aria-label={`Remove ${item.title}`} onClick={() => act(() => api.remove({ id: item.id }))} />
+              <button className="remove" aria-label={`Remove ${item.title}`} onClick={() => act(() => py.remove({ id: item.id }))} />
             </li>
           ))}
         </ul>
@@ -102,11 +102,11 @@ export default function App() {
         {now && heard && (
           <section className="now" aria-label="Now playing">
             <div className="title">{heard.title}</div>
-            <Bar position={now.position} duration={now.duration} onSeek={(position) => act(() => api.seek({ position }))} />
+            <Bar position={now.position} duration={now.duration} onSeek={(position) => act(() => py.seek({ position }))} />
             <div className="line">
-              <Icon name="previous" label="Previous" onClick={() => act(api.previousTrack)} />
-              <Icon big name={now.playing ? "pause" : "play"} label={now.playing ? "Pause" : "Play"} onClick={() => act(api.toggle)} />
-              <Icon name="next" label="Next" onClick={() => act(api.nextTrack)} />
+              <Icon name="previous" label="Previous" onClick={() => act(py.previousTrack)} />
+              <Icon big name={now.playing ? "pause" : "play"} label={now.playing ? "Pause" : "Play"} onClick={() => act(py.toggle)} />
+              <Icon name="next" label="Next" onClick={() => act(py.nextTrack)} />
             </div>
           </section>
         )}

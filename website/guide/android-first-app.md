@@ -109,7 +109,7 @@ Python works.
 Replace **all** of `src/main.ts` with:
 
 ```ts
-import * as api from "./client/apiClient";
+import * as py from "./client/py";
 import "./style.css";
 
 document.querySelector<HTMLDivElement>("#app")!.innerHTML = `
@@ -131,13 +131,13 @@ function show({ glasses, goal }: { glasses: number; goal: number }) {
 }
 
 document.querySelector("#drink")!.addEventListener("click", async () => {
-  show(await api.drink());
+  show(await py.drink());
 });
 
-show(await api.today());
+show(await py.today());
 ```
 
-`api.drink()` calls the Python function `drink`. Pywui writes `src/client/apiClient.ts` for you: your editor
+`py.drink()` calls the Python function `drink`. Pywui writes `src/client/py.ts` for you: your editor
 knows the names and the types.
 
 Then replace **all** of `src/style.css` with:
@@ -233,7 +233,7 @@ installed.
 
 ## What you have learned
 
-- The page calls Python functions: `api.drink()`.
+- The page calls Python functions: `py.drink()`.
 - `android dev` shows your changes at once; `android run --release` puts the app on the phone.
 - A plugin in `app.toml` gives your app a feature of the phone.
 

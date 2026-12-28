@@ -1,6 +1,6 @@
 import { Channel, listen } from "pywui";
 // the typed client generated from the Python commands (`pywui gen-ts`)
-import * as api from "./client/apiClient";
+import * as py from "./client/py";
 import { onPage, pages } from "./shell";
 import "./style.css";
 
@@ -68,11 +68,11 @@ listen{{ts:<{ time: string }>}}("tick", (e) => ($("#time").textContent = e.paylo
 ${{ts:<HTMLFormElement>}}("#greet-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const name = ${{ts:<HTMLInputElement>}}("#greet-input").value;
-  $("#greeting").textContent = await api.greet({ name });
+  $("#greeting").textContent = await py.greet({ name });
 });
 
 // the tasks: shown here, kept by Python
-const { tasks = [] } = await api.loadTasks();
+const { tasks = [] } = await py.loadTasks();
 
 function showTasks() {
   $("#left").textContent = String(tasks.filter((task) => !task.done).length);
@@ -101,7 +101,7 @@ function showTasks() {
 
 function update() {
   showTasks();
-  api.saveTasks({ tasks });
+  py.saveTasks({ tasks });
 }
 
 showTasks();
@@ -114,7 +114,7 @@ $("#task-form").addEventListener("submit", (e) => {
   update();
 });
 
-const { system, python } = await api.about();
+const { system, python } = await py.about();
 $("#system").textContent = system;
 $("#python").textContent = python;
 
@@ -124,5 +124,5 @@ $("#count").addEventListener("click", async () => {
     $("#count").textContent = `Count: ${n}`;
     ${{ts:<HTMLProgressElement>}}("#progress").value = n;
   };
-  await api.count(new Channel{{ts:<number>}}(show));
+  await py.count(new Channel{{ts:<number>}}(show));
 });

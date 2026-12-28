@@ -11,7 +11,7 @@ Rust toolchain**:
 | Feature | Where |
 |---|---|
 | Typed commands (`list_notes`, `add_note`, `delete_note`, `export_notes`) | `src-python/showcase/__init__.py` |
-| Generated TypeScript client (`api.addNote(...)`) | `src/client/`, used in `src/App.tsx` |
+| Generated TypeScript client (`py.addNote(...)`) | `src/client/`, used in `src/App.tsx` |
 | SQLite through the SQL plugin (`sql.connection`) | the notes |
 | JSON settings through the Store plugin (`api.storeGet/storeSet`) | the theme |
 | Built-in plugins enabled in `app.toml`: `dialog`, `notification` | *Export…* |

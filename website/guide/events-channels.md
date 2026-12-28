@@ -99,7 +99,7 @@ class Tick(BaseModel):
 ```
 
 ```ts
-import { on } from "./client/events"; // next to the generated apiClient.ts
+import { on } from "./client/events"; // next to the generated py.ts
 
 await on("tick", (e) => console.log(e.payload.time)); // `e.payload` is a `Tick`
 ```

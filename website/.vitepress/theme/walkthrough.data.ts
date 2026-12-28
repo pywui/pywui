@@ -38,11 +38,11 @@ def main() -> int:
     file: "src/App.tsx",
     lang: "tsx",
     code: `// typed client, generated from your Python commands
-import * as api from "./client/apiClient";
+import * as py from "./client/py";
 
 export function Greet() {
   const [message, setMessage] = useState("");
-  const onClick = async () => setMessage(await api.greet({ name: "Ada" }));
+  const onClick = async () => setMessage(await py.greet({ name: "Ada" }));
   return <button onClick={onClick}>{message || "Greet"}</button>;
 }
 // "Hello, Ada! From Python."`,

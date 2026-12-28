@@ -52,9 +52,9 @@ def main() -> int:
 """
 )
 Path("src/main.ts").write_text(
-    """import * as api from "./client/apiClient";
+    """import * as py from "./client/py";
 const marker = "A";
-setInterval(() => api.greet({ name: marker }).then((t) => (document.body.textContent = t)), 300);
+setInterval(() => py.greet({ name: marker }).then((t) => (document.body.textContent = t)), 300);
 """
 )
 config = CONFIG.read_text().split("\n[plugins")[0].rstrip() + "\n"

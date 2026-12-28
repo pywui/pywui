@@ -11,7 +11,7 @@ Key facts:
 - Import from `pywui`: `Commands`, `run`, `AppHandle`, `Emitter`, `Manager`, `Channel`. `commands = Commands()` sits next to `app.toml`; `main()` returns `run(commands, background=[...], lifespan=..., setup=...)`.
 - The command payload parameter is named `body` (Pydantic model); `app_handle`, `webview_window` and `Annotated[T, State()]` are injected by name.
 - One asyncio event loop runs every `async def` command, background task and in-app server: never block it. Blocking code goes in a `def` command or `await anyio.to_thread.run_sync(...)`.
-- Frontend imports come from the `pywui` npm package (`pyInvoke`, `Channel`, `listen`, `pywui/<plugin>`), and the generated typed client `src/client/apiClient.ts`.
+- Frontend imports come from the `pywui` npm package (`pyInvoke`, `Channel`, `listen`, `pywui/<plugin>`), and the generated typed client `src/client/py.ts`.
 - Plugins are enabled with `[plugins.<name>]` in `app.toml` (`pywui add <name>`). A window must be listed in a capability to call Python.
 
 ## Getting started
@@ -52,7 +52,7 @@ Key facts:
 - [One app, several systems](https://pywui.vercel.app/guide/platforms): `get_platform()`, `is_mobile()`, `is_desktop()` (JS: `getPlatform`, `isMobile`, `isDesktop`); imports never fail, guard the use; packages of one system with `sys_platform` markers
 - [Security](https://pywui.vercel.app/guide/security): CSP, which window calls which command (`[commands.windows]`), commands as an API, checklist before publishing
 - [Configuration](https://pywui.vercel.app/guide/configuration): `app.toml`, capabilities, `[tool.pywui]`
-- [TypeScript Client](https://pywui.vercel.app/guide/typescript): `pywui gen-ts`, `apiClient.ts`, `events.ts`
+- [TypeScript Client](https://pywui.vercel.app/guide/typescript): `pywui gen-ts`, `py.ts`, `events.ts`
 - [Debugging](https://pywui.vercel.app/guide/debugging): `dev --debug` (debugpy), web inspector in dev
 - [Testing](https://pywui.vercel.app/guide/testing): `pywui.testing.invoke` with pytest, `pywui test`, `build --smoke`
 

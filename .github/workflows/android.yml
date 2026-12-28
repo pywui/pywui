@@ -115,7 +115,7 @@ jobs:
           uv sync
           cp "$PYWUI_SRC/.github/e2e/android_app.py" src-python/app/__init__.py
           printf '\n[plugins.%s]\n' background device notification sensors >> src-python/app/app.toml
-          echo 'document.body.textContent = "ready"; import("./client/apiClient").then((api) => api.greet({ name: "CI" }));' > src/main.ts
+          echo 'document.body.textContent = "ready"; import("./client/py").then((py) => py.greet({ name: "CI" }));' > src/main.ts
 
       - name: Build a signed release, for both architectures
         working-directory: ${{ runner.temp }}/app

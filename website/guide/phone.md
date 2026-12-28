@@ -21,7 +21,7 @@ from pywui import device
 ```python
 @commands.command()
 async def buzz() -> None:
-    """The page calls it with `api.buzz()`."""
+    """The page calls it with `py.buzz()`."""
     await device.vibrate(50)
 ```
 
@@ -98,7 +98,7 @@ async def light(body: bool) -> None:
 
 ```ts
 try {
-  await api.light(true);
+  await py.light(true);
 } catch (reason) {
   alert(reason);
 }

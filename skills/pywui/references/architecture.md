@@ -164,7 +164,7 @@ def main() -> int:
 ## Naming
 
 - Commands: `snake_case`, **domain first, then verb**: `invoice_list`, `invoice_create`,
-  `contact_delete`. They become `api.invoiceList()`... in the client and group by domain.
+  `contact_delete`. They become `py.invoiceList()`... in the client and group by domain.
 - Body models: `<Thing>In`; response models: `<Thing>Out` (or the storage model when it
   is safe to expose). Declared in the `api/` module of their command.
 - One domain = the same name in `api/`, `services/` and `tests/`: `invoices.py` everywhere.
