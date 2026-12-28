@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
 
-from pywui_cli import legacy, links, share
+from pywui_cli import _splash, legacy, links, share
 from pywui_cli._android_python import (
     ABIS,
     CACHE,
@@ -500,6 +500,7 @@ def sync_host(
     )
     options = settings(root)
     write_activity(host, config, options)
+    write_splash(host, _splash.look(config, app_dir))
     if runtime is not None:
         libraries = runtime / MAVEN
         mirror(
@@ -515,7 +516,8 @@ def sync_host(
         for old in ("java", "modules"):
             shutil.rmtree(generated / old, ignore_errors=True)
     if native is not None:
-        write_native(host, config, native, orientation=options.orientation)
+        look = _splash.look(config, app_dir)
+        write_native(host, config, native, orientation=options.orientation, look=look)
     return host
 
 
@@ -679,6 +681,7 @@ def write_native(
     plugins: list[NativePlugin],
     *,
     orientation: str = "auto",
+    look: _splash.Look | None = None,
 ) -> None:
     """Add the Android libraries of the app: Tauri's, and its own Kotlin `plugins`."""
     generated = host / GENERATED
@@ -721,6 +724,7 @@ def write_native(
             orientation=orientation,
             schemes=links.schemes(config),
             shared=share.mime_types(config),
+            look=look,
         ),
     )
 
@@ -730,13 +734,18 @@ _TOOLS_NS = "http://schemas.android.com/tools"
 
 
 def _activity(
-    screen: str | None, schemes: Sequence[str], shared: Sequence[str]
+    screen: str | None,
+    schemes: Sequence[str],
+    shared: Sequence[str],
+    theme: str | None = None,
 ) -> ET.Element | None:
     """What the settings, the links and the share sheet add to the activity of the app."""
-    if not screen and not schemes and not shared:
+    if not screen and not schemes and not shared and not theme:
         return None
     name = f"{{{_ANDROID_NS}}}name"
     activity = ET.Element("activity", {name: ACTIVITY})
+    if theme:
+        activity.set(f"{{{_ANDROID_NS}}}theme", theme)
     if screen:
         activity.set(f"{{{_ANDROID_NS}}}screenOrientation", screen)
         activity.set(f"{{{_TOOLS_NS}}}replace", "android:screenOrientation")
@@ -764,6 +773,7 @@ def merged_manifest(
     orientation: str = "auto",
     schemes: Sequence[str] = (),
     shared: Sequence[str] = (),
+    look: _splash.Look | None = None,
 ) -> str:
     """What the settings and the `plugins` need, that Gradle merges in the manifest of the app."""
     ET.register_namespace("android", _ANDROID_NS)
@@ -771,8 +781,12 @@ def merged_manifest(
     name = f"{{{_ANDROID_NS}}}name"
     root = ET.Element("manifest")
     application = ET.Element("application")
-    if (activity := _activity(ORIENTATIONS[orientation], schemes, shared)) is not None:
+    theme = f"@style/{_splash.THEME}" if look else None
+    screen = ORIENTATIONS[orientation]
+    if (activity := _activity(screen, schemes, shared, theme)) is not None:
         application.append(activity)
+    if look:
+        application.extend(_splash.android_data(look))
     permissions = {v for p in plugins for v in p.permissions}
     for plugin in plugins:
         if plugin.manifest is None:
@@ -875,6 +889,23 @@ def set_icon(host: Path, app_dir: Path) -> bool:
     (res / "mipmap-anydpi-v26" / "ic_launcher.xml").write_text(_ADAPTIVE_ICON, "utf-8")
     stamp.write_text(digest + "\n", "utf-8")
     return True
+
+
+def write_splash(host: Path, look: _splash.Look | None) -> None:
+    """What Android shows as soon as the icon is touched: the theme of the activity."""
+    main = host / "app" / "src" / "main"
+    res = main / "res"
+    files: dict[str, str | bytes] = {}
+    if look is not None:
+        manifest = (main / "AndroidManifest.xml").read_text("utf-8")
+        found = re.search(r'android:theme="@style/([\w.]+)"', manifest)
+        theme = found[1] if found else "Theme.App"
+        files = _splash.android_files(look, theme, _DENSITIES)
+    for old in res.glob("*/pywui_splash*"):
+        if old.relative_to(res).as_posix() not in files:
+            old.unlink()
+    for name, content in files.items():
+        write(res / name, content)
 
 
 def gradle(host: Path, task: str, env: dict[str, str], *options: str) -> None:

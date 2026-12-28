@@ -59,6 +59,7 @@ Each needs its table at the end of `app.toml`.
 | `[plugins.location]` | `location` | raises `MobilePluginError` |
 | `[plugins.camera]` | `camera`; `page = true` for `getUserMedia` in the page (recipes.md) | the same, over the page |
 | `[plugins.microphone]`, `[plugins.files]`, `[plugins.audio]` | `microphone`, `files`, `audio` | the same |
+| `[plugins.splash]`: `image`, `background`, both with `_dark`, `color`, `text`, `hide = "manual"` | `splash`: `during(text)`, `show`, `step(text, 0.4)`, `hide`, `reload`. The same from the page: `import { splash } from "pywui"` | the same |
 | `[plugins.scanner]` | `scanner` | the same, with `pywui[scanner]` |
 | `[plugins.share-target]` | `share_target` | nothing comes |
 | `[plugins.biometric]` | `biometric` | `available()` is `False` |

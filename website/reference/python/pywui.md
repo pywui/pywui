@@ -53,6 +53,7 @@ These names come from [`pywui.lib`](/reference/python/pywui.lib) and [pywui_core
 - [pywui.screen](/reference/python/pywui.screen)
 - [pywui.sensors](/reference/python/pywui.sensors)
 - [pywui.share_target](/reference/python/pywui.share_target)
+- [pywui.splash](/reference/python/pywui.splash)
 - [pywui.sql](/reference/python/pywui.sql)
 - [pywui.store](/reference/python/pywui.store)
 - [pywui.testing](/reference/python/pywui.testing)

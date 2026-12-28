@@ -1,6 +1,6 @@
 [project]
 name = "pywui"
-version = "0.13.0" # ❗ when bumping, remember to update workspace dependencies
+version = "0.14.0" # ❗ when bumping, remember to update workspace dependencies
 readme = "README.md"
 license = "Apache-2.0"
 authors = [
@@ -51,6 +51,7 @@ microphone = "pywui._mobile:Enabled"
 share-target = "pywui._mobile:Enabled"
 documents = "pywui._mobile:Enabled"
 audio = "pywui._mobile:Enabled"
+splash = "pywui._mobile:Enabled"
 
 [build-system]
 requires = [

@@ -1,0 +1,23 @@
+productName = "splash test"
+version = "0.1.0"
+identifier = "dev.pywui.splash-test"
+
+[build]
+frontendDist = "./frontend"
+
+[[app.windows]]
+title = "splash test"
+width = 480
+height = 420
+alwaysOnTop = true  # a hidden page is slow
+
+[app.security]
+csp = "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost"
+
+[bundle]
+icon = ["icon.png"]
+
+[plugins.splash]
+background = "#17191c"
+color = "#ffd43b"
+text = "Starting"

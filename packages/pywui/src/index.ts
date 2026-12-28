@@ -11,6 +11,7 @@
  */
 
 export { pyInvoke, pyInvokeBinary } from "./ipc.js";
+export * as splash from "./splash.js";
 export { getPlatform, isDesktop, isMobile, type Platform } from "./platform.js";
 export {
   Channel,

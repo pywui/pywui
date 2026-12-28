@@ -56,6 +56,7 @@ reason = "To show the shops around you."
 | [QR codes and bar codes](android-hardware.md#scan-a-code) | `[plugins.scanner]` | `scanner` | the same, with `pywui[scanner]` |
 | [Camera](android-hardware.md#camera) | `[plugins.camera]` | `camera` | the same, over your page |
 | [Music and podcasts](audio.md) | `[plugins.audio]` | `audio` | the same |
+| [Splash screen](splash.md) | `[plugins.splash]` | `splash` | the same |
 | [Record a sound](android-hardware.md#microphone) | `[plugins.microphone]` | `microphone` | the same |
 | [Links that open the app](links.md) | `[plugins.deep-link]` | `links` | the same |
 | [Tokens and passwords](links.md#keep-the-token) | `[plugins.keyring]` | `keyring` | the same |

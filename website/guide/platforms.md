@@ -33,7 +33,7 @@ What matters is the moment you **use** it:
 
 | You use | On a computer | On a phone |
 |---|---|---|
-| `notifications`, `background`, `store`, `sql`, `log`, `reports`, `files`, `links`, `keyring`, `audio`, `microphone`, `camera`, `scanner`, dialogs, files, HTTP | works | works |
+| `notifications`, `background`, `store`, `sql`, `log`, `reports`, `files`, `links`, `keyring`, `audio`, `microphone`, `camera`, `scanner`, `splash`, dialogs, files, HTTP | works | works |
 | `screen` | fullscreen only, the rest does nothing | works |
 | `share_target` | nothing ever comes | works (iPhone: files only) |
 | `device` | does nothing; sharing raises `MobilePluginError` | works |

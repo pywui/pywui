@@ -49,7 +49,7 @@ from pywui_core import (
 )
 from pywui_core.ipc import Channel, Invoke, InvokeException, JavaScriptChannelId
 from pywui_core.plugin import Plugin
-from pywui_core.webview import WebviewWindow
+from pywui_core.webview import WebviewWindow, WebviewWindowBuilder
 from typing_extensions import TypeAliasType, TypeVar
 
 if sys.version_info >= (3, 11):
@@ -446,6 +446,7 @@ def _tauri_config(src_dir: Path, app_config: Mapping[str, Any]) -> dict[str, Any
     """`app_config` as a Tauri config, with a capability for the enabled plugins."""
     config = dict(app_config)
     config.pop("commands", None)  # read by `run()`, not a Tauri key
+    splashed = "splash" in app_config.get("plugins", {}) and not IS_MOBILE
     # the wheel is built with devtools, for `dev`: shipped apps get no web inspector
     # unless a window asks for it (`devtools = true` in `[[app.windows]]`)
     dev = os.environ.get("PYWUI_DEV") == "1"
@@ -457,6 +458,9 @@ def _tauri_config(src_dir: Path, app_config: Mapping[str, Any]) -> dict[str, Any
             {"devtools": dev, **throttling, **window}
             for window in app.get("windows", [])
         ]
+        if splashed and app["windows"] and app["windows"][0].get("create", True):
+            # made by `_open_splashed`: its pages start with the splash screen
+            app["windows"][0]["create"] = False
     enabled, python = _enabled(app_config)
     if "files" in python or ("audio" in python and not IS_MOBILE):
         app = config["app"] = dict(config.get("app", {}))
@@ -516,11 +520,14 @@ from pywui import (  # noqa: E402
     _page_audio,
     _page_capture,
     _page_media,
+    _page_splash,
     screen,
+    splash,
 )
 from pywui.mobile import IS_ANDROID, IS_IOS, IS_MOBILE  # noqa: E402
 
 _logger = logging.getLogger(__name__)
+_splash = splash._splash  # pyright: ignore[reportPrivateUsage]
 
 Background = Callable[[AppHandle], Awaitable[Any]]
 """A background task: `async def task(app_handle) -> ...`."""
@@ -643,6 +650,12 @@ def run(  # noqa: C901, PLR0915
             # Tauri's setup hook, on the main thread: waiting here for the event loop
             # could deadlock with window calls made there, so async setup is not awaited
             if not IS_MOBILE:
+                try:
+                    _open_splashed(handle, commands.app_dir)
+                except Exception:
+                    _logger.exception("the window could not be opened")
+                    handle.exit(1)
+                    return
                 _page_capture.page.open()
             try:
                 result = setup(handle) if setup is not None else None
@@ -684,6 +697,9 @@ def run(  # noqa: C901, PLR0915
 
         if not IS_MOBILE:
             _page_capture.page.enable(config.get("plugins", {}))
+        if "splash" in config.get("plugins", {}):
+            table = config["plugins"]["splash"] or {}
+            _splash.enable(table, config, commands.app_dir)
         app = builder_factory().build(
             context=context_factory(commands.app_dir),
             invoke_handler=invoke_handler,
@@ -779,6 +795,38 @@ def run(  # noqa: C901, PLR0915
             )
 
 
+def _open_splashed(handle: AppHandle, app_dir: Path) -> None:
+    """The first window of `app.toml`, when `[plugins.splash]` covers its pages."""
+    if _splash.look is None:
+        return
+    config = _tauri_config(app_dir, load_app_config(app_dir) or {})
+    window = next(iter(config.get("app", {}).get("windows", [])), None)
+    label = str((window or {}).get("label", "main"))
+    if window is None or Manager.get_webview_window(handle, label) is not None:
+        return
+    # the window is never white before the page. macOS has no color for that: the window
+    # opens once the screen is in its page
+    color = {"backgroundColor": _splash.look["background"]}
+    later = sys.platform == "darwin" and window.get("visible", True)
+    hidden = {"visible": False} if later else {}
+    opened = WebviewWindowBuilder.from_config(
+        handle,
+        json.dumps({**color, **window, "create": True, **hidden}),
+        initialization_script=_page_splash.script(_splash.look, _splash.state()),
+    )
+
+    def show() -> None:
+        opened.show()
+        if window.get("focus", True):
+            opened.set_focus()
+
+    def uncover() -> None:
+        if "backgroundColor" not in window:  # a page without a color has the usual one
+            opened.set_background_color(None)
+
+    _splash.on_page(show if later else None, uncover)
+
+
 class UpdateTarget(BaseModel):
     """What `checkForUpdate()` asks for: see `_update_target`."""
 
@@ -813,9 +861,51 @@ def _update_target(executable: Path) -> UpdateTarget:
     return UpdateTarget()
 
 
+def _splash_commands(built_in: _PyCommands) -> None:
+    """What `pywui/splash` calls, and the screen itself on a computer."""
+
+    @built_in.command("splash:show")
+    async def splash_show(body: str) -> None:
+        splash.show(body)
+        await splash._drawn()  # pyright: ignore[reportPrivateUsage]
+
+    @built_in.command("splash:step")
+    async def splash_step(body: tuple[Optional[str], Optional[float]]) -> None:
+        splash.step(*body)
+
+    @built_in.command("splash:hide")
+    async def splash_hide() -> None:
+        splash.hide()
+
+    @built_in.command("splash:begin")
+    async def splash_begin(body: tuple[str, str]) -> str:
+        reason = _splash.begin(*body)
+        await splash._drawn()  # pyright: ignore[reportPrivateUsage]
+        return reason
+
+    @built_in.command("splash:end")
+    async def splash_end(body: str) -> None:
+        _splash.end(body)
+
+    @built_in.command("splash:reload")
+    async def splash_reload(body: str) -> None:
+        splash.reload(body)
+
+    @built_in.command("splash:ready")
+    async def splash_ready() -> dict[str, Any]:
+        _splash.page_ready()
+        return _splash.state()
+
+    @built_in.command("splash:state")
+    async def splash_state() -> dict[str, Any]:
+        _splash.page_covered()
+        return _splash.state()
+
+
 def _built_in_commands() -> _PyCommands:
     """What `pywui/screen` and `pywui/updater` call; not in the TypeScript client."""
     built_in = _PyCommands()
+    _splash_commands(built_in)
 
     @built_in.command("screen:set_bars")
     async def set_bars(body: Optional[str]) -> None:

@@ -199,6 +199,10 @@
         "link": "/reference/python/pywui.share_target"
       },
       {
+        "text": "pywui.splash",
+        "link": "/reference/python/pywui.splash"
+      },
+      {
         "text": "pywui.sql",
         "link": "/reference/python/pywui.sql"
       },

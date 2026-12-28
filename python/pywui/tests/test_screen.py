@@ -25,5 +25,6 @@ def test_the_page_has_commands_that_the_app_does_not_list() -> None:
         "screen:set_fullscreen",
         "screen:set_orientation",
     }
-    names.add("updater:target")
+    calls = ("begin", "end", "hide", "ready", "reload", "show", "state", "step")
+    names |= {"updater:target", *(f"splash:{name}" for name in calls)}
     assert set(lib._built_in_commands()) == names

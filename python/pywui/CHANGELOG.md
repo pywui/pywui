@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.14.0]
+
+### Added
+
+- **`pywui.splash`, a splash screen** on Android, iPhone, macOS, Windows and Linux, with `[plugins.splash]` in `app.toml`: from the touch on the icon until the page is drawn, with your image and your colors, others in dark mode. Python and the page show it again when they want: `splash.during("Loading")`, `splash.step("Almost there", 0.8)`, `import { splash } from "pywui"` (npm `pywui` 0.12.0, CLI 0.14.0). [Guide](https://pywui.vercel.app/guide/splash)
+
 ## [0.13.0]
 
 ### Security

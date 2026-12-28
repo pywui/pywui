@@ -27,7 +27,7 @@ else:
 
 from pywui_cli import _android_python as phone
 from pywui_cli import _ios_python as python
-from pywui_cli import android, links, share
+from pywui_cli import _splash, android, links, share
 from pywui_cli._ios_python import SLICES, IosError, Settings, Slice
 
 __all__ = ["IosError"]
@@ -134,7 +134,11 @@ def find_native(site: Path, config: dict[str, Any]) -> list[SwiftPlugin]:
 
 
 def info_plist(
-    config: dict[str, Any], plugins: list[SwiftPlugin], options: Settings, own: Path
+    config: dict[str, Any],
+    plugins: list[SwiftPlugin],
+    options: Settings,
+    own: Path,
+    look: _splash.Look | None = None,
 ) -> dict[str, Any]:
     """`Info.plist`: from `app.toml`, the plugins, then the `own` one of the app."""
     names = python.ORIENTATIONS[options.orientation]
@@ -167,6 +171,10 @@ def info_plist(
     }
     info |= links.url_types(config, "$(PRODUCT_BUNDLE_IDENTIFIER)")
     info |= share.document_types(config)
+    if look:
+        launch = {"UIColorName": "PywuiSplashBackground", "UIImageName": "PywuiSplash"}
+        info["UILaunchScreen"] = {**launch, "UIImageRespectsSafeAreaInsets": False}
+        info["PywuiSplash"] = {"color": look.color, "text": look.text}
     if options.fullscreen:
         info |= {"UIStatusBarHidden": True, "PywuiKeepAwake": True}
     if options.orientation != "auto" or options.fullscreen:
@@ -276,7 +284,9 @@ def sync_host(
             plugins = []
         else:
             return host
-    info = info_plist(config, plugins, options, host / "App" / "Info.plist")
+    look = _splash.look(config, app_dir)
+    write_splash(host / "App" / "Assets.xcassets", look)
+    info = info_plist(config, plugins, options, host / "App" / "Info.plist", look)
     write(generated / "Info.plist", plistlib.dumps(info))
     files = {
         Path("plugins") / p.name / s.name: s.read_bytes()
@@ -294,6 +304,52 @@ def sync_host(
         }
     android.mirror(files, generated / "swift")
     return host
+
+
+_DARK = [{"appearance": "luminosity", "value": "dark"}]
+
+
+def write_splash(assets: Path, look: _splash.Look | None) -> None:
+    """The color and the image of the launch screen, that iOS shows before the app runs."""
+    images = assets / "PywuiSplash.imageset"
+    colors = assets / "PywuiSplashBackground.colorset"
+    if look is None:
+        shutil.rmtree(images, ignore_errors=True)
+        shutil.rmtree(colors, ignore_errors=True)
+        return
+    info = {"author": "pywui", "version": 1}
+
+    def color(value: str) -> dict[str, Any]:
+        parts = {
+            name: f"0x{value[at : at + 2].upper()}"
+            for name, at in (("red", 1), ("green", 3), ("blue", 5))
+        }
+        components = {**parts, "alpha": "1.000"}
+        return {
+            "idiom": "universal",
+            "color": {"color-space": "srgb", "components": components},
+        }
+
+    both = [
+        color(look.background),
+        {**color(look.background_dark), "appearances": _DARK},
+    ]
+    contents = json.dumps({"colors": both, "info": info}, indent=2)
+    android.write(colors / "Contents.json", contents)
+    entries: list[dict[str, Any]] = []
+    variants = [("", look.image)]
+    if look.image_dark != look.image:
+        variants.append(("-dark", look.image_dark))
+    files: dict[Path, bytes] = {}
+    for suffix, image in variants:
+        for scale in (1, 2, 3):
+            name = f"splash{suffix}@{scale}x.png"
+            files[Path(name)] = _splash.png(image, _splash.SIZE * scale)
+            entry = {"idiom": "universal", "filename": name, "scale": f"{scale}x"}
+            entries.append({**entry, **({"appearances": _DARK} if suffix else {})})
+    contents = json.dumps({"images": entries, "info": info}, indent=2)
+    files[Path("Contents.json")] = contents.encode()
+    android.mirror(files, images)
 
 
 def bundle_id(config: dict[str, Any]) -> str:

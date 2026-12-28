@@ -49,7 +49,7 @@ backgroundColor = "#1b2a49"
 ```
 
 This color fills the bars of the system, and the screen while the app opens. Use the background of your page, so that
-nothing flashes. The time and the battery become white or black by themselves.
+nothing flashes. For your image instead of an empty screen, see [Splash Screen](splash.md). The time and the battery become white or black by themselves.
 
 Without it, the bars take the background of the page once it is there, and follow it when it changes (`pywui` 0.11.1).
 
