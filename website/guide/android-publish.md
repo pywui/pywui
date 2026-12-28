@@ -46,7 +46,26 @@ send them to anyone.
 Create it on the [Google Play Console](https://play.google.com/console). Google asks for a payment, once, and checks your
 identity: allow some days.
 
-### 2. The file
+### 2. Everything at once
+
+```sh
+uv run pywui android publish
+```
+
+This command prepares what Google Play asks for, in the folder `store/`, and says what is missing. Run it again until it is happy:
+
+| In `store/` | You |
+|---|---|
+| `icon.png`, 512 × 512, and `feature.png`, a banner of 1024 × 500 | made from your icon: replace them if you want better |
+| `en-US/title.txt`, `short.txt`, `full.txt` | write them: 30, 80 and 4000 characters at most. Another language: a folder next to it, like `fr-FR` |
+| `screenshots/` | from 2 to 8: open the app on a phone, then `pywui android publish --screenshot` |
+
+It also checks the security of the app ([`audit`](../reference/cli.md#audit)), its identifier, its icon, and the version of Android it is made for. Then it makes
+[your key](#your-key) if you have none, and the file for Google Play. `--check` stops before these two.
+
+Nothing is sent to Google: you drop the files in the console, below. Keep `store/` in git.
+
+### 3. Only the file
 
 ```sh
 uv run pywui android build
@@ -60,15 +79,14 @@ It makes an **AAB**, the format of Google Play:
 
 Each phone downloads less than that: Google sends it only its part.
 
-### 3. The app in the console
+### 4. The app in the console
 
 1. **Create app**: name, language, app or game, free or paid.
 2. Follow the list **Set up your app**: privacy policy (a web page), who it is for, what data you collect. Be exact about the
    [permissions](phone.md) that you turned on.
-3. **Store listing**: a short and a long description, an icon of 512 × 512, a picture of 1024 × 500, and at least two
-   screenshots. On the emulator, the camera button of its bar makes them.
+3. **Store listing**: the texts and the pictures of `store/`.
 
-### 4. Test, then publish
+### 5. Test, then publish
 
 1. In **Testing → Internal testing**, create a release, drop the `.aab` file, and add the e-mail addresses of some friends.
    They install the app from Google Play in some minutes. Start with this.
@@ -81,10 +99,10 @@ Each phone downloads less than that: Google sends it only its part.
 Google then keeps the final key, and yours only proves that you send the file. If you lose it, Google can replace it.
 :::
 
-### 5. An update
+### 6. An update
 
 1. Increase `version` in `app.toml`: `1.0.0` → `1.0.1`.
-2. `uv run pywui android build`
+2. `uv run pywui android publish`
 3. A new release in the console, with the new file.
 
 ## Before you publish

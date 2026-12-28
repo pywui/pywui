@@ -1340,6 +1340,21 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
         "--debug", action="store_true", help="a debug build (APK, faster to build)"
     )
     p = android_sub.add_parser(
+        "publish",
+        help="prepare and check all that Google Play asks for, then build the app",
+    )
+    p.add_argument(
+        "--check", action="store_true", help="only check: neither key nor build"
+    )
+    p.add_argument(
+        "--screenshot",
+        action="store_true",
+        help="keep what the connected phone shows now, for Google Play",
+    )
+    p.add_argument(
+        "--device", metavar="SERIAL", help="adb device (default: the only one)"
+    )
+    p = android_sub.add_parser(
         "dev",
         help="run on the device or emulator with the frontend dev server, and hot "
         "reload the frontend and Python without building the APK again",
@@ -1944,7 +1959,7 @@ def _capability_lines(tauri_dir: Path) -> list[str]:
 def _android_command(  # noqa: C901, PLR0912
     project: Project, args: argparse.Namespace
 ) -> int:
-    """`android init|build|run|dev|keystore|wheel`.
+    """`android init|build|run|dev|publish|keystore|wheel`.
 
     An app with Rust (`tauri.conf.json`) uses its own `src-tauri`; an app without
     (`app.toml`) gets the generated host `src-android/`.
@@ -1976,6 +1991,9 @@ def _android_command(  # noqa: C901, PLR0912
         out = android.build(project.tauri_dir, args.python_root, aab=not args.apk)
         _log(f"built {out}")
         return 0
+
+    if command == "publish":
+        return _android_publish(project, args)
 
     src = android.find_pywui_src()
     host = android.sync_host(project.root, project.tauri_dir)
@@ -2018,6 +2036,53 @@ def _android_command(  # noqa: C901, PLR0912
         return 0 if logs is None else logs.wait()
     finally:
         _stop(logs)
+
+
+def _android_publish(project: Project, args: argparse.Namespace) -> int:
+    """Google Play, step by step: `store/`, the security, the key, then the AAB."""
+    from pywui_cli import audit, store  # noqa: PLC0415
+
+    config = android.app_config(project.tauri_dir)
+    if args.screenshot:
+        device = android.Device(android.application_id(config), args.device)
+        path = store.screenshot(project, device)
+        _log(f"created {path.relative_to(project.root).as_posix()}")
+        return 0
+    for path in store.prepare(project, config):
+        _log(f"created {path.relative_to(project.root).as_posix()}: make it yours")
+    missing = store.check(project, config)
+    for one in missing:
+        print(f"✘ {one.what}\n    -> {one.fix}")
+    errors = [f for f in audit.audit(project, config) if f.level == "error"]
+    if errors:
+        print(audit.report(errors, as_json=False))
+    if missing or errors:
+        _log(
+            f"not ready: {len(missing) + len(errors)} things to do, then run this again"
+        )
+        return 1
+    if args.check:
+        _log("ready for Google Play")
+        return 0
+    name = project.app.partition(":")[0].split(".")[0]
+    if not android.saved_key(name) and not os.environ.get("PYWUI_ANDROID_KEYSTORE"):
+        _android_keystore(project, None)
+    build_args = build_parser().parse_args(["android", "build"])
+    if code := _android_command(project, build_args):
+        return code
+    version, number = config.get("version"), android.version_code(config)
+    data = store.declare(config)
+    print(
+        f"\nVersion {version} (code {number}) is ready. In https://play.google.com/console:\n\n"
+        "  1. Create app, if it is the first time, and follow `Set up your app`\n"
+        f"  2. Store listing: the texts and the pictures of {store.FOLDER}/\n"
+        "  3. Data safety: say what leaves the phone"
+        + (f". Your plugins can touch: {', '.join(data)}" if data else "")
+        + "\n  4. Testing > Internal testing > Create release: drop the .aab above\n\n"
+        "Each update needs a higher `version` in app.toml. The rest of the way:\n"
+        "https://pywui.vercel.app/guide/android-publish"
+    )
+    return 0
 
 
 def _android_keystore(project: Project, path: Path | None) -> int:

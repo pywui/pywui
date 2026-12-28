@@ -15,6 +15,7 @@ project (it finds the `pyproject.toml` with `[tool.pywui]`).
 | `info` | `info` | versions, Android (SDK, Java, devices), iOS (Xcode, simulators), missing build tools (with install commands), config summary |
 | `gen-ts` | `gen-ts` | writes `ts-client` (`py.ts`, `_pyTypes.d.ts`, and `events.ts` for `@commands.event`); uses the frontend's `json-schema-to-typescript`, else npx |
 | `doctor` | `doctor [-y] [--check]` | what is wrong on the computer and in the project, and its repair; run it first when `dev` or `build` fails |
+| `android publish` | `android publish [--check] [--screenshot] [--device SERIAL]` | prepares and checks `store/` (texts, icon, banner, screenshots) for Google Play, then the key and the `.aab`; sends nothing. Run it until exit code 0; write the texts for the user |
 | `audit` | `audit [--strict] [--offline] [--json]` | security of the project: CSP, scopes, secrets in the files, risky calls, known vulnerabilities; run it before a release |
 | `inspect` | `inspect` | app config as the app reads it + each capability (windows, permissions) |
 | `capability` | `capability list` / `capability new ID --window LABEL [--permission P]... [--description D] [--force]` | capability files in `capabilities/` |
