@@ -16,16 +16,19 @@ await device.share(path=report)
 
 What a device does not have raises
 [MobilePluginError][pywui.mobile.MobilePluginError] on a phone. On a computer, the
-functions that only make sense on a phone do nothing, but `share()`, which raises
-`MobilePluginError`.
+functions that only make sense on a phone do nothing. `share()` opens the menu of a Mac, and
+raises `MobilePluginError` on Windows and Linux.
 """
 
 import locale
 import mimetypes
 import platform
+import sys
 from dataclasses import dataclass
 from os import PathLike, fspath
 from typing import Literal, Optional, Union
+
+from anyio import to_thread
 
 from pywui.mobile import IS_MOBILE, MobilePlugin, MobilePluginError
 
@@ -111,8 +114,19 @@ async def share(
     mime: Optional[str] = None,
 ) -> None:
     """Send a text or a file to another app, that the user chooses."""
+    if sys.platform == "darwin":
+        from pywui import _share_mac  # noqa: PLC0415
+        from pywui.lib import on_main_thread  # noqa: PLC0415
+
+        file = None if path is None else fspath(path)
+        await to_thread.run_sync(
+            on_main_thread, lambda: _share_mac.share(text, file), abandon_on_cancel=True
+        )
+        return
     if not IS_MOBILE:
-        raise MobilePluginError("`share` only exists on a phone (see `is_mobile`)")
+        raise MobilePluginError(
+            "`share` exists on phones and on a Mac (see `get_platform`)"
+        )
     if mime is None:
         mime = (mimetypes.guess_type(path)[0] if path else "text/plain") or "*/*"
     file = None if path is None else fspath(path)

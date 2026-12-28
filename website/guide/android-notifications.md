@@ -114,7 +114,20 @@ an SVG file: open the folder `src-android`, then right-click on `res` → **New 
 
 ## On a computer
 
-The title and the text are shown by the system. The rest is ignored, and `at=` is an error.
+The same code, with the notifications of the system:
+
+| | macOS | Linux | Windows |
+|---|---|---|---|
+| Title, text | yes | yes | yes |
+| Buttons, and `opened()` | yes | yes | not yet |
+| `image`, `important` | yes | depends on the desktop | not yet |
+| `progress`, `ongoing` | no | depends on the desktop | no |
+| `at` | yes, even if the app is closed | while the app is open | while the app is open |
+
+A touch also brings the window of the app to the front.
+
+**On a Mac**, this needs the built app, installed in `Applications`: macOS then asks the user, once. In `pywui dev`, and for an app
+that macOS refuses, only the title and the text are shown.
 
 ## On an iPhone
 

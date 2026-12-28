@@ -4,6 +4,10 @@
 
 ### Added
 
+- `pywui.notifications` on macOS and Linux: `actions`, `opened()`, `image`, `important`, `cancel()`. On every computer, `at=`: even if the app is closed on a Mac, while it is open elsewhere.
+- `pywui.biometric` on a Mac: Touch ID, or the password of the session.
+- `pywui.location` on a Mac (built app) and on Linux (GeoClue).
+- `pywui.device.share()` on a Mac.
 - `[plugins.keyring]` takes `page`: `false` keeps the secrets in Python, `true` gives them to the page too.
 
 ### Deprecated

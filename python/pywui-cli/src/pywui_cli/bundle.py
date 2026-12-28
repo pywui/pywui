@@ -299,6 +299,10 @@ _DEVICES = {
         "NSMicrophoneUsageDescription",
         "com.apple.security.device.audio-input",
     ),
+    "location": (
+        "NSLocationUsageDescription",
+        "com.apple.security.personal-information.location",
+    ),
 }
 _USES = {
     "camera": {
@@ -307,6 +311,7 @@ _USES = {
     },
     "scanner": {"camera": "To scan a code."},
     "microphone": {"microphone": "To record a sound."},
+    "location": {"location": "To show where you are."},
 }
 
 

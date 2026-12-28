@@ -47,10 +47,10 @@ reason = "To show the shops around you."
 
 | Feature | In `app.toml` | Module | On a computer |
 | --- | --- | --- | --- |
-| [Notifications](android-notifications.md) | `[plugins.notification]` | `notifications` | title and text |
+| [Notifications](android-notifications.md) | `[plugins.notification]` | `notifications` | macOS and Linux: the same; Windows: title and text |
 | [Work when the app is closed](android-background.md) | `[plugins.background]` | `background` | while the app is open |
 | [Color of the bars, fullscreen, orientation](android-customize.md#while-the-app-runs) | nothing | `screen` | fullscreen only |
-| [Vibration, battery, network, flashlight, sharing](android-hardware.md#device) | `[plugins.device]` | `device` | does nothing; sharing is an error |
+| [Vibration, battery, network, flashlight, sharing](android-hardware.md#device) | `[plugins.device]` | `device` | does nothing; sharing works on a Mac |
 | [Choose a picture or a file](files-assets.md#ask-the-user-for-a-file), [save one, show it](files-assets.md#give-a-file-to-the-user) | `[plugins.files]` | `files` | the same |
 | [Receive what the user shares](files-assets.md#be-in-the-share-sheet) | `[plugins.share-target]` | `share_target` | nothing comes |
 | [QR codes and bar codes](android-hardware.md#scan-a-code) | `[plugins.scanner]` | `scanner` | the same, with `pywui[scanner]` |
@@ -60,9 +60,9 @@ reason = "To show the shops around you."
 | [Record a sound](android-hardware.md#microphone) | `[plugins.microphone]` | `microphone` | the same |
 | [Links that open the app](links.md) | `[plugins.deep-link]` | `links` | the same |
 | [Tokens and passwords](links.md#keep-the-token) | `[plugins.keyring]` | `keyring` | the same |
-| [GPS](android-hardware.md#location) | `[plugins.location]` | `location` | an error |
+| [GPS](android-hardware.md#location) | `[plugins.location]` | `location` | macOS, Linux |
 | [Gyroscope, accelerometer, light...](android-hardware.md#sensors) | `[plugins.sensors]` | `sensors` | there is none |
-| [Fingerprint, Face ID](android-hardware.md#fingerprint) | `[plugins.biometric]` | `biometric` | not available |
+| [Fingerprint, Face ID](android-hardware.md#fingerprint) | `[plugins.biometric]` | `biometric` | macOS |
 
 Files, SQL, HTTP, opening a link and the clipboard are the [usual plugins](plugins.md): they work on phones too.
 

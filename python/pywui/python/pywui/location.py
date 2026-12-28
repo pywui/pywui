@@ -17,6 +17,10 @@ async with location.watch(meters=10) as positions:
 They ask for the permission of the user, and raise `PermissionError` without it. In a
 [background service][pywui.background.service], set `service_type = "location"` in
 `[plugins.background]`, and ask before with `request_permission()`.
+
+On a computer, the place comes from the networks around: Core Location on a Mac, in a built
+app, and GeoClue on Linux. On Windows, they raise
+[MobilePluginError][pywui.mobile.MobilePluginError].
 """
 
 from collections.abc import AsyncIterator
@@ -26,11 +30,16 @@ from typing import Optional
 
 import anyio
 
-from pywui.mobile import MobilePlugin
+from pywui.mobile import IS_MOBILE, MobilePlugin
 
 __all__ = ["Position", "current", "request_permission", "watch"]
 
-_native = MobilePlugin("pywui-location")
+if IS_MOBILE:
+    _native = MobilePlugin("pywui-location")
+else:
+    from pywui._location import Computer
+
+    _native = Computer()
 
 
 @dataclass(frozen=True)

@@ -277,6 +277,20 @@ def focus(app: AppHandle) -> None:
         window.set_focus()
 
 
+def on_main_thread(function: Callable[[], Any], /) -> Any:
+    """Call `function` on the thread of the windows, and return what it returns."""
+    done: Future[Any] = Future()
+
+    def call() -> None:
+        try:
+            done.set_result(function())
+        except BaseException as e:
+            done.set_exception(e)
+
+    current_app().run_on_main_thread(call)
+    return done.result()
+
+
 def _single_instance() -> Plugin:
     """Launching the app again focuses its first window and emits `SECOND_INSTANCE`."""
     from pywui_plugins import single_instance  # noqa: PLC0415
