@@ -935,9 +935,14 @@ def _mark_deb(root: Path) -> None:
     for module in root.rglob("site-packages/pywui/ext_mod*.so"):
         data = module.read_bytes()
         if _BUNDLE_TYPE + b"UNK" in data:  # not in the module of an older pywui
-            module.write_bytes(
+            # another file: this one may be a hard link to the cache of uv, that the
+            # AppImage and the other projects use too
+            marked = module.with_suffix(".marked")
+            marked.write_bytes(
                 data.replace(_BUNDLE_TYPE + b"UNK", _BUNDLE_TYPE + b"DEB")
             )
+            shutil.copymode(module, marked)
+            marked.replace(module)
 
 
 def bundle_linux(

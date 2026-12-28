@@ -43,5 +43,11 @@ def test_a_deb_says_what_it_is_to_the_updater(tmp_path: Path) -> None:
     package.mkdir(parents=True)
     module = package / "ext_mod.abi3.so"
     module.write_bytes(b"\x7fELF..__TAURI_BUNDLE_TYPE_VAR_UNK..\x00")
+    module.chmod(0o755)
+    cache = tmp_path / "cache.so"
+    cache.hardlink_to(module)
     bundle._mark_deb(tmp_path)  # pyright: ignore[reportPrivateUsage]
     assert module.read_bytes() == b"\x7fELF..__TAURI_BUNDLE_TYPE_VAR_DEB..\x00"
+    assert module.stat().st_mode == cache.stat().st_mode
+    assert b"_UNK" in cache.read_bytes()  # uv gives it to the AppImage too
+    assert [p.name for p in package.iterdir()] == [module.name]
