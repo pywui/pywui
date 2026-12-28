@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from pywui_cli.bundle import _mac_launcher, sitecustomize_source
+from pywui_cli.bundle import _mac_launcher, find_python, sitecustomize_source
 
 APP = """
 import colorsys, ctypes, sys, threading
@@ -124,7 +124,9 @@ def main():
 @pytest.mark.skipif(sys.platform != "darwin", reason="the executable of macOS")
 @pytest.mark.parametrize("version", ["3.12", "3.14", "3.15"])
 def test_the_executable_of_macos(version: str, tmp_path: Path) -> None:
-    root = Path(_python(version)).resolve().parent.parent
+    if shutil.which("uv") is None:
+        pytest.skip("needs uv")
+    root = find_python(version).parent.parent  # the one that a bundle takes
     contents = tmp_path / "My.app" / "Contents"
     (contents / "MacOS").mkdir(parents=True)
     exe = contents / "MacOS" / "My App"

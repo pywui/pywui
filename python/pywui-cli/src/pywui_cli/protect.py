@@ -12,7 +12,8 @@ import os
 import shutil
 import subprocess
 import tempfile
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Generator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -77,6 +78,16 @@ def find(site: Path, patterns: Sequence[str]) -> dict[str, Path]:
     return found
 
 
+@contextmanager
+def _folder() -> Generator[Path, None, None]:
+    """A temporary folder; on Windows, `vctip.exe` may still be in it at the end."""
+    path = Path(tempfile.mkdtemp(prefix="pywui-"))
+    try:
+        yield path
+    finally:
+        shutil.rmtree(path, ignore_errors=True)
+
+
 def _python(python: str, modules: dict[str, str], out: str, cwd: Path) -> None:
     """Run `_BUILD` with `python`, and the tools it needs."""
     import json  # noqa: PLC0415
@@ -87,20 +98,23 @@ def _python(python: str, modules: dict[str, str], out: str, cwd: Path) -> None:
     tools = [x for tool in _TOOLS for x in ("--with", tool)]
     script = cwd / "_build.py"
     script.write_text(_BUILD, "utf-8")
-    result = subprocess.run(
-        [
-            *(uv, "run", "-q", "--no-project", "--isolated", "--python", python),
-            *(*tools, "python", str(script), json.dumps(modules), out),
-        ],
-        cwd=cwd,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        check=False,
-    )
-    if result.returncode != 0:
-        said = f"{result.stdout}{result.stderr}".strip()
+    # a file, not a pipe: the compiler of Microsoft leaves `vctip.exe` behind it, which keeps
+    # the pipe open, and Python would wait for its end
+    with tempfile.TemporaryFile() as output:
+        code = subprocess.run(
+            [
+                *(uv, "run", "-q", "--no-project", "--isolated", "--python", python),
+                *(*tools, "python", str(script), json.dumps(modules), out),
+            ],
+            cwd=cwd,
+            stdin=subprocess.DEVNULL,
+            stdout=output,
+            stderr=subprocess.STDOUT,
+            check=False,
+        ).returncode
+        output.seek(0)
+        said = output.read().decode("utf-8", "replace").strip()
+    if code != 0:
         raise ProtectError(
             f"protect: the modules could not be compiled. It needs the C compiler of the "
             f"system (Xcode, gcc, or the Build Tools of Visual Studio):\n{said[-3000:]}"
@@ -127,8 +141,8 @@ def for_computer(python: Path, site: Path, patterns: Sequence[str]) -> list[str]
     modules = find(site, patterns)
     if not modules:
         return []
-    with tempfile.TemporaryDirectory() as tmp:
-        work, out = Path(tmp) / "src", Path(tmp) / "out"
+    with _folder() as tmp:
+        work, out = tmp / "src", tmp / "out"
         work.mkdir()
         _python(str(python), _copies(modules, site, work), str(out), work)
         for name, path in modules.items():
@@ -154,8 +168,7 @@ def _for_phone(
     modules = find(site, patterns)
     if not modules:
         return []
-    with tempfile.TemporaryDirectory() as tmp:
-        work = Path(tmp)
+    with _folder() as work:
         copies = _copies(modules, site, work)
         _python(host_python(), copies, "", work)
         for name, path in modules.items():
