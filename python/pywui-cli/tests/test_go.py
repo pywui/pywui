@@ -1,8 +1,10 @@
 """`go`: the server, with the client of the app Pywui Go (`examples/pywui-go`)."""
 
 import importlib.util
+import io
 import json
 import socket
+import tarfile
 import threading
 from collections.abc import Iterator
 from pathlib import Path
@@ -154,6 +156,43 @@ def test_errors_are_for_the_user(go: GoPhone, phone: ModuleType) -> None:
     body = {"machine": "aarch64", "packages": ["../../evil-1"]}
     with pytest.raises(phone.GoError, match="not a package"):
         phone.post(address, "open", body)
+
+
+def test_an_app_of_the_studio(
+    phone: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """On the internet: over HTTPS, below `/go/`."""
+    asked: list[str] = []
+
+    class Connection:
+        def __init__(self, host: str, **options: Any) -> None:
+            assert host == "studio.example:443"
+            assert options["context"].verify_mode.name == "CERT_REQUIRED"
+
+        def request(self, _method: str, path: str, _body: str) -> None:
+            asked.append(path)
+
+        def getresponse(self) -> Any:
+            out = io.BytesIO()
+            session = {"seq": 7, "site": "k1", "name": "Mine"}
+            with tarfile.open(fileobj=out, mode="w:gz") as archive:
+                files = {"session.json": json.dumps(session), "dev/app/__init__.py": ""}
+                for name, text in files.items():
+                    info = tarfile.TarInfo(name)
+                    info.size = len(text.encode())
+                    archive.addfile(info, io.BytesIO(text.encode()))
+            answer = io.BytesIO(out.getvalue())
+            answer.status = 200  # type: ignore[attr-defined] # pyright: ignore[reportAttributeAccessIssue]
+            return answer
+
+        def close(self) -> None: ...
+
+    monkeypatch.setattr(phone.http.client, "HTTPSConnection", Connection)
+    phone.open_app(phone.parse("pywui-go://studio.example:443/abcd2345"))
+    assert asked == ["/go/abcd2345/log", "/go/abcd2345/open"]
+    assert phone.load()["run"] is True
+    with pytest.raises(phone.GoError, match="Not a safe address"):
+        phone.get("http://example.com/a.whl")
 
 
 def test_files_stay_in_the_app(phone: ModuleType, tmp_path: Path) -> None:

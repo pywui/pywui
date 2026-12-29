@@ -96,11 +96,13 @@ api.home().then(({ recent, link, shortcut, can_pin, versions }) => {
   } else if (link) {
     address.value = link;
     $<HTMLDetailsElement>("manual").open = true;
-    const host = link.split(":")[0];
+    const [host, port] = link.split("/")[0].split(":");
     say(
       host === "127.0.0.1" // `go --usb`
         ? "Press Connect to open the app of the computer at the end of the cable."
-        : `Press Connect to open the app of ${host}, if it is your computer.`,
+        : port === "443" // the studio
+          ? `Press Connect to open the app from ${host}. Only if it is yours: it gets the permissions of Pywui Go.`
+          : `Press Connect to open the app of ${host}, if it is your computer.`,
     );
   }
 }, (e) => say(String(e), "error"));

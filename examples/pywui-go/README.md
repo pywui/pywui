@@ -3,7 +3,7 @@
 An app to install once on an Android phone, to try your Pywui apps there without the Android
 SDK, a cable or a build.
 
-[Download the APK](https://github.com/pywui/pywui/releases/download/demo/pywui-go/v0.8.0/Pywui.Go_0.8.0_aarch64.apk), or read the [guide](https://pywui.vercel.app/guide/android-go).
+[Download the APK](https://github.com/pywui/pywui/releases/download/demo/pywui-go/v0.9.0/Pywui.Go_0.9.0_aarch64.apk), or read the [guide](https://pywui.vercel.app/guide/android-go).
 
 ```sh
 uv run pywui go   # in the folder of your app
@@ -25,12 +25,18 @@ Without Wi-Fi, or on one that keeps its devices apart (hotels, companies):
 uv run pywui go --usb   # a phone on a cable, with USB debugging, and adb
 ```
 
+## From the studio
+
+[Pywui Studio](https://pywui-hub.vercel.app/studio) runs in a browser and needs no Python on the
+computer. Its **Phone** button shows a code too: the site passes the app on to the phone, over
+HTTPS, so any network will do. Needs Pywui Go 0.9.
+
 ## What it cannot do
 
 - Run your own Kotlin code: use `pywui android dev`.
 - Run an app that needs another version of `pywui` than its own.
 - Keep apps apart: they share the storage and the permissions of Pywui Go.
-- Work on a network that you do not trust: the code is sent over HTTP, without encryption. The
+- Work on a network that you do not trust, with `pywui go`: the code is sent over HTTP, without encryption. The
   code in the address only keeps the other devices out.
 - Be on Google Play as it is: Play forbids apps that download native libraries (numpy...).
 

@@ -1,9 +1,14 @@
 """The phone's side of `pywui go` (its `go.py` has the protocol).
 
+The studio of Pywui Hub speaks the same one, with three differences: it is on the internet, so
+over HTTPS (port 443) and below `/go/`; its `session.json` has the `requirements` of the app,
+that the phone gets itself (`packages.py`); and it answers `events` at once, with the seconds to `wait`.
+
 Only the standard library here: see `pywui_go`.
 """
 
 import base64
+import functools
 import http.client
 import importlib
 import io
@@ -13,6 +18,7 @@ import os
 import re
 import runpy
 import shutil
+import ssl
 import sys
 import tarfile
 import tempfile
@@ -22,6 +28,7 @@ import traceback
 from collections import deque
 from pathlib import Path
 from typing import Any
+from urllib.request import Request, urlopen
 
 ON_PHONE = hasattr(sys, "getandroidapilevel")
 SITE = Path(__file__).resolve().parents[1]
@@ -48,18 +55,48 @@ def parse(text: str) -> str:
     return f"{match[1]}:{match[2]}/{match[3]}"
 
 
+def on_the_web(address: str) -> bool:
+    """Whether the app comes from a site, the studio, and not from a computer nearby."""
+    return address.partition("/")[0].endswith(":443")
+
+
+@functools.cache
+def _trust() -> ssl.SSLContext:
+    """The certificates of Android, whose files have names that OpenSSL does not look for."""
+    context = ssl.create_default_context()
+    if ON_PHONE:
+        folders = (
+            "/apex/com.android.conscrypt/cacerts",
+            "/system/etc/security/cacerts",
+        )
+        folder = next(f for f in map(Path, folders) if f.is_dir())
+        found = "".join(p.read_text("ascii", "ignore") for p in folder.iterdir())
+        pem = r"-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----\n?"
+        context.load_verify_locations(cadata="\n".join(re.findall(pem, found, re.S)))
+    return context
+
+
 def post(address: str, route: str, body: Any, timeout: float = 10) -> bytes:
     """Ask the computer; `OSError` if it does not answer, `GoError` if it refuses."""
     host, _, token = address.partition("/")
-    connection = http.client.HTTPConnection(host, timeout=timeout)
+    path = f"/{token}/{route}"
+    if on_the_web(address):
+        path = f"/go{path}"
+        connection: http.client.HTTPConnection = http.client.HTTPSConnection(
+            host, timeout=timeout, context=_trust()
+        )
+    else:
+        connection = http.client.HTTPConnection(host, timeout=timeout)
     try:
-        connection.request("POST", f"/{token}/{route}", json.dumps(body))
+        connection.request("POST", path, json.dumps(body))
         response = connection.getresponse()
         content = response.read()
     except http.client.HTTPException as e:
         raise ConnectionError(repr(e)) from e
     finally:
         connection.close()
+    if response.status == 404 and on_the_web(address):
+        raise GoError("This code has ended: scan the one that is in the studio now.")
     if response.status == 404:
         raise GoError("This code is too old: scan the one that is in the terminal now.")
     if response.status != 200:
@@ -115,6 +152,16 @@ def machine() -> str:
     )
 
 
+def get(url: str, headers: dict[str, str] | None = None) -> bytes:
+    """What is at this address, that has to be safe."""
+    if not url.startswith("https://"):
+        raise GoError(f"Not a safe address: {url}")
+    with urlopen(
+        Request(url, headers=headers or {}), timeout=60, context=_trust()
+    ) as a:
+        return a.read()
+
+
 def open_app(address: str, model: str = "") -> None:
     """Get the app and its packages: the next start of the process runs it."""
     old = load() or {}
@@ -129,6 +176,10 @@ def open_app(address: str, model: str = "") -> None:
         # it may have to download packages first
         content = post(address, "open", body, timeout=600)
     except OSError as e:
+        if on_the_web(address):
+            raise GoError(
+                f"{address.partition(':')[0]} does not answer. Is the phone online?"
+            ) from e
         raise GoError(
             "The computer does not answer. Check that pywui go is running, and "
             "that the phone is on the same Wi-Fi."
@@ -143,6 +194,11 @@ def open_app(address: str, model: str = "") -> None:
     if session["site"] != old.get("site"):
         names.append("dev-site")
         (new / "dev-site").mkdir(exist_ok=True)
+        if session.get("requirements"):
+            from pywui_go import packages  # noqa: PLC0415
+
+            indexes = session.get("indexes", [])
+            packages.install(session["requirements"], indexes, new / "dev-site", SITE)
     for name in names:
         shutil.rmtree(ROOT / name, ignore_errors=True)
         (new / name).rename(ROOT / name)
@@ -263,6 +319,7 @@ class _Link:
             for event in answer["events"]:
                 if self._apply(event):
                     return
+            time.sleep(min(float(answer.get("wait", 0)), 60))
 
     def _apply(self, event: dict[str, Any]) -> bool:
         """Do what the computer says; whether this process is over."""

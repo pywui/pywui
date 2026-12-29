@@ -11,7 +11,7 @@ Pywui Go is new. It was tested on a Pixel 6 with Android 17, from a Mac.
 
 On the phone, open this link and accept the installation:
 
-**[Download Pywui Go 0.8.0](https://github.com/pywui/pywui/releases/download/demo/pywui-go/v0.8.0/Pywui.Go_0.8.0_aarch64.apk)** (APK, 23 MB)
+**[Download Pywui Go 0.9.0](https://github.com/pywui/pywui/releases/download/demo/pywui-go/v0.9.0/Pywui.Go_0.9.0_aarch64.apk)** (APK, 23 MB)
 
 Do you have PyTauri Go, its old name? It only opens the projects of PyTauri Next: you can uninstall it.
 
@@ -33,6 +33,12 @@ The phone and the computer must be on the **same Wi-Fi**. In Pywui Go, tap **Sca
 asks for the camera and for the devices of your network: accept both.
 
 Your app opens. The first time may take a minute: your computer downloads the packages for Android.
+
+## Without a computer set up
+
+[Pywui Studio](https://pywui-hub.vercel.app/studio) writes and runs a Pywui app in the browser. Press **Phone** there,
+and scan the code: your app opens in Pywui Go, on any network. What you change follows, and `print()` is in the
+console of the studio. This needs Pywui Go 0.9. The app passes through the site, which deletes it a day after your last change.
 
 ## Then, change something
 

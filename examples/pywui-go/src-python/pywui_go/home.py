@@ -80,7 +80,9 @@ async def clear_recent() -> None:
 async def scan() -> str | None:
     """The address in the QR code; nothing if the user gave up."""
     try:
-        code = await scanner.scan("Point at the code that pywui go shows", kinds=["qr"])
+        code = await scanner.scan(
+            "Point at the code of pywui go, or of the studio", kinds=["qr"]
+        )
         return client.parse(code.text) if code else None
     except PermissionError as e:
         raise InvokeException(
@@ -98,8 +100,9 @@ async def open_app(body: str) -> None:
         model = ""
         if IS_ANDROID:
             model = await _native.call("model")
-            cable = address.startswith("127.0.0.1:")
-            if not cable and not await _native.call("allowNetwork"):
+            near = not address.startswith("127.0.0.1:")  # `go --usb`
+            near = near and not client.on_the_web(address)
+            if near and not await _native.call("allowNetwork"):
                 raise InvokeException(
                     "Android keeps Pywui Go off the Wi-Fi. Allow `Nearby devices` in "
                     "Settings > Apps > Pywui Go > Permissions."
