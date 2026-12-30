@@ -134,8 +134,10 @@ def report(marks: dict[str, float], slow: list[tuple[str, float, str]]) -> str:
     before = 0.0
     for step, what in STEPS.items():
         if step in marks:
-            lines.append(f"{what:<18}{marks[step] - before:>6.0f} ms")
-            before = marks[step]
+            # on Windows, the page starts while its window opens
+            took = max(0.0, marks[step] - before)
+            lines.append(f"{what:<18}{took:>6.0f} ms")
+            before += took
     lines.append(f"{'total':<18}{before:>6.0f} ms")
     if "page" not in marks:
         lines.append("the page did not answer: its time is not known")

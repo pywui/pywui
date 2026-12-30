@@ -41,6 +41,9 @@ def test_report() -> None:
     text = report({**marks, "page": 800.0, "drawn": 900.0}, [])
     assert "total                900 ms" in text
     assert "No slow import" in text
+    text = report({**marks, "page": 693.0, "drawn": 760.0}, [])  # Windows
+    assert "-" not in text
+    assert "total                760 ms" in text
 
 
 def test_a_real_import(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
