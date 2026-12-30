@@ -115,6 +115,18 @@ jobs:
           find target/bundle -maxdepth 2
           du -sh target/bundle/*/* || true
 
+      - name: Start time
+        working-directory: ${{ runner.temp }}/e2e-app
+        run: |
+          screen=()
+          if [ "$RUNNER_OS" = Linux ]; then screen=(xvfb-run -a); fi
+          # twice: the first start is slower
+          for _ in 1 2; do
+            "${screen[@]}" uv run --with "$CLI" pywui startup | tee startup.txt
+          done
+          grep -q "start the page" startup.txt
+          { echo '```'; cat startup.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Bundle sizes
         working-directory: ${{ runner.temp }}/e2e-app
         run: |
