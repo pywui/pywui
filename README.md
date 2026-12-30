@@ -102,6 +102,7 @@ pywui test              run the app's pytest suite
 pywui icon <png>        generate the app icons from a square PNG
 pywui info              show the environment, packages and app config
 pywui doctor            find what is wrong, and repair it
+pywui startup           why the app is slow to open
 pywui audit             check the security of the project, before you publish it
 pywui inspect           show the app config as Tauri resolves it, and its capabilities
 pywui capability list   list the capabilities (windows and permissions)

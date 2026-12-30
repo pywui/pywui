@@ -221,6 +221,31 @@ It does not work, and you do not know why? This command looks at:
 What is in the project, it can repair, and it installs NSIS with `winget`: it asks first (`-y`: no question). For the rest, it says what to do. `--check` only looks. The exit code is 1
 while an error is left. If the project does not even start: `uvx pywui-cli doctor`.
 
+## `startup`
+
+```bash
+pywui startup
+```
+
+Your app is slow to open? This command starts it, closes it, and shows where the time goes:
+
+```text
+start Python          15 ms
+import Pywui         120 ms
+import the app       940 ms
+open the window      330 ms
+start the page       110 ms
+draw the page        150 ms
+total               1665 ms
+
+Slow imports of the app:
+  pandas             900 ms  in my_app.stats
+Import them inside the functions that use them: it starts faster.
+```
+
+It needs the built page: run `pywui build` once before. Run it twice: the first start after a change is always slower. Nothing leaves your computer.
+While you wait, a [splash screen](../guide/splash.md) can show something.
+
 ## `audit`
 
 ```bash

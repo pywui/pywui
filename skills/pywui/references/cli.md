@@ -16,6 +16,7 @@ project (it finds the `pyproject.toml` with `[tool.pywui]`).
 | `gen-ts` | `gen-ts` | writes `ts-client` (`py.ts`, `_pyTypes.d.ts`, and `events.ts` for `@commands.event`); uses the frontend's `json-schema-to-typescript`, else npx |
 | `new --from` | `new NAME --from {coins,habits,player} -y` | a finished app to change: expenses (React, sqlite), habits (vanilla), music and videos (React). Start from the closest one when the user wants that kind of app |
 | `doctor` | `doctor [-y] [--check]` | what is wrong on the computer and in the project, and its repair; run it first when `dev` or `build` fails |
+| `startup` | `startup` | where the time goes when the app starts, and its slow imports to move inside functions; needs a built page |
 | `android publish` | `android publish [--check] [--screenshot] [--device SERIAL]` | prepares and checks `store/` (texts, icon, banner, screenshots) for Google Play, then the key and the `.aab`; sends nothing. Run it until exit code 0; write the texts for the user |
 | `audit` | `audit [--strict] [--offline] [--json]` | security of the project: CSP, scopes, secrets in the files, risky calls, known vulnerabilities; run it before a release |
 | `inspect` | `inspect` | app config as the app reads it + each capability (windows, permissions) |

@@ -1184,6 +1184,11 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     )
 
     sub.add_parser(
+        "startup",
+        help="start the app and show where the time goes, and its slow imports",
+    )
+
+    sub.add_parser(
         "inspect", help="show the app config as Tauri resolves it, and its capabilities"
     )
 
@@ -1746,6 +1751,15 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915
         project = load_project(Path.cwd())
         if args.command == "inspect":
             print(inspect_text(project.tauri_dir))
+            return 0
+        if args.command == "startup":
+            from pywui_cli import startup  # noqa: PLC0415
+
+            _log("the app opens, and closes by itself")
+            try:
+                print(startup.startup(project))
+            except startup.StartupError as e:
+                raise CliError(str(e)) from e
             return 0
         if args.command == "audit":
             from pywui_cli import audit  # noqa: PLC0415
