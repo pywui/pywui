@@ -1,6 +1,6 @@
 [project]
 name = "pywui"
-version = "0.16.0" # ❗ when bumping, remember to update workspace dependencies
+version = "0.17.0" # ❗ when bumping, remember to update workspace dependencies
 readme = "README.md"
 license = "Apache-2.0"
 authors = [
