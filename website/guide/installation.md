@@ -81,6 +81,6 @@ Android 7 and later (beta) needs more tools: see [Install the Android Tools](and
 - **macOS**: nothing more (`hdiutil`, `codesign` and `sips` come with macOS).
 - **Linux**: nothing more; `appimagetool` is downloaded on first use.
 - **Windows**: [NSIS](https://nsis.sourceforge.io/Download) for the installer
-  (`winget install NSIS.NSIS`); `rcedit`, which sets the `.exe` icon, is downloaded on
+  (`uvx pywui-cli doctor` installs it); `rcedit`, which sets the `.exe` icon, is downloaded on
   first use.
 

@@ -26,3 +26,24 @@ jobs:
           uv run --isolated --no-project --python ${{ matrix.python }}
           --with ./python/pywui-cli --with pytest --with pytest-timeout
           pytest -q python/pywui-cli/tests
+
+  doctor:
+    name: doctor installs NSIS
+    runs-on: windows-2025 # it has winget, windows-2022 does not
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - shell: pwsh
+        run: |
+          $nsis = "${env:ProgramFiles(x86)}\NSIS"
+          if (Test-Path "$nsis\uninst-nsis.exe") {
+            # `_?=`: wait for the end of the uninstaller
+            Start-Process -Wait "$nsis\uninst-nsis.exe" -ArgumentList '/S', "_?=$nsis"
+            Remove-Item -Recurse -Force $nsis
+          }
+          if (Get-Command makensis -ErrorAction SilentlyContinue) { throw "NSIS is still there" }
+          uvx --from ./python/pywui-cli pywui doctor -y
+          if (-not (Test-Path "$nsis\makensis.exe")) { throw "NSIS is not installed" }
+          $left = uvx --from ./python/pywui-cli pywui doctor --check 2>&1 | Out-String
+          if ($left -match "NSIS") { throw $left }

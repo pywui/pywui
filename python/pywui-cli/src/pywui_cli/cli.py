@@ -872,6 +872,8 @@ def bundle(  # noqa: C901, PLR0912
         raise CliError(
             f"unknown bundles {unknown} on this OS, choose from {', '.join(BUNDLES)}"
         )
+    if "nsis" in bundles and bundler.find_makensis() is None:
+        raise CliError(bundler.NO_NSIS)  # now, not after minutes of build
     if build_first:
         code = build(project)
         if code != 0:

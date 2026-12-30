@@ -211,7 +211,19 @@ def build_tools() -> list[tuple[bool, str, str, str]]:
             ),
         ]
     elif sys.platform == "win32":
+        from pywui_cli.bundle import find_makensis  # noqa: PLC0415
+
         checks += [
+            (
+                find_makensis() is not None,
+                "NSIS",
+                "the installer that `pywui build` makes",
+                # the two flags: winget asks nothing, `doctor` did
+                "winget install --exact --id NSIS.NSIS --source winget"
+                " --accept-source-agreements --accept-package-agreements"
+                if shutil.which("winget")
+                else "https://nsis.sourceforge.io/Download",
+            ),
             (
                 _webview(),
                 "WebView2",

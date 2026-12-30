@@ -7,7 +7,7 @@ uv run pywui build -b msi      # .msi only
 ```
 
 Requirements: Windows, [uv](https://docs.astral.sh/uv/) and, for the installer,
-[NSIS](https://nsis.sourceforge.io/Download) (`winget install NSIS.NSIS`; preinstalled on
+[NSIS](https://nsis.sourceforge.io/Download) (`uv run pywui doctor` installs it; preinstalled on
 GitHub's Windows runners). `rcedit`, which sets the `.exe` icon and version, is
 downloaded on first use.
 

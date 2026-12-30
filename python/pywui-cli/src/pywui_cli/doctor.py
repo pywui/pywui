@@ -1,7 +1,8 @@
 """`pywui doctor`: why it does not work, and the repair.
 
 `info` shows what is there; this one only speaks of what is wrong. It repairs what is in the
-project, after a yes. The tools of the computer are for the user: it says how to get them.
+project, and installs NSIS on Windows, after a yes. The other tools of the computer are for
+the user: it says how to get them.
 """
 
 from __future__ import annotations
@@ -81,7 +82,13 @@ def computer(where: Path, *, android: bool) -> Iterator[Problem]:
 
     for found, name, what, how in tools.build_tools():
         if not found and "optional" not in what:
-            yield Problem("error", f"{name} is missing: it is for {what}", how)
+            yield Problem(
+                # without NSIS, `dev` and the app work: only its installer is not made
+                "warning" if name == "NSIS" else "error",
+                f"{name} is missing: it is for {what}",
+                how,
+                command=tuple(how.split()) if how.startswith("winget ") else None,
+            )
     if shutil.which("node") and (
         old := node_problem(_output("node", "--version")[1].strip())
     ):

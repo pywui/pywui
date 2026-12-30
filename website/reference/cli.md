@@ -214,11 +214,11 @@ pywui doctor [-y] [--check]
 
 It does not work, and you do not know why? This command looks at:
 
-- the computer: `uv`, Node.js and its version, the web view, the free space, and the Android tools if the project has `src-android/`;
+- the computer: `uv`, Node.js and its version, the web view, NSIS on Windows, the free space, and the Android tools if the project has `src-android/`;
 - the project: packages that are not installed, or not those of `pyproject.toml`, an icon that does not exist, a window that cannot call Python, a
   port already taken, old versions of `pywui`.
 
-What is in the project, it can repair: it asks first (`-y`: no question). For the rest, it says what to do. `--check` only looks. The exit code is 1
+What is in the project, it can repair, and it installs NSIS with `winget`: it asks first (`-y`: no question). For the rest, it says what to do. `--check` only looks. The exit code is 1
 while an error is left. If the project does not even start: `uvx pywui-cli doctor`.
 
 ## `audit`

@@ -1545,7 +1545,14 @@ def _msi(
     return msi
 
 
-def _makensis() -> str | None:
+NO_NSIS = (
+    "NSIS is missing, it makes the installer: `pywui doctor` installs it "
+    "(or `pywui build -b app`, without installer)"
+)
+
+
+def find_makensis() -> str | None:
+    """The compiler of NSIS; its installer does not put it in the PATH."""
     found = shutil.which("makensis")
     if found:
         return found
@@ -1628,11 +1635,9 @@ def bundle_windows(  # noqa: C901
     created = [root] if "app" in bundles else []
 
     if "nsis" in bundles:
-        makensis = _makensis()
+        makensis = find_makensis()
         if makensis is None:
-            raise BundleError(
-                "NSIS is required for the installer: https://nsis.sourceforge.io"
-            )
+            raise BundleError(NO_NSIS)
         setup = out_dir / "nsis" / f"{product}_{version}_{arch}-setup.exe"
         setup.parent.mkdir(parents=True, exist_ok=True)
         script = out_dir / "nsis" / "installer.nsi"

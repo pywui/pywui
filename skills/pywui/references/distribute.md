@@ -22,7 +22,7 @@ uv run pywui bundle               # bundles again from the last wheel
 |---|---|---|---|
 | macOS | `app,dmg` | `macos/My App.app`, `macos/My App_0.1.0.dmg` | none |
 | Linux | `deb,appimage,rpm` | `deb/*.deb`, `appimage/*.AppImage`, `rpm/*.rpm` | `rpmbuild` for rpm; appimagetool auto-downloaded |
-| Windows | `app,nsis,msi` | `app/My App/My App.exe`, `nsis/*-setup.exe`, `msi/*.msi` | NSIS (`winget install NSIS.NSIS`), WiX 6 for msi |
+| Windows | `app,nsis,msi` | `app/My App/My App.exe`, `nsis/*-setup.exe`, `msi/*.msi` | NSIS (`pywui doctor -y` installs it), WiX 6 for msi |
 
 - Bundles embed a trimmed Python (bytecode only, zipped stdlib): users install nothing.
   A new project is ~49 MB installed on macOS (~19 MB `.dmg`).

@@ -7,8 +7,9 @@ import sys
 from pathlib import Path
 
 import pytest
-from pywui_cli import doctor
-from pywui_cli.cli import _read_tauri_config, load_project, main
+from pywui_cli import bundle, doctor, tools
+from pywui_cli.cli import CliError, _read_tauri_config, load_project, main
+from pywui_cli.cli import bundle as make_bundles
 
 
 @pytest.fixture
@@ -96,3 +97,38 @@ def test_repair(tmp_path: Path) -> None:
     assert doctor.repair([good], ask=lambda _: True, say=said.append)
     assert made.exists()
     assert not doctor.repair([good, bad], ask=lambda _: True, say=said.append)
+
+
+@pytest.mark.parametrize("winget", [True, False])
+def test_nsis(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, winget: bool) -> None:
+    """On Windows, `doctor` installs NSIS with winget, or says where to get it."""
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setattr(tools, "_webview", lambda: True)
+    monkeypatch.setattr(
+        tools.shutil, "which", lambda name: name if name != "winget" or winget else None
+    )
+    monkeypatch.setattr(doctor, "_output", lambda *_, **__: (0, "v22.12.0"))
+    monkeypatch.setattr(bundle, "find_makensis", lambda: None)
+    (problem,) = doctor.computer(tmp_path, android=False)
+    assert problem.level == "warning"
+    assert "NSIS is missing" in problem.what
+    if winget:
+        assert problem.command is not None
+        assert problem.command[:2] == ("winget", "install")
+        assert "NSIS.NSIS" in problem.command
+    else:
+        assert problem.command is None
+        assert problem.fix.startswith("https://nsis")
+
+    monkeypatch.setattr(bundle, "find_makensis", lambda: "makensis.exe")
+    assert list(doctor.computer(tmp_path, android=False)) == []
+
+
+def test_build_without_nsis_fails_first(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("pywui_cli.cli.BUNDLES", ("app", "nsis"))
+    monkeypatch.setattr("pywui_cli.cli.build", lambda _: pytest.fail("built"))
+    monkeypatch.setattr(bundle, "find_makensis", lambda: None)
+    with pytest.raises(CliError, match="pywui doctor"):
+        make_bundles(load_project(root))
