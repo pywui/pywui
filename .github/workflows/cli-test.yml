@@ -43,7 +43,7 @@ jobs:
             Remove-Item -Recurse -Force $nsis
           }
           if (Get-Command makensis -ErrorAction SilentlyContinue) { throw "NSIS is still there" }
-          uvx --from ./python/pywui-cli pywui doctor -y
+          uvx --from ./python/pywui-cli pywui-cli doctor -y
           if (-not (Test-Path "$nsis\makensis.exe")) { throw "NSIS is not installed" }
-          $left = uvx --from ./python/pywui-cli pywui doctor --check 2>&1 | Out-String
+          $left = uvx --from ./python/pywui-cli pywui-cli doctor --check 2>&1 | Out-String
           if ($left -match "NSIS") { throw $left }
