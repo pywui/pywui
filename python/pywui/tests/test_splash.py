@@ -105,9 +105,10 @@ def test_by_hand(screen: Callable[..., Any]) -> None:
     os.environ.get("PYWUI_DESKTOP_TESTS") != "1",
     reason="set PYWUI_DESKTOP_TESTS=1 (needs a graphical session)",
 )
-def test_a_real_app_is_covered() -> None:
+@pytest.mark.parametrize("script", ["app.py", "preload.py"])
+def test_a_real_app_is_covered(script: str) -> None:
     done = subprocess.run(
-        [sys.executable, str(APP / "app.py")],
+        [sys.executable, str(APP / script)],
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -115,3 +116,10 @@ def test_a_real_app_is_covered() -> None:
         check=False,
     )
     assert done.returncode == 0, done.stdout
+
+
+def test_preload_is_a_list() -> None:
+    from pywui import Commands, run  # noqa: PLC0415
+
+    with pytest.raises(TypeError, match="cv2"):
+        run(Commands(APP), preload="cv2")

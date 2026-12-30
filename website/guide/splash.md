@@ -71,6 +71,27 @@ await splash.during("Synchronizing", async () => {
 `show`, `step`, `hide` and `reload` exist too, with the same meaning. It is the same screen: when Python and the page both work, it leaves
 with the last one.
 
+## Open the window before the slow modules
+
+An AI library or `pandas` can take seconds to import, and an app opens its window only once its modules are loaded. `pywui startup` names the
+slow ones. Import them inside the functions that use them, and give their names to `preload`:
+
+```python
+@commands.command()
+def read_table(path: str) -> list[str]:
+    import pandas  # not at the top of the file
+
+    return list(pandas.read_csv(path).columns)
+
+
+def main() -> int:
+    return run(commands, preload=["pandas"])
+```
+
+The window opens at once. The modules load in a thread, and the splash screen leaves when they are ready. Without `[plugins.splash]`, the page
+can be used right away, and the first function that needs a module waits for it. `preload` takes your own modules too (`"my_app.model"`), but
+not those with commands: the page could call them too early.
+
 ## Decide when the start is over
 
 By default, the screen leaves once something is drawn in the page. If your page first draws an empty frame, or prepares a 3D scene, say

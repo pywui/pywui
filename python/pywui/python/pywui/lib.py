@@ -4,6 +4,7 @@ It wraps [pywui_core][], the binding of Tauri, with the compiled module `pywui.e
 """
 
 import asyncio
+import importlib
 import json
 import logging
 import os
@@ -634,6 +635,7 @@ def run(  # noqa: C901, PLR0915
     setup: Optional[Callable[[AppHandle], Any]] = None,
     lifespan: Optional[Callable[[AppHandle], AbstractAsyncContextManager[Any]]] = None,
     shutdown_timeout: float = 5,
+    preload: Sequence[str] = (),
 ) -> int:
     """Run the app until its last window closes; returns its exit code.
 
@@ -653,11 +655,16 @@ def run(  # noqa: C901, PLR0915
             raised by `run()`; the app does not start.
         shutdown_timeout: seconds to wait for the background tasks, the commands still
             running and the end of `lifespan`.
+        preload: names of slow modules, `["cv2", "my_app.model"]`, imported in a thread
+            once the window is there; the splash screen, if any, waits for them. Your
+            functions import them too, inside: the app opens without waiting.
 
     On exit, the commands still running and the background tasks are cancelled, and
     awaited while the app still runs: a command answering the frontend needs the app's
     event loop (on macOS, WebKit waits for the main thread).
     """
+    if isinstance(preload, str):
+        raise TypeError(f'`preload` is a list: ["{preload}"]')
     portal, loop_thread = _start_portal()
     loop = portal.call(asyncio.get_running_loop)
     exiting = False
@@ -685,6 +692,8 @@ def run(  # noqa: C901, PLR0915
                 return
             if isinstance(result, Awaitable):
                 portal.start_task_soon(_setup_task, cast("Awaitable[Any]", result))
+            if preload:
+                _preload(preload)
 
         running: set[Future[Any]] = set()
         handler = commands._async_invoke_handler  # pyright: ignore[reportPrivateUsage]
@@ -848,6 +857,25 @@ def _open_splashed(handle: AppHandle, app_dir: Path) -> None:
             opened.set_background_color(None)
 
     _splash.on_page(show if later else None, uncover)
+
+
+def _preload(modules: Sequence[str]) -> None:
+    """Import `modules` in a thread, behind the splash screen."""
+    covered = _splash.look is not None
+    reason = _splash.begin(_splash.state()["text"]) if covered else ""
+
+    def load() -> None:
+        try:
+            for name in modules:
+                try:
+                    importlib.import_module(name)
+                except Exception:  # the function that needs it will say it again
+                    _logger.exception("`%s` could not be loaded", name)
+        finally:
+            if covered:
+                _splash.end(reason)
+
+    threading.Thread(target=load, name="preload", daemon=True).start()
 
 
 class UpdateTarget(BaseModel):
