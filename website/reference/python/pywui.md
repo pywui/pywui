@@ -1381,6 +1381,7 @@ def run(
     setup: Optional[Callable[[AppHandle], Any]] = None,
     lifespan: Optional[Callable[[AppHandle], AbstractAsyncContextManager[Any]]] = None,
     shutdown_timeout: float = 5,
+    preload: Sequence[str] = (),
 ) -> int
 ```
 
@@ -1395,6 +1396,7 @@ Run the app until its last window closes; returns its exit code.
 | `setup` | Optional[Callable[[AppHandle], Any]] | called with the app handle when the app starts, its windows created (`Manager.get_webview_window(app_handle, "main")`): tray icon, menus... An async `setup` is started on the event loop, not awaited. |
 | `lifespan` | Optional[Callable[[AppHandle], AbstractAsyncContextManager[Any]]] | an async context manager (`@asynccontextmanager`), entered on the event loop before the app starts (before any command and background task) and exited when it closes, after the background tasks: open and close resources there (a database, an HTTP client). An error on entering it is raised by `run()`; the app does not start. |
 | `shutdown_timeout` | `float` | seconds to wait for the background tasks, the commands still running and the end of `lifespan`. |
+| `preload` | Sequence[str] | names of slow modules, `["cv2", "my_app.model"]`, imported in a thread once the window is there; the splash screen, if any, waits for them. Your functions import them too, inside: the app opens without waiting. |
 
 On exit, the commands still running and the background tasks are cancelled, and
 awaited while the app still runs: a command answering the frontend needs the app's
