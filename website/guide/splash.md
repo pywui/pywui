@@ -122,5 +122,8 @@ its place.
 | iPhone | the system, from the touch on the icon | the same |
 | macOS, Windows, Linux | the first window of `app.toml` | it opens once Python has started |
 
+The first web page after Windows starts can take several seconds: Windows reads WebView2 from the disk. With `[plugins.splash]`, your image is
+there during that time; without it, the window is empty.
+
 On a phone, build the app again after a change of `[plugins.splash]`: the first image is in the app itself.
 On a computer, it covers the first window; the other windows are not covered.
