@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Music and videos on every system: a pywui example app"
 requires-python = ">=3.11"
 dependencies = [
-    "pywui >= 0.12",
+    "pywui >= 0.17.0",
     "pydantic >= 2",
     "anyio >= 4",
 ]

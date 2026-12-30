@@ -33,6 +33,10 @@ height = 600
 icon = ["icons/icon.png", "icons/icon.ico"]
 
 [plugins.opener]
+
+[plugins.splash]                     # your logo while the app opens
+background = "#ffffff"
+background_dark = "#1c1c1e"
 ```
 
 ### `build`

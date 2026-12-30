@@ -842,16 +842,20 @@ def _open_splashed(handle: AppHandle, app_dir: Path) -> None:
         return
     # the window is never white before the page. macOS has no color for that: the window
     # opens once the screen is in its page
-    color = {"backgroundColor": _splash.look["background"]}
+    mode = ""
+    if sys.platform == "win32":
+        from pywui import _splash_windows  # noqa: PLC0415
+
+        mode = "_dark" if _splash_windows.is_dark() else ""
+    image, background = (_splash.look[k + mode] for k in ("image", "background"))
+    color = {"backgroundColor": background}
     later = sys.platform == "darwin" and window.get("visible", True)
     hidden = {"visible": False} if later else {}
     waiting: AbstractContextManager[None] = nullcontext()
-    if sys.platform == "win32" and _splash.look["image"]:
-        from pywui import _splash_windows  # noqa: PLC0415
-
+    if sys.platform == "win32" and image:
         own = str(window.get("backgroundColor", ""))
-        behind = own if len(own) == 7 else _splash.look["background"]
-        waiting = _splash_windows.drawn(_splash.look["image"], behind)
+        behind = own if len(own) == 7 else background
+        waiting = _splash_windows.drawn(image, behind)
     with waiting:
         opened = WebviewWindowBuilder.from_config(
             handle,

@@ -147,7 +147,7 @@ dev = [
 requires-dist = [
     { name = "anyio", specifier = ">=4" },
     { name = "pydantic", specifier = ">=2" },
-    { name = "pywui", specifier = ">=0.10.2" },
+    { name = "pywui", specifier = ">=0.17.0" },
 ]
 
 [package.metadata.requires-dev]
@@ -530,29 +530,29 @@ wheels = [
 
 [[package]]
 name = "pywui"
-version = "0.10.2"
+version = "0.17.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pywui-core" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b6/3c/837e7bd716ba1faa0f4d1a94c3d4cb97a1d68f1519809f569386f971813f/pywui-0.10.2.tar.gz", hash = "sha256:db3a3cb046269ff67aa0fb80fcf1f0ff6f2f61f11a93c66ee8c03525ffde1043", size = 119962, upload-time = "2026-12-26T17:08:38.859Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f2/24/795a311a7ed622f49e25c8357797516d08b3ba64cd7378caf26a96f677ae/pywui-0.17.0.tar.gz", hash = "sha256:f6d74ec183f59512d80acb45b8f0c76c5cccde304c45f3153c1c24c22a0aff04", size = 268118, upload-time = "2026-12-30T19:35:31.629Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/05/a0/f18df1aa6f813cfcc5fd9c9689a81c9d7a90dc7de42754e87168d1cb52f6/pywui-0.10.2-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:5443f7efe1406c6b1a0e20461bcad45931a1b6ece6617222290aa00d9ada9985", size = 5775158, upload-time = "2026-12-26T16:59:07.601Z" },
-    { url = "https://files.pythonhosted.org/packages/00/b4/38226f0d48f9965d52e9413bf342879dbefbdabd9c9286cc050c3bd71789/pywui-0.10.2-cp310-abi3-macosx_11_0_x86_64.whl", hash = "sha256:7fbbcaf8dd1b4f52b6cb2b61253b56bb765d373d46f516132a16c5cbd8547111", size = 6029462, upload-time = "2026-12-26T16:59:21.375Z" },
-    { url = "https://files.pythonhosted.org/packages/d2/e1/f26f2f0b23e3ca2e106278bed28d74bc735fcadabaccf5f8468323ec4c82/pywui-0.10.2-cp310-abi3-manylinux_2_35_aarch64.whl", hash = "sha256:8057b93d86fb4572e71049b4f9e9d9d09c030e44f9aa70d86d3a5163ab8aab17", size = 6514769, upload-time = "2026-12-26T17:08:25.232Z" },
-    { url = "https://files.pythonhosted.org/packages/b5/20/b594dbc21e45bd7532b1f093996f599b00bff6ab6eb585b639b16e4c3463/pywui-0.10.2-cp310-abi3-manylinux_2_35_x86_64.whl", hash = "sha256:4a1aa0defd6b282cc36f64b3fc775856d4ff55c9275693397f50c79cb89335d8", size = 6837533, upload-time = "2026-12-26T17:08:26.953Z" },
-    { url = "https://files.pythonhosted.org/packages/08/df/2391113f9606e7cacc517c80a9b2e050e51e888ced50c5172644ccdde07d/pywui-0.10.2-cp310-abi3-win_amd64.whl", hash = "sha256:538e5bdc34e78217c34ad6f7512433f90f6d821ebd5b3310cde0d6af5f28892f", size = 6361298, upload-time = "2026-12-26T17:08:28.193Z" },
-    { url = "https://files.pythonhosted.org/packages/2b/e0/8fd722ad4f0dd2bd98d0bb61dfffe9c6e7e13e697f88efebc24062e34ece/pywui-0.10.2-cp310-abi3-win_arm64.whl", hash = "sha256:991a68d3c89080e25d4cbc78f0c2b6f15afb5ade3377638e1e2161ee2e94e0f5", size = 6086488, upload-time = "2026-12-26T17:08:29.692Z" },
-    { url = "https://files.pythonhosted.org/packages/a2/65/7646806c8a5737cf34227bcfaf52686830c1c215aeaa916e2ab28c113739/pywui-0.10.2-cp314-cp314-android_24_arm64_v8a.whl", hash = "sha256:ac75dfcfdcbd64c3ee863f6a3ee6583d888e554f5cb2f1ac6df540b75c64f04a", size = 5297135, upload-time = "2026-12-26T17:08:30.914Z" },
-    { url = "https://files.pythonhosted.org/packages/8f/7d/ebb6ad1fb4544f7db979a382bcaf70a35d8a11969446d8931863ca008d57/pywui-0.10.2-cp314-cp314-android_24_x86_64.whl", hash = "sha256:80b0e05dddddbd670f5d60f283a742672e095808ba1e3e76fa9ba1b9e2efaa76", size = 5541435, upload-time = "2026-12-26T17:08:32.13Z" },
-    { url = "https://files.pythonhosted.org/packages/81/e4/8ab1141fc42d4094a0f1a4dab211b0047dde996c663611637dd8f94423b4/pywui-0.10.2-cp314-cp314-ios_13_0_arm64_iphoneos.whl", hash = "sha256:650be056ad9bfede3a5bf623d9059b1575edf2e6ed987a071bbe6b68ac01d467", size = 4424438, upload-time = "2026-12-26T16:59:31.494Z" },
-    { url = "https://files.pythonhosted.org/packages/24/07/755233ae334c32f2a9fa1eaa2994ca1121a5b34de4936bea85a5711c80c7/pywui-0.10.2-cp314-cp314-ios_13_0_arm64_iphonesimulator.whl", hash = "sha256:b88f580453758776cbba2baa31843d82358bf3432ef2f06d738b261f28c686e5", size = 4501206, upload-time = "2026-12-26T16:59:42.448Z" },
-    { url = "https://files.pythonhosted.org/packages/dc/dd/648ef1e6ba989ab996be8ec35ae7437b58b794ffa966cc35fb7124bb1f47/pywui-0.10.2-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:0c941a4b9052556949c3bf297cfca576a00c8f5165a08fd8e670e91e9e995a57", size = 5757169, upload-time = "2026-12-26T16:59:54.622Z" },
-    { url = "https://files.pythonhosted.org/packages/01/0c/9c40ff7eb364b7c0f11b3677e4453769ed632b0e23c55bda5969d2dc9503/pywui-0.10.2-cp314-cp314t-manylinux_2_35_aarch64.whl", hash = "sha256:1ddcf1ee290b9539e4677af858b56d8a697e6f58734f16c828fabbdd801d6e77", size = 6500591, upload-time = "2026-12-26T17:08:33.224Z" },
-    { url = "https://files.pythonhosted.org/packages/fa/04/4f3bb67072bc6b7c3eaf76b1627ac2007028daa42a3d5ead04f4175dc137/pywui-0.10.2-cp314-cp314t-manylinux_2_35_x86_64.whl", hash = "sha256:b4b1651bb070a8d99a2b632fa10ee22fca8baad19086ebe0ab5ed01e1304efaf", size = 6825553, upload-time = "2026-12-26T17:08:34.719Z" },
-    { url = "https://files.pythonhosted.org/packages/4c/d5/bdfb9be4851a61cac6c5308c8628de7a7f4cac0d9d22e09c2b3dc1771e02/pywui-0.10.2-cp314-cp314t-win_amd64.whl", hash = "sha256:43d58b292cd939abce738ed9f055737b9d64bf800de41024f01474a71d081bc1", size = 6563101, upload-time = "2026-12-26T17:08:36.369Z" },
-    { url = "https://files.pythonhosted.org/packages/6e/f2/7faa9668646f958b4e4a3638da86609d1a4203b98059970415d54045c42c/pywui-0.10.2-cp314-cp314t-win_arm64.whl", hash = "sha256:61de763e3594c4e24d65b2a1c99213414a1e685bab2280c2cd6fcfb0d11cfd72", size = 6356520, upload-time = "2026-12-26T17:08:37.711Z" },
+    { url = "https://files.pythonhosted.org/packages/79/c3/2dafcb39abb72577327c30ab216be37a6eac45c22a2cc7869d6c75794553/pywui-0.17.0-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:31371fa2ced65a6fbfc8c5db7ea0a2497899c90f5ecb0c3382cb3f69fff80c1b", size = 6342366, upload-time = "2026-12-30T19:38:35.824Z" },
+    { url = "https://files.pythonhosted.org/packages/f0/b4/44dfbd7a703ea985904aa867b4f97eff8c74bf7e300b22e5e5c7058f51e0/pywui-0.17.0-cp310-abi3-macosx_11_0_x86_64.whl", hash = "sha256:bcb14a7a7606b4d6a26357af9a8cf9aa8b0ec7049d070b8df77cf83c2d70ad7f", size = 6604654, upload-time = "2026-12-30T19:38:41.832Z" },
+    { url = "https://files.pythonhosted.org/packages/25/a0/7d565bbe998c6d139759805fc4dcdd7714ae8e9a02f0bd0e46ddf1f7d7b1/pywui-0.17.0-cp310-abi3-manylinux_2_35_aarch64.whl", hash = "sha256:beb46d08fc8a3a8b5d4f85c773d0fdc9fada37f1f678efa80dbe669ed6f01043", size = 7210876, upload-time = "2026-12-30T19:35:17Z" },
+    { url = "https://files.pythonhosted.org/packages/6e/67/45bcc6e574103fdf638b1a781e2753bb17bb787d927f4aed5496090d4c4f/pywui-0.17.0-cp310-abi3-manylinux_2_35_x86_64.whl", hash = "sha256:a8f6cbc15ff736a2d4cbd2bfc88c9a5c40f3a991f999f2889e89d95cc493f768", size = 7551623, upload-time = "2026-12-30T19:35:18.763Z" },
+    { url = "https://files.pythonhosted.org/packages/30/12/1ff0430f8c26471379dc00d904872776dfbfbcb27755fa0b0d290fa1edd3/pywui-0.17.0-cp310-abi3-win_amd64.whl", hash = "sha256:ef5104708c60c30d92b4dca8fa195b4b27871e44ece04dbdd85575389ccde701", size = 7101114, upload-time = "2026-12-30T19:35:20.466Z" },
+    { url = "https://files.pythonhosted.org/packages/a6/41/73125e9a3091cf25452f0cd4c257480df4ecd99533713a5b46ef7f31ef49/pywui-0.17.0-cp310-abi3-win_arm64.whl", hash = "sha256:5038cfcf5b301a7daf974b46f8c11b219a2d3ed8317452ee27f3678a038fc55a", size = 6779841, upload-time = "2026-12-30T19:35:21.839Z" },
+    { url = "https://files.pythonhosted.org/packages/da/70/f616e3515c73729371afbefc274cd5b2481bf78b7fa9766059ca963869ec/pywui-0.17.0-cp314-cp314-android_24_arm64_v8a.whl", hash = "sha256:99347b30e442019a4e130040dcd7a68ff5bf33d7092b33f2230f4433e9181974", size = 5933859, upload-time = "2026-12-30T19:35:23.201Z" },
+    { url = "https://files.pythonhosted.org/packages/e7/fe/b28efc45729a780c97d223dd141712a69dbf13f9a6de0c0e21cdeebb7b86/pywui-0.17.0-cp314-cp314-android_24_x86_64.whl", hash = "sha256:0877d6770ed0d288297d56baa9da30b7228d28d275aaf6809f60ee29439ac58e", size = 6196592, upload-time = "2026-12-30T19:35:24.569Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/83/9fba5bae62bcaf37a66c6ac61527c9aeb37152dc672da446e3faf19ccf18/pywui-0.17.0-cp314-cp314-ios_13_0_arm64_iphoneos.whl", hash = "sha256:57a471fed3952d70be78f8b10dcb53125111f80022c22f771483bf0ffc4b1882", size = 4921615, upload-time = "2026-12-30T19:38:56.738Z" },
+    { url = "https://files.pythonhosted.org/packages/5c/b2/1cc5cee3a3af1f5a1cf366cd20b0dbee7a50e9274f18fbbb2b3c147e349d/pywui-0.17.0-cp314-cp314-ios_13_0_arm64_iphonesimulator.whl", hash = "sha256:62dae4284a5da4467e5bb65b1363f7a5deac3a9b1616220a7869c62a9899afc4", size = 4995216, upload-time = "2026-12-30T19:39:10.526Z" },
+    { url = "https://files.pythonhosted.org/packages/84/40/f8e7e02fb32ec8d4945babaed31bdc6a34aba20bc7c9693c2a7d56e05c37/pywui-0.17.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:2e33aa509af7246ae9de9220258d34171ffead1c8feccae09a65186fbf991102", size = 6323192, upload-time = "2026-12-30T19:39:28.576Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/af/6db0917190b12097854cef6ae15ab8aa57ce08af18bf62a32c90d520088a/pywui-0.17.0-cp314-cp314t-manylinux_2_35_aarch64.whl", hash = "sha256:a87291ed6ee78a2c21354027e685a376d1a555b9d7be3bc8f01f126a644848e7", size = 7195285, upload-time = "2026-12-30T19:35:25.881Z" },
+    { url = "https://files.pythonhosted.org/packages/76/7a/42cee6d1178565b5c0dff647ee890c9c81c8f60d1f90e73c6a9f0c96f895/pywui-0.17.0-cp314-cp314t-manylinux_2_35_x86_64.whl", hash = "sha256:39bd06dba55ff67badcccb34b992a58f93c2c318af1041e524dbf9273b9bb090", size = 7535776, upload-time = "2026-12-30T19:35:27.499Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/c0/dc918a756d7bacfa135f5dcfb06927b1aa27ea7bfd429480972348088507/pywui-0.17.0-cp314-cp314t-win_amd64.whl", hash = "sha256:bf678d8c98d9d0d0fe8b7295fa02481fe06312f29202c574c035e39bd5767179", size = 7331188, upload-time = "2026-12-30T19:35:28.77Z" },
+    { url = "https://files.pythonhosted.org/packages/bd/ae/0ec5b6dfbc25f88d541a8cb1a7fad1780cf3683df6a7a4cde5c88327f893/pywui-0.17.0-cp314-cp314t-win_arm64.whl", hash = "sha256:78e5a0daa7c0c4505b68732e0244f5f7dd98f29b5e53cd4d49b9b137de76f070", size = 7076729, upload-time = "2026-12-30T19:35:30.455Z" },
 ]
 
 [[package]]
@@ -573,16 +573,16 @@ wheels = [
 
 [[package]]
 name = "pywui-core"
-version = "0.10.2"
+version = "0.11.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
     { name = "pydantic" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/68/d3/4667314a84df57c173ae17af90626dddd12c303783c15f6fa12346d0ee1c/pywui_core-0.10.2.tar.gz", hash = "sha256:4491ccf622507c7bc473e056120dd7799a453c66d3461cd28b9f455e1dc986ab", size = 54477, upload-time = "2026-12-26T16:55:17.546Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0e/11/fd103507173f386838e25abf88e968c1236038790b0fb0796efbee377952/pywui_core-0.11.2.tar.gz", hash = "sha256:d9c9a5dc94b69114af1037fcfb36a3bcab084ece960f854c1e5b6bc1e0e67788", size = 55395, upload-time = "2026-12-28T13:00:19.237Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/07/6f/05cc6129229a4472026d86a72c47e44c32ad11d5edfdc9b015bd2ebef5fa/pywui_core-0.10.2-py3-none-any.whl", hash = "sha256:cc121519b97e4577e99ac883dee4774a8d2e3479e332942e500cb32b62909fef", size = 79476, upload-time = "2026-12-26T16:55:16.531Z" },
+    { url = "https://files.pythonhosted.org/packages/26/9c/15125f7c11850938981733d74ddbefbccd4e983daa1e253c9ee20987da66/pywui_core-0.11.2-py3-none-any.whl", hash = "sha256:f231a4b00c07bdadbc3cbfb09a32c3d28094a7b92c025cda7e6a4fe285212c27", size = 80493, upload-time = "2026-12-28T13:00:18.331Z" },
 ]
 
 [[package]]

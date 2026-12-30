@@ -31,6 +31,12 @@ icon = ["icons/icon.png", "icons/icon.ico"]
 # Music that goes on when the screen of the phone is off
 [plugins.audio]
 
+# Your logo from the opening of the window until the page is drawn. `preload` keeps it while
+# slow modules load: https://pywui.vercel.app/guide/splash
+[plugins.splash]
+background = "#ffffff"
+background_dark = "#1c1c1e"
+
 # Keeps the errors of the app on the device, to understand them later. Nothing is sent:
 # https://pywui.vercel.app/guide/reports
 [plugins.reports]

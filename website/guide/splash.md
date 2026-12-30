@@ -8,7 +8,8 @@ your colors, on phones and on computers. Your code can also show it again, whene
 [plugins.splash]
 ```
 
-That is all: the icon of your app is shown until the page is drawn. It never waits for nothing.
+That is all: the icon of your app is shown until the page is drawn. It never waits for nothing. An app made with `pywui new` already has it;
+remove the table to do without it.
 
 ## Your image, your colors
 

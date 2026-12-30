@@ -21,6 +21,20 @@ _ARGB = 0x26200A  # PixelFormat32bppARGB
 _BEST = 7  # InterpolationModeHighQualityBicubic
 
 
+def is_dark() -> bool:
+    """Whether the apps are in dark mode, as the page will say."""
+    if sys.platform != "win32":
+        return False
+    import winreg  # noqa: PLC0415
+
+    where = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, where) as key:
+            return winreg.QueryValueEx(key, "AppsUseLightTheme")[0] == 0
+    except OSError:  # never chosen: light
+        return False
+
+
 @contextmanager
 def drawn(image: str, background: str) -> Generator[None, None, None]:
     """Draw `image` in the first window that this thread opens, until the end of the block."""

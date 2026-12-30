@@ -167,3 +167,18 @@ def test_the_image_is_there_before_webview2(tmp_path: Path) -> None:
     window.destroy()
     assert middle == 0x0000FF
     assert above == 0x302010
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows")
+@pytest.mark.parametrize(("light", "dark"), [(0, True), (1, False)])
+def test_dark_mode_of_windows(
+    monkeypatch: pytest.MonkeyPatch, light: int, dark: bool
+) -> None:
+    if sys.platform != "win32":
+        return
+    import winreg  # noqa: PLC0415
+
+    from pywui import _splash_windows  # noqa: PLC0415
+
+    monkeypatch.setattr(winreg, "QueryValueEx", lambda *_: (light, winreg.REG_DWORD))
+    assert _splash_windows.is_dark() is dark
