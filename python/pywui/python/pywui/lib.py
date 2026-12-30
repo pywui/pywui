@@ -19,7 +19,11 @@ import traceback
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from concurrent.futures import Future
 from concurrent.futures import wait as futures_wait
-from contextlib import AbstractAsyncContextManager, nullcontext
+from contextlib import (
+    AbstractAsyncContextManager,
+    AbstractContextManager,
+    nullcontext,
+)
 from fnmatch import fnmatchcase
 from inspect import signature
 from pathlib import Path
@@ -841,11 +845,19 @@ def _open_splashed(handle: AppHandle, app_dir: Path) -> None:
     color = {"backgroundColor": _splash.look["background"]}
     later = sys.platform == "darwin" and window.get("visible", True)
     hidden = {"visible": False} if later else {}
-    opened = WebviewWindowBuilder.from_config(
-        handle,
-        json.dumps({**color, **window, "create": True, **hidden}),
-        initialization_script=_page_splash.script(_splash.look, _splash.state()),
-    )
+    waiting: AbstractContextManager[None] = nullcontext()
+    if sys.platform == "win32" and _splash.look["image"]:
+        from pywui import _splash_windows  # noqa: PLC0415
+
+        own = str(window.get("backgroundColor", ""))
+        behind = own if len(own) == 7 else _splash.look["background"]
+        waiting = _splash_windows.drawn(_splash.look["image"], behind)
+    with waiting:
+        opened = WebviewWindowBuilder.from_config(
+            handle,
+            json.dumps({**color, **window, "create": True, **hidden}),
+            initialization_script=_page_splash.script(_splash.look, _splash.state()),
+        )
 
     def show() -> None:
         opened.show()

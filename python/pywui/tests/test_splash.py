@@ -123,3 +123,46 @@ def test_preload_is_a_list() -> None:
 
     with pytest.raises(TypeError, match="cv2"):
         run(Commands(APP), preload="cv2")
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows")
+def test_the_image_is_there_before_webview2(tmp_path: Path) -> None:
+    """In a window without a page: its middle has the color of the image, not its corner."""
+    if sys.platform != "win32":
+        return
+    import ctypes  # noqa: PLC0415
+    import struct  # noqa: PLC0415
+    import time  # noqa: PLC0415
+    import tkinter as tk  # noqa: PLC0415
+    import zlib  # noqa: PLC0415
+
+    from pywui import _splash_windows  # noqa: PLC0415
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        crc = struct.pack(">I", zlib.crc32(kind + data))
+        return struct.pack(">I", len(data)) + kind + data + crc
+
+    red = tmp_path / "red.png"  # 40 x 20: it keeps its shape
+    red.write_bytes(
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", 40, 20, 8, 2, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress((b"\0" + b"\xff\0\0" * 40) * 20))
+        + chunk(b"IEND", b"")
+    )
+    gdi32, user32 = ctypes.WinDLL("gdi32"), ctypes.WinDLL("user32")
+    user32.GetDC.restype = ctypes.c_void_p
+    with _splash_windows.drawn(str(red), "#102030"):
+        window = tk.Tk()
+        window.geometry("400x300+50+50")
+        end = time.monotonic() + 1.5
+        while time.monotonic() < end:
+            window.update()
+            time.sleep(0.01)
+        screen = ctypes.c_void_p(user32.GetDC(None))
+        x, y = window.winfo_rootx() + 200, window.winfo_rooty() + 150
+        middle = gdi32.GetPixel(screen, x, y)
+        above = gdi32.GetPixel(screen, x, y - 45)
+        user32.ReleaseDC(None, screen)
+    window.destroy()
+    assert middle == 0x0000FF  # 0xBBGGRR
+    assert above == 0x302010
