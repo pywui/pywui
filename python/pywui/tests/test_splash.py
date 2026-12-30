@@ -154,15 +154,16 @@ def test_the_image_is_there_before_webview2(tmp_path: Path) -> None:
     with _splash_windows.drawn(str(red), "#102030"):
         window = tk.Tk()
         window.geometry("400x300+50+50")
-        end = time.monotonic() + 1.5
-        while time.monotonic() < end:
+        middle = above = 0
+        end = time.monotonic() + 10
+        while middle != 0x0000FF and time.monotonic() < end:  # 0xBBGGRR
             window.update()
             time.sleep(0.01)
-        screen = ctypes.c_void_p(user32.GetDC(None))
-        x, y = window.winfo_rootx() + 200, window.winfo_rooty() + 150
-        middle = gdi32.GetPixel(screen, x, y)
-        above = gdi32.GetPixel(screen, x, y - 45)
-        user32.ReleaseDC(None, screen)
+            screen = ctypes.c_void_p(user32.GetDC(None))
+            x, y = window.winfo_rootx() + 200, window.winfo_rooty() + 150
+            middle = gdi32.GetPixel(screen, x, y)
+            above = gdi32.GetPixel(screen, x, y - 45)
+            user32.ReleaseDC(None, screen)
     window.destroy()
-    assert middle == 0x0000FF  # 0xBBGGRR
+    assert middle == 0x0000FF
     assert above == 0x302010

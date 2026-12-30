@@ -42,7 +42,7 @@ def _follow(image: str, color: int, opener: int, done: threading.Event) -> None:
         _logger.exception("the image of the splash screen")
 
 
-def _draw(  # noqa: C901
+def _draw(  # noqa: C901, PLR0915
     image: str, color: int, opener: int, done: threading.Event
 ) -> None:
     if sys.platform != "win32":
@@ -59,11 +59,14 @@ def _draw(  # noqa: C901
             found.append(window)
         return not found
 
-    while not found:
+    def visible() -> c_void_p:
+        found.clear()
+        user32.EnumThreadWindows(opener, look, None)
+        return c_void_p(found[0] if found else None)
+
+    while not (window := visible()):
         if done.wait(0.02):
             return  # the window was fast, or is hidden
-        user32.EnumThreadWindows(opener, look, None)
-    window = c_void_p(found[0])
 
     def ok(status: int) -> None:
         if status:
@@ -105,6 +108,8 @@ def _draw(  # noqa: C901
 
         area = (ctypes.c_long * 4)()
         while not done.wait(0.05):  # again: the user may move or resize the window
+            if not (window := visible()):
+                continue  # closed, or hidden
             # the page has its own window, over the first one
             target = c_void_p(user32.GetWindow(window, _CHILD) or window.value)
             user32.GetClientRect(window, area)
