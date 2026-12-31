@@ -61,12 +61,11 @@ workspaces = [
 # NOTE: when adding examples,
 # remember to update `[tool.uv.sources]` and `[tool.uv.workspace.members]`
 # and [tool.coverage.run.source] in `pyproject.toml`.
-examples = ["tauri-app", "nicegui-app", "tauri-app-wheel"]
+examples = ["tauri-app", "tauri-app-wheel"]
 
 
 [tool.uv.sources]
 tauri-app = { workspace = true }
-nicegui-app = { workspace = true }
 tauri-app-wheel = { workspace = true }
 codelldb = { workspace = true }
 pyfuture = { workspace = true }
@@ -86,7 +85,6 @@ environments = ["python_full_version >= '3.11'"]
 members = [
     "python/*",
     "examples/tauri-app/src-tauri",
-    "examples/nicegui-app",
     "examples/tauri-app-wheel/python",
     "tests/pywui-test",
     "python/pywui",
@@ -111,11 +109,6 @@ exclude = [
     "examples/**/frontend/",
     # standalone project with its own environment (yt-dlp), checked on its own
     "examples/video-downloader",
-]
-executionEnvironments = [
-    # TODO: We use the py310 `match` statement, but `requires-python >= 3.9`,
-    # so we must tell pyright that we target py310.
-    { root = "examples/nicegui-app", pythonVersion = "3.10" },
 ]
 # TODO: temporary enable for PEP 728 <https://github.com/microsoft/pyright/issues/7232>
 enableExperimentalFeatures = true
@@ -196,7 +189,6 @@ convention = "google"
 branch = true
 source = [
     "tauri_app",
-    "nicegui_app",
     "codelldb",
     "pyfuture",
     "pyo3_utils",

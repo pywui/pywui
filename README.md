@@ -85,7 +85,7 @@ Computers are stable, Android is a beta, and the iPhone a preview: it was only t
 - [`scene-viewer`](examples/scene-viewer): buildings in 3D, with WebGPU.
 - [`ridge-run`](examples/ridge-run): a 3D game.
 - [`phone`](examples/phone): the sensors and the camera of a phone.
-- [`showcase`](examples/showcase): several features together. [`nicegui-app`](examples/nicegui-app): NiceGUI in a window.
+- [`showcase`](examples/showcase): several features together.
 
 ## CLI
 

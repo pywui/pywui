@@ -3,7 +3,6 @@ members = [
     "crates/*",
     "examples/tauri-app/src-tauri",
     "examples/android-spike/src-tauri",
-    "examples/nicegui-app",
     "tests/pywui-test",
     "python/pywui",
 ]
