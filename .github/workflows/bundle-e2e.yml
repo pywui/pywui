@@ -127,6 +127,19 @@ jobs:
           grep -q "start the page" startup.txt
           { echo '```'; cat startup.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: An AI uses the app (pywui mcp)
+        working-directory: ${{ runner.temp }}/e2e-app
+        run: |
+          screen=()
+          if [ "$RUNNER_OS" = Linux ]; then screen=(xvfb-run -a); fi
+          PYTHONUTF8=1 "${screen[@]}" uv run --with "$CLI" python "$GITHUB_WORKSPACE/.github/e2e/mcp.py" . "$RUNNER_TEMP/mcp-${{ matrix.os }}.png"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mcp-${{ matrix.os }}
+          path: ${{ runner.temp }}/mcp-*.png
+          if-no-files-found: ignore
+
       - name: Bundle sizes
         working-directory: ${{ runner.temp }}/e2e-app
         run: |

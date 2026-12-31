@@ -61,6 +61,44 @@ Install the skill, open an empty folder, and describe what you want. The skill k
 
 To see it on your Android phone without Android Studio, ask for `pywui go`, and scan the code with [Pywui Go](android-go.md).
 
+## Let it use your app { #mcp }
+
+With `pywui mcp`, the agent starts your app, reads its page, clicks, types, takes pictures and reads the errors. It checks its own work before it
+says that it is done. It works with every agent that speaks [MCP](https://modelcontextprotocol.io), on macOS, Windows and Linux.
+
+In the folder of your project:
+
+::: code-group
+
+```bash [Claude Code]
+claude mcp add pywui -- uv run pywui mcp
+```
+
+```json [Cursor (.cursor/mcp.json)]
+{ "mcpServers": { "pywui": { "command": "uv", "args": ["run", "pywui", "mcp"] } } }
+```
+
+```json [VS Code (.vscode/mcp.json)]
+{ "servers": { "pywui": { "command": "uv", "args": ["run", "pywui", "mcp"] } } }
+```
+
+:::
+
+Then ask: *"Add a button that deletes a task, and try it in the app."*
+
+| Tool | |
+|---|---|
+| `start`, `restart`, `stop` | the app, with `pywui dev` and its hot reload |
+| `page` | what is on the page, as text; each button and field has a reference: `[e5] button "Save"` |
+| `click`, `fill`, `press` | what a person does; they answer with the page that follows |
+| `screenshot` | the look of the page, even behind other windows |
+| `log` | `print`, `logging`, tracebacks, and the console of the page |
+| `call_command` | a command of Python, like the page calls it |
+| `run_script` | JavaScript in the page |
+
+The window opens on your screen, and you see what the agent does. It uses the real app, with its real data: if your app sends e-mails or deletes
+files, say what it may try. Nothing leaves your computer but what the agent reads. A built app has none of this.
+
 ## What's inside
 
 | File | Content |
@@ -94,6 +132,5 @@ For agents and tools that read [`llms.txt`](https://llmstxt.org):
 - Ask the agent to verify its work: `uv run pywui test` (tests of the commands),
   `uv run pywui gen-ts` + `npx tsc --noEmit` (frontend types), `uv run
   pywui inspect` (config and capabilities). The skill tells it to.
-- On a computer, it cannot see the window: describe what you see, or send a picture of the
-  [red screen](android-dev.md#an-error-the-red-screen). On Android, it can take screenshots of an emulator by itself.
+- On a computer, give it [`pywui mcp`](#mcp): without it, it cannot see the window. On Android, it can take screenshots of an emulator by itself.
 - Update the skill when you update Pywui: run the install command again.

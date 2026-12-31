@@ -1195,6 +1195,10 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     )
 
     sub.add_parser(
+        "mcp", help="let an AI (Claude, Cursor...) run the app, look at it and use it"
+    )
+
+    sub.add_parser(
         "inspect", help="show the app config as Tauri resolves it, and its capabilities"
     )
 
@@ -1751,6 +1755,10 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915
             print(tools.info(info_config, app_dir))
             return 0
 
+        if args.command == "mcp":
+            from pywui_cli import mcp  # noqa: PLC0415
+
+            return mcp.serve(Path.cwd())
         if args.command == "search":
             return _search(args.words, as_json=args.json)
         if args.command == "doctor":

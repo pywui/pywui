@@ -269,6 +269,15 @@ Import them inside the functions that use them: it starts faster.
 It needs the built page: run `pywui build` once before. Run it twice: the first start after a change is always slower. Nothing leaves your computer.
 While you wait, a [splash screen](../guide/splash.md) can show something.
 
+## `mcp`
+
+```bash
+claude mcp add pywui -- uv run pywui mcp
+```
+
+Lets an AI run the app, read its page, click, type and take pictures. The program of the AI starts this command and talks to it: see
+[AI Agents](../guide/ai-agents.md#mcp).
+
 ## `audit`
 
 ```bash

@@ -3,6 +3,16 @@
 `uv run pywui dev` (computer), `android dev` (phone or emulator) and `ios dev` (simulator or iPhone, on a Mac) work the same way: they run until
 they are stopped, and follow the files.
 
+## On a computer: `pywui mcp`
+
+If you have the tools of the server `pywui` (`start`, `page`, `click`, `fill`, `press`, `screenshot`, `log`...), use them instead of what
+follows: `start`, `page`, act, and after each edit `log` then `page`. `restart` after a change of `main()`. `stop` at the end. It is the real
+app with the real data of the user: do not send, buy or delete anything to try. Without them, tell the user that this gives them to you:
+
+```bash
+claude mcp add pywui -- uv run pywui mcp      # other agents: command `uv`, arguments `run pywui mcp`, in the folder of the project
+```
+
 ## Run it without blocking
 
 Start it in the background with its output in a file and its input open, so that you can press its keys:
@@ -52,8 +62,8 @@ xcrun simctl io booted screenshot /tmp/screen.png                # iOS simulator
 adb logcat -d -v brief python:V pywui:V AndroidRuntime:E '*:S'  # logs of a release build
 ```
 
-`adb` is in `platform-tools`, in the SDK shown by `pywui info`. On a computer you cannot see the window: test the commands
-(`pywui test`), and ask the user what they see.
+`adb` is in `platform-tools`, in the SDK shown by `pywui info`. On a computer, use `pywui mcp`; without it you cannot see
+the window: test the commands (`pywui test`), and ask the user what they see.
 
 ## Check before you say that it works
 

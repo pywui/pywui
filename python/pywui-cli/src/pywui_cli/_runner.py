@@ -183,6 +183,9 @@ def main() -> int:
     threading.Thread(
         target=_watch_stdin, args=(reloader, app, screen), daemon=True
     ).start()
+    from pywui_cli import _agent  # noqa: PLC0415
+
+    _agent.start()  # nothing without `pywui mcp`
     # the app must run on the main thread (required by the macOS event loop)
     code = func()
     return code if isinstance(code, int) else 0

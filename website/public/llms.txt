@@ -30,7 +30,7 @@ Key facts:
 - [Open Documents](https://pywui.vercel.app/guide/documents): `[plugins.documents] extensions = ["csv"]`, `documents.opened()` gives the path of a file opened by a double click (computers, installed app)
 - [Music and Podcasts](https://pywui.vercel.app/guide/audio): `pywui.audio`, tracks that go on with the screen off, lock screen, headset; computers too
 - [Live Camera and AI](https://pywui.vercel.app/guide/live-ai): the camera in the page, pictures to Python, boxes over the video; ONNX models on computers and Android; what works on a phone
-- [AI Agents](https://pywui.vercel.app/guide/ai-agents): the agent skill and these files
+- [AI Agents](https://pywui.vercel.app/guide/ai-agents): the agent skill, these files, and `pywui mcp`: an agent runs the app, reads its page, clicks, takes screenshots (`claude mcp add pywui -- uv run pywui mcp`)
 
 ## Essentials
 
