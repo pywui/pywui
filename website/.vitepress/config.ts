@@ -209,8 +209,8 @@ export default defineConfig({
       { text: "Distribute", link: "/distribute/", activeMatch: "^/distribute/" },
       { text: "Reference", link: "/reference/cli", activeMatch: "^/reference/" },
       { text: "Advanced", link: "/advanced/concepts/", activeMatch: "^/advanced/" },
-      { text: "Studio", link: "https://pywui-hub.vercel.app/studio" },
-      { text: "Hub", link: "https://pywui-hub.vercel.app" },
+      { text: "Studio", link: "https://pywui-hub.vercel.app/studio", noIcon: true },
+      { text: "Hub", link: "https://pywui-hub.vercel.app", noIcon: true },
       {
         text: "Links",
         items: [

@@ -73,9 +73,8 @@ html:has(.pt-home) .VPNavBar .divider-line { background-color: transparent !impo
 /* a video that plays like a GIF: no button, even on hover, or on an iPhone that saves its battery */
 .clip video::-webkit-media-controls, .clip video::-webkit-media-controls-start-playback-button { display: none !important; }
 
-/* a tablet: seven links in the bar, without the arrows of other sites */
+/* a tablet: seven links in the bar */
 @media (min-width: 768px) and (max-width: 959px) {
   .VPNavBarMenu .VPNavBarMenuLink, .VPNavBarMenu .VPFlyout { padding: 0 7px; }
   .VPNavBarMenu .VPFlyout .button { padding: 0; }
-  .VPNavBarMenu .vp-external-link-icon::after { display: none; }
 }
