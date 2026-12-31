@@ -48,7 +48,7 @@ Or start from a finished app, and change it: `coins` (what you spend), `habits` 
 uvx pywui-cli new my-money --from coins
 ```
 
-More apps and templates are on [Pywui Hub](https://pywui-hub.vercel.app/templates).
+`--from` also takes the address of an app on GitHub: see those of [Pywui Hub](https://pywui-hub.vercel.app/apps).
 
 Something does not work? `uvx pywui-cli doctor`, in the folder of the project, finds what is wrong and repairs what it can.
 

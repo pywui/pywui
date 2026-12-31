@@ -96,8 +96,9 @@ pywui init              add a Python app to an existing frontend project
 pywui dev               run with the frontend dev server and hot reload
 pywui build             build the frontend, the wheel, then the bundles; `--smoke <driver>` runs an e2e driver on the .app (macOS)
 pywui bundle            make standalone bundles of the built app
-pywui add <plugin>      enable a built-in plugin and install its JavaScript API
-pywui remove <plugin>   disable a built-in plugin
+pywui search [word]     look for a plugin on Pywui Hub
+pywui add <plugin>      enable a plugin; one of the hub is installed first
+pywui remove <plugin>   disable a plugin
 pywui gen-ts            generate the typed TypeScript client of the commands
 pywui test              run the app's pytest suite
 pywui icon <png>        generate the app icons from a square PNG

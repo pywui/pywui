@@ -121,7 +121,7 @@ class Greeter(Plugin):
         return f"{self.greeting}, {body.name}!"
 ```
 
-Apps then install and enable it like a built-in plugin:
+Apps then install and enable it like a built-in plugin. Once it is on [Pywui Hub](https://pywui-hub.vercel.app), `pywui add greeter` does both:
 
 ```bash
 uv add pywui-plugin-greeter
@@ -137,7 +137,7 @@ greeting = "Salama"
 await api.greeterHello({ name: "Ada" }); // "Salama, Ada!"
 ```
 
-Name it `pywui-plugin-<name>` so that it is easy to find on PyPI, then add it to [Pywui Hub](https://pywui-hub.vercel.app).
+Name it `pywui-plugin-<name>` so that it is easy to find on PyPI, then add it to [Pywui Hub](https://pywui-hub.vercel.app/add).
 
 API: [`pywui.plugin`](/reference/python/pywui.plugin).
 

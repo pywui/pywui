@@ -19,7 +19,12 @@ requireLiteralLeadingDot = false
 
 A plugin gets its default permissions automatically: it works right away.
 
-Looking for something else? [Pywui Hub](https://pywui-hub.vercel.app) lists all the plugins, those of other people too, with the systems they work on.
+Looking for something else? [Pywui Hub](https://pywui-hub.vercel.app) lists all the plugins, those of other people too. In a terminal:
+
+```bash
+uv run pywui search camera
+uv run pywui add NAME      # installs it too, if it is not in pywui
+```
 
 ## Available plugins
 

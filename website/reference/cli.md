@@ -28,7 +28,7 @@ section.
 ## `new`
 
 ```text
-pywui new [NAME] [DIRECTORY] [-m MANAGER] [-t TEMPLATE | --from EXAMPLE] [--identifier ID] [--fastapi | --no-fastapi] [--ci {github,gitlab}] [-y] [-f]
+pywui new [NAME] [DIRECTORY] [-m MANAGER] [-t TEMPLATE | --from APP] [--identifier ID] [--fastapi | --no-fastapi] [--ci {github,gitlab}] [-y] [-f]
 ```
 
 Creates a project: a [create-vite](https://vite.dev/guide/#scaffolding-your-first-vite-project)
@@ -41,7 +41,7 @@ everything not given as an option.
 | `DIRECTORY` | `./NAME` | target directory |
 | `-m`, `--manager` | the one running the command, else `npm` | `npm`, `pnpm`, `yarn`, `bun` |
 | `-t`, `--template` | `vanilla-ts` | `vanilla`, `react`, `vue`, `svelte`, `solid`, `preact`; add `-ts` for TypeScript |
-| `--from` | | a whole app to start from: `coins`, `habits`, `player` (below) |
+| `--from` | | a whole app to start from: `coins`, `habits`, `player`, or its address on GitHub (below) |
 | `--identifier` | `com.NAME.app` | reverse domain name |
 | `--fastapi`, `--no-fastapi` | asked | add a FastAPI server inside the app |
 | `--ci` | | write the file of [`ci`](#ci) for `github` or `gitlab` |
@@ -55,6 +55,16 @@ With `--from`, the project is a finished app, with your name, that you change:
 | `coins` | what you spend: a database, an export, two pages; React |
 | `habits` | a tracker with streaks: a small file of data, tests; no framework |
 | `player` | your music and videos: files of the user, sound with the screen off; React |
+
+Or give the address of any Pywui app on GitHub, or of its folder. [Pywui Hub](https://pywui-hub.vercel.app/apps) shows some:
+
+```bash
+pywui new my-notes --from https://github.com/pywui/pywui/tree/main/examples/showcase
+```
+
+Only this folder is downloaded, with Git, and nothing of it is run. The project gets your name and your identifier; its Python package keeps
+its own. The updates (`[plugins.updater]`) and the messages (`[plugins.push.android]`) are taken out: with the keys of the author, your app
+would install the updates of the other one. It is the code of someone else: read it, and its license, before you run it.
 
 Adds the `pywui` npm package to `package.json`, and
 `target/` and the built frontend to `.gitignore`. Yarn projects get
@@ -182,16 +192,29 @@ pywui bundle [-b BUNDLES]
 
 Makes the bundles from the last wheel in `target/wheels/`, without building again.
 
+## `search`
+
+```bash
+pywui search [WORD...] [--json]
+```
+
+Looks for a plugin on [Pywui Hub](https://pywui-hub.vercel.app), those of pywui and those of other people. Without a word, it lists them all.
+Your words are not sent: the list is downloaded, and searched on your computer. `--json` is for a program, or an AI.
+
 ## `add` / `remove` { #add-remove }
 
 ```text
-pywui add PLUGIN
+pywui add PLUGIN [-y]
 pywui remove PLUGIN
 ```
 
 Adds (or removes) the `[plugins.PLUGIN]` table of `app.toml`. Projects without the
 `pywui` npm package get the plugin's JavaScript API installed (or removed). See
 [Built-in plugins](../guide/plugins.md) for the list.
+
+For a plugin made by someone else, `add` finds its package on Pywui Hub, asks you (`-y`: no question), installs it with `uv add`, then
+enables it. It only installs what the hub lists. Such a plugin has the rights of your app: read about it first. `remove` disables it;
+`uv remove PACKAGE` takes it out.
 
 ## `info`
 

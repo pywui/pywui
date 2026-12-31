@@ -36,7 +36,7 @@ import tempfile
 import threading
 import time
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 from urllib.error import URLError
@@ -60,7 +60,9 @@ from pywui_cli import (
 )
 from pywui_cli.android import AndroidError
 from pywui_cli.ci import CiError
+from pywui_cli.github import GitHubError
 from pywui_cli.go import PACKAGE, GoPhone
+from pywui_cli.hub import HubError
 from pywui_cli.plugin import PluginError
 
 if sys.version_info >= (3, 11):
@@ -1043,8 +1045,8 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     p.add_argument(
         "--from",
         dest="example",
-        choices=list(EXAMPLES),
-        help="start from a whole app instead of an empty one",
+        metavar="APP",
+        help=f"start from a whole app: {', '.join(EXAMPLES)}, or its address on GitHub",
     )
     p.add_argument("--identifier", help="app identifier, e.g. com.example.my-app")
     p.add_argument(
@@ -1154,14 +1156,18 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915
     )
     p.add_argument("--no-dmg", action="store_true", help=argparse.SUPPRESS)
 
+    p = sub.add_parser("search", help="look for a plugin on Pywui Hub")
+    p.add_argument("words", metavar="WORD", nargs="*", help="none: all the plugins")
+    p.add_argument("--json", action="store_true", help="for a program, or an AI")
     p = sub.add_parser(
-        "add", help="enable a built-in plugin and install its JavaScript API"
+        "add", help="enable a plugin; one of Pywui Hub is installed from PyPI first"
     )
     p.add_argument(
         "plugin",
         metavar="PLUGIN",
-        help=f"one of: {', '.join(PLUGINS)}",
+        help=f"one of: {', '.join(PLUGINS)}; or one of `pywui search`",
     )
+    p.add_argument("-y", "--yes", action="store_true", help="install it without asking")
     p = sub.add_parser("remove", help="disable a built-in plugin")
     p.add_argument("plugin", metavar="PLUGIN")
 
@@ -1745,6 +1751,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915
             print(tools.info(info_config, app_dir))
             return 0
 
+        if args.command == "search":
+            return _search(args.words, as_json=args.json)
         if args.command == "doctor":
             return _doctor(yes=args.yes, check=args.check)
 
@@ -1799,8 +1807,12 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915
         if args.command in ("add", "remove"):
             if not app_toml.is_file():
                 raise CliError(f"no app.toml in {project.tauri_dir}")
-            action = tools.add_plugin if args.command == "add" else tools.remove_plugin
-            action(args.plugin, app_toml, project.frontend_dir)
+            if args.command == "remove":
+                tools.remove_plugin(args.plugin, app_toml, project.frontend_dir)
+            elif tools.is_known(args.plugin):
+                tools.add_plugin(args.plugin, app_toml, project.frontend_dir)
+            else:
+                _add_from_hub(project, args.plugin, app_toml, yes=args.yes)
             return 0
         if args.command == "gen-ts":
             return gen_ts(project)
@@ -1843,6 +1855,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915
         AndroidError,
         CiError,
         PluginError,
+        HubError,
+        GitHubError,
     ) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -1920,6 +1934,33 @@ def _ci_secrets(project: Project, name: str | None, *, yes: bool) -> int:
         ci.send(project.root, name, secret)
         _log(f"sent {secret.name}")
     return 0
+
+
+def _search(words: list[str], *, as_json: bool) -> int:
+    """`pywui search`: the exit code is 1 when there is nothing."""
+    from pywui_cli import hub  # noqa: PLC0415
+
+    found = hub.search(words, hub.plugins())
+    if as_json:
+        print(json.dumps([asdict(p) for p in found], indent=2))
+    else:
+        print(hub.report(found, words))
+    return 0 if found else 1
+
+
+def _add_from_hub(project: Project, name: str, app_toml: Path, *, yes: bool) -> None:
+    """`pywui add` for a plugin that is not installed."""
+    from pywui_cli import hub, tools  # noqa: PLC0415
+
+    plugin = hub.find(name, hub.plugins())
+    if plugin.package is None:  # newer than the pywui of the project
+        raise CliError(
+            f"{plugin.name} comes with pywui, but not with the one of this project: "
+            "uv sync --upgrade-package pywui"
+        )
+    confirm = (lambda _: True) if yes else _confirm
+    for found in hub.install(plugin, project.root, confirm=confirm):
+        tools.enable_plugin(found, app_toml, project.frontend_dir)
 
 
 def _confirm(question: str) -> bool:

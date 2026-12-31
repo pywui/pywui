@@ -68,8 +68,13 @@ def _installed_python_plugins() -> list[str]:
     return [ep.name for ep in entry_points(group="pywui.plugins")]
 
 
+def is_known(name: str) -> bool:
+    """Whether the plugin is there: it comes with pywui, or it is installed."""
+    return name in PLUGINS or name in _installed_python_plugins()
+
+
 def _check_plugin(name: str) -> None:
-    if name not in PLUGINS and name not in _installed_python_plugins():
+    if not is_known(name):
         raise ToolError(
             f"unknown plugin {name!r}: built-in {', '.join(PLUGINS)}; install a Python "
             "plugin first (e.g. `uv add pywui-plugin-<name>`)"
@@ -101,6 +106,11 @@ def _uses_pywui(frontend_dir: Path) -> bool:
 def add_plugin(name: str, app_toml: Path, frontend_dir: Path) -> None:
     """Enable a built-in plugin in `app.toml` and install its JavaScript API."""
     _check_plugin(name)
+    enable_plugin(name, app_toml, frontend_dir)
+
+
+def enable_plugin(name: str, app_toml: Path, frontend_dir: Path) -> None:
+    """`add_plugin`, for a plugin that was just installed: this process cannot see it."""
     text = app_toml.read_text("utf-8")
     if _section(name).search(text):
         _log(f"[plugins.{name}] is already in {app_toml.name}")

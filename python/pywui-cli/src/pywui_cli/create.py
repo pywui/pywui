@@ -19,6 +19,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
+from pywui_cli import github
+
 __all__ = [
     "EXAMPLES",
     "FLAVORS",
@@ -430,6 +432,17 @@ def _from_example(
         (dest / ".yarnrc.yml").write_text("nodeLinker: node-modules\n", "utf-8")
 
 
+def _say_whose(address: str, gone: list[str]) -> None:
+    say = [f"copied from {address}: read its code and its license before you run it"]
+    say += [
+        f"[plugins.{table}] was taken out: it had the keys of its author. Put yours if "
+        "you need it"
+        for table in gone
+    ]
+    for line in say:
+        print(f"\033[36m[pywui]\033[0m {line}", file=sys.stderr)
+
+
 # --- new ------------------------------------------------------------------------
 
 
@@ -510,14 +523,19 @@ def new(  # noqa: C901, PLR0912, PLR0915
         choices = [("", "An empty app"), *EXAMPLES.items()]
         example = _ask_select("Start from", choices, "") or None
     if example is not None:
-        if example not in EXAMPLES:
+        if example not in EXAMPLES and not github.is_address(example):
             raise CreateError(
-                f"unknown example {example!r}, choose one of {', '.join(EXAMPLES)}"
+                f"unknown example {example!r}, choose one of {', '.join(EXAMPLES)}, "
+                "or give the address of an app on GitHub"
             )
         if template is not None or fastapi:
             raise CreateError(
                 "an example has its own page: no --template nor --fastapi"
             )
+        if example not in EXAMPLES:
+            gone = github.copy_app(example, dest, name=name, identifier=identifier)
+            _say_whose(example, gone)
+            return dest, detect_manager(dest)  # its lock file, its commands
         _from_example(example, dest, name=name, identifier=identifier, manager=pm)
         return dest, pm
 
