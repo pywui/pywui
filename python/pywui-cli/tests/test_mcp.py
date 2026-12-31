@@ -101,9 +101,18 @@ def test_the_app_calls_back(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> 
         if session._app is not None:
             break
         threading.Event().wait(0.05)
+    assert session._app is not None
     assert session.windows() == ["main"]
     with pytest.raises(mcp._FailedError, match="no script"):
         session.script("return 1")
+    # the app was too slow once: it calls again
+    session._app.close()
+    session._app = None
+    for _ in range(100):
+        if session._app is not None:
+            break
+        threading.Event().wait(0.05)
+    assert session.windows() == ["main"]
     session._listener.close()
 
 

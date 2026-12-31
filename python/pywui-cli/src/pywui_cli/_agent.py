@@ -35,23 +35,31 @@ def start() -> None:
 def _serve(where: str) -> None:
     port, _, key = where.partition(":")
     page = _Page()
+    threading.Thread(target=page.follow, name="mcp page", daemon=True).start()
+    while True:
+        try:
+            mcp = Client(("127.0.0.1", int(port)), authkey=bytes.fromhex(key))
+        except (EOFError, OSError):
+            return  # `pywui mcp` has ended
+        with mcp:
+            _answer(page, cast("Connection[Any, Any]", mcp))
+        # it did not wait for a slow answer (the window opens, or is blocked): call again
+        time.sleep(0.2)
+
+
+def _answer(page: _Page, mcp: Connection[Any, Any]) -> None:
     try:
-        with cast(
-            "Connection[Any, Any]",
-            Client(("127.0.0.1", int(port)), authkey=bytes.fromhex(key)),
-        ) as mcp:
-            threading.Thread(target=page.follow, name="mcp page", daemon=True).start()
-            while True:
-                question = json.loads(mcp.recv_bytes())
-                try:
-                    answer = {"value": page.answer(**question)}
-                except _FailedError as e:
-                    answer = {"error": str(e)}
-                except Exception as e:
-                    answer = {"error": f"{type(e).__name__}: {e}"}
-                mcp.send_bytes(json.dumps(answer).encode())
+        while True:
+            question = json.loads(mcp.recv_bytes())
+            try:
+                answer = {"value": page.answer(**question)}
+            except _FailedError as e:
+                answer = {"error": str(e)}
+            except Exception as e:
+                answer = {"error": f"{type(e).__name__}: {e}"}
+            mcp.send_bytes(json.dumps(answer).encode())
     except (EOFError, OSError):
-        pass  # `pywui mcp` has ended
+        pass
 
 
 class _Page:
