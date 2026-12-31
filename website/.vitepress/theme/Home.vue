@@ -113,7 +113,7 @@ onBeforeUnmount(() => { gone = true; clearInterval(clock); hero?.stop(); });
       </button>
       <div class="actions">
         <a class="btn metal" :href="withBase('/guide/quick-start')"><Icon name="book" />Documentation</a>
-        <a class="btn dark" :href="withBase('/reference/python/pywui')"><Icon name="code" />API Reference</a>
+        <a class="btn dark" href="https://pywui-hub.vercel.app/studio"><Icon name="code" />Try it in your browser</a>
       </div>
       <div class="stage" :class="state">
         <canvas v-show="state !== 'no3d'" ref="canvas" role="img"
@@ -182,6 +182,7 @@ onBeforeUnmount(() => { gone = true; clearInterval(clock); hero?.stop(); });
         </div>
       </div>
       <a :href="withBase('/guide/write-a-plugin')" class="own"><Icon name="puzzle" />Write your own, in Python</a>
+      <p class="note">Plugins, apps and templates made by others are on <a href="https://pywui-hub.vercel.app">Pywui Hub</a>.</p>
       <div class="fw">
         <span>Any frontend:</span>
         <b v-for="[icon, f] in frameworks" :key="f"><Icon :name="icon" />{{ f }}</b>
@@ -259,6 +260,8 @@ onBeforeUnmount(() => { gone = true; clearInterval(clock); hero?.stop(); });
       </div>
       <div>
         <h3>Community</h3>
+        <a href="https://pywui-hub.vercel.app/studio">Studio</a>
+        <a href="https://pywui-hub.vercel.app">Hub</a>
         <a href="https://github.com/pywui/pywui"><Icon name="github" />GitHub</a>
         <a href="https://github.com/pywui/pywui/issues">Issues</a>
         <a href="https://pypi.org/project/pywui/"><Icon name="pypi" />PyPI</a>
@@ -330,6 +333,7 @@ section { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 .node.py { border-color: rgba(255, 212, 59, 0.35); box-shadow: 0 0 40px rgba(255, 212, 59, 0.06); }
 .arrow { color: var(--muted); font: 12px var(--vp-font-family-mono); text-align: center; line-height: 1.8; }
 .note { color: var(--muted); margin-top: 20px; font-size: 15px; }
+.note a { color: var(--blue); text-decoration: none; }
 .flow, .term { text-align: left; }
 .arrow span { display: block; }
 .arrow i { display: inline-block; font-style: normal; }

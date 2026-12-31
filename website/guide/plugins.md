@@ -19,6 +19,8 @@ requireLiteralLeadingDot = false
 
 A plugin gets its default permissions automatically: it works right away.
 
+Looking for something else? [Pywui Hub](https://pywui-hub.vercel.app) lists all the plugins, those of other people too, with the systems they work on.
+
 ## Available plugins
 
 On phones, some are missing: see [Not on Android](android.md#not-on-android), the same as on [iPhones](ios.md#not-on-an-iphone).

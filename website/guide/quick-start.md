@@ -3,6 +3,10 @@
 `pywui new` scaffolds a complete app: a [Vite](https://vite.dev) frontend and a
 Python package, already wired together.
 
+::: tip Nothing to install
+[Pywui Studio](https://pywui-hub.vercel.app/studio) writes and runs a Pywui app in your browser. Try it there first, then come back to make yours.
+:::
+
 ## Scaffold
 
 ```bash
@@ -43,6 +47,8 @@ Or start from a finished app, and change it: `coins` (what you spend), `habits` 
 ```bash
 uvx pywui-cli new my-money --from coins
 ```
+
+More apps and templates are on [Pywui Hub](https://pywui-hub.vercel.app/templates).
 
 Something does not work? `uvx pywui-cli doctor`, in the folder of the project, finds what is wrong and repairs what it can.
 

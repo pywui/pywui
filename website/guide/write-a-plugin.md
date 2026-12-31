@@ -137,7 +137,7 @@ greeting = "Salama"
 await api.greeterHello({ name: "Ada" }); // "Salama, Ada!"
 ```
 
-Name it `pywui-plugin-<name>` so that it is easy to find on PyPI.
+Name it `pywui-plugin-<name>` so that it is easy to find on PyPI, then add it to [Pywui Hub](https://pywui-hub.vercel.app).
 
 API: [`pywui.plugin`](/reference/python/pywui.plugin).
 

@@ -18,6 +18,8 @@ Key facts:
 
 - [Introduction](https://pywui.vercel.app/guide/): what it is, how Python and the webview talk
 - [Installation](https://pywui.vercel.app/guide/installation): Python ≥ 3.10, uv, Node.js; WebKitGTK on Linux, WebView2 on Windows
+- [Pywui Studio](https://pywui-hub.vercel.app/studio): write and run an app in the browser, nothing to install
+- [Pywui Hub](https://pywui-hub.vercel.app): plugins, apps and templates, those of other people too
 - [Quick Start](https://pywui.vercel.app/guide/quick-start): `uvx pywui-cli new my-app -t react-ts -y`, `npm install && uv sync`, `uv run pywui dev`; `--fastapi` adds a FastAPI server
 - [Tutorial: A Complete App](https://pywui.vercel.app/guide/tutorial-app): expenses with SQLite, tests, on a computer and a phone, installers
 - [Tutorial: Release](https://pywui.vercel.app/guide/tutorial): from a new app to a signed, self-updating release

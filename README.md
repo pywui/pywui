@@ -19,7 +19,8 @@ Android and iPhone. No Rust, Kotlin or Swift to know. Say "pie-wee".
 uvx pywui-cli new my-app
 ```
 
-[Documentation](https://pywui.vercel.app) · [Tutorial: a complete app](https://pywui.vercel.app/guide/tutorial-app) ·
+[Documentation](https://pywui.vercel.app) · [Studio: try it in your browser](https://pywui-hub.vercel.app/studio) · [Hub: plugins, apps, templates](https://pywui-hub.vercel.app) ·
+[Tutorial: a complete app](https://pywui.vercel.app/guide/tutorial-app) ·
 [Pywui, Flet, Electron, Tauri, BeeWare](https://pywui.vercel.app/guide/compare) · [Questions and ideas](https://github.com/pywui/pywui/discussions)
 
 ## Quick start

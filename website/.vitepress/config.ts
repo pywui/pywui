@@ -209,6 +209,8 @@ export default defineConfig({
       { text: "Distribute", link: "/distribute/", activeMatch: "^/distribute/" },
       { text: "Reference", link: "/reference/cli", activeMatch: "^/reference/" },
       { text: "Advanced", link: "/advanced/concepts/", activeMatch: "^/advanced/" },
+      { text: "Studio", link: "https://pywui-hub.vercel.app/studio" },
+      { text: "Hub", link: "https://pywui-hub.vercel.app" },
       {
         text: "Links",
         items: [
@@ -233,7 +235,7 @@ export default defineConfig({
       text: "Edit this page on GitHub",
     },
     footer: {
-      message: "Released under the Apache-2.0 License. A community fork of pywui, built on Tauri and PyO3.",
+      message: "Released under the Apache-2.0 License. A community fork of pytauri, built on Tauri and PyO3.",
       copyright: "Not affiliated with the Tauri project.",
     },
   },
